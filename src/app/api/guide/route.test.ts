@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// Exercise the existing provider/domain behavior behind the closed public release gate.
+
 
 const { createCompletion, enforceAllowance, rateLimit } = vi.hoisted(() => ({
   createCompletion: vi.fn(),
@@ -27,8 +29,11 @@ vi.mock("@/lib/rateLimit", () => ({
     limit: rateLimit,
   },
 }));
-vi.mock("@/lib/guideAllowance.server", () => ({
-  enforceGuideDailyAllowance: enforceAllowance,
+vi.mock("@/lib/guideAccess.server", () => ({
+  guideApproval: () => 100,
+  authorizeGuide: async () => ({ userId: "synthetic-owner", budget: 100 }),
+  GuideAccessError: class extends Error {},
+  reserveGuideBudget: enforceAllowance,
 }));
 
 import { POST } from "@/app/api/guide/route";
@@ -127,12 +132,11 @@ describe("POST /api/guide", () => {
       },
     });
     expect(enforceAllowance).toHaveBeenCalledWith(expect.objectContaining({
-      citySlug: "lubeck",
-      visitorId: "123e4567-e89b-42d3-a456-426614174000",
+      userId: "synthetic-owner", budget: 100,
     }));
   });
 
-  it("labels daily exhaustion without conflating it with the IP abuse limiter", async () => {
+  it("labels daily exhaustion without conflating it with the account abuse limiter", async () => {
     enforceAllowance.mockResolvedValueOnce({
       success: false,
       limit: 3,

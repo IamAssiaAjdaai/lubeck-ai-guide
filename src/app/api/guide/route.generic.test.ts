@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// Exercise the existing provider/domain behavior behind the closed public release gate.
+
 
 const mocks = vi.hoisted(() => ({
   createCompletion: vi.fn(),
@@ -17,8 +19,11 @@ vi.mock("groq-sdk", () => ({
 vi.mock("@/lib/rateLimit", () => ({
   aiGuideRateLimit: { limit: mocks.rateLimit },
 }));
-vi.mock("@/lib/guideAllowance.server", () => ({
-  enforceGuideDailyAllowance: vi.fn().mockResolvedValue({
+vi.mock("@/lib/guideAccess.server", () => ({
+  guideApproval: () => 100,
+  authorizeGuide: async () => ({ userId: "synthetic-owner", budget: 100 }),
+  GuideAccessError: class extends Error {},
+  reserveGuideBudget: vi.fn().mockResolvedValue({
     success: true,
     limit: 3,
     remaining: 2,

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// Existing domain behavior is tested independently of the closed release gate.
+
 const { createCompletion, enforceAllowance, rateLimit } = vi.hoisted(() => ({
   createCompletion: vi.fn(), enforceAllowance: vi.fn(), rateLimit: vi.fn(),
 }));
@@ -10,7 +12,10 @@ vi.mock("groq-sdk", () => ({
   },
 }));
 vi.mock("@/lib/rateLimit", () => ({ aiGuideRateLimit: { limit: rateLimit } }));
-vi.mock("@/lib/guideAllowance.server", () => ({ enforceGuideDailyAllowance: enforceAllowance }));
+vi.mock("@/lib/guideAccess.server", () => ({
+  guideApproval: () => 100,
+  authorizeGuide: async () => ({ userId: "synthetic-owner", budget: 100 }),
+  GuideAccessError: class extends Error {}, reserveGuideBudget: enforceAllowance }));
 
 import { POST } from "./route";
 import { LUBECK_HISTORIC_TOUR_ID, TOUR_CONTEXT_VERSION } from "@/lib/tourContext";

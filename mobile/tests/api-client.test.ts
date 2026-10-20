@@ -69,17 +69,14 @@ describe("CITYWALK native API client", () => {
       .resolves.toEqual({ status });
   });
 
-  it("loads guide eligibility from the server-owned boundary", async () => {
-    const fetchImpl = vi.fn(async () =>
-      new Response(JSON.stringify({ eligible: true })));
-    const client = createCitywalkApiClient({ origin: "https://citywalk.example", fetchImpl });
-
-    await expect(client.getGuideEligibility("lubeck", "holstentor"))
-      .resolves.toEqual({ eligible: true });
-    expect(fetchImpl).toHaveBeenCalledWith(
-      new URL("https://citywalk.example/api/guide/eligibility?citySlug=lubeck&placeSlug=holstentor"),
-      expect.objectContaining({ headers: { Accept: "application/json" } }),
-    );
+  it("loads guide eligibility with the same secure session cookie as POST", async () => {
+    const fetchImpl = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ eligible: true })));
+    const client = createCitywalkApiClient({ origin: "https://citywalk.example", fetchImpl, getAuthCookie: async () => "better-auth.session_token=synthetic" });
+    await expect(client.getGuideEligibility("lubeck", "holstentor")).resolves.toEqual({ eligible: true });
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    expect(url).toEqual(new URL("https://citywalk.example/api/guide/eligibility?citySlug=lubeck&placeSlug=holstentor"));
+    expect(new Headers(init?.headers).get("Cookie")).toBe("better-auth.session_token=synthetic");
+    expect(init?.credentials).toBe("omit");
   });
 
   it("posts one native question through the existing guide API with an optional auth cookie", async () => {

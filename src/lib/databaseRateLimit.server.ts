@@ -22,13 +22,14 @@ export class DatabaseRateLimitUnavailableError extends Error {
 
 const RETENTION_MS = 48 * 60 * 60 * 1_000;
 
-export async function consumeDatabaseRateLimit(
+async function databaseRateLimit(
   input: Readonly<{
     scope: string;
     identifier: string;
     maxRequests: number;
     windowMs: number;
   }>,
+  consume: boolean,
 ): Promise<DatabaseRateLimitResult> {
   if (
     !input.scope.trim() ||
@@ -89,7 +90,7 @@ export async function consumeDatabaseRateLimit(
         };
       }
 
-      await tx.insert(rateLimitEventsTable).values({
+      if (consume) await tx.insert(rateLimitEventsTable).values({
         scope: input.scope,
         identifierHash,
         createdAt: now,
@@ -98,7 +99,7 @@ export async function consumeDatabaseRateLimit(
       return {
         success: true,
         limit: input.maxRequests,
-        remaining: Math.max(0, input.maxRequests - active.length - 1),
+        remaining: Math.max(0, input.maxRequests - active.length - (consume ? 1 : 0)),
         reset,
       };
     });
@@ -107,3 +108,7 @@ export async function consumeDatabaseRateLimit(
     throw new DatabaseRateLimitUnavailableError();
   }
 }
+
+export const consumeDatabaseRateLimit = (input: Parameters<typeof databaseRateLimit>[0]) => databaseRateLimit(input, true);
+/** Same locked availability calculation without consuming an allowance. */
+export const inspectDatabaseRateLimit = (input: Parameters<typeof databaseRateLimit>[0]) => databaseRateLimit(input, false);

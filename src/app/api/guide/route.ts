@@ -1,3 +1,4 @@
+import { authorizeGuide, guideApproval, GuideAccessError, reserveGuideBudget } from "@/lib/guideAccess.server";
 import {
   resolveWalkGuideContext,
   toWalkGuidePromptContext,
@@ -21,7 +22,6 @@ import { buildGuideSystemPrompt } from "@/lib/guidePrompt.server";
 import { hasUnsupportedYear } from "@/lib/guideGroundingGuard.server";
 import { getTranslations, isLocale } from "@/lib/i18n";
 import { aiGuideRateLimit } from "@/lib/rateLimit";
-import { enforceGuideDailyAllowance } from "@/lib/guideAllowance.server";
 import { resolveTourContext } from "@/lib/tourContext.server";
 import { getVerifiedKnowledgeProvider } from "@/lib/verifiedKnowledge.server";
 import { emitOperationalFailure } from "@/lib/operations/operationalEvent";
@@ -58,6 +58,7 @@ ATTRIBUTION CORRECTION:
 
 export async function POST(request: Request) {
   try {
+    guideApproval();
     let body: GuideRequest;
     try {
       body = await request.json() as GuideRequest;
@@ -85,6 +86,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid language." }, { status: 400 });
     }
 
+    const access = await authorizeGuide(request, citySlug);
     const locale = body.locale;
     const contentSource = getContentSource();
     let snapshot;
@@ -151,9 +153,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const forwardedFor = request.headers.get("x-forwarded-for");
-    const ip = forwardedFor?.split(",")[0]?.trim() ?? "unknown";
-    const rateLimit = await aiGuideRateLimit.limit(ip);
+    const rateLimit = await aiGuideRateLimit.limit(access.userId);
     if (!rateLimit.success) {
       return NextResponse.json(
         {
@@ -170,12 +170,7 @@ export async function POST(request: Request) {
         },
       );
     }
-    const allowance = await enforceGuideDailyAllowance({
-      request,
-      citySlug,
-      visitorId: body.visitorId,
-      fallbackIdentity: ip,
-    });
+    const allowance = await reserveGuideBudget(access);
     if (!allowance.success) {
       return NextResponse.json(
         {
@@ -231,7 +226,10 @@ export async function POST(request: Request) {
       "CURRENT QUESTION:",
       question,
     ].join("\n");
-    const groq = new Groq({ apiKey });
+    if (systemPrompt.length + currentTurnQuestion.length + history.reduce((n, m) => n + m.text.length, 0) + ATTRIBUTION_RETRY_INSTRUCTION.length > 40_000) {
+      throw new GuideAccessError(413, "GUIDE_CONTEXT_TOO_LARGE");
+    }
+    const groq = new Groq({ apiKey, maxRetries: 0, timeout: 15_000 });
     let guideAnswer: ReturnType<typeof parseGuideStructuredAnswer> | undefined;
 
     for (let attempt = 0; attempt < MAX_COMPLETION_ATTEMPTS; attempt += 1) {
@@ -281,8 +279,9 @@ export async function POST(request: Request) {
       answer,
       sources: buildGuideSourceMetadata(knowledge, usedChunkIds),
       allowance: toPublicGuideAllowance(allowance),
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error: unknown) {
+    if (error instanceof GuideAccessError) return NextResponse.json({ error: error.code, code: error.code }, { status: error.status, headers: { "Cache-Control": "private, no-store" } });
     const status =
       typeof error === "object" &&
       error !== null &&
@@ -299,9 +298,7 @@ export async function POST(request: Request) {
         httpStatus: status,
       });
     }
-    const message = status < 500 && error instanceof Error
-      ? error.message
-      : "AI Guide is temporarily unavailable.";
+    const message = "AI Guide is temporarily unavailable.";
 
     return NextResponse.json({ error: message }, { status });
   }

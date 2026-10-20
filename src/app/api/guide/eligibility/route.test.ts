@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/guideEligibility.server", () => mocks);
+vi.mock("@/lib/guideAccess.server", () => ({ authorizeGuide: async () => ({ userId: "synthetic-owner", budget: 100 }) }));
 
 import { GET } from "@/app/api/guide/eligibility/route";
 
@@ -24,7 +25,7 @@ describe("GET /api/guide/eligibility", () => {
     await expect(response.json()).resolves.toEqual({ eligible: true });
     expect(mocks.getGuideEligibility).toHaveBeenCalledWith({
       citySlug: "lubeck",
-      placeSlug: "holstentor",
+      placeSlug: "holstentor", authenticatedCapability: true,
     });
   });
 

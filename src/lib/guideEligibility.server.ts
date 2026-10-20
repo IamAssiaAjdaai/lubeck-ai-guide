@@ -1,4 +1,5 @@
 import "server-only";
+import { isPublicAiEnabled } from "@/lib/publicReleasePolicy";
 
 import {
   getPublicCitySnapshot,
@@ -15,6 +16,8 @@ import {
 } from "@/lib/verifiedKnowledge.server";
 
 type GuideEligibilityInput = Readonly<{
+  /** Server-internal marker, never populated from request input. */
+  authenticatedCapability?: boolean;
   citySlug: string;
   placeSlug: string;
   source?: ContentSource;
@@ -23,12 +26,15 @@ type GuideEligibilityInput = Readonly<{
 }>;
 
 export async function getGuideEligibility({
+  authenticatedCapability = false,
   citySlug,
   placeSlug,
   source = getContentSource(),
   snapshot,
   provider = getVerifiedKnowledgeProvider(source),
 }: GuideEligibilityInput): Promise<boolean> {
+  if (!authenticatedCapability && !isPublicAiEnabled()) return false;
+
   let publicSnapshot = snapshot;
 
   if (!publicSnapshot) {

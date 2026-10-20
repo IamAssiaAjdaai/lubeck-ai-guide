@@ -37,6 +37,8 @@ const {
 }));
 
 vi.mock("server-only", () => ({}));
+// Existing domain behavior is tested independently of the closed release gate.
+vi.mock("@/lib/publicReleasePolicy", () => ({ isPublicAiEnabled: () => true }));
 
 vi.mock("next/server", () => ({
   connection,

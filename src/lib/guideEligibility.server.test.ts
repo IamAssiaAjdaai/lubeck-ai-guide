@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// Exercise the existing provider/domain behavior behind the closed public release gate.
+vi.mock("@/lib/publicReleasePolicy", () => ({ isPublicAiEnabled: () => true }));
 
 import {
   getPublicCitySnapshot,

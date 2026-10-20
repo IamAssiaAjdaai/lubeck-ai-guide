@@ -158,9 +158,11 @@ export function createCitywalkApiClient(input: Readonly<{
       );
     },
     async getGuideEligibility(citySlug, placeSlug) {
-      return parseGuideEligibilityResponse(await getJson(
+      const response = await fetchAuthenticated(
         `/api/guide/eligibility?citySlug=${encodeURIComponent(citySlug)}&placeSlug=${encodeURIComponent(placeSlug)}`,
-      ));
+      );
+      if (!response.ok) return { eligible: false };
+      return parseGuideEligibilityResponse(await response.json());
     },
     async askGuide(questionInput) {
       if (!input.getVisitorId) {
