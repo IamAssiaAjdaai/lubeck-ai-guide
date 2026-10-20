@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 vi.mock("server-only",()=>({}));
 const m=vi.hoisted(()=>({transaction:vi.fn(),current:vi.fn(),request:vi.fn()}));
-vi.mock("@apple/app-store-server-library",()=>({Environment:{SANDBOX:"Sandbox",PRODUCTION:"Production"},Type:{NON_CONSUMABLE:"Non-Consumable",CONSUMABLE:"Consumable"},InAppOwnershipType:{PURCHASED:"PURCHASED",FAMILY_SHARED:"FAMILY_SHARED"},SignedDataVerifier:class{verifyAndDecodeTransaction=m.transaction;},AppStoreServerAPIClient:class{getTransactionInfo=m.current;}}));
+vi.mock("./apple-sdk.server.cjs",()=>({default:()=>({Environment:{SANDBOX:"Sandbox",PRODUCTION:"Production"},Type:{NON_CONSUMABLE:"Non-Consumable",CONSUMABLE:"Consumable"},InAppOwnershipType:{PURCHASED:"PURCHASED",FAMILY_SHARED:"FAMILY_SHARED"},SignedDataVerifier:class{verifyAndDecodeTransaction=m.transaction;},AppStoreServerAPIClient:class{getTransactionInfo=m.current;}})}));
 vi.mock("google-auth-library",()=>({GoogleAuth:class{async getClient(){return {request:m.request};}},OAuth2Client:class{}}));
 import { acknowledgeGoogle, verifyApple } from "./providers.server";
 import { nativeProduct } from "./config.server";

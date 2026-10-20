@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { AppStoreServerAPIClient, SignedDataVerifier, Environment, Type, InAppOwnershipType, type JWSTransactionDecodedPayload } from "@apple/app-store-server-library";
+import type { JWSTransactionDecodedPayload } from "@apple/app-store-server-library";
+import loadAppleSdk from "./apple-sdk.server.cjs";
 import { GoogleAuth, OAuth2Client } from "google-auth-library";
 import { NativeBillingError, nativeBundle, nativeProduct, requireSandbox, requireGoogleBilling, type VerifiedNativePurchase } from "./config.server";
 
@@ -8,6 +9,7 @@ export function transactionKey(identity: string) { return createHash("sha256").u
 export function appleClients() {
   requireSandbox();
   try {
+    const { AppStoreServerAPIClient, SignedDataVerifier, Environment } = loadAppleSdk();
     const roots = JSON.parse(process.env.CITYWALK_APPLE_ROOT_CERTIFICATES ?? "[]") as string[];
     if (!roots.length || !roots.every(v => typeof v === "string")) throw new Error();
     const verifier = new SignedDataVerifier(roots.map(v => Buffer.from(v, "base64")), true, Environment.SANDBOX, nativeBundle);
@@ -17,6 +19,7 @@ export function appleClients() {
 }
 /** Only call with Apple-library verified data, never unverified JWT decoding. */
 export function normalizeApple(data: JWSTransactionDecodedPayload): VerifiedNativePurchase {
+  const { Environment, Type, InAppOwnershipType } = loadAppleSdk();
   if (data.environment !== Environment.SANDBOX || data.bundleId !== nativeBundle || data.productId !== nativeProduct.productId || data.type !== Type.NON_CONSUMABLE || data.inAppOwnershipType !== InAppOwnershipType.PURCHASED || data.quantity !== 1 || !data.originalTransactionId || !data.transactionId || !data.appAccountToken) throw new NativeBillingError("INVALID_PURCHASE", 400);
   return { provider: "apple_sandbox", transactionKey: transactionKey(data.originalTransactionId), binding: data.appAccountToken.toLowerCase(), state: data.revocationDate != null ? "revoked" : "purchased" };
 }
