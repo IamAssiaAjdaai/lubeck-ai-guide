@@ -5,7 +5,6 @@ import {
   getStripeWebhookEnvironment,
 } from "@/lib/commerce/env.server";
 import type {
-  HostedCheckoutInput,
   HostedCheckoutResult,
   HostedPaymentProvider,
   NormalizedProviderEvent,
@@ -114,29 +113,8 @@ export function createStripeProvider(
 
   return {
     id: "stripe",
-    async createCheckout(input: HostedCheckoutInput): Promise<HostedCheckoutResult> {
-      const session = await stripe.checkout.sessions.create(
-        {
-          mode: "payment",
-          line_items: [{ price: input.providerPriceId, quantity: 1 }],
-          client_reference_id: input.orderId,
-          customer_email: input.customerEmail,
-          customer_creation: "always",
-          success_url: input.successUrl,
-          cancel_url: input.cancelUrl,
-          metadata: { [ORDER_METADATA_KEY]: input.orderId },
-          payment_intent_data: {
-            metadata: { [ORDER_METADATA_KEY]: input.orderId },
-          },
-        },
-        { idempotencyKey: `citywalk-order-${input.orderId}` },
-      );
-
-      if (!session.url) {
-        throw new StripeProviderError("Stripe did not return a hosted Checkout URL.");
-      }
-
-      return { sessionId: session.id, url: session.url };
+    async createCheckout(): Promise<HostedCheckoutResult> {
+      throw new StripeProviderError("Web checkout is disabled. Purchases are native IAP only.");
     },
     verifyWebhook(rawBody: string, signature: string): VerifiedProviderEvent {
       const { webhookSecret } = getStripeWebhookEnvironment(checkoutEnvironment);
