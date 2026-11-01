@@ -219,3 +219,201 @@
  .simple-workspace .mobile-nav button > span { font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: -.015em; }
  .simple-workspace .workspace { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
 }
+.simple-workspace .calendar-preview {
+  background: #f3f6eb;
+  border: 1px solid #dce7d0;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.simple-workspace .calendar-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.simple-workspace .calendar-preview-header span {
+  font-size: 12px;
+  color: #68786b;
+}
+
+.simple-workspace .calendar-preview-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.simple-workspace .calendar-preview-days span {
+  text-align: center;
+  padding: 10px 0;
+  background: white;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.simple-workspace .calendar-preview > p {
+  font-size: 13px;
+  color: #526047;
+  margin: 14px 0 0;
+}
+
+
+/* WIRKFADEN MOBILE UX POLISH 01 */
+@media (max-width: 580px) {
+  .simple-workspace .topbar {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .simple-workspace .topbar .workspace-company {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .simple-workspace .topbar .workspace-company select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
+  .simple-workspace .workspace {
+    min-width: 0;
+  }
+
+  .simple-workspace .mobile-nav button {
+    min-width: 0;
+  }
+}
+
+/* WIRKFADEN MOBILE TOPBAR ALIGNMENT FIX */
+@media (max-width: 580px) {
+  .simple-workspace .topbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    height: auto;
+    min-height: 70px;
+  }
+
+  .simple-workspace .topbar .workspace-company {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .simple-workspace .topbar .workspace-company select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .simple-workspace .topbar > :last-child {
+    flex-shrink: 0;
+  }
+}
+
+
+/* Wirkfaden — Strategy Review V1 */
+.strategy-summary {
+  margin: 28px 0 24px;
+  padding: 28px;
+  border: 1px solid #dce6d8;
+  border-radius: 20px;
+  background: #f5f8ef;
+}
+
+.strategy-summary h2 {
+  margin: 0 0 8px;
+  color: #162d2c;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+  line-height: 1.25;
+}
+
+.strategy-summary > p {
+  color: #607267;
+  line-height: 1.6;
+}
+
+.strategy-summary dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.strategy-summary dt {
+  margin-bottom: 5px;
+  color: #607267;
+  font-size: 0.82rem;
+}
+
+.strategy-summary dd {
+  margin: 0;
+  color: #162d2c;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.strategy-summary .button {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .strategy-summary {
+    padding: 20px;
+  }
+
+  .strategy-summary dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Source-linked review — current saved post */
+.post-evidence {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid #dce6d8;
+  border-radius: 16px;
+  background: #f5f8ef;
+}
+
+.post-evidence h3 {
+  margin: 0 0 8px;
+  color: #162d2c;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.15rem;
+}
+
+.post-evidence-item {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e0e7dc;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.post-evidence-statement {
+  margin: 0 0 8px;
+  color: #243c35;
+  line-height: 1.6;
+}
+
+.source-location {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 0.85rem;
+}
+
+.post-evidence-warning {
+  margin: 14px 0 0;
+  color: #53675a;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}

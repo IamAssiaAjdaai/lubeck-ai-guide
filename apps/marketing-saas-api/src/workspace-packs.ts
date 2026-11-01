@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { getApprovedBrandFacts, brandContextSchema } from "@marketing/core";
 import { PackService } from "./packs";
@@ -44,7 +45,21 @@ export class WorkspacePackService extends PackService {
                 throw new ApiError(422, "THREE_THEMES_REQUIRED");
             const d = (await c.query("SELECT data FROM mkt_workspace_drafts WHERE project_id=$1 AND user_id=$2 AND updated_at>now()-interval '30 days'", [pid, actor.id])).rows[0]?.data;
             const v1Goal = d?.goal === 'aktion_bewerben' ? 'sichtbarkeit' : d?.goal;
-            if (!d?.themesReviewed || d.expectedRevision !== project.revision || v1Goal !== command.goal || d.audience !== command.audience || command.channels.length !== 1 || d.channel !== command.channels[0])
+            const expectedFingerprint = createHash("sha256").update(JSON.stringify({
+                goal: d?.goal,
+                audience: d?.audience,
+                channel: d?.channel,
+                revision: project.revision,
+                themes: gate.themes
+            })).digest("hex");
+            if (!d?.themesReviewed ||
+                !d.strategyFingerprint ||
+                d.strategyFingerprint !== expectedFingerprint ||
+                d.expectedRevision !== project.revision ||
+                v1Goal !== command.goal ||
+                d.audience !== command.audience ||
+                command.channels.length !== 1 ||
+                d.channel !== command.channels[0])
                 throw new ApiError(409, "THEMES_REVIEW_REQUIRED");
         });
         return super.generate(actor, pid, raw);

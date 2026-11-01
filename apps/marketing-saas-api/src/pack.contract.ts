@@ -69,6 +69,54 @@ export const packSelectionSchema = z.strictObject({
   hooks: z.array(z.enum(hooks)).length(3),
   cta: z.enum(callsToAction),
 });
+/**
+ * Structured copywriting output V2.
+ * This validates shape and references, not factual truth.
+ * Keep V1 selection and saved Pack formats unchanged.
+ */
+export const copyPostSchema = z.strictObject({
+  hook: z.string().trim().min(5).max(300),
+  caption: z.string().trim().min(10).max(2500),
+  cta: z.string().trim().min(3).max(300),
+  factIds: z.array(z.string().min(1).max(128)).min(1).max(3),
+});
+
+export const copywritingV2Schema = z.strictObject({
+  schemaVersion: z.literal(2),
+  posts: z.array(copyPostSchema).length(3),
+});
+
+export type CopywritingV2 = z.infer<typeof copywritingV2Schema>;
+
+/**
+ * Validate that each copywriting post references exactly its assigned
+ * approved theme fact. Shape and source coverage only, not semantic truth.
+ */
+export function validateCopywritingV2(
+  raw: unknown,
+  themeFactIds: readonly string[],
+): CopywritingV2 {
+  const copy = copywritingV2Schema.parse(raw);
+
+  if (themeFactIds.length !== 3 || new Set(themeFactIds).size !== 3) {
+    throw new Error("INVALID_THEME_FACTS");
+  }
+
+  for (let i = 0; i < 3; i++) {
+    const post = copy.posts[i];
+
+    if (
+      post.factIds.length !== 1 ||
+      post.factIds[0] !== themeFactIds[i]
+    ) {
+      throw new Error("COPYWRITING_THEME_MISMATCH");
+    }
+  }
+
+  return copy;
+}
+
+
 export const campaignCommandSchema = z.strictObject({
   expectedRevision: z.number().int().positive(),
   goal: z.enum(goals),
@@ -116,6 +164,26 @@ export const editPackSchema = z.strictObject({
   hooks: z.array(z.string().trim().min(1).max(300)).length(3),
   cta: z.string().trim().min(1).max(500),
 });
+/**
+ * Deterministic offline copy formatting.
+ * Not AI generation and not a semantic fact checker.
+ */
+export function composeOfflinePost(
+  hook: string,
+  statements: string[],
+  cta: string,
+  goal: PackInput["goal"],
+): string {
+  // Offline baseline: use only supplied copy and approved facts.
+  // Avoid generic, repeated filler sentences.
+  void goal;
+  return [
+    hook.trim(),
+    ...statements.map(s => s.trim()).filter(Boolean),
+    cta.trim(),
+  ].filter(Boolean).join("\\n\\n");
+}
+
 export function assemblePack(raw: unknown, input: PackInput): Pack {
   const selected = packSelectionSchema.parse(raw);
   const facts = new Map(input.facts.map((f) => [f.id, f]));
@@ -144,11 +212,12 @@ export function assemblePack(raw: unknown, input: PackInput): Pack {
     posts: selected.posts.map((p) => ({
       channel: p.channel,
       factIds: p.factIds,
-      text: [
+      text: composeOfflinePost(
         p.hook,
-        ...p.factIds.map((id) => facts.get(id)!.statement),
+        p.factIds.map((id) => facts.get(id)!.statement),
         selected.cta,
-      ].join("\n\n"),
+        input.goal,
+      ),
     })),
     hooks: selected.hooks,
     cta: selected.cta,

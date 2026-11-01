@@ -11,6 +11,7 @@ import type { Pack } from './pack.contract';
 import { ProjectStore } from './store';
 import { WorkspacePackService } from './workspace-packs';
 import { WorkspaceService } from './workspace';
+import { CalendarService } from './calendar.server';
 import { CreativeService } from './creative/service';
 import { PrivateMedia } from './creative/storage';
 import { createPackProvider } from './pack.provider';
@@ -32,7 +33,7 @@ async function fixture(sparse = false) {
     let now = Date.now();
     const media = new PrivateMedia(dir), creative = new CreativeService(pool!, media, () => new Date(now)), workspace = new WorkspaceService(pool!, creative), provider = createPackProvider(true), factory = vi.fn(() => provider), packs = new WorkspacePackService(pool!, true, factory);
     const command = { expectedRevision: 2, goal: 'mehr_anfragen', audience: 'Büroleitungen', language: 'de-DE', channels: ['instagram'], idempotencyKey: randomUUID() };
-    await workspace.draft(actor, project.id, { goal: command.goal, audience: command.audience, channel: 'instagram', expectedRevision: 2, themesReviewed: true });
+    await workspace.draft(actor, project.id, { goal: command.goal, audience: command.audience, channel: 'instagram', expectedRevision: 2, themesReviewed: !sparse });
     return { actor, store, project, creative, workspace, packs, command, factory, media, advance: () => { now += 25 * 3600000; } };
 }
 async function reviews(f: Awaited<ReturnType<typeof fixture>>, gid: string, image: {
@@ -77,4 +78,230 @@ describe.skipIf(!url)('workspace persisted safety boundaries', () => {
       await expect(f.workspace.review(f.actor,f.project.id,j.id,{expectedVersion:2,postIndex:0,image:{kind:'job',id:image.id},acknowledged:true})).resolves.toMatchObject({approved:true});
       f.advance();await expect(f.creative.rebindForWorkspace(f.actor,f.project.id,image.id,{expectedVersion:2})).rejects.toMatchObject({code:'CREATIVE_UNAVAILABLE'});
     });
+
+    it("rejects approval and export when saved evidence is corrupted", async () => {
+        const f = await fixture();
+        const j = await f.packs.generate(
+            f.actor, f.project.id, f.command
+        );
+
+        expect(j.status).toBe("completed");
+
+        const original = j.versions[0].content;
+
+        try {
+            await pool!.query(
+                `UPDATE mkt_pack_versions
+                 SET content = jsonb_set(
+                   content,
+                   '{posts,0,factIds}',
+                   '["missing-fact"]'::jsonb
+                 )
+                 WHERE generation_id=$1 AND version=1`,
+                [j.id],
+            );
+
+            await expect(
+                f.workspace.review(
+                    f.actor, f.project.id, j.id,
+                    {
+                        expectedVersion: 1,
+                        postIndex: 0,
+                        image: null,
+                        acknowledged: true,
+                    }
+                )
+            ).rejects.toMatchObject({
+                code: "POST_EVIDENCE_INVALID",
+            });
+
+            await expect(
+                f.workspace.export(
+                    f.actor, f.project.id, j.id,
+                    { expectedVersion: 1, scope: "texts" }
+                )
+            ).rejects.toMatchObject({
+                code: "POST_EVIDENCE_INVALID",
+            });
+        } finally {
+            await pool!.query(
+                `UPDATE mkt_pack_versions
+                 SET content=$2::jsonb
+                 WHERE generation_id=$1 AND version=1`,
+                [j.id, JSON.stringify(original)],
+            );
+        }
+    });
+
+    it("invalidates existing approvals after evidence corruption", async () => {
+        const f = await fixture();
+        const j = await f.packs.generate(
+            f.actor, f.project.id, f.command
+        );
+
+        expect(j.status).toBe("completed");
+        await reviews(f, j.id);
+
+        const original = j.versions[0].content;
+
+        try {
+            await pool!.query(
+                `UPDATE mkt_pack_versions
+                 SET content = jsonb_set(
+                   content,
+                   '{posts,1,factIds}',
+                   '[]'::jsonb
+                 )
+                 WHERE generation_id=$1 AND version=1`,
+                [j.id],
+            );
+
+            const status = await f.workspace.reviews(
+                f.actor, f.project.id, j.id, 1
+            );
+
+            expect(status.every(r => !r.approved)).toBe(true);
+            expect(status.every(r => !r.textApproved)).toBe(true);
+
+            await expect(
+                f.workspace.export(
+                    f.actor, f.project.id, j.id,
+                    { expectedVersion: 1, scope: "texts" }
+                )
+            ).rejects.toMatchObject({
+                code: "POST_EVIDENCE_INVALID",
+            });
+        } finally {
+            await pool!.query(
+                `UPDATE mkt_pack_versions
+                 SET content=$2::jsonb
+                 WHERE generation_id=$1 AND version=1`,
+                [j.id, JSON.stringify(original)],
+            );
+        }
+    });
+
+
+    it("calendar plans drafts but requires approval before manual publication", async () => {
+      const f = await fixture();
+      const j = await f.packs.generate(f.actor, f.project.id, f.command);
+      expect(j.status).toBe("completed");
+
+      const calendar = new CalendarService(pool!, f.workspace);
+      const plannedAt = new Date(Date.now() + 86400000).toISOString();
+      const window = new URL("http://127.0.0.1/calendar");
+      window.searchParams.set(
+        "from", new Date(Date.now() - 3600000).toISOString()
+      );
+      window.searchParams.set(
+        "to", new Date(Date.now() + 7 * 86400000).toISOString()
+      );
+
+      const created = await calendar.create(
+        f.actor, f.project.id,
+        { generationId: j.id, postIndex: 0, plannedAt }
+      );
+      expect(created.created).toBe(true);
+
+      let listed = await calendar.list(f.actor, f.project.id, window);
+      let entry = listed.entries.find(e => e.id === created.id);
+      expect(entry?.status).toBe("review");
+
+      await expect(calendar.change(
+        f.actor, f.project.id, created.id,
+        {
+          action: "mark_published",
+          expectedRevision: entry!.revision,
+          acknowledged: true
+        }
+      )).rejects.toMatchObject({ code: "CALENDAR_REVIEW_REQUIRED" });
+
+      await f.workspace.review(
+        f.actor, f.project.id, j.id,
+        {
+          expectedVersion: 1,
+          postIndex: 0,
+          image: null,
+          acknowledged: true
+        }
+      );
+
+      listed = await calendar.list(f.actor, f.project.id, window);
+      entry = listed.entries.find(e => e.id === created.id);
+      expect(entry?.status).toBe("ready");
+
+      await calendar.change(
+        f.actor, f.project.id, created.id,
+        {
+          action: "mark_published",
+          expectedRevision: entry!.revision,
+          acknowledged: true
+        }
+      );
+
+      listed = await calendar.list(f.actor, f.project.id, window);
+      entry = listed.entries.find(e => e.id === created.id);
+      expect(entry?.status).toBe("published");
+      expect(entry?.manualPublishedAt).toBeTruthy();
+    });
+
+    it("calendar rejects manual publication after a saved text edit", async () => {
+      const f = await fixture();
+      const j = await f.packs.generate(f.actor, f.project.id, f.command);
+      const calendar = new CalendarService(pool!, f.workspace);
+
+      await f.workspace.review(
+        f.actor, f.project.id, j.id,
+        {
+          expectedVersion: 1,
+          postIndex: 0,
+          image: null,
+          acknowledged: true
+        }
+      );
+
+      const created = await calendar.create(
+        f.actor, f.project.id,
+        {
+          generationId: j.id,
+          postIndex: 0,
+          plannedAt: new Date(Date.now() + 86400000).toISOString()
+        }
+      );
+
+      const pack = j.versions[0].content;
+      await f.packs.edit(
+        f.actor, f.project.id, j.id,
+        {
+          expectedVersion: 1,
+          posts: pack.posts.map(p => p.text + " Neue Redaktion."),
+          hooks: pack.hooks,
+          cta: pack.cta
+        }
+      );
+
+      const window = new URL("http://127.0.0.1/calendar");
+      window.searchParams.set(
+        "from", new Date(Date.now() - 3600000).toISOString()
+      );
+      window.searchParams.set(
+        "to", new Date(Date.now() + 7 * 86400000).toISOString()
+      );
+
+      const listed = await calendar.list(f.actor, f.project.id, window);
+      const entry = listed.entries.find(e => e.id === created.id);
+
+      expect(entry?.status).toBe("review");
+      expect(entry?.staleVersion).toBe(true);
+
+      await expect(calendar.change(
+        f.actor, f.project.id, created.id,
+        {
+          action: "mark_published",
+          expectedRevision: entry!.revision,
+          acknowledged: true
+        }
+      )).rejects.toMatchObject({ code: "CALENDAR_REVIEW_REQUIRED" });
+    });
+
 });

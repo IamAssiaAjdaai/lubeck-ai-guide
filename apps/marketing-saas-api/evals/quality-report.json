@@ -1,0 +1,43 @@
+{
+  "datasetVersion": 1,
+  "evaluatedCases": 4,
+  "results": [
+    {
+      "id": "office-cleaning-good",
+      "expected": "acceptable_candidate",
+      "flags": [],
+      "needsHumanReview": true,
+      "hookCharacters": 46,
+      "captionCharacters": 74
+    },
+    {
+      "id": "office-cleaning-generic",
+      "expected": "weak",
+      "flags": [
+        "GENERIC_COPY"
+      ],
+      "needsHumanReview": true,
+      "hookCharacters": 42,
+      "captionCharacters": 43
+    },
+    {
+      "id": "first-meeting-good",
+      "expected": "acceptable_candidate",
+      "flags": [],
+      "needsHumanReview": true,
+      "hookCharacters": 40,
+      "captionCharacters": 71
+    },
+    {
+      "id": "unsupported-claim",
+      "expected": "unsupported_claim",
+      "flags": [
+        "CLAIM_REVIEW_REQUIRED"
+      ],
+      "needsHumanReview": true,
+      "hookCharacters": 34,
+      "captionCharacters": 58
+    }
+  ],
+  "disclaimer": "Heuristic screening only. Flags are not proof of factual accuracy, marketing quality, or commercial performance."
+}

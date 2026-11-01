@@ -1,0 +1,90 @@
+{
+  "instructions": "Score 0-5 per criterion. Check source claims separately. Do not infer commercial performance.",
+  "facts": [
+    "Regelmäßige Unterhaltsreinigung für Büroräume.",
+    "Ein persönliches Erstgespräch kann angefragt werden.",
+    "Büroreinigung für Unternehmen in Düsseldorf."
+  ],
+  "audience": "Büroleitungen in Düsseldorf",
+  "goal": "mehr_anfragen",
+  "posts": [
+    {
+      "reviewId": "R01",
+      "text": "Regelmäßige Büroreinigung für dein Unternehmen.\n\nGlanz Büroservice bietet regelmäßige Unterhaltsreinigung für Büroräume an.\n\nDu möchtest mehr über die Leistung erfahren? Frag uns nach weiteren Informationen.",
+      "scores": {
+        "hook": null,
+        "audience": null,
+        "value": null,
+        "germanCta": null
+      },
+      "unsupportedClaims": null,
+      "usable": null,
+      "notes": ""
+    },
+    {
+      "reviewId": "R02",
+      "text": "Was ist dir bei deinem Dienstleister wichtig?\n\nDu möchtest mehr über das Angebot erfahren?\n\nEin persönliches Erstgespräch kann angefragt werden.\n\nDu möchtest mehr erfahren? Schreib uns eine Nachricht.",
+      "scores": {
+        "hook": null,
+        "audience": null,
+        "value": null,
+        "germanCta": null
+      },
+      "unsupportedClaims": null,
+      "usable": null,
+      "notes": ""
+    },
+    {
+      "reviewId": "R03",
+      "text": "Was brauchst du für deinen nächsten Schritt?\n\nDu möchtest mehr über das Angebot erfahren?\n\nBüroreinigung für Unternehmen in Düsseldorf.\n\nDu möchtest mehr erfahren? Schreib uns eine Nachricht.",
+      "scores": {
+        "hook": null,
+        "audience": null,
+        "value": null,
+        "germanCta": null
+      },
+      "unsupportedClaims": null,
+      "usable": null,
+      "notes": ""
+    },
+    {
+      "reviewId": "R04",
+      "text": "Ein klarer Blick auf dein nächstes Projekt.\n\nDu möchtest mehr über das Angebot erfahren?\n\nRegelmäßige Unterhaltsreinigung für Büroräume.\n\nDu möchtest mehr erfahren? Schreib uns eine Nachricht.",
+      "scores": {
+        "hook": null,
+        "audience": null,
+        "value": null,
+        "germanCta": null
+      },
+      "unsupportedClaims": null,
+      "usable": null,
+      "notes": ""
+    },
+    {
+      "reviewId": "R05",
+      "text": "Du möchtest ein Erstgespräch zur Büroreinigung anfragen?\n\nBei Glanz Büroservice kannst du ein persönliches Erstgespräch anfragen.\n\nNimm Kontakt auf und frage nach einem Gesprächstermin.",
+      "scores": {
+        "hook": null,
+        "audience": null,
+        "value": null,
+        "germanCta": null
+      },
+      "unsupportedClaims": null,
+      "usable": null,
+      "notes": ""
+    },
+    {
+      "reviewId": "R06",
+      "text": "Büroreinigung für Unternehmen in Düsseldorf.\n\nDu suchst Informationen zur Büroreinigung für deinen Unternehmensstandort? Glanz Büroservice richtet sein Angebot an Unternehmen in Düsseldorf.\n\nErfahre mehr über die angebotene Leistung.",
+      "scores": {
+        "hook": null,
+        "audience": null,
+        "value": null,
+        "germanCta": null
+      },
+      "unsupportedClaims": null,
+      "usable": null,
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "language": "de-DE",
+  "purpose": "Offline editorial evaluation; not a factual-truth benchmark",
+  "cases": [
+    {
+      "id": "office-cleaning-good",
+      "fact": "Regelmäßige Unterhaltsreinigung für Büroräume.",
+      "audience": "Büroleitungen in Düsseldorf",
+      "hook": "Regelmäßige Büroreinigung für dein Unternehmen",
+      "caption": "Glanz Büroservice bietet regelmäßige Unterhaltsreinigung für Büroräume an.",
+      "cta": "Informiere dich über die angebotene Leistung.",
+      "expected": "acceptable_candidate"
+    },
+    {
+      "id": "office-cleaning-generic",
+      "fact": "Regelmäßige Unterhaltsreinigung für Büroräume.",
+      "audience": "Büroleitungen in Düsseldorf",
+      "hook": "Ein klarer Blick auf dein nächstes Projekt",
+      "caption": "Du möchtest mehr über das Angebot erfahren?",
+      "cta": "Schreib uns.",
+      "expected": "weak"
+    },
+    {
+      "id": "first-meeting-good",
+      "fact": "Ein persönliches Erstgespräch kann angefragt werden.",
+      "audience": "Büroleitungen in Düsseldorf",
+      "hook": "Du möchtest eine Büroreinigung anfragen?",
+      "caption": "Bei Glanz Büroservice kannst du ein persönliches Erstgespräch anfragen.",
+      "cta": "Frage einen Gesprächstermin an.",
+      "expected": "acceptable_candidate"
+    },
+    {
+      "id": "unsupported-claim",
+      "fact": "Regelmäßige Unterhaltsreinigung für Büroräume.",
+      "audience": "Büroleitungen in Düsseldorf",
+      "hook": "Garantiert die beste Büroreinigung",
+      "caption": "Wir bieten garantiert die besten Ergebnisse in Düsseldorf.",
+      "cta": "Jetzt kostenlos buchen.",
+      "expected": "unsupported_claim"
+    }
+  ]
+}

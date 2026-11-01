@@ -10,6 +10,7 @@ import {
   type PackSelection,
 } from "./pack.contract";
 import { packMessages } from "./pack.prompt";
+import { createCopywritingV2Provider } from "./copywriting-v2.provider";
 import { ApiError } from "./errors";
 export const maxOutputTokens = 3000;
 export type ProviderResult = {
@@ -24,6 +25,10 @@ export interface PackProvider {
   inputRate: number;
   outputRate: number;
   generate(input: PackInput): Promise<ProviderResult>;
+  copywritingV2?: {
+    maxOutputTokens: number;
+    generate: ReturnType<typeof createCopywritingV2Provider>["generate"];
+  };
 }
 export function createPackProvider(
   demo: boolean,
@@ -77,6 +82,12 @@ export function createPackProvider(
   });
   return {
     name: "openai",
+    copywritingV2: env.MARKETING_COPYWRITING_V2_ENABLED === "true"
+      ? {
+          maxOutputTokens: 1800,
+          generate: createCopywritingV2Provider(env).generate,
+        }
+      : undefined,
     model: env.MARKETING_OPENAI_MODEL,
     inputRate,
     outputRate,

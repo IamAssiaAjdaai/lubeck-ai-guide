@@ -17,6 +17,9 @@ import {
   type PackProvider,
 } from "./pack.provider";
 import { packMessages, promptVersion } from "./pack.prompt";
+import { copywritingMessages, copywritingPromptVersion } from "./copywriting-v2.prompt";
+import { applyCopywritingV2 } from "./copywriting-v2";
+import { assessThemes } from "./sufficiency";
 export const plans = {
   starter: { price: 79, packs: 4, budget: 5_000_000 },
   growth: { price: 149, packs: 12, budget: 12_000_000 },
@@ -150,11 +153,28 @@ export class PackService {
           ),
         })),
       };
-      const inputBound =
+      let inputBound =
         Buffer.byteLength(JSON.stringify(packMessages(input))) + 1024;
+
+      if (provider.copywritingV2) {
+        const gate = assessThemes(input.facts);
+        if (!gate.ready)
+          throw new ApiError(422, "THREE_THEMES_REQUIRED");
+
+        inputBound += Buffer.byteLength(
+          JSON.stringify(
+            copywritingMessages(
+              input,
+              gate.themes.map(t => t.factIds[0]),
+            ),
+          ),
+        ) + 1024;
+      }
       if (inputBound > 24000) throw new ApiError(422, "SHORTER_FACTS_REQUIRED");
       const estimated = Math.ceil(
-        inputBound * provider.inputRate + maxOutputTokens * provider.outputRate,
+        inputBound * provider.inputRate +
+        (maxOutputTokens + (provider.copywritingV2?.maxOutputTokens ?? 0)) *
+          provider.outputRate,
       );
       if (
         !Number.isSafeInteger(estimated) ||
@@ -245,7 +265,9 @@ export class PackService {
           context.revision,
           provider.name,
           provider.model,
-          promptVersion,
+          provider.copywritingV2
+            ? `${promptVersion}+${copywritingPromptVersion}`
+            : promptVersion,
           estimated,
           plan.packs,
           plan.budget,
@@ -281,15 +303,50 @@ export class PackService {
       if(result.model){if(result.model.length>200)throw new Error("INVALID_PROVIDER_MODEL");resolvedModel=result.model;}
       inputTokens = result.inputTokens;
       outputTokens = result.outputTokens;
+      content = assemblePack(result.selection, reserved.input);
+
+      if (provider.copywritingV2) {
+        const gate = assessThemes(reserved.input.facts);
+        if (!gate.ready)
+          throw new Error("COPYWRITING_THEMES_NOT_READY");
+
+        const ids = gate.themes.map(t => t.factIds[0]);
+        const generated = await provider.copywritingV2.generate(
+          reserved.input,
+          ids,
+        );
+
+        if (
+          !Number.isSafeInteger(generated.inputTokens) ||
+          generated.inputTokens <= 0 ||
+          !Number.isSafeInteger(generated.outputTokens) ||
+          generated.outputTokens < 0
+        )
+          throw new Error("COPYWRITING_USAGE_UNKNOWN");
+
+        inputTokens += generated.inputTokens;
+        outputTokens += generated.outputTokens;
+
+        content = applyCopywritingV2(content, generated.copy, ids);
+        resolvedModel = `${resolvedModel}+${generated.model}`;
+        if (resolvedModel.length > 200)
+          throw new Error("INVALID_PROVIDER_MODEL");
+      }
+
       cost = Math.ceil(
         inputTokens * provider.inputRate + outputTokens * provider.outputRate,
       );
       if (!Number.isSafeInteger(cost) || cost < 0)
         throw new Error("INVALID_COST");
-      if (cost > reserved.estimated) throw new Error("RESERVATION_EXCEEDED");
-      content = assemblePack(result.selection, reserved.input);
+      if (cost > reserved.estimated)
+        throw new Error("RESERVATION_EXCEEDED");
     } catch {
+      // Never finalize a partially assembled V1 pack when V2 fails.
+      content = undefined;
       errorCode = "GENERATION_FAILED";
+      // A provider may have incurred costs before failing.
+      // Preserve the full reservation for operator reconciliation.
+      cost = reserved.estimated;
     }
     // A transport failure may have incurred cost. Keep the full reservation and slot
     // until operator reconciliation; never grant unlimited retries by refunding it.
@@ -312,7 +369,7 @@ export class PackService {
           cost,
           inputTokens,
           outputTokens,
-          inputTokens === null
+          !content || inputTokens === null
             ? "reserved_estimate"
             : "configured_rate_estimate",
           errorCode ?? null,
