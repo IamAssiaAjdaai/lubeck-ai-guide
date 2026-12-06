@@ -1,0 +1,12 @@
+CITYWALK loopback POC ten-scenario acceptance — 2026-12-06T02:10:38.736Z
+01 PASS 224ms | Successful delivery and matching ACK | cleanup=PASS
+02 PASS 189ms | Controller offline | cleanup=PASS
+03 PASS 100ms | Malformed diagnostic | cleanup=PASS
+04 PASS 184ms | Invalid capability | cleanup=PASS
+05 PASS 349ms | Expired deadline | cleanup=PASS
+06 PASS 288ms | Duplicate submission against the same live standalone controller process | cleanup=PASS
+07 PASS 379ms | Restart invalidation, followed by successful fresh submission | cleanup=PASS
+08 PASS 194ms | Receipt-write failure | cleanup=PASS
+09 PASS 309ms | Sender timeout | cleanup=PASS
+10 PASS 191ms | Controller shutdown during submission | cleanup=PASS
+Overall: PASS

@@ -1,0 +1,40 @@
+{
+  "id": "08",
+  "name": "Receipt-write failure",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:35.024Z",
+  "finishedAt": "2026-12-06T02:06:35.218Z",
+  "durationMs": 194,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "persistence failure returns HTTP 507 RECEIPT_WRITE_FAILED",
+    "sender exits 3 for HTTP rejection",
+    "failed persistence cannot produce an accepted ACK",
+    "no receipt or temporary persistence file exists",
+    "controller child closes after resolving receipt failure"
+  ],
+  "evidence": {
+    "httpStatus": 507,
+    "responseCode": "RECEIPT_WRITE_FAILED",
+    "senderExit": 3,
+    "ackReceived": false,
+    "receiptCount": 0,
+    "controllerExit": 0
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

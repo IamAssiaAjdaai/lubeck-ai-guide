@@ -1,0 +1,45 @@
+{
+  "id": "06",
+  "name": "Duplicate submission against the same live standalone controller process",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:34.122Z",
+  "finishedAt": "2026-12-06T02:06:34.429Z",
+  "durationMs": 307,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "test IPC is ready after listener READY",
+    "first sender exits 0",
+    "first ACK matches original handoff",
+    "same standalone controller remains alive after first submission",
+    "duplicate sender exits 3 for HTTP rejection",
+    "duplicate receives HTTP 409 DUPLICATE",
+    "both attempts reached the same still-live controller process",
+    "duplicate creates no second receipt"
+  ],
+  "evidence": {
+    "sameControllerProcess": true,
+    "controllerAliveBetweenAttempts": true,
+    "firstSenderExit": 0,
+    "firstAckMatched": true,
+    "secondHttpStatus": 409,
+    "secondResponseCode": "DUPLICATE",
+    "secondSenderExit": 3,
+    "receiptCount": 1
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

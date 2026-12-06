@@ -24,12 +24,18 @@ export function validateDiagnostic(d) {
   return Object.fromEntries(keys.map(k => [k, d[k]]));
 }
 
-export async function start({ inbox = join(tmpdir(), "citywalk-handoff-" + randomUUID()), ttlMs = 120000, failReceiptWrite = false } = {}) {
+export async function start({
+  inbox = join(tmpdir(), "citywalk-handoff-" + randomUUID()),
+  ttlMs = 120000,
+  failReceiptWrite = false,
+  testHooks,
+} = {}) {
   await mkdir(inbox, { recursive: true, mode: 0o700 });
   const capability = randomBytes(32).toString("base64url");
   const handoffId = randomUUID();
   const expiresAt = Date.now() + ttlMs;
   let consumed = false;
+  let shuttingDown = false;
   let resolveReceipt;
   const receiptPromise = new Promise(resolve => { resolveReceipt = resolve; });
   const server = createServer(async (req, res) => {
@@ -51,6 +57,8 @@ export async function start({ inbox = join(tmpdir(), "citywalk-handoff-" + rando
     const receipt={handoffId,receivedAt:new Date().toISOString(),diagnostic};
     const final=join(inbox,handoffId+".json"), temp=join(inbox,"."+handoffId+".tmp");
     try {
+      if (testHooks?.beforeReceiptWrite) await testHooks.beforeReceiptWrite();
+      if (testHooks && shuttingDown) return reply(503,{error:"SHUTTING_DOWN"});
       if(failReceiptWrite) throw Error("WRITE_FAILED");
       const handle=await open(temp,"wx",0o600);
       try { await handle.writeFile(JSON.stringify(receipt)+"\n"); await handle.sync(); } finally { await handle.close(); }
@@ -61,6 +69,8 @@ export async function start({ inbox = join(tmpdir(), "citywalk-handoff-" + rando
       finally { await verifyHandle.close(); }
       if (verified.handoffId !== handoffId || JSON.stringify(verified) !== JSON.stringify(receipt)) throw Error("VERIFY_FAILED");
       resolveReceipt({ok:true,receipt});
+      if (testHooks?.beforeAck) await testHooks.beforeAck();
+      if (testHooks && shuttingDown) return reply(503,{error:"SHUTTING_DOWN"});
       return reply(200,{ack:"ACCEPTED",handoffId});
     } catch {
       await rm(temp,{force:true});
@@ -74,5 +84,9 @@ export async function start({ inbox = join(tmpdir(), "citywalk-handoff-" + rando
   return {handoffId,capability,expiresAt,url:"http://127.0.0.1:"+address.port,
     ready:{state:"READY",handoffId,expiresAt,listener:address.address},
     waitForReceipt:()=>receiptPromise,
-    close:()=>new Promise(resolve=>server.close(resolve))};
+    close:()=>{
+      if (testHooks) shuttingDown = true;
+      testHooks?.releaseWaiters?.();
+      return new Promise(resolve=>server.close(resolve));
+    }};
 }

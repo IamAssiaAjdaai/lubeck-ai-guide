@@ -1,0 +1,39 @@
+{
+  "id": "02",
+  "name": "Controller offline",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:32.826Z",
+  "finishedAt": "2026-12-06T02:06:33.021Z",
+  "durationMs": 195,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "real controller child is closed before sender starts",
+    "sender exits 4 on connection exception",
+    "sender reports sanitized transport failure",
+    "transport log does not contain capability",
+    "no receipt or temporary persistence file exists"
+  ],
+  "evidence": {
+    "controllerOutcome": "closed-before-submit",
+    "senderOutcome": "connection-failed",
+    "senderExit": 4,
+    "ackReceived": false,
+    "receiptCount": 0
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

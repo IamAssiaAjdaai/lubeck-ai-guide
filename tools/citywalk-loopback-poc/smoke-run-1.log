@@ -1,9 +1,9 @@
 TAP version 13
-# {"senderStdout":"ACK_CONFIRMED line captured","senderStderr":"","ready":{"type":"READY","listener":"127.0.0.1","handoffId":"redacted"},"ack":{"received":true,"handoffIdMatches":true},"receiptPath":"/var/folders/qk/8w8jbl996szd_r4j7dhbn5kr0000gn/T/cw-child-smoke-ogmX4i/8d5150cd-5040-4e60-b5bd-e7c550d4b471.json","controllerEvents":{"spawn":true,"error":null,"exit":{"code":0,"signal":null},"close":{"code":0,"signal":null}},"senderEvents":{"spawn":true,"error":null,"exit":{"code":0,"signal":null},"close":{"code":0,"signal":null}}}
+# {"senderStdout":"ACK_CONFIRMED line captured","senderStderr":"","ready":{"type":"READY","listener":"127.0.0.1","handoffId":"redacted"},"ack":{"received":true,"handoffIdMatches":true},"receiptPath":"/var/folders/qk/8w8jbl996szd_r4j7dhbn5kr0000gn/T/cw-child-smoke-x4tyDU/f819d962-e874-410c-96bd-2bc11cdae81b.json","controllerEvents":{"spawn":true,"error":null,"exit":{"code":0,"signal":null},"close":{"code":0,"signal":null}},"senderEvents":{"spawn":true,"error":null,"exit":{"code":0,"signal":null},"close":{"code":0,"signal":null}}}
 # Subtest: standalone controller and sender child smoke
 ok 1 - standalone controller and sender child smoke
   ---
-  duration_ms: 205.160625
+  duration_ms: 198.094083
   type: 'test'
   ...
 1..1
@@ -14,4 +14,4 @@ ok 1 - standalone controller and sender child smoke
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 283.399667
+# duration_ms 281.659292

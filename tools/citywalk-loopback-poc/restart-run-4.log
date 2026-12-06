@@ -1,0 +1,17 @@
+TAP version 13
+# RESTART_TEST_RESULTS [{"run":1,"oldHandoffId":"redacted","freshHandoffId":"redacted","oldStatus":401,"oldSenderExit":3,"oldReceiptExists":false,"oldAck":false,"freshStatus":200,"freshSenderExit":0,"freshReceiptValid":true,"ackMatchesFreshId":true,"childExitEventsObserved":true,"cleanup":"PASS"},{"run":2,"oldHandoffId":"redacted","freshHandoffId":"redacted","oldStatus":401,"oldSenderExit":3,"oldReceiptExists":false,"oldAck":false,"freshStatus":200,"freshSenderExit":0,"freshReceiptValid":true,"ackMatchesFreshId":true,"childExitEventsObserved":true,"cleanup":"PASS"},{"run":3,"oldHandoffId":"redacted","freshHandoffId":"redacted","oldStatus":401,"oldSenderExit":3,"oldReceiptExists":false,"oldAck":false,"freshStatus":200,"freshSenderExit":0,"freshReceiptValid":true,"ackMatchesFreshId":true,"childExitEventsObserved":true,"cleanup":"PASS"},{"run":4,"oldHandoffId":"redacted","freshHandoffId":"redacted","oldStatus":401,"oldSenderExit":3,"oldReceiptExists":false,"oldAck":false,"freshStatus":200,"freshSenderExit":0,"freshReceiptValid":true,"ackMatchesFreshId":true,"childExitEventsObserved":true,"cleanup":"PASS"},{"run":5,"oldHandoffId":"redacted","freshHandoffId":"redacted","oldStatus":401,"oldSenderExit":3,"oldReceiptExists":false,"oldAck":false,"freshStatus":200,"freshSenderExit":0,"freshReceiptValid":true,"ackMatchesFreshId":true,"childExitEventsObserved":true,"cleanup":"PASS"}]
+# Subtest: restart rejects old capability and accepts only fresh READY handoff
+ok 1 - restart rejects old capability and accepts only fresh READY handoff
+  ---
+  duration_ms: 991.259417
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1095.2385

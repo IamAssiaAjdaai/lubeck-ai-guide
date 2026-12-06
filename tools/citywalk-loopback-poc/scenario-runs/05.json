@@ -1,0 +1,37 @@
+{
+  "id": "05",
+  "name": "Expired deadline",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:33.639Z",
+  "finishedAt": "2026-12-06T02:06:34.029Z",
+  "durationMs": 390,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "request is sent only after the advertised deadline",
+    "expired handoff receives HTTP 410",
+    "expired response uses the documented error code",
+    "no receipt or temporary persistence file exists"
+  ],
+  "evidence": {
+    "advertisedDeadlineReached": true,
+    "httpStatus": 410,
+    "responseCode": "EXPIRED",
+    "receiptCount": 0
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

@@ -1,0 +1,3 @@
+CITYWALK loopback POC single scenario — 2026-12-06T02:06:34.430Z
+06 PASS 307ms | Duplicate submission against the same live standalone controller process | cleanup=PASS
+Overall: PASS

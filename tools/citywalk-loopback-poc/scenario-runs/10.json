@@ -1,0 +1,43 @@
+{
+  "id": "10",
+  "name": "Controller shutdown during submission",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:35.726Z",
+  "finishedAt": "2026-12-06T02:06:35.931Z",
+  "durationMs": 205,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "test IPC is ready after listener READY",
+    "controller acknowledges explicit pre-persistence barrier",
+    "request is confirmed in flight before persistence",
+    "sender exits 3 on shutdown HTTP rejection",
+    "shutdown releases barrier with HTTP 503 SHUTTING_DOWN",
+    "controller gracefully closes during in-flight request",
+    "shutdown cannot emit a false accepted ACK",
+    "no receipt or temporary persistence file exists"
+  ],
+  "evidence": {
+    "senderExit": 3,
+    "httpStatus": 503,
+    "responseCode": "SHUTTING_DOWN",
+    "controllerExit": 0,
+    "ackReceived": false,
+    "receiptCount": 0
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

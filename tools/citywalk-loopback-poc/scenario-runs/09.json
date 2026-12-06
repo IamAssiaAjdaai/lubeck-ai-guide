@@ -1,0 +1,43 @@
+{
+  "id": "09",
+  "name": "Sender timeout",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:35.313Z",
+  "finishedAt": "2026-12-06T02:06:35.630Z",
+  "durationMs": 317,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "test IPC is ready after listener READY",
+    "controller acknowledges explicit pre-ACK barrier",
+    "controller confirms response is held after durable receipt",
+    "sender exits 4 on bounded request timeout",
+    "timed-out sender receives no accepted ACK",
+    "timeout occurred after exactly one durable receipt was written",
+    "controller remains available until explicit cleanup"
+  ],
+  "evidence": {
+    "senderTimeoutMs": 150,
+    "senderExit": 4,
+    "responseReceived": false,
+    "ackReceived": false,
+    "receiptCount": 1,
+    "receiptValid": true,
+    "persistencePrecededTimeout": true
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

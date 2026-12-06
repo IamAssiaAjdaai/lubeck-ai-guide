@@ -1,0 +1,45 @@
+{
+  "id": "01",
+  "name": "Successful delivery and matching ACK",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:32.495Z",
+  "finishedAt": "2026-12-06T02:06:32.730Z",
+  "durationMs": 235,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "HTTP GET /ready returns 200 READY",
+    "GET /ready identifies the same handoff",
+    "sender exits 0 after accepted response",
+    "ACK handoff ID matches READY",
+    "exit 0 plus explicit ACK proves sender accepted HTTP 200 under the sender contract",
+    "exactly one final receipt exists and no temporary file remains",
+    "durable receipt and ACK identify the same handoff",
+    "sender exit and close events are both observed",
+    "default controller closes after its one receipt"
+  ],
+  "evidence": {
+    "readyHttp": 200,
+    "senderHttpAcceptedByContract": 200,
+    "senderExit": 0,
+    "ackMatched": true,
+    "receiptCount": 1,
+    "receiptValid": true,
+    "controllerPidObserved": true
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

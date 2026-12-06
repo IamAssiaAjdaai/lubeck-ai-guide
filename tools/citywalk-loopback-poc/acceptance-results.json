@@ -1,0 +1,417 @@
+[
+  {
+    "id": "01",
+    "name": "Successful delivery and matching ACK",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:36.328Z",
+    "finishedAt": "2026-12-06T02:10:36.552Z",
+    "durationMs": 224,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "HTTP GET /ready returns 200 READY",
+      "GET /ready identifies the same handoff",
+      "sender exits 0 after accepted response",
+      "ACK handoff ID matches READY",
+      "exit 0 plus explicit ACK proves sender accepted HTTP 200 under the sender contract",
+      "exactly one final receipt exists and no temporary file remains",
+      "durable receipt and ACK identify the same handoff",
+      "sender exit and close events are both observed",
+      "default controller closes after its one receipt"
+    ],
+    "evidence": {
+      "readyHttp": 200,
+      "senderHttpAcceptedByContract": 200,
+      "senderExit": 0,
+      "ackMatched": true,
+      "receiptCount": 1,
+      "receiptValid": true,
+      "controllerPidObserved": true
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "02",
+    "name": "Controller offline",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:36.552Z",
+    "finishedAt": "2026-12-06T02:10:36.741Z",
+    "durationMs": 189,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "real controller child is closed before sender starts",
+      "sender exits 4 on connection exception",
+      "sender reports sanitized transport failure",
+      "transport log does not contain capability",
+      "no receipt or temporary persistence file exists"
+    ],
+    "evidence": {
+      "controllerOutcome": "closed-before-submit",
+      "senderOutcome": "connection-failed",
+      "senderExit": 4,
+      "ackReceived": false,
+      "receiptCount": 0
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "03",
+    "name": "Malformed diagnostic",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:36.741Z",
+    "finishedAt": "2026-12-06T02:10:36.841Z",
+    "durationMs": 100,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "malformed HTTP body receives status 400",
+      "malformed response uses the documented error code",
+      "no receipt or temporary persistence file exists"
+    ],
+    "evidence": {
+      "httpStatus": 400,
+      "responseCode": "MALFORMED",
+      "sender": "not used; request-level payload validation is under test",
+      "receiptCount": 0
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "04",
+    "name": "Invalid capability",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:36.841Z",
+    "finishedAt": "2026-12-06T02:10:37.025Z",
+    "durationMs": 184,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "sender exits 3 on HTTP rejection",
+      "invalid capability receives HTTP 401 UNAUTHORIZED",
+      "invalid capability produces no accepted ACK",
+      "no receipt or temporary persistence file exists"
+    ],
+    "evidence": {
+      "httpStatus": 401,
+      "responseCode": "UNAUTHORIZED",
+      "senderExit": 3,
+      "ackReceived": false,
+      "receiptCount": 0
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "05",
+    "name": "Expired deadline",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:37.025Z",
+    "finishedAt": "2026-12-06T02:10:37.374Z",
+    "durationMs": 349,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "request is sent only after the advertised deadline",
+      "expired handoff receives HTTP 410",
+      "expired response uses the documented error code",
+      "no receipt or temporary persistence file exists"
+    ],
+    "evidence": {
+      "advertisedDeadlineReached": true,
+      "httpStatus": 410,
+      "responseCode": "EXPIRED",
+      "receiptCount": 0
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "06",
+    "name": "Duplicate submission against the same live standalone controller process",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:37.374Z",
+    "finishedAt": "2026-12-06T02:10:37.662Z",
+    "durationMs": 288,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "test IPC is ready after listener READY",
+      "first sender exits 0",
+      "first ACK matches original handoff",
+      "same standalone controller remains alive after first submission",
+      "duplicate sender exits 3 for HTTP rejection",
+      "duplicate receives HTTP 409 DUPLICATE",
+      "both attempts reached the same still-live controller process",
+      "duplicate creates no second receipt"
+    ],
+    "evidence": {
+      "sameControllerProcess": true,
+      "controllerAliveBetweenAttempts": true,
+      "firstSenderExit": 0,
+      "firstAckMatched": true,
+      "secondHttpStatus": 409,
+      "secondResponseCode": "DUPLICATE",
+      "secondSenderExit": 3,
+      "receiptCount": 1
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "07",
+    "name": "Restart invalidation, followed by successful fresh submission",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:37.662Z",
+    "finishedAt": "2026-12-06T02:10:38.041Z",
+    "durationMs": 379,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "old standalone controller exits cleanly before restart",
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "restart creates a fresh handoff ID",
+      "restart creates a fresh one-use capability",
+      "old sender exits 3 on server rejection",
+      "old ID and capability are rejected with HTTP 401",
+      "no receipt or temporary persistence file exists",
+      "fresh sender exits 0",
+      "fresh ACK matches the fresh READY handoff",
+      "only the fresh handoff has a receipt"
+    ],
+    "evidence": {
+      "oldControllerClosed": true,
+      "oldHandoffHttpStatus": 401,
+      "oldResponseCode": "UNAUTHORIZED",
+      "oldReceiptCount": 0,
+      "freshIdAndCapabilityDiffer": true,
+      "freshSenderExit": 0,
+      "freshAckMatched": true,
+      "freshReceiptCount": 1
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "08",
+    "name": "Receipt-write failure",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:38.041Z",
+    "finishedAt": "2026-12-06T02:10:38.235Z",
+    "durationMs": 194,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "persistence failure returns HTTP 507 RECEIPT_WRITE_FAILED",
+      "sender exits 3 for HTTP rejection",
+      "failed persistence cannot produce an accepted ACK",
+      "no receipt or temporary persistence file exists",
+      "controller child closes after resolving receipt failure"
+    ],
+    "evidence": {
+      "httpStatus": 507,
+      "responseCode": "RECEIPT_WRITE_FAILED",
+      "senderExit": 3,
+      "ackReceived": false,
+      "receiptCount": 0,
+      "controllerExit": 0
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "09",
+    "name": "Sender timeout",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:38.235Z",
+    "finishedAt": "2026-12-06T02:10:38.544Z",
+    "durationMs": 309,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "test IPC is ready after listener READY",
+      "controller acknowledges explicit pre-ACK barrier",
+      "controller confirms response is held after durable receipt",
+      "sender exits 4 on bounded request timeout",
+      "timed-out sender receives no accepted ACK",
+      "timeout occurred after exactly one durable receipt was written",
+      "controller remains available until explicit cleanup"
+    ],
+    "evidence": {
+      "senderTimeoutMs": 150,
+      "senderExit": 4,
+      "responseReceived": false,
+      "ackReceived": false,
+      "receiptCount": 1,
+      "receiptValid": true,
+      "persistencePrecededTimeout": true
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  },
+  {
+    "id": "10",
+    "name": "Controller shutdown during submission",
+    "status": "PASS",
+    "startedAt": "2026-12-06T02:10:38.544Z",
+    "finishedAt": "2026-12-06T02:10:38.735Z",
+    "durationMs": 191,
+    "assertions": [
+      "controller READY confirms loopback binding",
+      "controller READY URL is loopback-only",
+      "READY includes handoff identity and one-use capability",
+      "test IPC is ready after listener READY",
+      "controller acknowledges explicit pre-persistence barrier",
+      "request is confirmed in flight before persistence",
+      "sender exits 3 on shutdown HTTP rejection",
+      "shutdown releases barrier with HTTP 503 SHUTTING_DOWN",
+      "controller gracefully closes during in-flight request",
+      "shutdown cannot emit a false accepted ACK",
+      "no receipt or temporary persistence file exists"
+    ],
+    "evidence": {
+      "senderExit": 3,
+      "httpStatus": 503,
+      "responseCode": "SHUTTING_DOWN",
+      "controllerExit": 0,
+      "ackReceived": false,
+      "receiptCount": 0
+    },
+    "failureStage": null,
+    "failureReason": null,
+    "cleanup": {
+      "allSpawnedChildrenClosed": true,
+      "allSpawnEventsObserved": true,
+      "noChildSpawnErrors": true,
+      "allChildStreamsClosed": true,
+      "noPendingIpcWaitersOrMessages": true,
+      "noUnhandledRejections": true,
+      "temporaryRootsRemoved": true,
+      "noCapabilityInStderr": true,
+      "noCapabilityOrRawDiagnosticInReport": true,
+      "inMemoryProtocolBuffersCleared": true
+    }
+  }
+]

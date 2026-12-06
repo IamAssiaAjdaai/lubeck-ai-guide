@@ -1,0 +1,38 @@
+{
+  "id": "04",
+  "name": "Invalid capability",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:33.346Z",
+  "finishedAt": "2026-12-06T02:06:33.543Z",
+  "durationMs": 197,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "sender exits 3 on HTTP rejection",
+    "invalid capability receives HTTP 401 UNAUTHORIZED",
+    "invalid capability produces no accepted ACK",
+    "no receipt or temporary persistence file exists"
+  ],
+  "evidence": {
+    "httpStatus": 401,
+    "responseCode": "UNAUTHORIZED",
+    "senderExit": 3,
+    "ackReceived": false,
+    "receiptCount": 0
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

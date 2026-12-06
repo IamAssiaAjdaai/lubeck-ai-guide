@@ -1,0 +1,49 @@
+{
+  "id": "07",
+  "name": "Restart invalidation, followed by successful fresh submission",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:34.531Z",
+  "finishedAt": "2026-12-06T02:06:34.930Z",
+  "durationMs": 399,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "old standalone controller exits cleanly before restart",
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "restart creates a fresh handoff ID",
+    "restart creates a fresh one-use capability",
+    "old sender exits 3 on server rejection",
+    "old ID and capability are rejected with HTTP 401",
+    "no receipt or temporary persistence file exists",
+    "fresh sender exits 0",
+    "fresh ACK matches the fresh READY handoff",
+    "only the fresh handoff has a receipt"
+  ],
+  "evidence": {
+    "oldControllerClosed": true,
+    "oldHandoffHttpStatus": 401,
+    "oldResponseCode": "UNAUTHORIZED",
+    "oldReceiptCount": 0,
+    "freshIdAndCapabilityDiffer": true,
+    "freshSenderExit": 0,
+    "freshAckMatched": true,
+    "freshReceiptCount": 1
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}

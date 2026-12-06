@@ -1,0 +1,36 @@
+{
+  "id": "03",
+  "name": "Malformed diagnostic",
+  "status": "PASS",
+  "startedAt": "2026-12-06T02:06:33.113Z",
+  "finishedAt": "2026-12-06T02:06:33.249Z",
+  "durationMs": 136,
+  "assertions": [
+    "controller READY confirms loopback binding",
+    "controller READY URL is loopback-only",
+    "READY includes handoff identity and one-use capability",
+    "malformed HTTP body receives status 400",
+    "malformed response uses the documented error code",
+    "no receipt or temporary persistence file exists"
+  ],
+  "evidence": {
+    "httpStatus": 400,
+    "responseCode": "MALFORMED",
+    "sender": "not used; request-level payload validation is under test",
+    "receiptCount": 0
+  },
+  "failureStage": null,
+  "failureReason": null,
+  "cleanup": {
+    "allSpawnedChildrenClosed": true,
+    "allSpawnEventsObserved": true,
+    "noChildSpawnErrors": true,
+    "allChildStreamsClosed": true,
+    "noPendingIpcWaitersOrMessages": true,
+    "noUnhandledRejections": true,
+    "temporaryRootsRemoved": true,
+    "noCapabilityInStderr": true,
+    "noCapabilityOrRawDiagnosticInReport": true,
+    "inMemoryProtocolBuffersCleared": true
+  }
+}
