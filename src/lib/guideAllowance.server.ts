@@ -7,12 +7,11 @@ import { canUsePaidCityFeature } from "@/lib/commerce/premiumAccess.server";
 import { getCityGuideAllowancePolicy } from "@/lib/commerce/cityPassConfig";
 import { getAiGuideDailyRateLimit } from "@/lib/rateLimit";
 
-type LimitResult = Readonly<{
-  success: boolean;
-  limit: number;
-  remaining: number;
-  reset: number;
-}>;
+import type { DatabaseRateLimitResult } from "@/lib/databaseRateLimit.server";
+
+type LimitResult = DatabaseRateLimitResult;
+type GuideRequestKey = Readonly<{ id: string; digest: string }>;
+
 
 export type GuideAllowanceDependencies = Readonly<{
   getAuthenticatedUserId: (request: Request) => Promise<string | undefined>;
@@ -26,6 +25,7 @@ export type GuideAllowanceDependencies = Readonly<{
     tier: "free" | "premium";
     key: string;
     maxRequests: number;
+    requestKey?: GuideRequestKey;
   }) => Promise<LimitResult>;
 }>;
 
@@ -35,8 +35,8 @@ const defaultDependencies: GuideAllowanceDependencies = {
     return session?.user.id;
   },
   hasPremiumAccess: canUsePaidCityFeature,
-  limitDaily: ({ citySlug, tier, key, maxRequests }) =>
-    getAiGuideDailyRateLimit(tier, maxRequests).limit(`${citySlug}:${key}`),
+  limitDaily: ({ citySlug, tier, key, maxRequests, requestKey }) =>
+    getAiGuideDailyRateLimit(tier, maxRequests).limit(`${citySlug}:${key}`, requestKey),
 };
 
 export type GuideAllowanceResult = LimitResult &
@@ -48,11 +48,16 @@ export async function enforceGuideDailyAllowance(
     citySlug: string;
     visitorId?: unknown;
     fallbackIdentity: string;
+    requestKey?: GuideRequestKey;
   }>,
   dependencies: GuideAllowanceDependencies = defaultDependencies,
 ): Promise<GuideAllowanceResult> {
   const userId = await dependencies.getAuthenticatedUserId(input.request);
   const policy = getCityGuideAllowancePolicy(input.citySlug);
+  const requestKey = input.requestKey ? {
+    ...input.requestKey,
+    id: `${userId ? pseudonymousKey(userId) : "guest"}:${input.requestKey.id}`,
+  } : undefined;
   if (
     userId &&
     await dependencies.hasPremiumAccess({
@@ -67,6 +72,7 @@ export async function enforceGuideDailyAllowance(
         tier: "premium",
         key: `user:${pseudonymousKey(userId)}`,
         maxRequests: policy.premiumAnswersPer24Hours,
+        ...(requestKey ? { requestKey } : {}),
       })),
       tier: "premium",
     };
@@ -81,6 +87,7 @@ export async function enforceGuideDailyAllowance(
       tier: "free",
       key: `visitor:${pseudonymousKey(visitorId)}`,
       maxRequests: policy.freeAnswersPer24Hours,
+      ...(requestKey ? { requestKey } : {}),
     })),
     tier: "free",
   };
