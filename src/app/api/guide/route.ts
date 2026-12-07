@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { cityGuidePrompt, parseCityGuideDate } from "@/lib/cityGuide.server";
 import {
   resolveWalkGuideContext,
   toWalkGuidePromptContext,
@@ -33,6 +35,9 @@ type GuideMessage = Readonly<{
 
 type GuideRequest = Readonly<{
   citySlug?: unknown;
+  scope?: unknown;
+  date?: unknown;
+  requestId?: unknown;
   placeSlug?: unknown;
   question?: unknown;
   locale?: unknown;
@@ -57,6 +62,8 @@ ATTRIBUTION CORRECTION:
 `.trim();
 
 export async function POST(request: Request) {
+  let releaseAllowance: (() => Promise<void>) | undefined;
+  let providerStarted = false;
   try {
     let body: GuideRequest;
     try {
@@ -78,18 +85,30 @@ export async function POST(request: Request) {
     if (!question || question.length > MAX_QUESTION_LENGTH) {
       return NextResponse.json({ error: "Question is required." }, { status: 400 });
     }
-    if (!citySlug || !placeSlug) {
+    const cityScope = body.scope === "city";
+    const requestedDate = typeof body.date === "string" ? body.date : undefined;
+    const asOf = requestedDate ? parseCityGuideDate(requestedDate) : undefined;
+    if ((body.scope !== undefined && !cityScope) || (cityScope && placeSlug) ||
+        (body.date !== undefined && (!cityScope || !asOf))) {
+      return NextResponse.json({ error: "Invalid guide scope or date." }, { status: 400 });
+    }
+    if (!citySlug || (!cityScope && !placeSlug)) {
       return NextResponse.json({ error: "City and place are required." }, { status: 400 });
     }
     if (!isLocale(body.locale)) {
       return NextResponse.json({ error: "Invalid language." }, { status: 400 });
     }
 
+    const requestId = body.requestId;
+    if (requestId !== undefined && (typeof requestId !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId))) {
+      return NextResponse.json({ error: "Invalid guide request ID." }, { status: 400 });
+    }
     const locale = body.locale;
     const contentSource = getContentSource();
     let snapshot;
     try {
-      snapshot = await getPublicCitySnapshot(citySlug, contentSource);
+      snapshot = await getPublicCitySnapshot(citySlug, contentSource, asOf);
     } catch {
       return NextResponse.json({ error: "Place not found." }, { status: 404 });
     }
@@ -103,37 +122,31 @@ export async function POST(request: Request) {
       ? resolvePublicLocalization(place.content, locale)
       : undefined;
     const cityContent = resolvePublicLocalization(snapshot.city.content, locale);
-    if (!place || !placeContent || !cityContent) {
+    if (!cityContent || (!cityScope && (!place || !placeContent))) {
       return NextResponse.json({ error: "Place not found." }, { status: 404 });
     }
 
     const provider = getVerifiedKnowledgeProvider(contentSource);
-    const currentTrustedChunks = await provider.listVerifiedChunks({
-      citySlug,
-      placeSlug,
-      locale: GUIDE_KNOWLEDGE_SOURCE_LOCALE,
-    });
-    if (currentTrustedChunks.length === 0) {
-      return NextResponse.json(
-        { error: "AI Guide is unavailable for this place." },
-        { status: 404 },
-      );
+    const history = parseGuideHistory(body.history);
+    const cityContext = cityScope ? await cityGuidePrompt({
+      snapshot, question, previousQuestion: history.findLast(message => message.role === "user")?.text,
+      previousAnswer: history.at(-1)?.role === "assistant" ? history.at(-1)?.text : undefined,
+      locale, provider, at: asOf ?? new Date(), requestedDate,
+    }) : undefined;
+    const placeContext = place && placeContent ? { slug: place.slug, name: placeContent.content.name } : undefined;
+    const currentTrustedChunks = placeContext ? await provider.listVerifiedChunks({
+      citySlug, placeSlug, locale: GUIDE_KNOWLEDGE_SOURCE_LOCALE,
+    }) : [];
+    if (!cityContext && currentTrustedChunks.length === 0) {
+      return NextResponse.json({ error: "AI Guide is unavailable for this place." }, { status: 404 });
     }
 
-    const tourContext = resolveTourContext({
-      input: body.tourContext,
-      locale,
-      expectedCurrentStop: placeSlug,
-      snapshot,
-    });
-    const knowledge = await retrieveGuideKnowledge({
-      citySlug,
-      currentPlaceSlug: placeSlug,
-      visitedPlaceSlugs:
-        tourContext?.visitedStops.map((stop) => stop.slug) ?? [],
-      question,
-      provider,
-      currentTrustedChunks,
+    const tourContext = placeContext ? resolveTourContext({
+      input: body.tourContext, locale, expectedCurrentStop: placeSlug, snapshot,
+    }) : null;
+    const knowledge = cityContext?.knowledge ?? await retrieveGuideKnowledge({
+      citySlug, currentPlaceSlug: placeSlug, visitedPlaceSlugs: tourContext?.visitedStops.map(stop => stop.slug) ?? [],
+      question, provider, currentTrustedChunks,
     });
 
     const apiKey = process.env.GROQ_API_KEY;
@@ -175,7 +188,20 @@ export async function POST(request: Request) {
       citySlug,
       visitorId: body.visitorId,
       fallbackIdentity: ip,
+      ...(requestId ? { requestKey: {
+        id: requestId.toLowerCase(),
+        digest: createHash("sha256").update(JSON.stringify([
+          citySlug, placeSlug, locale, question, requestedDate, history, body.tourContext, body.walkContext,
+        ])).digest("hex"),
+      } } : {}),
     });
+    if (allowance.replay) {
+      return NextResponse.json({ ...allowance.replay, allowance: toPublicGuideAllowance(allowance) }, { headers: { "Cache-Control": "private, no-store" } });
+    }
+    if (allowance.duplicate) {
+      return NextResponse.json({ error: "Guide request is already in progress or its ID was reused.", code: `guide_request_${allowance.duplicate}` },
+        { status: 409, headers: { "Cache-Control": "private, no-store" } });
+    }
     if (!allowance.success) {
       return NextResponse.json(
         {
@@ -194,27 +220,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const walkContext = resolveWalkGuideContext(body.walkContext, snapshot.places, placeSlug);
+    releaseAllowance = allowance.release;
+    const walkContext = placeContext ? resolveWalkGuideContext(body.walkContext, snapshot.places, placeSlug) : null;
     // Keep one navigation source: a resolved published tour retains precedence.
     const walkPromptContext = !tourContext && walkContext
       ? toWalkGuidePromptContext(walkContext)
       : undefined;
-    const history = parseGuideHistory(body.history);
-    const systemPrompt = buildGuideSystemPrompt({
+    const systemPrompt = cityContext?.systemPrompt ?? buildGuideSystemPrompt({
       citySlug,
       cityName: cityContent.content.name,
-      currentPlace: {
-        slug: place.slug,
-        name: placeContent.content.name,
-      },
+      currentPlace: placeContext!,
       locale,
       tourContext,
       walkContext: walkPromptContext,
       knowledge,
     });
-    const currentTurnQuestion = [
+    const currentTurnQuestion = placeContext ? [
       "CURRENT STOP:",
-      placeContent.content.name,
+      placeContext.name,
       "",
       "REFERENCE RULE:",
       "Unless the tourist explicitly names another place,",
@@ -230,11 +253,16 @@ export async function POST(request: Request) {
       ] : []),
       "CURRENT QUESTION:",
       question,
-    ].join("\n");
-    const groq = new Groq({ apiKey });
+    ].join("\n") : question;
+    if (cityContext && !cityContext.answer) {
+      return NextResponse.json({ answer: getTranslations(locale).ai.insufficientEvidence, sources: [] },
+        { headers: { "Cache-Control": "private, no-store" } });
+    }
+    providerStarted = true;
+    const groq = new Groq({ apiKey, timeout: 12_000, maxRetries: 0 });
     let guideAnswer: ReturnType<typeof parseGuideStructuredAnswer> | undefined;
 
-    for (let attempt = 0; attempt < MAX_COMPLETION_ATTEMPTS; attempt += 1) {
+    for (let attempt = 0; attempt < (cityContext ? 1 : MAX_COMPLETION_ATTEMPTS); attempt += 1) {
       const completion = await groq.chat.completions.create({
         model: "openai/gpt-oss-20b",
         temperature: 0.2,
@@ -249,11 +277,11 @@ export async function POST(request: Request) {
               ? systemPrompt
               : `${systemPrompt}\n\n${ATTRIBUTION_RETRY_INSTRUCTION}`,
           },
-          ...history.map((message) => ({
+          ...(cityContext ? [] : history).map((message) => ({
             role: message.role,
             content: message.text,
           })),
-          { role: "user", content: currentTurnQuestion },
+          { role: "user", content: cityContext ? cityContext.heading : currentTurnQuestion },
         ],
       });
       const rawAnswer = completion.choices[0]?.message?.content?.trim();
@@ -261,6 +289,15 @@ export async function POST(request: Request) {
         ? parseGuideStructuredAnswer(rawAnswer, knowledge)
         : null;
 
+      if (cityContext?.answer) {
+        const [heading, ...lines] = cityContext.answer.split("\n");
+        guideAnswer = {
+          answer: [parsedAnswer?.answer === heading ? parsedAnswer.answer : heading, ...lines].join("\n"),
+          groundingStatus: "grounded",
+          usedChunkIds: knowledge.map(item => item.retrieved.chunk.id),
+        };
+        break;
+      }
       if (
         parsedAnswer &&
         (
@@ -273,17 +310,22 @@ export async function POST(request: Request) {
       }
     }
 
-    const answer = guideAnswer?.answer ??
-      getTranslations(locale).ai.insufficientEvidence;
-    const usedChunkIds = guideAnswer?.usedChunkIds ?? [];
+    const acceptedAnswer = guideAnswer;
+    const answer = acceptedAnswer?.answer ?? getTranslations(locale).ai.insufficientEvidence;
+    const usedChunkIds = acceptedAnswer?.usedChunkIds ?? [];
 
-    return NextResponse.json({
+    const payload = {
       answer,
       sources: buildGuideSourceMetadata(knowledge, usedChunkIds),
-      allowance: toPublicGuideAllowance(allowance),
-    });
+      ...(acceptedAnswer ? { allowance: toPublicGuideAllowance(allowance) } : {}),
+    };
+    if (acceptedAnswer) {
+      await allowance.complete?.(payload);
+      releaseAllowance = undefined;
+    }
+    return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error: unknown) {
-    const status =
+    const status = providerStarted ? 503 :
       typeof error === "object" &&
       error !== null &&
       "status" in error &&
@@ -304,6 +346,20 @@ export async function POST(request: Request) {
       : "AI Guide is temporarily unavailable.";
 
     return NextResponse.json({ error: message }, { status });
+  } finally {
+    if (releaseAllowance) {
+      try {
+        await releaseAllowance();
+      } catch {
+        emitOperationalFailure({
+          category: "ai",
+          code: "AI_GUIDE_ALLOWANCE_RELEASE_FAILED",
+          severity: "error",
+          retryable: false,
+          httpStatus: 500,
+        });
+      }
+    }
   }
 }
 

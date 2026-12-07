@@ -1,0 +1,1 @@
+ALTER TABLE "place_localizations" ADD COLUMN "narration_script" text;
