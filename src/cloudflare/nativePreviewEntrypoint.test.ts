@@ -115,6 +115,23 @@ describe("native tester perimeter", () => {
     expect(delegate).not.toHaveBeenCalled();
   });
   it("never delegates writes even on permitted paths", async () => expect((await responseFor(await request("/api/content/cities", "POST"))).status).toBe(503));
+  // Guide eligibility stays outside the perimeter until a separately reviewed,
+  // exact-path GET exception is approved; City/Place Chat POST is never opened here.
+  it.each([
+    ["/api/guide/eligibility?citySlug=lubeck&scope=city", "GET"],
+    ["/api/guide/eligibility?citySlug=lubeck&placeSlug=holstentor", "GET"],
+    ["/api/guide/eligibility?citySlug=lubeck&scope=city", "HEAD"],
+    ["/api/guide/eligibility?citySlug=lubeck&scope=city", "POST"],
+    ["/api/guide/eligibility/", "GET"],
+    ["/api/guide/eligibility/extra", "GET"],
+    ["/api/content/cities/lubeck/../../guide/eligibility", "GET"],
+    ["/api/guide", "GET"],
+    ["/api/guide", "POST"],
+  ])("does not delegate guide route %s (%s) without an approved exception", async (route, method) => {
+    const delegate = vi.fn();
+    expect((await createNativePreviewWorker(delegate).fetch(await request(route, method), environment(), {})).status).toBe(503);
+    expect(delegate).not.toHaveBeenCalled();
+  });
   it.each([{ originVerified: false }, { syntheticOnly: false }, { branchId: "production" }, { originHost: "ep-synthetic-pooler.eu-central-1.aws.neon.tech" }, { database: "production" }, { role: "postgres" }, { hyperdriveId: "0".repeat(32) }, { hyperdriveId: "2".repeat(32) }])("rejects incomplete resource pins %j", update => {
     const env = environment(); env.CITYWALK_PREVIEW_RESOURCE_PINS = JSON.stringify({ ...JSON.parse(String(env.CITYWALK_PREVIEW_RESOURCE_PINS)), ...update });
     expect(nativePreviewReady(env)).toBe(false);

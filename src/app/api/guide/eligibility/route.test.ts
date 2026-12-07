@@ -71,6 +71,40 @@ describe("GET /api/guide/eligibility", () => {
     expect(mocks.getGuideEligibility).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["legacy place", "?citySlug=lubeck&placeSlug=holstentor"],
+    ["explicit place", "?citySlug=lubeck&scope=place&placeSlug=holstentor"],
+  ])("marks %s responses private and uncacheable", async (_name, query) => {
+    mocks.getGuideEligibility.mockResolvedValue(false);
+    const response = await GET(request(query));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it.each([
+    ["a non-empty placeSlug on city scope", "?citySlug=lubeck&scope=city&placeSlug=holstentor"],
+    ["a differently cased scope key", "?citySlug=lubeck&Scope=city"],
+    ["a differently cased scope value", "?citySlug=lubeck&scope=CITY"],
+    ["an uppercase citySlug", "?citySlug=Lubeck&scope=city"],
+    ["a repeated city scope", "?citySlug=lubeck&scope=city&scope=city"],
+    ["a trailing-hyphen placeSlug", "?citySlug=lubeck&placeSlug=holstentor-"],
+    ["no parameters", ""],
+  ])("rejects %s", async (_name, query) => {
+    const response = await GET(request(query));
+
+    expect(response.status).toBe(400);
+    expect(mocks.getCityGuideEligibility).not.toHaveBeenCalled();
+    expect(mocks.getGuideEligibility).not.toHaveBeenCalled();
+  });
+
+  it("ignores unrelated query parameters", async () => {
+    const response = await GET(request("?citySlug=lubeck&scope=city&locale=de&visitorId=abc"));
+
+    expect(response.status).toBe(200);
+    expect(mocks.getCityGuideEligibility).toHaveBeenCalledWith({ citySlug: "lubeck" });
+  });
+
   it("returns an ineligible result for a syntactically valid unknown city", async () => {
     mocks.getCityGuideEligibility.mockResolvedValue(false);
     const response = await GET(request("?citySlug=unknown-city&scope=city"));
