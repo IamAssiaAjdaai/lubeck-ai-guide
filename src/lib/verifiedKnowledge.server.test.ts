@@ -57,4 +57,27 @@ describe("StaticVerifiedKnowledgeProvider", () => {
       locale: "de",
     })).resolves.toEqual([]);
   });
+
+  it("filters a multi-place city scope by city, listed places, and exact locale", async () => {
+    const other = (overrides: Partial<KnowledgeChunk>): KnowledgeChunk => ({ ...chunks[0], ...overrides });
+    const provider = new StaticVerifiedKnowledgeProvider([
+      ...chunks,
+      other({ id: "second-en", placeSlug: "second-place" }),
+      other({ id: "unlisted-en", placeSlug: "unlisted-place" }),
+      other({ id: "other-city-en", citySlug: "other-city" }),
+    ]);
+
+    const result = await provider.listVerifiedChunks({
+      citySlug: "sample-city",
+      placeSlugs: ["sample-place", "second-place"],
+      locale: "en",
+    });
+    expect(result.map(({ id }) => id)).toEqual(["sample-en", "second-en"]);
+    await expect(provider.listVerifiedChunks({
+      citySlug: "sample-city", placeSlugs: [], locale: "en",
+    })).resolves.toEqual([]);
+    await expect(provider.listVerifiedChunks({
+      citySlug: "sample-city", placeSlugs: ["sample-place"], locale: "de",
+    })).resolves.toEqual([]);
+  });
 });
