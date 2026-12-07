@@ -12,8 +12,16 @@ export type DatabaseRateLimitResult = Readonly<{
   limit: number;
   remaining: number;
   reset: number;
+  /** Refund: delete the leased slot. */
   release?: () => Promise<void>;
+  /** Keep the slot and store the response for same-request replay. */
   complete?: (response: Record<string, unknown>) => Promise<void>;
+  /**
+   * Keep the slot without a replayable response (for example a non-refundable
+   * provider failure). The request key is cleared so a retry with the same ID
+   * starts a new request instead of waiting on a response that never comes.
+   */
+  consume?: () => Promise<void>;
   replay?: Record<string, unknown>;
   duplicate?: "pending" | "conflict";
 }>;
@@ -142,6 +150,13 @@ export async function consumeDatabaseRateLimit(
                 gte(rateLimitEventsTable.leaseUntil, new Date())))
               .returning({ id: rateLimitEventsTable.id });
             if (completed.length !== 1) throw new DatabaseRateLimitUnavailableError();
+          },
+          consume: async () => {
+            const consumed = await getDb().update(rateLimitEventsTable)
+              .set({ leaseUntil: null, requestKey: null, requestDigest: null, response: null })
+              .where(and(eq(rateLimitEventsTable.id, reservation.id), owner, isNotNull(rateLimitEventsTable.leaseUntil)))
+              .returning({ id: rateLimitEventsTable.id });
+            if (consumed.length !== 1) throw new DatabaseRateLimitUnavailableError();
           },
         } : {}),
       };

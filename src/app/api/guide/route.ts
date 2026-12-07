@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { cityGuidePrompt, parseCityGuideDate } from "@/lib/cityGuide.server";
+import { cityGuideAnswer, parseCityGuideDate } from "@/lib/cityGuide.server";
+import { isDeployedEdge, resolveClientIpBucket } from "@/lib/clientIp.server";
 import {
   resolveWalkGuideContext,
   toWalkGuidePromptContext,
@@ -61,9 +62,30 @@ ATTRIBUTION CORRECTION:
 - If no retrieved chunk supports the answer, set groundingStatus to "insufficient_evidence", use an empty usedChunkIds array, and do not make the unsupported factual claim.
 `.trim();
 
+type AllowanceSettlement = "complete" | "consume" | "release";
+
+/**
+ * Provider failures that are not the traveler's fault are refunded: no HTTP
+ * response (timeout or connection error), provider 5xx, and provider 429
+ * (our own provider quota or rate limit). Other provider 4xx responses consume.
+ */
+function classifyProviderFailure(error: unknown): Readonly<{ refundable: boolean; quota: boolean }> {
+  const status = typeof error === "object" && error !== null && "status" in error &&
+    typeof (error as { status?: unknown }).status === "number"
+    ? (error as { status: number }).status
+    : undefined;
+  if (status === undefined) return { refundable: true, quota: false };
+  if (status === 429) return { refundable: true, quota: true };
+  return { refundable: status >= 500, quota: false };
+}
+
 export async function POST(request: Request) {
-  let releaseAllowance: (() => Promise<void>) | undefined;
-  let providerStarted = false;
+  let reservation: Readonly<{
+    release?: () => Promise<void>;
+    consume?: () => Promise<void>;
+  }> | undefined;
+  let settlement: AllowanceSettlement = "release";
+  let phase: "before-provider" | "provider" | "after-provider" = "before-provider";
   try {
     let body: GuideRequest;
     try {
@@ -105,6 +127,35 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid guide request ID." }, { status: 400 });
     }
     const locale = body.locale;
+
+    // Abuse limiting runs before any content, knowledge or source lookup.
+    const client = resolveClientIpBucket(request);
+    if (client.source === "missing" && isDeployedEdge()) {
+      emitOperationalFailure({
+        category: "ai",
+        code: "AI_GUIDE_CLIENT_IP_MISSING",
+        severity: "warning",
+        retryable: false,
+      });
+    }
+    const rateLimit = await aiGuideRateLimit.limit(client.bucket);
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        {
+          error: "Too many AI questions. Please try again later.",
+          code: "guide_abuse_rate_limited",
+        },
+        {
+          status: 429,
+          headers: {
+            "X-RateLimit-Limit": rateLimit.limit.toString(),
+            "X-RateLimit-Remaining": rateLimit.remaining.toString(),
+            "X-RateLimit-Reset": rateLimit.reset.toString(),
+          },
+        },
+      );
+    }
+
     const contentSource = getContentSource();
     let snapshot;
     try {
@@ -128,23 +179,38 @@ export async function POST(request: Request) {
 
     const provider = getVerifiedKnowledgeProvider(contentSource);
     const history = parseGuideHistory(body.history);
-    const cityContext = cityScope ? await cityGuidePrompt({
-      snapshot, question, previousQuestion: history.findLast(message => message.role === "user")?.text,
-      previousAnswer: history.at(-1)?.role === "assistant" ? history.at(-1)?.text : undefined,
-      locale, provider, at: asOf ?? new Date(), requestedDate,
-    }) : undefined;
-    const placeContext = place && placeContent ? { slug: place.slug, name: placeContent.content.name } : undefined;
-    const currentTrustedChunks = placeContext ? await provider.listVerifiedChunks({
+
+    // City Chat is rendered on the server from verified knowledge: no language
+    // model call and no AI allowance.
+    if (cityScope) {
+      const city = await cityGuideAnswer({
+        snapshot, question, previousQuestion: history.findLast(message => message.role === "user")?.text,
+        previousAnswer: history.at(-1)?.role === "assistant" ? history.at(-1)?.text : undefined,
+        locale, provider, at: asOf ?? new Date(), requestedDate,
+      });
+      return NextResponse.json(
+        city.answer
+          ? {
+            answer: city.answer,
+            sources: buildGuideSourceMetadata(city.knowledge, city.knowledge.map(item => item.retrieved.chunk.id)),
+          }
+          : { answer: getTranslations(locale).ai.insufficientEvidence, sources: [] },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+
+    const placeContext = { slug: place!.slug, name: placeContent!.content.name };
+    const currentTrustedChunks = await provider.listVerifiedChunks({
       citySlug, placeSlug, locale: GUIDE_KNOWLEDGE_SOURCE_LOCALE,
-    }) : [];
-    if (!cityContext && currentTrustedChunks.length === 0) {
+    });
+    if (currentTrustedChunks.length === 0) {
       return NextResponse.json({ error: "AI Guide is unavailable for this place." }, { status: 404 });
     }
 
-    const tourContext = placeContext ? resolveTourContext({
+    const tourContext = resolveTourContext({
       input: body.tourContext, locale, expectedCurrentStop: placeSlug, snapshot,
-    }) : null;
-    const knowledge = cityContext?.knowledge ?? await retrieveGuideKnowledge({
+    });
+    const knowledge = await retrieveGuideKnowledge({
       citySlug, currentPlaceSlug: placeSlug, visitedPlaceSlugs: tourContext?.visitedStops.map(stop => stop.slug) ?? [],
       question, provider, currentTrustedChunks,
     });
@@ -164,30 +230,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const forwardedFor = request.headers.get("x-forwarded-for");
-    const ip = forwardedFor?.split(",")[0]?.trim() ?? "unknown";
-    const rateLimit = await aiGuideRateLimit.limit(ip);
-    if (!rateLimit.success) {
-      return NextResponse.json(
-        {
-          error: "Too many AI questions. Please try again later.",
-          code: "guide_abuse_rate_limited",
-        },
-        {
-          status: 429,
-          headers: {
-            "X-RateLimit-Limit": rateLimit.limit.toString(),
-            "X-RateLimit-Remaining": rateLimit.remaining.toString(),
-            "X-RateLimit-Reset": rateLimit.reset.toString(),
-          },
-        },
-      );
-    }
     const allowance = await enforceGuideDailyAllowance({
       request,
       citySlug,
       visitorId: body.visitorId,
-      fallbackIdentity: ip,
+      fallbackIdentity: client.bucket,
       ...(requestId ? { requestKey: {
         id: requestId.toLowerCase(),
         digest: createHash("sha256").update(JSON.stringify([
@@ -220,22 +267,23 @@ export async function POST(request: Request) {
       );
     }
 
-    releaseAllowance = allowance.release;
-    const walkContext = placeContext ? resolveWalkGuideContext(body.walkContext, snapshot.places, placeSlug) : null;
+    // From here the slot is reserved: errors before the provider call refund it.
+    reservation = allowance;
+    const walkContext = resolveWalkGuideContext(body.walkContext, snapshot.places, placeSlug);
     // Keep one navigation source: a resolved published tour retains precedence.
     const walkPromptContext = !tourContext && walkContext
       ? toWalkGuidePromptContext(walkContext)
       : undefined;
-    const systemPrompt = cityContext?.systemPrompt ?? buildGuideSystemPrompt({
+    const systemPrompt = buildGuideSystemPrompt({
       citySlug,
       cityName: cityContent.content.name,
-      currentPlace: placeContext!,
+      currentPlace: placeContext,
       locale,
       tourContext,
       walkContext: walkPromptContext,
       knowledge,
     });
-    const currentTurnQuestion = placeContext ? [
+    const currentTurnQuestion = [
       "CURRENT STOP:",
       placeContext.name,
       "",
@@ -253,16 +301,12 @@ export async function POST(request: Request) {
       ] : []),
       "CURRENT QUESTION:",
       question,
-    ].join("\n") : question;
-    if (cityContext && !cityContext.answer) {
-      return NextResponse.json({ answer: getTranslations(locale).ai.insufficientEvidence, sources: [] },
-        { headers: { "Cache-Control": "private, no-store" } });
-    }
-    providerStarted = true;
+    ].join("\n");
     const groq = new Groq({ apiKey, timeout: 12_000, maxRetries: 0 });
     let guideAnswer: ReturnType<typeof parseGuideStructuredAnswer> | undefined;
 
-    for (let attempt = 0; attempt < (cityContext ? 1 : MAX_COMPLETION_ATTEMPTS); attempt += 1) {
+    for (let attempt = 0; attempt < MAX_COMPLETION_ATTEMPTS; attempt += 1) {
+      phase = "provider";
       const completion = await groq.chat.completions.create({
         model: "openai/gpt-oss-20b",
         temperature: 0.2,
@@ -277,27 +321,19 @@ export async function POST(request: Request) {
               ? systemPrompt
               : `${systemPrompt}\n\n${ATTRIBUTION_RETRY_INSTRUCTION}`,
           },
-          ...(cityContext ? [] : history).map((message) => ({
+          ...history.map((message) => ({
             role: message.role,
             content: message.text,
           })),
-          { role: "user", content: cityContext ? cityContext.heading : currentTurnQuestion },
+          { role: "user", content: currentTurnQuestion },
         ],
       });
+      phase = "after-provider";
       const rawAnswer = completion.choices[0]?.message?.content?.trim();
       const parsedAnswer = rawAnswer
         ? parseGuideStructuredAnswer(rawAnswer, knowledge)
         : null;
 
-      if (cityContext?.answer) {
-        const [heading, ...lines] = cityContext.answer.split("\n");
-        guideAnswer = {
-          answer: [parsedAnswer?.answer === heading ? parsedAnswer.answer : heading, ...lines].join("\n"),
-          groundingStatus: "grounded",
-          usedChunkIds: knowledge.map(item => item.retrieved.chunk.id),
-        };
-        break;
-      }
       if (
         parsedAnswer &&
         (
@@ -310,22 +346,38 @@ export async function POST(request: Request) {
       }
     }
 
-    const acceptedAnswer = guideAnswer;
-    const answer = acceptedAnswer?.answer ?? getTranslations(locale).ai.insufficientEvidence;
-    const usedChunkIds = acceptedAnswer?.usedChunkIds ?? [];
-
+    // The provider answered: grounded and insufficient-evidence results both
+    // consume the allowance and are stored for same-request replay.
+    const answer = guideAnswer?.answer ?? getTranslations(locale).ai.insufficientEvidence;
+    const usedChunkIds = guideAnswer?.usedChunkIds ?? [];
     const payload = {
       answer,
       sources: buildGuideSourceMetadata(knowledge, usedChunkIds),
-      ...(acceptedAnswer ? { allowance: toPublicGuideAllowance(allowance) } : {}),
+      allowance: toPublicGuideAllowance(allowance),
     };
-    if (acceptedAnswer) {
-      await allowance.complete?.(payload);
-      releaseAllowance = undefined;
-    }
+    settlement = "complete";
+    await allowance.complete?.(payload);
+    reservation = undefined;
     return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error: unknown) {
-    const status = providerStarted ? 503 :
+    if (phase === "provider") {
+      const failure = classifyProviderFailure(error);
+      settlement = failure.refundable ? "release" : "consume";
+      if (failure.quota) {
+        emitOperationalFailure({
+          category: "ai",
+          code: "AI_PROVIDER_QUOTA_EXHAUSTED",
+          severity: "critical",
+          retryable: true,
+          httpStatus: 429,
+        });
+      }
+    } else {
+      // Before the provider call nothing was spent: refund. After a provider
+      // answer (including a failed completion store) the slot stays consumed.
+      settlement = phase === "before-provider" ? "release" : "consume";
+    }
+    const status = phase !== "before-provider" ? 503 :
       typeof error === "object" &&
       error !== null &&
       "status" in error &&
@@ -347,13 +399,14 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ error: message }, { status });
   } finally {
-    if (releaseAllowance) {
+    if (reservation) {
+      const settle = settlement === "release" ? reservation.release : reservation.consume;
       try {
-        await releaseAllowance();
+        await settle?.();
       } catch {
         emitOperationalFailure({
           category: "ai",
-          code: "AI_GUIDE_ALLOWANCE_RELEASE_FAILED",
+          code: settlement === "release" ? "AI_GUIDE_ALLOWANCE_RELEASE_FAILED" : "AI_GUIDE_ALLOWANCE_CONSUME_FAILED",
           severity: "error",
           retryable: false,
           httpStatus: 500,

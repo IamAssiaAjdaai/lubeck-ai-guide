@@ -58,6 +58,8 @@ export type PublicTour = Readonly<{
     placeSlug: string;
     position: number;
     visitDurationMinutes?: number;
+    /** Present only for seasonal stops: whether the stop is open right now. */
+    availability?: "open" | "closed";
   }>[];
 }>;
 
@@ -162,22 +164,51 @@ export async function getPublicCitySnapshot(
   }
 }
 
+/** A seasonal place belongs to the public catalog on every local date of its season. */
+function isInSeason(status: ReturnType<typeof seasonalStatus>): boolean {
+  return status === "open" || status === "closed";
+}
+
+/**
+ * Applies seasonal visibility for one instant.
+ *
+ * - `places`: permanent places plus seasonal places in season on the city's
+ *   local date (membership is by date, not by opening hours, so it does not
+ *   flip hourly).
+ * - `seasonalExperiences`: seasonal places in season or upcoming.
+ * - `tours`: a tour is kept when one of its seasonal stops is closed; that stop
+ *   carries `availability`. Stops outside their season are removed, and a tour
+ *   is hidden only when fewer than two stops remain.
+ */
 export function filterSeasonalSnapshot(snapshot: PublicCitySnapshot, now = new Date()): PublicCitySnapshot {
   if (!snapshot.places.some(({ status }) => status === "seasonal")) return snapshot;
-  const state = (place: Place) => seasonalStatus(place.season, snapshot.city.timezone, now);
-  const places = snapshot.places.filter(place => place.status !== "seasonal" || state(place) === "open");
+  const states = new Map(snapshot.places
+    .filter(place => place.status === "seasonal")
+    .map(place => [place.slug, seasonalStatus(place.season, snapshot.city.timezone, now)]));
+  const places = snapshot.places.filter(place => {
+    const status = states.get(place.slug);
+    return status === undefined || isInSeason(status);
+  });
   const seasonalExperiences = snapshot.places.filter(place => {
-    if (place.status !== "seasonal") return false;
-    const status = state(place);
-    return status !== "expired" && status !== "unavailable";
+    const status = states.get(place.slug);
+    return status !== undefined && (isInSeason(status) || status === "upcoming");
   });
   const visible = new Set(places.map(({ slug }) => slug));
   const discoverable = new Set([...visible, ...seasonalExperiences.map(({ slug }) => slug)]);
+  const tours = snapshot.tours.flatMap(tour => {
+    const stops = tour.stops.flatMap(stop => {
+      if (!visible.has(stop.placeSlug)) return [];
+      const status = states.get(stop.placeSlug);
+      return [status === undefined ? stop : { ...stop, availability: status === "open" ? "open" as const : "closed" as const }];
+    });
+    if (stops.length === tour.stops.length && stops.every((stop, index) => stop === tour.stops[index])) return [tour];
+    return stops.length >= 2 ? [{ ...tour, stops }] : [];
+  });
   return {
     ...snapshot,
     places,
     seasonalExperiences,
-    tours: snapshot.tours.filter(tour => tour.stops.every(stop => visible.has(stop.placeSlug))),
+    tours,
     ...(snapshot.media ? {
       media: {
         ...snapshot.media,
@@ -678,7 +709,7 @@ async function loadPublishedDatabaseCitySummaries(): Promise<readonly PublicCity
           if (place.publicationStatus !== "published" && !revision) return false;
           const source = revision ? revision.snapshot : place;
           if (source.status === "seasonal" &&
-              seasonalStatus(source.season, city.timezone, new Date()) !== "open") return false;
+              !isInSeason(seasonalStatus(source.season, city.timezone, new Date()))) return false;
           const localizationRows = revision
             ? revision.snapshot.localizations
             : placeLocalizations.filter(({ placeId }) => placeId === place.id);

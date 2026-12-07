@@ -127,29 +127,42 @@ describe("POST /api/guide generic CMS place", () => {
     }));
     expect(response.status).toBe(200);
     expect(mocks.listVerifiedChunks).toHaveBeenCalledWith({ citySlug: "sample-city", placeSlugs: ["sample-place"], locale: "en" });
-    const [request] = mocks.createCompletion.mock.calls[0];
-    expect(request.messages[0].content).not.toContain("It is in Sample City.");
+    // City Chat is rendered on the server: no model call, history never reaches a model.
+    expect(mocks.createCompletion).not.toHaveBeenCalled();
     const body = await response.json();
     expect(body.answer).toContain("Sample Place");
+    expect(body.answer).not.toContain("It is in Sample City.");
     expect(body.sources).toEqual([expect.objectContaining({ url: chunk.source.url })]);
+    expect(body.allowance).toBeUndefined();
   });
 
-  it("rejects generated claims and returns only server-validated recommendations", async () => {
+  it("returns only server-validated recommendations without calling the model", async () => {
     mocks.listVerifiedChunks.mockResolvedValue([chunk]);
-    const completion = (answer: string, groundingStatus: string, usedChunkIds: string[]) => ({
-      choices: [{ message: { content: JSON.stringify({ answer, groundingStatus, usedChunkIds }) } }],
-    });
-    mocks.createCompletion.mockResolvedValueOnce(completion("It is 0.1 km away.", "grounded", [chunk.id]));
     const response = await POST(new Request("http://localhost/api/guide", {
       method: "POST",
       body: JSON.stringify({ citySlug: "sample-city", scope: "city", locale: "en", question: "Would you recommend a visit to Sample Place?" }),
     }));
     const data = await response.json();
-    expect(mocks.createCompletion).toHaveBeenCalledTimes(1);
-    expect(mocks.createCompletion.mock.calls[0][0].messages[0].content).not.toContain('"coordinates"');
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(mocks.createCompletion).not.toHaveBeenCalled();
     expect(data.answer).toContain("Sample Place");
-    expect(data.answer).not.toContain("0.1 km");
     expect(data.sources).toEqual([expect.objectContaining({ url: chunk.source.url, chunkIds: [chunk.id] })]);
+  });
+
+  it("answers City Chat without an AI provider key and without the AI allowance", async () => {
+    mocks.listVerifiedChunks.mockResolvedValue([chunk]);
+    delete process.env.GROQ_API_KEY;
+    const { enforceGuideDailyAllowance } = await import("@/lib/guideAllowance.server");
+    const response = await POST(new Request("http://localhost/api/guide", {
+      method: "POST",
+      body: JSON.stringify({ citySlug: "sample-city", scope: "city", locale: "en", question: "What places do you recommend for a visit?",
+        requestId: "123e4567-e89b-42d3-a456-426614174000" }),
+    }));
+    expect(response.status).toBe(200);
+    expect(enforceGuideDailyAllowance).not.toHaveBeenCalled();
+    expect(mocks.createCompletion).not.toHaveBeenCalled();
+    expect((await response.json()).allowance).toBeUndefined();
   });
 
   it("withholds unverified city answer text and leaves quota available", async () => {

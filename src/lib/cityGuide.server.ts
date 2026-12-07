@@ -23,7 +23,12 @@ export function parseCityGuideDate(value: unknown): Date | undefined {
   return date;
 }
 
-export async function cityGuidePrompt(input: {
+/**
+ * Builds the City Chat answer entirely on the server from published places and
+ * verified knowledge. No language model is involved: the answer is a localized
+ * heading plus server-rendered lines, and `knowledge` holds the cited chunks.
+ */
+export async function cityGuideAnswer(input: {
   snapshot: PublicCitySnapshot;
   question: string;
   previousQuestion?: string;
@@ -32,7 +37,7 @@ export async function cityGuidePrompt(input: {
   provider: VerifiedKnowledgeProvider;
   at: Date;
   requestedDate?: string;
-}): Promise<{ systemPrompt: string; knowledge: readonly GuideKnowledgeItem[]; answer?: string; heading: string }> {
+}): Promise<{ knowledge: readonly GuideKnowledgeItem[]; answer?: string }> {
   const { snapshot, question, previousQuestion, previousAnswer, locale, provider, at, requestedDate } = input;
   const { city } = snapshot;
   const date = requestedDate ?? localSeasonDate(city.timezone, at);
@@ -85,10 +90,5 @@ export async function cityGuidePrompt(input: {
   const selected = candidates.slice(0, 5);
   const knowledge = selected.map(({ retrieved, placeSlug }) => ({ role: "city" as const, citySlug: city.slug, placeSlug, retrieved }));
   const answer = supported && selected.length ? [itinerary ? order : heading, ...selected.map(({ line }, i) => `${i + 1}. ${line}`)].join("\n") : undefined;
-  return {
-    answer,
-    heading,
-    knowledge,
-    systemPrompt: `Return JSON matching the response schema. For the answer field write exactly this approved localized heading and nothing else: ${JSON.stringify(heading)}. Use insufficient_evidence and an empty usedChunkIds array. The server independently renders the verified facts and citations.`,
-  };
+  return { answer, knowledge };
 }
