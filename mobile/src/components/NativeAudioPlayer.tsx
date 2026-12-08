@@ -12,6 +12,7 @@ import { prepareNarrationAudio, narrationAudioSessionState } from "../lib/narrat
 
 type NativeAudioPlayerProps = Readonly<{
   source: string;
+  headers?: Record<string, string>;
   title: string;
   durationSeconds?: number;
   assetLocale?: string;
@@ -23,13 +24,14 @@ export function NativeAudioPlayer(props: NativeAudioPlayerProps) {
 }
 function AudioPlayerAttempt({
   source,
+  headers,
   title,
   durationSeconds,
   assetLocale,
   retry,
 }: NativeAudioPlayerProps & { retry: () => void }) {
   const { locale, messages } = useNativeLocale();
-  const player = useAudioPlayer({ uri: source }, { updateInterval: 500 });
+  const player = useAudioPlayer({ uri: source, ...(headers ? { headers } : {}) }, { updateInterval: 500 });
   const status = useAudioPlayerStatus(player);
   const [actionError, setActionError] = useState(false);
   const [preparing, setPreparing] = useState(false);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { placeStoryAfterOverview } from "../src/lib/placeStoryPresentation";
 import placeSource from "../src/app/city/[citySlug]/place/[placeSlug].tsx?raw";
 
 describe("Place Detail P1 presentation", () => {
@@ -21,6 +22,14 @@ describe("Place Detail P1 presentation", () => {
     expect(placeSource).toContain("nativeRowStyle(direction)");
     expect(placeSource).toContain("styles.askIcon");
     expect(placeSource).not.toContain('tone="ai"');
+  });
+
+  it("shows Audio Guide above Story and omits only an exact repeated introduction", () => {
+    expect(placeSource.indexOf('testID="place-audio-section"')).toBeLessThan(placeSource.indexOf('testID="place-story-section"'));
+    expect(placeStoryAfterOverview("The island is historic.", "The island is historic.\nExplore its lanes.")).toBe("Explore its lanes.");
+    expect(placeStoryAfterOverview("The island is historic.", "The island is historic.")).toBe("");
+    expect(placeStoryAfterOverview("The island", "The island has narrow lanes.")).toBe("The island has narrow lanes.");
+    expect(placeStoryAfterOverview("The island is historic.", "Follow the waterfront.")).toBe("Follow the waterfront.");
   });
 
   it("preserves storytelling, trust, audio playback and trip controls", () => {

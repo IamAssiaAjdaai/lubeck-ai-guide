@@ -1,3 +1,4 @@
+import type { SeasonalWindow } from "../../packages/traveler-core/src/seasonalWindow";
 import {
   boolean,
   date,
@@ -228,6 +229,7 @@ export const placesTable = pgTable(
     visitNoteVerifiedAt: date("visit_note_verified_at"),
 
     visitNoteValidUntil: date("visit_note_valid_until"),
+    season: jsonb("season").$type<SeasonalWindow>(),
 
     image: text("image"),
 
@@ -260,6 +262,7 @@ export const placeLocalizationsTable = pgTable(
     shortDescription: text("short_description").notNull(),
     description: text("description"),
     story: text("story"),
+    narrationScript: text("narration_script"),
     visitNotes: text("visit_notes"),
     facts: jsonb("facts").$type<PlaceFact[]>().default([]).notNull(),
     ...actorColumns(),

@@ -28,6 +28,8 @@
     "germany": "Deutschland"
   },
   "emptyStates": {
+    "savedPlacesTitle": "Noch keine Orte gespeichert",
+    "savedWalksTitle": "Noch keine Touren gespeichert",
     "noCities": "Keine Stadt gefunden. Versuche einen anderen Namen.",
     "noWalk": "Für diese Wünsche konnten wir keinen passenden Spaziergang finden.",
     "noWalkHelp": "Versuche mehr Zeit, weniger Interessen oder einen anderen Startpunkt.",
@@ -170,6 +172,7 @@
     "answer": "Antwort",
     "sources": "Quellen",
     "sourceCount": "{count} verifizierte Quellen",
+    "sourceCountOne": "1 verifizierte Quelle",
     "guideError": "CITYWALK kann gerade nicht antworten. Bitte versuche es erneut.",
     "guideRateLimited": "Dein Kontingent für den KI-Guide ist erreicht. Bitte versuche es später erneut.",
     "guideAbuseLimited": "CITYWALK erhält gerade zu viele Fragen. Bitte versuche es gleich noch einmal.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "CITYWALK Pass freischalten",
     "guideMaybeLater": "Vielleicht später",
     "guideWelcome": "Ich bin dein verifizierter CITYWALK-Guide. Frag mich etwas über diesen Ort.",
+    "cityGuideWelcome": "Frag CITYWALK nach Sehenswürdigkeiten und Tipps für deinen Besuch in {city}.",
     "guideSuggestionsTitle": "Was möchtest du wissen?",
     "guideSuggestionImportant": "Warum ist dieser Ort wichtig?",
     "guideSuggestionNotice": "Worauf sollte ich hier achten?",

@@ -12,7 +12,7 @@ import { citywalkBrand } from "../design/brand";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { LocaleSelector } from "./LocaleSelector";
 import { NativeIcon } from "./NativeIcon";
-import { activeNativeTab, tabRootKey, useTabScrollCoordinator, logTabPress } from "../lib/tabNavigation";
+import { activeNativeTab, tabRootKey, useTabScrollCoordinator, useSelectedCity, logTabPress } from "../lib/tabNavigation";
 
 export function NativeBrand({ onBack, variant }: { onBack?: () => void; variant?: "city-hub" }) {
   const router = useRouter(),
@@ -44,11 +44,11 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
     t = walkCopy(locale);
   const router = useRouter(),
     path = usePathname();
-  const { citySlug, view, section } = useLocalSearchParams<{
-    citySlug?: string;
+  const { view, section } = useLocalSearchParams<{
     view?: string;
     section?: string;
   }>();
+  const selectedCity = useSelectedCity();
   const active = activeNativeTab(path, { section, view });
   const scrollCoordinator = useTabScrollCoordinator();
   const items = [
@@ -58,12 +58,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
       label: t.explore,
       ios: "safari",
       android: "explore",
-      href: citySlug
-        ? {
-            pathname: "/city/[citySlug]/explore",
-            params: { citySlug },
-          }
-        : "/?section=cities",
+      href: { pathname: "/city/[citySlug]/explore", params: { citySlug: selectedCity } },
     },
     {
       key: "trips",
@@ -102,10 +97,10 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
               router.navigate(item.href as Href);
               return;
             }
-            const root = item.key === "explore" && citySlug
-              ? `/city/${citySlug}/explore`
+            const root = item.key === "explore"
+              ? `/city/${selectedCity}/explore`
               : item.key === "profile" ? "/profile"
-              : item.key === "home" || item.key === "explore" ? `/:${item.key}`
+              : item.key === "home" ? `/:${item.key}`
               : `/saved:${item.key}`;
             if (tabRootKey(path, { section, view }) === root) {
               logTabPress(item.key, true, "scroll-top");
@@ -136,7 +131,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
               active === item.key && { color: colors.primary },
             ]}
           >
-            {item.label}
+            {item.key === "saved" && locale === "de" ? "Merkliste" : item.label}
           </Text>
         </Pressable>
       ))}

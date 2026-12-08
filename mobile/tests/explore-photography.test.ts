@@ -12,10 +12,14 @@ describe("Explore place-specific photography", () => {
   });
   it("does not substitute the landmark for another place or city", () => {
     expect(explorePhotography("hamburg", place("holstentor"))).toBeUndefined();
-    expect(explorePhotography("lubeck", place("marienkirche"))).toBeUndefined();
+    expect(explorePhotography("lubeck", place("marienkirche"))?.creditId).toBe("lubeck-marienkirche");
+    expect(explorePhotography("lubeck", place("heiligen-geist-hospital"))?.creditId).toBe("lubeck-heiligen-geist-hospital");
   });
   it("does not silently present legacy images lacking source/license records", () => {
-    expect(explorePhotography("lubeck", place("marienkirche", { image: "/landmarks/marienkirche.jpg" }))).toBeUndefined();
+    const legacy = { image: "/landmarks/heiligen-geist-hospital.jpg" };
+    expect(explorePhotography("lubeck", place("heiligen-geist-hospital", legacy))).toEqual(explorePhotography("lubeck", place("heiligen-geist-hospital")));
+    expect(explorePhotography("lubeck", place("marienkirche", { image: "/landmarks/marienkirche.jpg" })))
+      .toEqual(explorePhotography("lubeck", place("marienkirche")));
   });
   it("blocks CMS imagery without a frozen manifest while preserving its attribution metadata", () => {
     const attribution = { text: "Photo: Example · CC BY 4.0" };

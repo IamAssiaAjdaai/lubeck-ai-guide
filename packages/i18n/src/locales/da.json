@@ -28,6 +28,8 @@
     "germany": "Tyskland"
   },
   "emptyStates": {
+    "savedPlacesTitle": "Ingen gemte steder endnu",
+    "savedWalksTitle": "Ingen gemte ture endnu",
     "noCities": "Ingen byer fundet. Prøv et andet navn.",
     "noWalk": "Vi kunne ikke finde en god tur med disse ønsker.",
     "noWalkHelp": "Prøv med mere tid, færre interesser eller et andet startsted.",
@@ -170,6 +172,7 @@
     "answer": "Svar",
     "sources": "Kilder",
     "sourceCount": "{count} verificerede kilder",
+    "sourceCountOne": "1 verificeret kilde",
     "guideError": "CITYWALK kunne ikke svare lige nu. Prøv igen.",
     "guideRateLimited": "Du har brugt dine spørgsmål til AI-guiden. Prøv igen senere.",
     "guideAbuseLimited": "CITYWALK modtager for mange spørgsmål lige nu. Prøv igen om lidt.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "Få CITYWALK Pass",
     "guideMaybeLater": "Måske senere",
     "guideWelcome": "Jeg er din CITYWALK-guide med verificerede kilder. Spørg mig om dette sted.",
+    "cityGuideWelcome": "Spørg CITYWALK om seværdigheder og oplevelser i {city}.",
     "guideSuggestionsTitle": "Hvad er du nysgerrig på?",
     "guideSuggestionImportant": "Hvorfor er dette sted vigtigt?",
     "guideSuggestionNotice": "Hvad skal jeg lægge mærke til her?",

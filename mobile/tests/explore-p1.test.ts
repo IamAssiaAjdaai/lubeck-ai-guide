@@ -7,7 +7,7 @@ import tabNavigationSource from "../src/lib/tabNavigation.tsx?raw";
 describe("Explore P1 presentation", () => {
   it("routes the Explore tab to the dedicated city Explore root", () => {
     expect(chromeSource).toContain('pathname: "/city/[citySlug]/explore"');
-    expect(chromeSource).toContain("`/city/${citySlug}/explore`");
+    expect(chromeSource).toContain("`/city/${selectedCity}/explore`");
     expect(tabNavigationSource).toContain('/^\\/city\\/[^/]+\\/explore$/');
     expect(tabNavigationSource).toContain('route.name === "city/[citySlug]/explore"');
   });

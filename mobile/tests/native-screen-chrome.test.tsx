@@ -3,6 +3,7 @@ import React from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ path: "/", params: {} as Record<string, string>, scroll: vi.fn(), offset: vi.fn(), back: vi.fn(), navigate: vi.fn(), dismissTo: vi.fn(), locale: "en", log: vi.fn() }));
+vi.mock("../src/app/welcome", () => ({ default: () => <div>Welcome fixture</div> }));
 vi.mock("../src/components/AccountOnboardingFrame", () => ({ AccountOnboardingFrame: () => null }));
 vi.mock("expo-constants", () => ({ default: {
   nativeAppVersion: "1.0.0", nativeBuildVersion: "7", expoConfig: { version: "1.0.0" },
@@ -13,7 +14,7 @@ vi.mock("expo-router", () => ({
   useFocusEffect: (callback: React.EffectCallback) => React.useEffect(callback, [callback]),
   usePathname: () => state.path, useLocalSearchParams: () => state.params,
   useRoute: () => ({ name: state.path === "/" ? "index" : state.path === "/saved" ? "saved" : state.path === "/profile" ? "profile" : state.path === "/account" ? "account/index" : state.path === "/city/lubeck/explore" ? "city/[citySlug]/explore" : "city/[citySlug]/index" }),
-  useNavigation: () => ({ isFocused: () => true, addListener: () => () => {} }),
+  useNavigation: () => ({ reset: vi.fn(), isFocused: () => true, addListener: () => () => {} }),
   useRouter: () => ({ navigate: state.navigate, dismissTo: state.dismissTo, canGoBack: () => true, back: state.back }),
 }));
 vi.mock("react-native", () => ({
@@ -44,7 +45,7 @@ vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({
 vi.mock("../src/components/NativeContentImage", () => ({ NativeContentImage: () => null }));
 vi.mock("../src/components/CitywalkLoading", () => ({ CitywalkLoading: () => null }));
 vi.mock("../src/components/MediaAttribution", () => ({ MediaAttribution: () => null }));
-vi.mock("../src/hooks/usePublicContent", () => ({ usePublicCities: () => ({ status: "available", data: { cities: [{ slug: "lubeck", name: "Lübeck", media: [], resolvedLocale: "de" }] } }), prefetchPublicCity: vi.fn() }));
+vi.mock("../src/hooks/usePublicContent", () => ({ usePublicCities: () => ({ status: "available", data: { cities: [{ slug: "lubeck", name: "Lübeck", media: [], resolvedLocale: "de" }] } }), usePublicCity: () => ({ status: "loading" }), prefetchPublicCity: vi.fn() }));
 vi.mock("../src/lib/api/instance", () => ({ citywalkApi: { resolveUrl: (url: string) => url } }));
 vi.mock("../src/lib/location", () => ({ requestForegroundLocation: vi.fn() }));
 vi.mock("../src/lib/location.expo", () => ({ expoForegroundLocationAdapter: {} }));
@@ -53,7 +54,7 @@ vi.mock("../src/lib/tripStorage", () => ({ LOCAL_TRIPS_STORAGE_KEY: "citywalk:lo
 import { t as translate } from "@citywalk/i18n";
 import { getNativeMessages } from "../src/lib/localization";
 import AccountScreen from "../src/app/account";
-import HomeScreen from "../src/app/index";
+import { HomeScreen } from "../src/app/index";
 import { AppText, EmptyState, Screen, VirtualizedScreen } from "../src/components/ui";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 beforeEach(() => { vi.stubGlobal("require", () => 1); vi.stubGlobal("__DEV__", true); vi.stubEnv("EXPO_PUBLIC_CITYWALK_QA_LOGS", "1"); vi.spyOn(console, "info").mockImplementation(state.log); });
@@ -120,8 +121,11 @@ it("keeps Arabic Home direction and all five bottom labels on wrapping tabs", ()
   expect(screen.getAllByRole("tab").map(tab => tab.getAttribute("aria-label"))).toEqual([t.home, t.explore, t.trips, t.saved, t.profile]);
   for (const tab of screen.getAllByRole("tab")) expect(tab.querySelector("[data-lines]")).toBeNull();
   expect(screen.getByText("لوبيك")).toBeTruthy();
-  expect(screen.getByText("هامبورغ")).toBeTruthy();
-  expect(screen.getByText("دوسلدورف")).toBeTruthy();
+  for (const name of ["Regensburg", "Heidelberg", "Nürnberg", "Bremen"]) {
+    expect(screen.getByText(new RegExp(name))).toBeTruthy();
+  }
+  expect(screen.queryByText("هامبورغ")).toBeNull();
+  expect(screen.queryByText("دوسلدورف")).toBeNull();
 });
 
 it("right-aligns Arabic headings and fallback prose despite legacy left/center styles", () => {

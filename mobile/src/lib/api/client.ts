@@ -1,3 +1,4 @@
+import { localEditorialPreview } from "./editorialPreview";
 import {
   parseCityIndexResponse,
   parseCityResponse,
@@ -30,12 +31,13 @@ export type GuideHistoryInput = Readonly<{
 
 export type GuideQuestionInput = Readonly<{
   citySlug: string;
-  placeSlug: string;
+  date?: string;
+  requestId?: string;
   locale: NativeLocale;
   question: string;
   history?: readonly GuideHistoryInput[];
   walkContext?: WalkGuideContext;
-}>;
+}> & ({ placeSlug: string; scope?: never } | { scope: "city"; placeSlug?: never });
 
 export type CitywalkApiClient = Readonly<{
   origin: string;
@@ -46,7 +48,7 @@ export type CitywalkApiClient = Readonly<{
   loadCities(locale: NativeLocale, etag?: string, signal?: AbortSignal): Promise<PublicContentFetch<PublicCityIndexResponse>>;
   loadCitySummary(citySlug: string, locale: NativeLocale, etag?: string, signal?: AbortSignal): Promise<PublicContentFetch<PublicCitySummaryResponse>>;
   loadPlace(citySlug: string, placeSlug: string, locale: NativeLocale, etag?: string, signal?: AbortSignal): Promise<PublicContentFetch<PublicPlaceResponse>>;
-  getGuideEligibility(citySlug: string, placeSlug: string): Promise<GuideEligibilityResponse>;
+  getGuideEligibility(citySlug: string, placeSlug?: string): Promise<GuideEligibilityResponse>;
   askGuide(input: GuideQuestionInput): Promise<GuideAnswerResponse>;
   fetchAuthenticated(path: string, init?: RequestInit): Promise<Response>;
   resolveUrl(pathOrUrl: string): string;
@@ -158,20 +160,27 @@ export function createCitywalkApiClient(input: Readonly<{
       );
     },
     async getGuideEligibility(citySlug, placeSlug) {
-      return parseGuideEligibilityResponse(await getJson(
-        `/api/guide/eligibility?citySlug=${encodeURIComponent(citySlug)}&placeSlug=${encodeURIComponent(placeSlug)}`,
-      ));
+      const path = `/api/guide/eligibility?citySlug=${encodeURIComponent(citySlug)}&${placeSlug ? `placeSlug=${encodeURIComponent(placeSlug)}` : "scope=city"}`;
+      const preview = localEditorialPreview(origin, citySlug);
+      if (!preview) return parseGuideEligibilityResponse(await getJson(path));
+      const response = await fetchImpl(new URL(path, origin), { headers: preview.headers });
+      if (!response.ok) throw new Error(`CITYWALK API request failed (${response.status}).`);
+      return parseGuideEligibilityResponse(await response.json());
     },
     async askGuide(questionInput) {
       if (!input.getVisitorId) {
         throw new Error("Anonymous visitor identity is not configured.");
       }
       const visitorId = await input.getVisitorId();
-      const response = await fetchAuthenticated("/api/guide", {
+      const init = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...questionInput, visitorId }),
-      });
+      };
+      const preview = localEditorialPreview(origin, questionInput.citySlug);
+      const response = preview
+        ? await fetchImpl(new URL("/api/guide", origin), { ...init, headers: { ...init.headers, ...preview.headers } })
+        : await fetchAuthenticated("/api/guide", init);
       let data: unknown;
       try {
         data = await response.json();

@@ -1,0 +1,241 @@
+[
+  {
+    "slug": "lubecker-altstadt",
+    "location": "Lübeck Old Town",
+    "title": "Luebeck Altstadt 66.jpg",
+    "creator": "J.-H. Janßen",
+    "source": "https://commons.wikimedia.org/wiki/File:Luebeck_Altstadt_66.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "eaac355743c128fef9055f23901e6f95c7c20c47e1c2fb4058581dd7d68bfb4a",
+      "detail": "71770d103909feca00abd2ccf82b3411c5ed76ba85113092e5938b7a22c0aca2"
+    }
+  },
+  {
+    "slug": "marienkirche",
+    "location": "Marienkirche",
+    "title": "Aerial image of St. Mary's Church, Lübeck (view from the west).jpg",
+    "creator": "Carsten Steger",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_St._Mary%27s_Church,_L%C3%BCbeck_(view_from_the_west).jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "029dab6ce744d20964e3e76ff3e97667d016e09ed9a6a70816f0adcc25bc2bcf",
+      "detail": "3edd7f5b6d0d8c589882277700d01d3c06e382e4aad6741531fd0e8b591c5d0b"
+    }
+  },
+  {
+    "slug": "europaeisches-hansemuseum",
+    "location": "Europäisches Hansemuseum",
+    "title": "Europäisches Hansemuseum 2015.jpg",
+    "creator": "BS Hochschulstadtteil",
+    "source": "https://commons.wikimedia.org/wiki/File:Europ%C3%A4isches_Hansemuseum_2015.jpg",
+    "license": "https://creativecommons.org/licenses/by/4.0",
+    "licenseName": "CC BY 4.0",
+    "sha256": {
+      "card": "9e330c82ce8bed4dc3cbae179852d212d3244d6f389042cfcfee875272dbb0eb",
+      "detail": "32aee294447f685bd14521955a8d14880ab057e6d4eba0f2f95dd054d211a489"
+    }
+  },
+  {
+    "slug": "st-petri-zu-luebeck",
+    "location": "St. Petri zu Lübeck",
+    "title": "Aerial image of St. Peter's Church, Lübeck (view from the southwest).jpg",
+    "creator": "Carsten Steger",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_St._Peter%27s_Church,_L%C3%BCbeck_(view_from_the_southwest).jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "3eab6684734e3bdf07855b5240d6243395559bf549322c7dc58b51e0096b335c",
+      "detail": "d5edd40057d10971afbdf6a3b3fd11657046a1b7481666a3a21b25d7fb1733d4"
+    }
+  },
+  {
+    "slug": "rathaus",
+    "location": "Lübeck Rathaus",
+    "title": "Lübeck, Nordfassade des Rathauses.jpg",
+    "creator": "Rolf Kranz",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck,_Nordfassade_des_Rathauses.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "973fd14a8eb5a15d46e4265d4627a5bf13553835f11f8b2261cd221f3578e8ef",
+      "detail": "8b481f3501edbeadfbc1a054f6b40500ec60a511076e9da9636ae85001949c27"
+    }
+  },
+  {
+    "slug": "willy-brandt-haus",
+    "location": "Willy-Brandt-Haus",
+    "title": "Willy-Brandt-Haus in Lübeck.jpg",
+    "creator": "JoachimKohler-HB",
+    "source": "https://commons.wikimedia.org/wiki/File:Willy-Brandt-Haus_in_L%C3%BCbeck.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "015fb64fe311187bfea752fdb8dc67339092a3887c824502361fb0e30fde2e0c",
+      "detail": "ff7f7b042619a736e49a81e74af28d65e4e09beadb20e2d6053c1bf4f1e68794"
+    }
+  },
+  {
+    "slug": "an-der-obertrave",
+    "location": "An der Obertrave",
+    "title": "Lübeck, An der Obertrave, Ufer -- 2017 -- 0289.jpg",
+    "creator": "Dietmar Rabich",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck,_An_der_Obertrave,_Ufer_--_2017_--_0289.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "2860edfb90f5928a9b80322a9f0a800ba92c99a6cf7c33d9541a9aaf52c53aad",
+      "detail": "d5a68df8c1eb43146658bcb8508199eaee40362e8d867641c478a31203cb5ded"
+    }
+  },
+  {
+    "slug": "salzspeicher",
+    "location": "Salzspeicher",
+    "title": "Die historischen Salzspeicher von Lübeck.jpg",
+    "creator": "JoachimKohler-HB",
+    "source": "https://commons.wikimedia.org/wiki/File:Die_historischen_Salzspeicher_von_L%C3%BCbeck.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "7b8727933f525cb238ebef5f9675bf15aed09e2f25537bb96dd6d1634c3fd1d7",
+      "detail": "2d7b302903a140f62a3f7927ab1e78aa73bd3f50f2418dfd978100aa2a968b1b"
+    }
+  },
+  {
+    "slug": "fuechtingshof",
+    "location": "Füchtingshof",
+    "title": "Lübeck füchtingshof.jpg",
+    "creator": "Uli at Wikivoyage Shared",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck_f%C3%BCchtingshof.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "licenseName": "CC BY-SA 3.0",
+    "sha256": {
+      "card": "2aa2f3343503a96ce0403de7cf34125f2b845cb666d7661a1cd87405dff9e116",
+      "detail": "d6670a9139e47ac2ab5172b1d7e9a246a97a0509c074148aacb0023924e0ab19"
+    }
+  },
+  {
+    "slug": "malerwinkel",
+    "location": "Malerwinkel",
+    "title": "Lübeck View from Malerwinkel to the bridge Dankwartsbrücke.jpg",
+    "creator": "Nemracc",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck_View_from_Malerwinkel_to_the_bridge_Dankwartsbr%C3%BCcke.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "ee29a86dc9f6b1b92fd877f0b114f095f18603ff65d7bf025a116c357587a271",
+      "detail": "3ccceb5e8499281cfddd45217422f2517fe0800f692e564957985f17f68f7d35"
+    }
+  },
+  {
+    "slug": "buddenbrookhaus",
+    "location": "Buddenbrookhaus",
+    "title": "Lübeck, Mengstraße, Buddenbrookhaus -- 2017 -- 0482.jpg",
+    "creator": "Dietmar Rabich",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck,_Mengstra%C3%9Fe,_Buddenbrookhaus_--_2017_--_0482.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "388e1fe61b332f1c045a89f515a34a946784f422687f2d5bde6869a8b1cc0cbc",
+      "detail": "2643b4cab392b56abc516387b16e2592fee494bb69c887c963702153d3f3b12e"
+    }
+  },
+  {
+    "slug": "cafe-niederegger",
+    "location": "Café Niederegger",
+    "title": "Lübeck, Marzipancafe Niederegger, Breite Straße 89 (Baujahr 1948).jpg",
+    "creator": "Rolf Kranz",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck,_Marzipancafe_Niederegger,_Breite_Stra%C3%9Fe_89_(Baujahr_1948).jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "3e1408545277649d779d9fbb2958cf82d7d2299475d9d07e5ef9f927363f4f15",
+      "detail": "50e32fb829bccca488fa432552c30f5afa8f1804cce2c41e8e2fcad6a1c1e9c6"
+    }
+  },
+  {
+    "slug": "schiffergesellschaft",
+    "location": "Schiffergesellschaft",
+    "title": "Lübeck, Breite Straße, Schiffergesellschaft -- 2017 -- 0477.jpg",
+    "creator": "Dietmar Rabich",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck,_Breite_Stra%C3%9Fe,_Schiffergesellschaft_--_2017_--_0477.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sha256": {
+      "card": "5cfeaae1cf27597e84373b8e6d907b297e7f9f7481aba88a6a08ec14d980b70a",
+      "detail": "847dd416c3cab4194f4207b7d71b05f03410f6773305de81b5ee12f6a5b28763"
+    }
+  },
+  {
+    "slug": "heiligen-geist-hospital",
+    "location": "Heiligen-Geist-Hospital",
+    "title": "Lübeck Germany Heiligen-geist-Hospital-01.jpg",
+    "creator": "CEphoto, Uwe Aranas",
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck_Germany_Heiligen-geist-Hospital-01.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "licenseName": "CC BY-SA 3.0",
+    "sourceSha256": "ac2a2d54e4353b5ea1a14f9d34bb31f402cd9e6604dcb30cd33f25eacf40cc3b",
+    "sha256": {
+      "card": "9df9f17a3b0a688cfbdb384e15bb818595b7578acf91a3fc930e04cdea56230c",
+      "detail": "2474fd42ae934fd377cebafeb1889f098d5f09aaf3cfa09d28697417b287eb6a"
+    }
+  },
+  {
+    "slug": "luebecker-dom",
+    "location": "Lübecker Dom",
+    "title": "00 0880 Lübecker Dom.jpg",
+    "creator": "W. Bulach",
+    "source": "https://commons.wikimedia.org/wiki/File:00_0880_L%C3%BCbecker_Dom.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sourceSha256": "5840b30bd6d2574bfa1fbe374f622da2e7895abc6abd7f2a9720f38ef582ccca",
+    "sha256": {
+      "card": "2f53bbbbdfc7fac61c39e4046032d97abfd7c0ec50acd90d6fe215f55dea0754",
+      "detail": "39dc81dc69e43c2eccedf79d44282a569d5e2cb9330c3e8528e200edb4114558"
+    }
+  },
+  {
+    "slug": "buergergaerten",
+    "location": "Bürgergärten",
+    "title": "Bürgergärten (Lübeck) 4224.jpg",
+    "creator": "Kresspahl",
+    "source": "https://commons.wikimedia.org/wiki/File:B%C3%BCrgerg%C3%A4rten_(L%C3%BCbeck)_4224.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sourceSha256": "e634a7e728c3e3183d62f1dd97aaa6f2b9c09e45f3cc32e10712244a81863b8c",
+    "sha256": {
+      "card": "4eb318a45d3f898677bddf278357ba03eed49bae3f817f4d40a065e74ba52ae3",
+      "detail": "6e5084653ed98304181cedd5c2dad38db1cc0370789fd4f0dfb2fe6c8a5289c5"
+    }
+  },
+  {
+    "slug": "dunkelgruener-gang",
+    "location": "Dunkelgrüner Gang",
+    "title": "2018-09-08 Lübeck (6) Dunkelgrüner Gang.jpg",
+    "creator": "Eduard47",
+    "source": "https://commons.wikimedia.org/wiki/File:2018-09-08_L%C3%BCbeck_(6)_Dunkelgr%C3%BCner_Gang.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sourceSha256": "025ef44de4da9bf50457a93fc35958268a0a4e78965955f997e53798d1ce253d",
+    "sha256": {
+      "card": "15164f1335ecd8778a0e428c53500e162286f0048f64d3325f8465b9fe951a6e",
+      "detail": "5a139a2c09a99adc63ca06a483ed86429464e259a8eb2fc981123773ee81cdcd"
+    }
+  },
+  {
+    "slug": "kalandsgang",
+    "location": "Kalandsgang",
+    "title": "Hartengrube 52 kalands gang 2021-08-19 7.jpg",
+    "creator": "Z thomas",
+    "source": "https://commons.wikimedia.org/wiki/File:Hartengrube_52_kalands_gang_2021-08-19_7.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "licenseName": "CC BY-SA 4.0",
+    "sourceSha256": "208c7d237779910c2d1c4dd3876735c06355dff9c909ce9402b964004e798751",
+    "sha256": {
+      "card": "b684b5f5ed1a0b5f05bb10f663937c90bdef520d0da6666e2ef83a7cb21e3194",
+      "detail": "f685fcda090cfd275ef60290f8c07507cb69bbb4660be46164d0d6ec2c73f4b1"
+    }
+  }
+]

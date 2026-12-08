@@ -1,3 +1,4 @@
+import { useEnterMainApp } from "../lib/onboardingLifecycle";
 import { Image } from "expo-image";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -40,8 +41,9 @@ export default function IntroductionScreen() {
   const collageHeight = fontScale > 1.5 ? 144 : Math.max(172, Math.min(width * 0.7, height - insets.top - insets.bottom - (compact ? 536 : 552)));
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [creditError, setCreditError] = useState(false);
-  const discover = () => router.replace({ pathname: "/", params: { section: "cities" } });
-  const back = () => router.canGoBack() ? router.back() : router.replace("/welcome");
+  const enterMainApp = useEnterMainApp();
+  const discover = () => void enterMainApp();
+  const back = () => router.canGoBack() ? router.back() : router.replace("/");
 
   async function openCredit(url: string) {
     setCreditError(false);

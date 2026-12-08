@@ -1,3 +1,4 @@
+import { parseSeasonalWindow } from "../../packages/traveler-core/src/seasonalWindow";
 import type { CityRow, PlaceRow } from "@/db/schema";
 import {
   lubeckCitySeed,
@@ -26,7 +27,7 @@ export type DatabasePlaceSnapshot = Readonly<
     | "visitNoteValidUntil"
     | "image"
     | "tags"
-  >
+  > & Partial<Pick<PlaceRow, "season">>
 >;
 
 export type LubeckDatabaseVerification = Readonly<{
@@ -142,6 +143,9 @@ export function verifyDatabaseCatalogSnapshot(
     ) {
       issues.push(`${citySlugKey} has invalid longitude`);
     }
+    if (place.status === "seasonal" && !parseSeasonalWindow(place.season)) {
+      issues.push(`${citySlugKey} has an invalid seasonal schedule`);
+    }
     if (!Number.isInteger(place.durationMinutes) || place.durationMinutes <= 0) {
       issues.push(`${citySlugKey} has invalid duration`);
     }
@@ -154,7 +158,7 @@ export function verifyDatabaseCatalogSnapshot(
   const lubeckPlaces = places.filter(({ cityId }) => lubeckCityIds.has(cityId));
 
   try {
-    verifyLubeckDatabaseSnapshot(lubeckCities, lubeckPlaces);
+    verifyLubeckDatabaseSnapshot(lubeckCities, lubeckPlaces.filter(({ status }) => status !== "seasonal"));
   } catch (error) {
     if (error instanceof DatabaseVerificationError) {
       issues.push(...error.issues);

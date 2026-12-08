@@ -19,7 +19,7 @@ type StoredMessage = Readonly<{
 }>;
 
 function storageKey(citySlug: string, placeSlug: string): string | undefined {
-  return SLUG.test(citySlug) && SLUG.test(placeSlug)
+  return SLUG.test(citySlug) && (SLUG.test(placeSlug) || placeSlug === "__city_context__")
     ? `citywalk:guide:${VERSION}:${citySlug}:${placeSlug}`
     : undefined;
 }

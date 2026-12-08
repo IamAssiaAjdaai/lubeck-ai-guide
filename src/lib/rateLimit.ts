@@ -23,12 +23,14 @@ export function getAiGuideDailyRateLimit(
   }
 
   return {
-    limit(identifier: string) {
+    limit(identifier: string, request?: Readonly<{ id: string; digest: string }>) {
       return consumeDatabaseRateLimit({
         scope: `citywalk-ai-${tier}-${maxRequests}-daily`,
         identifier,
         maxRequests,
         windowMs: DAY_MS,
+      refundable: true,
+      request,
       });
     },
   };

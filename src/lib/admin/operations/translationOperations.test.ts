@@ -22,7 +22,7 @@ describe("translation operations", () => {
   it("uses the canonical 27 locales and the requested focus subset", () => {
     expect(locales).toHaveLength(27);
     expect(TRANSLATION_FOCUS_LOCALES).toEqual([
-      "de", "en", "da", "nl", "sv", "fr", "tr",
+      "de", "en", "da", "es", "nl", "sv",
     ]);
     expect(TRANSLATION_FOCUS_LOCALES.every((locale) => locales.includes(locale))).toBe(true);
   });

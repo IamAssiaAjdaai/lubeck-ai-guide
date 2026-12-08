@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ locale: "en" as "en" | "de" | "es" | "nl" | "da" | "sv" | "ar", image: undefined as string | undefined, navigate: vi.fn() }));
 vi.mock("expo-router", () => ({ router: { navigate: state.navigate }, Stack: { Screen: () => null }, useLocalSearchParams: () => ({ image: state.image }) }));
-vi.mock("react-native", () => ({ Linking: { openURL: vi.fn(async () => {}) }, StyleSheet: { create: (s: unknown) => s, hairlineWidth: 1 }, View: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
+vi.mock("react-native", () => ({ Linking: { openURL: vi.fn(async () => {}) }, StyleSheet: { create: (s: unknown) => s, hairlineWidth: 1 }, View: ({ children, testID }: React.PropsWithChildren<{ testID?: string }>) => <div data-testid={testID}>{children}</div> }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: state.locale, direction: state.locale === "ar" ? "rtl" : "ltr" }) }));
 vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
 vi.mock("../src/lib/analyticsConsent", () => ({ getNativeAnalyticsConsent: vi.fn(async () => "unset"), setNativeAnalyticsConsent: vi.fn() }));
@@ -24,7 +24,7 @@ import { welcomePhotos } from "../src/lib/welcomeCopy";
 afterEach(() => { cleanup(); state.locale = "en"; state.image = undefined; vi.clearAllMocks(); });
 describe("guest photo credits", () => {
   it("retains every verified bundled source, exact license, creator, title, asset and bilingual modification record", () => {
-    expect(photoCreditEntries).toHaveLength(welcomePhotos.length);
+    expect(photoCreditEntries).toHaveLength(welcomePhotos.length + 4 + 18);
     for (const photo of welcomePhotos) {
       const entry = photoCreditEntries.find(entry => entry.id === photo.id)!;
       expect(entry).toMatchObject({ source: photo.source, license: photo.license, licenseName: photo.licenseName });
@@ -32,6 +32,33 @@ describe("guest photo credits", () => {
       expect(new URL(entry.source).protocol).toBe("https:"); expect(new URL(entry.license).protocol).toBe("https:");
     }
     expect(photoCreditEntries.find(entry => entry.id === "lubeck")?.licenseName).toBe("CC BY-SA 3.0 DE");
+  });
+  it("credits the verified Nürnberg thumbnail and provides its source and license links", () => {
+    state.image = "nuernberg";
+    render(<PhotoCreditsScreen />);
+    expect(screen.getAllByRole("heading")[1].textContent).toContain("Nuremberg, view from Sinwell Tower 2012.06.16");
+    expect(screen.getByText("Creator: YuTrofimov")).toBeTruthy();
+    expect(screen.getByText(/1280 × 588/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Nürnberg: Original source" }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith("https://commons.wikimedia.org/wiki/File:Nuremberg,_view_from_Sinwell_Tower_2012.06.16_-_panoramio.jpg");
+    fireEvent.click(screen.getByRole("button", { name: "Nürnberg: License · CC BY 3.0" }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith("https://creativecommons.org/licenses/by/3.0/");
+  });
+  it.each([
+    ["regensburg", "Regensburg", "Sharhues", "Public domain (worldwide dedication)", "https://commons.wikimedia.org/wiki/File:Regensburg-steinerne-Bruecke.jpg", "https://commons.wikimedia.org/wiki/File:Regensburg-steinerne-Bruecke.jpg#Licensing"],
+    ["heidelberg", "Heidelberg", "R. J. Mathar", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Old_town_of_Heidelberg,_Castle_and_Old_Bridge_2.jpg", "https://creativecommons.org/licenses/by-sa/4.0/"],
+    ["bremen", "Bremen", "Danny Busch", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Marketplace_and_Townhall,_Bremen,_Germany.jpg", "https://creativecommons.org/publicdomain/zero/1.0/"],
+  ])("exposes the approved %s attribution to guests", (id, city, creator, licenseName, source, license) => {
+    state.image = id;
+    render(<PhotoCreditsScreen />);
+    expect(screen.getAllByRole("heading")[1].textContent).toContain(city);
+    const credit = within(screen.getByTestId(`photo-credit-${id}`));
+    expect(credit.getByText(`Creator: ${creator}`)).toBeTruthy();
+    expect(credit.getByText(/Original file retained; resized and cropped for display/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: `${city}: Original source` }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith(source);
+    fireEvent.click(screen.getByRole("button", { name: `${city}: License · ${licenseName}` }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith(license);
   });
   it.each(["en", "de", "es", "nl", "da", "sv", "ar"] as const)("provides complete credit copy and modification notices for %s", locale => {
     for (const label of Object.values(photoCreditsCopy(locale))) expect(label.trim().length).toBeGreaterThan(0);

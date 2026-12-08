@@ -129,7 +129,7 @@ describe.runIf(shouldRun)("Marketing QA real PostgreSQL evidence acceptance", ()
 
   it("lists only a published place with active English facts and valid linked source", async () => {
     const options = await listMarketingVerifiedPlaces(cityId!);
-    expect(options).toContainEqual({ id: placeId, slug: fixtureSlug });
+    expect(options).toContainEqual(expect.objectContaining({ id: placeId, slug: fixtureSlug }));
     const evidence = await loadMarketingVerifiedPlaceEvidence(cityId!, placeId!);
     expect(evidence.allowedFactIds).toContain(chunkId);
     expect(evidence.verifiedFacts).toContainEqual({

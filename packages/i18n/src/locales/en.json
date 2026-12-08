@@ -28,6 +28,8 @@
     "germany": "Germany"
   },
   "emptyStates": {
+    "savedPlacesTitle": "No saved places yet",
+    "savedWalksTitle": "No saved walks yet",
     "noCities": "No cities found. Try another name.",
     "noWalk": "We couldn’t find a good walk with these preferences.",
     "noWalkHelp": "Try more time, fewer interests or a different starting point.",
@@ -170,6 +172,7 @@
     "answer": "Answer",
     "sources": "Sources",
     "sourceCount": "{count} verified sources",
+    "sourceCountOne": "1 verified source",
     "guideError": "CITYWALK could not answer right now. Please try again.",
     "guideRateLimited": "Your AI Guide allowance has been reached. Please try again later.",
     "guideAbuseLimited": "CITYWALK is receiving too many questions right now. Please try again shortly.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "Unlock CITYWALK Pass",
     "guideMaybeLater": "Maybe later",
     "guideWelcome": "I’m your verified CITYWALK guide. Ask me anything about this place.",
+    "cityGuideWelcome": "Ask CITYWALK about places to visit and things to see in {city}.",
     "guideSuggestionsTitle": "What are you curious about?",
     "guideSuggestionImportant": "Why is this place important?",
     "guideSuggestionNotice": "What should I notice here?",

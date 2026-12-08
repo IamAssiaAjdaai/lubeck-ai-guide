@@ -1,3 +1,4 @@
+import { useEnterMainApp } from "../../lib/onboardingLifecycle";
 import { nativeRowStyle, nativeTextBlock } from "../../design/rtlPresentation";
 import { uxCopy } from "../../design/uxCopy";
 import { t, type TranslationKey } from "@citywalk/i18n";
@@ -191,9 +192,10 @@ export default function AccountScreen() {
     });
     return () => listener.remove();
   }, [entry, open]);
+  const enterMainApp = useEnterMainApp();
   function leave() {
     open();
-    if (onboarding) router.replace({ pathname: "/", params: { section: "cities" } });
+    if (onboarding) void enterMainApp();
     else if (router.canGoBack()) router.back(); else router.replace("/");
   }
   async function perform(action: Action, work: () => Promise<{ error?: unknown }>, success: () => void) {
@@ -463,7 +465,7 @@ export default function AccountScreen() {
         </View>
       </> : null}
       {guestForms}
-      {session ? <PrimaryButton label={label("profile.nativeAccountTitle")} tone="secondary" onPress={() => router.replace("/account")} /> : null}
+      {session ? <PrimaryButton label={label("profile.nativeAccountTitle")} tone="secondary" onPress={() => void enterMainApp("account")} /> : null}
       {feedback}
     </AccountOnboardingFrame>;
   }

@@ -44,6 +44,7 @@ describe("real membership/button presentation (native bridges mocked)", () => {
     expect(addStyle.maxWidth).toBeUndefined();
     expect(addStyle.height).toBeUndefined();
     expect(screen.queryByTestId("membership-icon")).toBeNull();
+    expect(buttonStyle(screen.getByText(t.add))).toMatchObject({ flexBasis: 0, flexGrow: 1 });
     expect(screen.getByText(t.add).dataset.lines).toBeUndefined();
     expect(screen.getByText(t.add).dataset.fit).toBe("false");
     expect(screen.getByText(t.add).dataset.scaling).not.toBe("false");
@@ -114,6 +115,24 @@ describe("real membership/button presentation (native bridges mocked)", () => {
     expect(screen.getByText(t.remove).dataset.lines).toBeUndefined();
     expect(JSON.parse(screen.getByText(t.remove).parentElement!.dataset.style!)).toMatchObject({ width: "auto", maxWidth: "100%" });
     expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
+  it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("gives compact and expanded Explore labels a definite width in %s", locale => {
+    state.locale = locale;
+    for (const mode of ["compact", "expanded"] as const) {
+      const { unmount } = render(<WalkMembershipControl citySlug="lubeck" placeSlug="holstentor" dense inline discoveryCard={mode} />);
+      const label = screen.getByText(uxCopy(locale).add);
+      const button = screen.getByRole("button", { name: uxCopy(locale).add });
+      expect(buttonStyle(button)).toMatchObject({ minHeight: 44, alignSelf: "stretch" });
+      expect(buttonStyle(button).height).toBeUndefined();
+      expect(buttonStyle(button.parentElement!)).toMatchObject({ width: mode === "compact" ? 168 : "100%", maxWidth: "100%" });
+      expect(buttonStyle(label.parentElement!)).toMatchObject({ width: "100%" });
+      expect(buttonStyle(label)).toMatchObject({ flexBasis: 0, flexGrow: 1 });
+      expect(label.dataset.lines).toBeUndefined();
+      expect(label.dataset.fit).toBe("false");
+      expect(label.dataset.scaling).not.toBe("false");
+      unmount();
+    }
   });
 
   it("keeps inline loading disabled and retry on the same bounded secondary action", () => {

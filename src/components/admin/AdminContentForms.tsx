@@ -1,3 +1,5 @@
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
+import { NarrationScriptField } from "./NarrationScriptField";
 import type { ReactNode } from "react";
 import Link from "next/link";
 
@@ -182,6 +184,25 @@ export function PlaceFields({
         <Field label="Visit information checked on">
           <input className={inputClass} defaultValue={place?.visitNoteVerifiedAt ?? ""} name="visitNoteVerifiedAt" type="date" />
         </Field>
+        <Field label="Opening schedule starts (destination date)">
+          <input className={inputClass} name="seasonStartDate" type="date" defaultValue={place?.season?.startDate ?? ""} />
+        </Field>
+        <Field label="Last day of opening schedule (inclusive)">
+          <input className={inputClass} name="seasonEndDate" type="date" defaultValue={place?.season?.endDate ?? ""} />
+        </Field>
+        <Field label="Opening schedule closure dates (YYYY-MM-DD, comma separated)">
+          <input className={inputClass} name="seasonClosedDates" defaultValue={place?.season?.closedDates?.join(", ") ?? ""} />
+        </Field>
+        <Field label="Weekly hours (local time, JSON)">
+          <textarea className={inputClass} name="seasonWeeklyHours"
+            placeholder={'{"mon":"11:00-21:00","fri":"11:00-22:00"}'}
+            defaultValue={place?.season?.weeklyHours ? JSON.stringify(place.season.weeklyHours) : ""} />
+        </Field>
+        <Field label="Special hours by date (local time, JSON)">
+          <textarea className={inputClass} name="seasonDateHours"
+            placeholder={'{"2026-12-26":"13:00-20:00"}'}
+            defaultValue={place?.season?.dateHours ? JSON.stringify(place.season.dateHours) : ""} />
+        </Field>
         <Field label="Visit information valid until">
           <input className={inputClass} defaultValue={place?.visitNoteValidUntil ?? ""} name="visitNoteValidUntil" type="date" />
         </Field>
@@ -211,6 +232,9 @@ export function PlaceFields({
         </Field>
         <Field label="Story">
           <textarea className={inputClass} defaultValue={localization?.story ?? ""} name="story" rows={8} />
+        </Field>
+        <Field label="Narration script">
+          <NarrationScriptField initialValue={localization?.narrationScript ?? ""} locale={editingLocale} />
         </Field>
         <Field label="Visit notes">
           <textarea className={inputClass} defaultValue={localization?.visitNotes ?? ""} name="visitNotes" rows={4} />
@@ -286,7 +310,7 @@ export function TourFields({
         places={places.map((place) => ({
           id: place.id,
           cityId: place.cityId,
-          name: preferredLocalization(place.localizations)?.name ?? place.slug,
+          name: adminPlaceName(place, cities.find(({ id }) => id === place.cityId)?.slug),
         }))}
       />
     </>
@@ -526,7 +550,8 @@ export function LocaleNavigator({
 }
 
 function Field({ children, label }: Readonly<{ children: ReactNode; label: string }>) {
-  return <label className="grid gap-2 text-sm font-semibold">{label}{children}</label>;
+  return <label className="grid gap-2 text-sm font-semibold">{label}{children}</label>
+;
 }
 
 function preferredLocalization<T extends { locale: string }>(rows?: readonly T[]): T | undefined {

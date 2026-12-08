@@ -12,6 +12,7 @@ const cache = vi.hoisted(() => ({
     return vi.fn();
   }),
 }));
+vi.mock("expo-router", () => ({ useFocusEffect: () => undefined }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: {} }));
 vi.mock("../src/lib/publicContentCache", async (importOriginal) => ({
   ...await importOriginal<typeof import("../src/lib/publicContentCache")>(),
@@ -31,7 +32,7 @@ beforeEach(() => {
 afterEach(cleanup);
 describe("content loading and explicit recovery", () => {
   it("leaves the error state through a real retry instead of a permanent skeleton", async () => {
-    cache.load.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ city: {} });
+    cache.load.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ city: {}, places: [], tours: [] });
     render(<Content />);
     expect(screen.getByText("loading")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
@@ -40,7 +41,7 @@ describe("content loading and explicit recovery", () => {
     expect(cache.load).toHaveBeenCalledTimes(2);
   });
   it("leaves warm cached content when revalidation authoritatively invalidates it", async () => {
-    cache.peek.mockReturnValueOnce({ city: {} }).mockReturnValue(undefined);
+    cache.peek.mockReturnValueOnce({ city: {}, places: [], tours: [] }).mockReturnValue(undefined);
     cache.load.mockImplementation(() => new Promise(() => undefined));
     render(<Content />);
 
@@ -52,7 +53,7 @@ describe("content loading and explicit recovery", () => {
   });
 
   it("renders warm content immediately while background refresh fails", async () => {
-    cache.peek.mockReturnValue({ city: {} }); cache.load.mockRejectedValueOnce(new Error("offline"));
+    cache.peek.mockReturnValue({ city: {}, places: [], tours: [] }); cache.load.mockRejectedValueOnce(new Error("offline"));
     render(<Content />);
     expect(screen.getByText("available")).toBeTruthy();
     expect(screen.queryByText("loading")).toBeNull();

@@ -29,7 +29,7 @@ export default async function ImprintPage() {
     <LegalPage
       eyebrow="Legal notice"
       title="Imprint"
-      intro="Provider information for CITYWALK under the German Digital Services Act (DDG)."
+      intro="Provider information for CITYWALK under the German Digital Services Act (Digitale-Dienste-Gesetz, DDG)."
       operator={operator}
     >
       <section>
@@ -37,6 +37,7 @@ export default async function ImprintPage() {
         {operator.isConfigured ? (
           <address className="not-italic leading-7 text-slate-700">
             <strong className="text-slate-950">{operator.name}</strong><br />
+            CITYWALK{operator.entityType === "individual" ? " (Einzelunternehmen)" : ""}<br />
             {operator.streetAddress}<br />
             {operator.postalCity}<br />
             {operator.country}

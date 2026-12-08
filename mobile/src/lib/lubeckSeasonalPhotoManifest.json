@@ -1,0 +1,52 @@
+{
+  "traditional-christmas-market": {
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck-weihnachtsmarkt-auf-dem-markt.JPG",
+    "creator": "Roland.h.bueb",
+    "year": 2014,
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceSha256": "b2a96ac73543e8840495f90497a8367ab39824ae3ee8774b0a7ee061282fd2ff",
+    "sha256": "08c38a410b25d546f455e01d463994ac75cec6c586bbee2952fe25f9132b641b",
+    "context": "market"
+  },
+  "historic-christmas-market": {
+    "source": "https://commons.wikimedia.org/wiki/File:Kirche_St._Marien_zu_L%C3%BCbeck.jpg",
+    "creator": "Randtclaudia",
+    "year": 2016,
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceSha256": "6e787a8af03e12d224184aa767cb33bf05471ee604b99512dfead3ad96376c46",
+    "sha256": "e428aeec7e532df25a96cfbe42b4d6f12bb7e62f453efd780695cde8e37fa614",
+    "context": "location"
+  },
+  "maritime-christmas-market": {
+    "source": "https://commons.wikimedia.org/wiki/File:Koberg-Riesenrad-Nacht.JPG",
+    "creator": "Traumrune",
+    "year": 2011,
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceSha256": "18c9aa3545d67d3ea42484938729eb8335ea5b41022e6d89c70d53e19c8025c8",
+    "sha256": "d567bd6aa2eb0f5d1129cccc521bba914736c9e520eb071c7b737e93bc1a19c2",
+    "context": "market"
+  },
+  "hafengluehen": {
+    "source": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck%2C_Drehbr%C3%BCcke_--_2017_--_0507.jpg",
+    "creator": "Dietmar Rabich",
+    "year": 2017,
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceSha256": "070ba3e7f80f5d9415f49aa725f61eb2e9d6490dbc6239de41135d475f93c31b",
+    "sha256": "a008aef7b0cb56a2d117ed3c225772c7eee75bf9234059be5fdd2f79512ffa37",
+    "context": "location"
+  },
+  "maerchenwald": {
+    "source": "https://commons.wikimedia.org/wiki/File:M%C3%A4rchenwald02HL2009.JPG",
+    "creator": "Kresspahl",
+    "year": 2009,
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceSha256": "0e0000fb86fc75d54112356ac24d115c4ef53f19ed13aaea6d2214d539f73223",
+    "sha256": "b6759e5e4b980bce8346c59548835d728e02bee7fb8bee0377200832bbc62195",
+    "context": "setup"
+  }
+}

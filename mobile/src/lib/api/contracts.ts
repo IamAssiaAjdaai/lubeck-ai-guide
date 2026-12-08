@@ -1,3 +1,4 @@
+import { parseSeasonalWindow, type SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import { reportContentFallback } from "@citywalk/i18n/content";
 export type { SharedLocale as NativeLocale } from "@citywalk/i18n";
 
@@ -60,6 +61,7 @@ export type PublicPlace = LocalizedContent<Readonly<{
   durationMinutes: number;
   environment?: "indoor" | "outdoor" | "mixed";
   pricing?: "free" | "paid" | "mixed" | "unknown";
+  season?: SeasonalWindow;
   status?: "open" | "closed" | "renovation" | "seasonal" | "unknown";
   tags?: readonly string[];
   image?: string;
@@ -100,6 +102,8 @@ export type PublicCity = LocalizedContent<Readonly<{
   description?: string;
 }>> & Readonly<{
   slug: string;
+  countryCode?: string;
+  timezone?: string;
   media: readonly PublicMedia[];
 }>;
 
@@ -116,6 +120,7 @@ export type PublicCityResponse = Readonly<{
 export type PublicCitySummaryResponse = Readonly<{
   city: PublicCity;
   places: readonly PublicPlaceCard[];
+  seasonalExperiences?: readonly PublicPlaceCard[];
   tours: readonly PublicTour[];
 }>;
 
@@ -180,6 +185,7 @@ export function parseCitySummaryResponse(value: unknown): PublicCitySummaryRespo
   return {
     city: parseCity(object.city),
     places: object.places.map((place) => parsePlaceCard(place)),
+    ...(Array.isArray(object.seasonalExperiences) ? { seasonalExperiences: object.seasonalExperiences.map(parsePlaceCard) } : {}),
     tours: object.tours.map((tour) => parseTour(tour)),
   };
 }
@@ -285,6 +291,7 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
   const content = asObject(localized.content, "place content");
   const coordinates = asObject(object.coordinates, "coordinates");
   const category = asString(object.category, "place category");
+  const season = parseSeasonalWindow(object.season);
   if (category !== "see" && category !== "eat" && category !== "fun") {
     throw new Error("Invalid place category.");
   }
@@ -298,6 +305,7 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
     durationMinutes: asFiniteNumber(object.durationMinutes, "visit duration"),
     ...(isEnvironment(object.environment) ? { environment: object.environment } : {}),
     ...(isPricing(object.pricing) ? { pricing: object.pricing } : {}),
+    ...(season ? { season } : {}),
     ...(isPlaceStatus(object.status) ? { status: object.status } : {}),
     tags: Array.isArray(object.tags)
       ? object.tags.flatMap((tag) => typeof tag === "string" && tag.trim() ? [tag] : [])

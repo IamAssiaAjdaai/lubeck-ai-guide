@@ -140,6 +140,15 @@ Ordinary Store cancellation maps to a benign cancelled state. If the webhook-bac
 entitlement does not appear, the flow fails closed and the traveler can retry; there is
 no local paid-access boolean.
 
+### City Pass sandbox acceptance
+
+Test `com.citywalk.lubeck.pass72h` in the `city_pass_72h` package using the existing Preview configuration, an independently verified isolated HTTPS API, and a sandbox-only RevenueCat webhook with its own authorization and HMAC secrets. Confirm the existing product can be bought again after expiry on both stores. Use store test identities and two synthetic CITYWALK accounts.
+
+- Set `EXPO_PUBLIC_CITYWALK_ENV=preview` and `EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS=1`. Keep Premium and the legacy preview-unlock flag at `0`; leave `EXPO_PUBLIC_CITYWALK_BILLING=disabled` so the direct Store verifier is not selected. Use the existing platform-specific RevenueCat public SDK keys for the reviewed sandbox app mapping only.
+- Preflight the backend database and webhook target independently. The current webhook sandbox gate requires an isolated deployment with `VERCEL_ENV=preview` and `CITYWALK_NATIVE_BILLING_MODE=sandbox`, or a local development server in sandbox mode for synthetic testing. Reconciliation expects one `city:lubeck` grant with three days on the mapped City Pass product. The entitlement ends 72 hours after the verified purchase timestamp, regardless of provider-supplied expiration. A refund reversal can restore only that original window.
+- Verify localized store price, cancellation and pending purchase, server-owned fulfillment, duplicate delivery, same-account restore, cross-account denial, refund, expiry and repurchase. Confirm guest public audio remains playable throughout. RevenueCat Test Store is a preliminary check; Apple Sandbox and Google Play license testing are required for platform acceptance.
+
+
 ## MON-05 Premium flow
 
 Premium subscriptions are also opt-in until store/dashboard acceptance:

@@ -1,3 +1,4 @@
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
 import { notFound } from "next/navigation";
 import { CheckCircle2, FileText, ImageIcon, Info, MapPin } from "lucide-react";
 
@@ -27,11 +28,11 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       hasCityCapability(admin.staff, place.cityId, "publishing:review"));
   return <section>
     <Link className="text-sm font-bold text-primary" href={`/admin/places?city=${city?.slug ?? ""}`}>← Back to {cityName} places</Link>
-    <AdminPageHeader description="Build the traveler experience step by step. Save your content, add media and references, then review it before publishing." eyebrow={`${cityName} · Place`} title={place.localizations[0]?.name ?? place.slug} />
+    <AdminPageHeader description="Build the traveler experience step by step. Save your content, add media and references, then review it before publishing." eyebrow={`${cityName} · Place`} title={adminPlaceName(place, place.city?.slug)} />
 
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <StatusBadge status={place.publicationStatus} />
-      <Link className="button-secondary inline-flex min-h-11 px-4" href={`/admin/preview/places/${id}`}>Preview as traveler</Link>
+      <Link className="button-secondary inline-flex min-h-11 px-4" href={`/admin/preview/places/${id}?locale=${editingLocale}`}>Preview as traveler</Link>
       {place.publishedRevision ? <span className="text-xs text-text-secondary">Last published {place.publishedRevision.publishedAt.toLocaleDateString("en")}</span> : null}
     </div>
 

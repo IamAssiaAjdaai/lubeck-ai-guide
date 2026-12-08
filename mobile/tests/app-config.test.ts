@@ -12,6 +12,7 @@ import {
 } from "../app.config";
 import appJson from "../app.json";
 import easJson from "../eas.json";
+import { resolveApiOrigin } from "../src/lib/api/environment";
 
 const baseConfig: ExpoConfig = {
   name: "CITYWALK",
@@ -123,21 +124,19 @@ describe("CITYWALK native app configuration", () => {
     expect(appJson.expo.plugins).toContain("expo-font");
   });
 
-  it("configures store beta as store-distributed builds without a committed preview API origin", () => {
+  it("configures store beta for the production API while preserving its store and sign-in settings", () => {
     const storeBeta = easJson.build["store-beta"];
 
     expect(storeBeta).toMatchObject({
+      extends: "production",
       distribution: "store",
-      environment: "preview",
       autoIncrement: true,
       android: { buildType: "app-bundle" },
       env: {
-        EXPO_PUBLIC_CITYWALK_ENV: "preview",
         EXPO_PUBLIC_CITYWALK_GOOGLE_AUTH: "1",
         EXPO_PUBLIC_CITYWALK_APPLE_AUTH: "1",
       },
     });
-    expect(storeBeta.env).not.toHaveProperty("EXPO_PUBLIC_CITYWALK_API_ORIGIN");
   });
 
   it("configures internal preview builds without a committed preview API origin", () => {
@@ -159,21 +158,27 @@ describe("CITYWALK native app configuration", () => {
     );
   });
 
-  it("selects the EAS Production environment with the verified production API origin", () => {
-    expect(easJson.build.production).toMatchObject({
+  it.each(["production", "store-beta"] as const)("pins the %s build and runtime to the canonical production origin", profile => {
+    const config = profile === "production" ? easJson.build.production : {
+      ...easJson.build.production,
+      ...easJson.build["store-beta"],
+      env: { ...easJson.build.production.env, ...easJson.build["store-beta"].env },
+    };
+    expect(config).toMatchObject({
+      distribution: "store",
       environment: "production",
       autoIncrement: true,
+      credentialsSource: "remote",
+      android: { buildType: "app-bundle" },
       env: {
         EXPO_PUBLIC_CITYWALK_ENV: "production",
         EXPO_PUBLIC_CITYWALK_API_ORIGIN: "https://getcitywalk.com",
       },
     });
-    expect(() =>
-      assertProductionBuildEnvironment(
-        "production",
-        easJson.build.production.env.EXPO_PUBLIC_CITYWALK_API_ORIGIN,
-      ),
-    ).not.toThrow();
+    const environment = config.env.EXPO_PUBLIC_CITYWALK_ENV;
+    const configuredOrigin = config.env.EXPO_PUBLIC_CITYWALK_API_ORIGIN;
+    expect(() => assertProductionBuildEnvironment(environment, configuredOrigin)).not.toThrow();
+    expect(resolveApiOrigin({ environment, configuredOrigin })).toBe("https://getcitywalk.com");
   });
 
   it("fails a preview build before bundling when its API origin is missing or unsafe", () => {
@@ -206,8 +211,11 @@ describe("CITYWALK native app configuration", () => {
 
     expect(() => assertProductionBuildEnvironment(
       "production",
-      "https://api.citywalk.example",
+      "https://getcitywalk.com",
     )).not.toThrow();
+    for (const origin of ["https://localhost:3000", "https://getcitywalk.com:8443", "https://api.citywalk.example"]) {
+      expect(() => assertProductionBuildEnvironment("production", origin)).toThrow("must be https://getcitywalk.com");
+    }
     expect(() => assertProductionBuildEnvironment("preview", undefined)).not.toThrow();
   });
 

@@ -20,10 +20,10 @@ const supportTopics = [
   },
   {
     title: "Purchases and Premium access",
-    body: "For City Pass or Premium access questions, include the platform you purchased on and the CITYWALK account email you used. Do not send card numbers or store passwords.",
+    body: "If you already purchased a City Pass or Premium access and need help, include the platform you purchased on and the CITYWALK account email you used. Do not send card numbers or store passwords.",
   },
   {
-    title: "Walks, GPS, audio and Ask CITYWALK",
+    title: "Walks, GPS and audio",
     body: "For a traveler-flow problem, include the city, the screen or action that failed, your device model and OS version, and whether the issue happens again after reopening the app.",
   },
   {

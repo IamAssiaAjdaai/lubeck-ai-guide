@@ -38,6 +38,23 @@ describe("native active-tab reselection", () => {
     expect(state.navigate).not.toHaveBeenCalled();
     expect(state.dismissTo).not.toHaveBeenCalled();
   });
+  it("opens Lübeck places directly from Home", () => {
+    state.path = "/"; state.params = {};
+    render(<NativeTabScrollProvider><Root scroll={vi.fn()} /></NativeTabScrollProvider>);
+    fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
+    expect(state.navigate).toHaveBeenCalledWith({ pathname: "/city/[citySlug]/explore", params: { citySlug: "lubeck" } });
+  });
+
+  it("retains the city after returning Home and changing language", () => {
+    state.path = "/city/sample-city"; state.params = { citySlug: "sample-city" };
+    const tabs = () => <NativeTabScrollProvider><Root scroll={vi.fn()} /></NativeTabScrollProvider>;
+    const { rerender } = render(tabs());
+    state.path = "/"; state.params = {}; state.locale = "de";
+    rerender(tabs());
+    fireEvent.click(screen.getByRole("tab", { name: walkCopy("de").explore }));
+    expect(state.navigate).toHaveBeenCalledWith({ pathname: "/city/[citySlug]/explore", params: { citySlug: "sample-city" } });
+  });
+
   it("navigates normally to a different tab", () => {
     state.path = "/"; state.params = {};
     const scroll = vi.fn();

@@ -175,6 +175,9 @@ export function deadlineForToday(
   const [hours, minutes] = value.split(":").map(Number);
   if (hours > 23 || minutes > 59) return undefined;
   const target = new Date(now);
+  // A spring-forward gap must not move the selected return time forward.
+  // For a repeated fall-back time, Date chooses the earlier occurrence.
   target.setHours(hours, minutes, 0, 0);
+  if (target.getHours() !== hours || target.getMinutes() !== minutes) return undefined;
   return target.getTime() > now.getTime() ? target.getTime() : undefined;
 }

@@ -1,3 +1,4 @@
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
 import Link from "next/link";
 
 import { generateAudioDraftAction, makeAudioLiveAction } from "@/app/admin/(protected)/operations/actions";
@@ -65,11 +66,11 @@ export default async function AudioOperationsPage({ searchParams }: Readonly<{ s
       {!data.generationConfigured ? <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Audio generation is not configured. Uploads remain available.</p> : null}
       {data.cities.length ? <OperationsFilters cities={data.cities.map((item) => ({ id: item.id, name: item.localizations[0]?.name ?? item.name }))} cityId={cityId} languagesMode={languagesMode} view={view} /> : null}
       {!city ? <EmptyContent>No city is available in your staff scope.</EmptyContent> : view === "overview" ? (
-        <section className="mt-8"><h2 className="text-xl font-extrabold">Needs attention</h2><ul className="mt-4 grid gap-3">{cells.filter(({ status }) => status !== "live").map((cell) => <li className="surface-card p-4" key={`${cell.place.id}-${cell.locale}`}><div className="flex flex-wrap items-center justify-between gap-3"><div><strong>{placeName(cell.place)}</strong><p className="mt-1 text-sm text-text-secondary"><LocaleLabel locale={cell.locale} /> · {audioStatusLabel(cell.status)}</p>{cell.status === "stale" ? <p className="mt-1 text-xs text-amber-800">Audio may be outdated because the story changed.</p> : null}</div><AudioActions cell={cell} capabilities={data.capabilities} cityId={cityId} generationConfigured={data.generationConfigured} /></div></li>)}</ul></section>
+        <section className="mt-8"><h2 className="text-xl font-extrabold">Needs attention</h2><ul className="mt-4 grid gap-3">{cells.filter(({ status }) => status !== "live").map((cell) => <li className="surface-card p-4" key={`${cell.place.id}-${cell.locale}`}><div className="flex flex-wrap items-center justify-between gap-3"><div><strong>{adminPlaceName(cell.place, city?.slug)}</strong><p className="mt-1 text-sm text-text-secondary"><LocaleLabel locale={cell.locale} /> · {audioStatusLabel(cell.status)}</p>{cell.status === "stale" ? <p className="mt-1 text-xs text-amber-800">Audio may be outdated because the story changed.</p> : null}</div><AudioActions cell={cell} capabilities={data.capabilities} cityId={cityId} generationConfigured={data.generationConfigured} /></div></li>)}</ul></section>
       ) : (
         <ContentTable>
           <TableHead><HeaderCell>Place</HeaderCell>{selectedLocales.map((locale) => <HeaderCell key={locale}><LocaleLabel locale={locale} /></HeaderCell>)}</TableHead>
-          <tbody>{places.map((place) => <tr key={place.id}><Cell><strong>{placeName(place)}</strong></Cell>{selectedLocales.map((locale) => {
+          <tbody>{places.map((place) => <tr key={place.id}><Cell><strong>{adminPlaceName(place, city?.slug)}</strong></Cell>{selectedLocales.map((locale) => {
             const cell = cells.find((item) => item.place.id === place.id && item.locale === locale)!;
             return <Cell key={locale}><p className="font-bold">{audioStatusLabel(cell.status)}</p>{cell.status === "stale" ? <p className="mt-1 max-w-40 text-xs text-amber-800">Audio may be outdated because the story changed.</p> : null}<div className="mt-2"><AudioActions cell={cell} capabilities={data.capabilities} cityId={cityId} generationConfigured={data.generationConfigured} /></div></Cell>;
           })}</tr>)}</tbody>
@@ -99,8 +100,4 @@ function AudioActions({ cell, capabilities, cityId, generationConfigured }: Read
 function audioStatusLabel(status: string): string {
   if (status === "needs_review") return "Needs review";
   return `${status.charAt(0).toUpperCase()}${status.slice(1)}`;
-}
-
-function placeName(place: { slug: string; localizations?: readonly { locale: string; name: string }[] }): string {
-  return place.localizations?.find(({ locale }) => locale === "en")?.name ?? place.slug;
 }

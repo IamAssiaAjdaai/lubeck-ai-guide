@@ -19,6 +19,14 @@ export default function PremiumScreen() {
   const { data: session, isPending } = nativeAuthClient.useSession();
   const { locale } = useNativeLocale();
 
+  if (!premiumEnabled()) return (
+    <Screen>
+      <Stack.Screen options={{ title: t(locale, "premium.title") }} />
+      <AppText variant="metadata">{t(locale, "premium.subscriptionsDisabled")}</AppText>
+      <ContinueBasicRoute />
+    </Screen>
+  );
+
   return (
     <Screen>
       <Stack.Screen options={{ title: t(locale, "premium.title") }} />
@@ -49,14 +57,7 @@ export default function PremiumScreen() {
         <Benefit text={t(locale, "premium.benefitAudioAi")} />
       </View>
 
-      {!premiumEnabled() ? (
-        <>
-          <AppText variant="metadata" style={styles.secondary}>
-            {t(locale, "premium.subscriptionsDisabled")}
-          </AppText>
-          <ContinueBasicRoute />
-        </>
-      ) : isPending ? (
+      {isPending ? (
         <AppText variant="metadata" style={styles.secondary}>
           {t(locale, "premium.checkingAccount")}
         </AppText>

@@ -1,3 +1,4 @@
+import type { SeasonalWindow } from "../../packages/traveler-core/src/seasonalWindow";
 import type { LandmarkContent } from "@/data/landmarkTranslations";
 import { getLandmarkAudioMap } from "@/data/landmarkAudio";
 import { landmarks as legacyLandmarks } from "@/data/landmarks";
@@ -52,6 +53,7 @@ export type Place = Readonly<{
   statusVerifiedAt?: string;
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
+  season?: SeasonalWindow;
   tags: readonly string[];
   audio?: Readonly<Partial<Record<Locale, string>>>;
   content: Readonly<Partial<Record<Locale, PlaceContent>>>;
@@ -339,8 +341,15 @@ const additionalLubeckPlaces = [
     durationMinutes: 60,
     environment: "indoor",
     pricing: "free",
-    status: "open",
-    statusVerifiedAt: "2026-09-03",
+    status: "renovation",
+    season: {
+      startDate: "2026-12-02",
+      endDate: "2026-12-18",
+      weeklyHours: { sun: "11:00-18:00", mon: "11:00-18:00", tue: "11:00-18:00",
+        wed: "11:00-18:00", thu: "11:00-18:00", fri: "11:00-18:00", sat: "11:00-18:00" },
+      dateHours: { "2026-12-15": "11:00-17:00" },
+    },
+    statusVerifiedAt: "2026-12-02",
     visitNoteVerifiedAt: "2026-09-03",
     visitNoteValidUntil: "2026-12-18",
     tags: ["history", "museum", "politics", "family", "indoor"],

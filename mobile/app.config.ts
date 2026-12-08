@@ -76,6 +76,9 @@ export function assertProductionBuildEnvironment(
       "Production EXPO_PUBLIC_CITYWALK_API_ORIGIN must be an absolute HTTPS origin.",
     );
   }
+  if (url.origin !== `https://${CITYWALK_APP_LINK_HOST}`) {
+    throw new Error(`Production CITYWALK API origin must be https://${CITYWALK_APP_LINK_HOST}.`);
+  }
 }
 
 export function assertNativeObservabilityBuildEnvironment(
@@ -137,6 +140,15 @@ export function createCitywalkExpoConfig(
     }
   }
 
+  if (environment === "preview" && process.env.EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS === "1") {
+    const origin = process.env.EXPO_PUBLIC_CITYWALK_API_ORIGIN;
+    assertPreviewBuildEnvironment(environment, origin);
+    const hostname = new URL(origin!).hostname;
+    if (hostname === "getcitywalk.com" || hostname === "www.getcitywalk.com") {
+      throw new Error("City Pass sandbox requires an isolated API origin separate from the production origin.");
+    }
+  }
+
   const applicationIdentifier = environment === "development"
     ? CITYWALK_DEVELOPMENT_IDENTIFIER
     : CITYWALK_STORE_IDENTIFIER;
@@ -153,6 +165,14 @@ export function createCitywalkExpoConfig(
     android: {
       ...config.android,
       package: applicationIdentifier,
+      ...(environment === "production" ? {
+        blockedPermissions: Array.from(new Set([
+          ...(config.android?.blockedPermissions ?? []),
+          "android.permission.SYSTEM_ALERT_WINDOW",
+          "android.permission.READ_EXTERNAL_STORAGE",
+          "android.permission.WRITE_EXTERNAL_STORAGE",
+        ])),
+      } : {}),
       ...(appLinksEnabled ? { intentFilters: [...(config.android?.intentFilters ?? []), { action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: CITYWALK_APP_LINK_HOST, pathPrefix: "/open/" }], category: ["BROWSABLE", "DEFAULT"] }] } : {}),
     },
   };
@@ -168,6 +188,7 @@ export function createCitywalkExpoConfig(
         NSAppTransportSecurity: {
           NSAllowsLocalNetworking: true,
         },
+        EXDevMenuShowFloatingActionButton: false,
         NSLocalNetworkUsageDescription:
           "CITYWALK connects to your local development server while testing this development build.",
       },

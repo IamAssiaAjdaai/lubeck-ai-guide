@@ -26,6 +26,11 @@ function clean(value: string | undefined): string | undefined {
   return normalized ? normalized : undefined;
 }
 
+function requiredOperatorValue(value: string | undefined): string | undefined {
+  const cleaned = clean(value);
+  return cleaned && !/^\[.*\]$/u.test(cleaned) ? cleaned : undefined;
+}
+
 function entityType(value: string | undefined): LegalEntityType | undefined {
   const normalized = clean(value)?.toLowerCase();
   if (normalized === "individual" || normalized === "company") return normalized;
@@ -36,10 +41,10 @@ export function getLegalOperator(
   environment: LegalEnvironment = process.env,
 ): LegalOperator {
   const type = entityType(environment.CITYWALK_LEGAL_ENTITY_TYPE);
-  const name = clean(environment.CITYWALK_LEGAL_OPERATOR_NAME);
-  const streetAddress = clean(environment.CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS);
-  const postalCity = clean(environment.CITYWALK_LEGAL_OPERATOR_POSTAL_CITY);
-  const country = clean(environment.CITYWALK_LEGAL_OPERATOR_COUNTRY);
+  const name = requiredOperatorValue(environment.CITYWALK_LEGAL_OPERATOR_NAME);
+  const streetAddress = requiredOperatorValue(environment.CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS);
+  const postalCity = requiredOperatorValue(environment.CITYWALK_LEGAL_OPERATOR_POSTAL_CITY);
+  const country = requiredOperatorValue(environment.CITYWALK_LEGAL_OPERATOR_COUNTRY);
   const representative = clean(environment.CITYWALK_LEGAL_REPRESENTATIVE);
   const registerName = clean(environment.CITYWALK_LEGAL_REGISTER_NAME);
   const registerNumber = clean(environment.CITYWALK_LEGAL_REGISTER_NUMBER);
