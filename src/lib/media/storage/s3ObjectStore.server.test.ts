@@ -56,6 +56,7 @@ describe("S3MediaObjectStore", () => {
         secretAccessKey: "test-secret",
       },
       forcePathStyle: true,
+      requestChecksumCalculation: "WHEN_REQUIRED",
     });
   });
 
