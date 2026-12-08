@@ -71,3 +71,16 @@ describe("production Cloudflare binding preservation", () => {
     expect(() => checkActiveVersion(missing, baseline)).toThrow("Missing binding: DATABASE_URL");
   });
 });
+
+describe("app-link association bindings", () => {
+  const env = config.worker.env as Record<string, { type: string }>;
+  it.each(["CITYWALK_APPLE_APP_LINK_TEAM_ID", "CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS"])("declares %s as a reviewed runtime secret", name => {
+    expect(env[name]?.type).toBe("secret");
+    expect(baseline.reviewedAdditions).toHaveProperty(name, { type: "secret" });
+  });
+  it("does not bind the Sign in with Apple Team ID on its own, which would half-configure Apple auth", () => {
+    const appleOAuth = ["CITYWALK_APPLE_OAUTH_CLIENT_ID", "CITYWALK_APPLE_TEAM_ID", "CITYWALK_APPLE_KEY_ID", "CITYWALK_APPLE_PRIVATE_KEY", "CITYWALK_APPLE_APP_BUNDLE_IDENTIFIER"];
+    const bound = appleOAuth.filter(name => name in env);
+    expect([0, appleOAuth.length]).toContain(bound.length);
+  });
+});
