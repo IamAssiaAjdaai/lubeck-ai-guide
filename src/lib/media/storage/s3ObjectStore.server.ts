@@ -30,6 +30,10 @@ export class S3MediaObjectStore implements MediaObjectStore {
         secretAccessKey: config.secretAccessKey,
       },
       forcePathStyle: true,
+      // By default the SDK signs a CRC32 of an empty body into presigned PUT
+      // URLs, so stores that enforce it reject every real browser upload.
+      // Set in code: the Workers runtime never sees AWS_* environment variables.
+      requestChecksumCalculation: "WHEN_REQUIRED",
     });
   }
 
