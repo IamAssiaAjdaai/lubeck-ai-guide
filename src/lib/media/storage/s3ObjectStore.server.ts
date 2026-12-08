@@ -103,7 +103,7 @@ export class S3MediaObjectStore implements MediaObjectStore {
       );
       if (!result.Body) return undefined;
       return {
-        body: result.Body.transformToWebStream(),
+        body: cancelSafeStream(result.Body.transformToWebStream()),
         ...(result.ContentLength !== undefined
           ? { contentLength: result.ContentLength }
           : {}),
@@ -129,6 +129,34 @@ export class S3MediaObjectStore implements MediaObjectStore {
     );
   }
 
+}
+
+/**
+ * Under the Workers runtime the SDK body wraps a Node-compatible
+ * IncomingMessage, and cancelling it throws ("Cannot set property socket ...
+ * which has only a getter"). Readers cancel routinely: music-metadata does so
+ * after parsing, which turned every parsed audio duration into a failure.
+ * Chunks and read errors pass through unchanged; only a failed cancel of a
+ * stream the reader has already abandoned is contained here.
+ */
+export function cancelSafeStream(
+  source: ReadableStream<Uint8Array>,
+): ReadableStream<Uint8Array> {
+  const reader = source.getReader();
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const { done, value } = await reader.read();
+      if (done) controller.close();
+      else controller.enqueue(value);
+    },
+    async cancel(reason) {
+      try {
+        await reader.cancel(reason);
+      } catch {
+        // Nothing more to release: the request ends with the reader gone.
+      }
+    },
+  });
 }
 
 function isNotFound(error: unknown): boolean {
