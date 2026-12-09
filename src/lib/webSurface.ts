@@ -1,0 +1,45 @@
+// CITYWALK is mobile-only. The public website exposes only the landing page,
+// legal and support pages, account management that the app stores require to
+// be public, the staff CMS and the app-link fallback. Every other page path is
+// redirected to the landing page by `src/proxy.ts`. `/api/*`, framework assets
+// and `/.well-known/*` never reach this check (see the proxy matcher).
+//
+// This module stays dependency-free so the proxy bundle does not pull in
+// translations. `webSurface.test.ts` checks the locale pattern against the
+// real locale list.
+
+const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set([
+  "/",
+  "/privacy",
+  "/terms",
+  "/imprint",
+  "/support",
+  "/account-deletion",
+  "/account/reset-password",
+  "/admin",
+]);
+
+const LOCALE_SEGMENT = "[a-z]{2,3}(?:-[A-Za-z]{2,4})?";
+const SLUG_SEGMENT = "[a-z0-9]+(?:-[a-z0-9]+)*";
+
+const PUBLIC_PATH_PATTERNS: readonly RegExp[] = [
+  // Web account management (sign-in/out, settings). Purchases stay mobile-only.
+  new RegExp(`^/${LOCALE_SEGMENT}/account$`),
+  // Staff CMS; authorization is enforced by the admin layout and APIs.
+  /^\/admin\/.+$/,
+  // App-link fallback (Android pathPrefix "/open/", iOS applinks).
+  new RegExp(`^/open/${SLUG_SEGMENT}/${SLUG_SEGMENT}$`),
+];
+
+export const LOCALE_SEGMENT_PATTERN = new RegExp(`^${LOCALE_SEGMENT}$`);
+
+export function normalizeWebPath(pathname: string): string {
+  if (pathname.length > 1 && pathname.endsWith("/")) return pathname.replace(/\/+$/, "") || "/";
+  return pathname;
+}
+
+export function isPublicWebPath(pathname: string): boolean {
+  const path = normalizeWebPath(pathname);
+  if (EXACT_PUBLIC_PATHS.has(path)) return true;
+  return PUBLIC_PATH_PATTERNS.some((pattern) => pattern.test(path));
+}

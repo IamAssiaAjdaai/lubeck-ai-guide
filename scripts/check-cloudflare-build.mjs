@@ -15,6 +15,8 @@ for (const route of handlers) assert.ok(source.includes(`route-handler:${route}\
 const modules = await readdir(path.join(worker, "bundle"), { recursive: true });
 const bundledText = (await Promise.all(modules.filter(file => file.endsWith(".js")).map(file => readFile(path.join(worker, "bundle", file), "utf8")))).join("\n");
 assert.ok(bundledText.includes("Make every city your own."), "Missing marketing landing content");
+// CITYWALK is mobile-only: src/proxy.ts must be in the Worker, or traveler pages stay public.
+assert.ok(source.includes("(?!api/|_next/|"), "Missing mobile-only web surface proxy");
 const config = JSON.parse(await readFile(path.join(worker, "worker.config.json"), "utf8"));
 assert.equal(config.assets.notFoundHandling, "none", "Do not replace missing API/page routes with a static SPA fallback");
 for (const field of ["NAME", "STREET_ADDRESS", "POSTAL_CITY"]) {
@@ -25,7 +27,7 @@ assert.match(revision, /^[a-f0-9]{40}$/, "A full Git revision is required for re
 const evidence = {
   revision, builtAt: new Date().toISOString(), node: process.version,
   worker: config.name, bundleSha256: createHash("sha256").update(source).digest("hex"),
-  pages, handlers, ssrModule: true,
+  pages, handlers, ssrModule: true, mobileOnlyProxy: true,
   limitation: "Bundle inclusion only. Runtime, operator identity, provider configuration and production acceptance remain separate gates.",
 };
 await writeFile(path.join(output, "citywalk-build-evidence.json"), JSON.stringify(evidence, null, 2) + "\n");
