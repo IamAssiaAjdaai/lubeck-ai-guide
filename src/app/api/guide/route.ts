@@ -22,7 +22,7 @@ import { hasUnsupportedYear } from "@/lib/guideGroundingGuard.server";
 import { getTranslations, isLocale } from "@/lib/i18n";
 import { aiGuideRateLimit } from "@/lib/rateLimit";
 import { enforceGuideDailyAllowance } from "@/lib/guideAllowance.server";
-import { resolveTourContext } from "@/lib/tourContext.server";
+import { InvalidTourContextError, resolveTourContext } from "@/lib/tourContext.server";
 import { getVerifiedKnowledgeProvider } from "@/lib/verifiedKnowledge.server";
 import { emitOperationalFailure } from "@/lib/operations/operationalEvent";
 
@@ -283,28 +283,59 @@ export async function POST(request: Request) {
       allowance: toPublicGuideAllowance(allowance),
     });
   } catch (error: unknown) {
-    const status =
-      typeof error === "object" &&
-      error !== null &&
-      "status" in error &&
-      typeof (error as { status?: unknown }).status === "number"
-        ? (error as { status: number }).status
-        : 500;
-    if (status >= 500) {
-      emitOperationalFailure({
-        category: "ai",
-        code: "AI_GUIDE_REQUEST_FAILED",
-        severity: "error",
-        retryable: true,
-        httpStatus: status,
-      });
+    // The only request rejection thrown inside the try block: the traveler's
+    // tour context does not match published content.
+    if (error instanceof InvalidTourContextError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    const message = status < 500 && error instanceof Error
-      ? error.message
-      : "AI Guide is temporarily unavailable.";
 
-    return NextResponse.json({ error: message }, { status });
+    const failure = classifyGuideFailure(error);
+    emitOperationalFailure({
+      category: "ai",
+      code: failure.code,
+      severity: failure.severity,
+      retryable: failure.retryable,
+      httpStatus: failure.upstreamStatus,
+    });
+
+    // Never forward provider or exception text to the client: it can name the
+    // provider, the model, the key state or quota details.
+    return NextResponse.json(
+      { error: "AI Guide is temporarily unavailable." },
+      { status: failure.responseStatus },
+    );
   }
+}
+
+// Request rejections return (or throw InvalidTourContextError) before the
+// provider call, so any other error carrying a 4xx status comes from the AI
+// provider. The client gets a gateway failure, never the provider's own
+// 401/403/429: those describe the server's credentials or quota, not the
+// traveler's request.
+function classifyGuideFailure(error: unknown): Readonly<{
+  code: "AI_PROVIDER_AUTH_FAILED" | "AI_PROVIDER_RATE_LIMITED" | "AI_GUIDE_REQUEST_FAILED";
+  severity: "critical" | "warning" | "error";
+  retryable: boolean;
+  upstreamStatus: number;
+  responseStatus: number;
+}> {
+  const raw = typeof error === "object" && error !== null && "status" in error
+    ? (error as { status?: unknown }).status
+    : undefined;
+  const status = typeof raw === "number" && Number.isInteger(raw) && raw >= 400 && raw <= 599
+    ? raw
+    : 500;
+
+  if (status >= 500) {
+    return { code: "AI_GUIDE_REQUEST_FAILED", severity: "error", retryable: true, upstreamStatus: status, responseStatus: status };
+  }
+  if (status === 401 || status === 403) {
+    return { code: "AI_PROVIDER_AUTH_FAILED", severity: "critical", retryable: false, upstreamStatus: status, responseStatus: 502 };
+  }
+  if (status === 429) {
+    return { code: "AI_PROVIDER_RATE_LIMITED", severity: "warning", retryable: true, upstreamStatus: status, responseStatus: 502 };
+  }
+  return { code: "AI_GUIDE_REQUEST_FAILED", severity: "error", retryable: false, upstreamStatus: status, responseStatus: 502 };
 }
 
 function toPublicGuideAllowance(
