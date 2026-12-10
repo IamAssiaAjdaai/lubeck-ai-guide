@@ -16,8 +16,7 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   for (const [route, heading] of [
-    ["/", /Make every city your own\./i], ["/explore", /.+/],
-    ["/en/lubeck", /.+/], ["/en/account", /.+/],
+    ["/", /Make every city your own\./i], ["/en/account", /.+/],
     ["/privacy", "Privacy notice"], ["/terms", "Terms of use"],
     ["/imprint", "Imprint"], ["/support", "Need help with CITYWALK?"],
     ["/account-deletion", "Delete your CITYWALK account"],
@@ -40,6 +39,18 @@ try {
       }
     }
     results.push({ route, status: 200 });
+  }
+  // Mobile-only web surface (#469): traveler and design-preview pages must
+  // redirect to the landing page. Check the redirect itself without following
+  // it, so a page that answers 200 again cannot pass by accident.
+  for (const route of [
+    "/explore", "/en/lubeck", "/en/lubeck/holstentor", "/en/walks",
+    "/account", "/landing-preview", "/landing-next-preview",
+  ]) {
+    const response = await page.request.get(origin + route, { maxRedirects: 0 });
+    assert.equal(response.status(), 307, `${route} redirect status`);
+    assert.equal(new URL(response.headers().location ?? "", origin).pathname, "/", `${route} redirect target`);
+    results.push({ route, status: 307, location: "/" });
   }
   const sitemap = await (await page.request.get(origin + "/sitemap.xml")).text();
   for (const route of ["/privacy", "/terms", "/imprint"]) assert.equal(sitemap.includes(`https://getcitywalk.com${route}`), configured);

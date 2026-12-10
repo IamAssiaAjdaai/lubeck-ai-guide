@@ -15,6 +15,8 @@ on:
       - "src/app/landing-preview/**"
       - "src/components/landing/**"
       - "scripts/check-landing-preview.mjs"
+      - "src/proxy.ts"
+      - "src/lib/webSurface.ts"
       - ".github/workflows/landing-preview-validate.yml"
 
 permissions:
@@ -66,7 +68,7 @@ jobs:
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for i in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:3100/landing-preview > /dev/null; then break; fi
+            if curl --fail --silent http://127.0.0.1:3100/ > /dev/null; then break; fi
             sleep 1
           done
           CITYWALK_PLAYWRIGHT_MODULE="$RUNNER_TEMP/citywalk-ui/node_modules/playwright" node scripts/check-landing-preview.mjs
