@@ -61,7 +61,7 @@ Trigger: repeated `MEDIA_DELIVERY_FAILED`, broken images/audio, or storage-provi
 
 ## AI provider outage
 
-Trigger: `AI_GUIDE_REQUEST_FAILED`, provider outage, timeout spike or quota issue.
+Trigger: `AI_GUIDE_REQUEST_FAILED`, `AI_PROVIDER_AUTH_FAILED` (revoked or wrong key), `AI_PROVIDER_RATE_LIMITED` (provider quota), provider outage or timeout spike.
 
 1. Keep Home/Explore/Walk/navigation/content available; AI is not allowed to take down the rest of CITYWALK.
 2. Confirm provider configuration/status without logging prompts or traveler questions.

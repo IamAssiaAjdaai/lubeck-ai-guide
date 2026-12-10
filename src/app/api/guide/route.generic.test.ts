@@ -41,6 +41,7 @@ vi.mock("@/lib/verifiedKnowledge.server", () => ({
 
 import { POST } from "@/app/api/guide/route";
 import type { KnowledgeChunk } from "@/lib/knowledge";
+import { InvalidTourContextError } from "@/lib/tourContext.server";
 
 const chunk: KnowledgeChunk = {
   id: "generic-place-history",
@@ -137,6 +138,102 @@ describe("POST /api/guide generic CMS place", () => {
     expect(mocks.createCompletion).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/guide provider failures", () => {
+  const PROVIDER_TEXT = "Invalid API Key gsk_provider_detail model quota";
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+    process.env.GROQ_API_KEY = "test-key";
+    mocks.rateLimit.mockResolvedValue({
+      success: true,
+      limit: 10,
+      remaining: 9,
+      reset: Date.now() + 60_000,
+    });
+    mocks.getPublicCitySnapshot.mockResolvedValue(publicSnapshot());
+    mocks.listVerifiedChunks.mockResolvedValue([chunk]);
+  });
+
+  it.each([
+    [401, 502, "AI_PROVIDER_AUTH_FAILED", "critical", false],
+    [403, 502, "AI_PROVIDER_AUTH_FAILED", "critical", false],
+    [429, 502, "AI_PROVIDER_RATE_LIMITED", "warning", true],
+    [400, 502, "AI_GUIDE_REQUEST_FAILED", "error", false],
+    [503, 503, "AI_GUIDE_REQUEST_FAILED", "error", true],
+  ] as const)(
+    "provider %i returns %i with a generic message and records %s",
+    async (providerStatus, responseStatus, code, severity, retryable) => {
+      mocks.createCompletion.mockRejectedValue(
+        Object.assign(new Error(`${providerStatus} ${PROVIDER_TEXT}`), { status: providerStatus }),
+      );
+      const events = captureOperationalEvents();
+
+      const response = await POST(requestFor("sample-city", "sample-place"));
+      const text = await response.text();
+
+      expect(response.status).toBe(responseStatus);
+      expect(JSON.parse(text)).toEqual({ error: "AI Guide is temporarily unavailable." });
+      expect(text).not.toContain("Invalid API Key");
+      expect(text).not.toContain("gsk_");
+      expect(events()).toEqual([
+        expect.objectContaining({
+          event: "citywalk_operational_failure",
+          category: "ai",
+          code,
+          severity,
+          retryable,
+          httpStatus: providerStatus,
+        }),
+      ]);
+      expect(JSON.stringify(events())).not.toContain("Invalid API Key");
+    },
+  );
+
+  it("treats an error without a usable status as a server failure", async () => {
+    mocks.createCompletion.mockRejectedValue(
+      Object.assign(new Error(PROVIDER_TEXT), { status: "401" }),
+    );
+    const events = captureOperationalEvents();
+
+    const response = await POST(requestFor("sample-city", "sample-place"));
+
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: "AI Guide is temporarily unavailable." });
+    expect(events()).toEqual([
+      expect.objectContaining({ code: "AI_GUIDE_REQUEST_FAILED", retryable: true, httpStatus: 500 }),
+    ]);
+  });
+
+  it("keeps an invalid tour context as a 400 request error without an operational event", async () => {
+    mocks.createCompletion.mockRejectedValue(new InvalidTourContextError());
+    const events = captureOperationalEvents();
+
+    const response = await POST(requestFor("sample-city", "sample-place"));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Invalid tour context." });
+    expect(events()).toEqual([]);
+  });
+});
+
+function captureOperationalEvents() {
+  const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  return () => spy.mock.calls
+    .map(([line]) => (typeof line === "string" ? safeJson(line) : undefined))
+    .filter((value): value is Record<string, unknown> =>
+      typeof value === "object" && value !== null &&
+      (value as { event?: unknown }).event === "citywalk_operational_failure");
+}
+
+function safeJson(line: string): unknown {
+  try {
+    return JSON.parse(line);
+  } catch {
+    return undefined;
+  }
+}
 
 function requestFor(citySlug: string, placeSlug: string) {
   return new Request("http://localhost/api/guide", {
