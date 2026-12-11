@@ -71,7 +71,7 @@
   "reviewedAdditions": {
     "CITYWALK_LEGAL_PUBLICATION_APPROVED": {
       "type": "text",
-      "value": "0"
+      "value": "1"
     },
     "CITYWALK_RUNTIME_ENV": {
       "type": "text",
