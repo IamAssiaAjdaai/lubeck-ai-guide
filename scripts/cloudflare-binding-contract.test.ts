@@ -71,3 +71,33 @@ describe("production Cloudflare binding preservation", () => {
     expect(() => checkActiveVersion(missing, baseline)).toThrow("Missing binding: DATABASE_URL");
   });
 });
+
+describe("app-link association bindings", () => {
+  const env = config.worker.env as Record<string, { type: string }>;
+  it.each(["CITYWALK_APPLE_APP_LINK_TEAM_ID", "CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS"])("declares %s as a reviewed runtime secret", name => {
+    expect(env[name]?.type).toBe("secret");
+    expect(baseline.reviewedAdditions).toHaveProperty(name, { type: "secret" });
+  });
+  it("does not bind the Sign in with Apple Team ID on its own, which would half-configure Apple auth", () => {
+    const appleOAuth = ["CITYWALK_APPLE_OAUTH_CLIENT_ID", "CITYWALK_APPLE_TEAM_ID", "CITYWALK_APPLE_KEY_ID", "CITYWALK_APPLE_PRIVATE_KEY", "CITYWALK_APPLE_APP_BUNDLE_IDENTIFIER"];
+    const bound = appleOAuth.filter(name => name in env);
+    expect([0, appleOAuth.length]).toContain(bound.length);
+  });
+});
+
+describe("legal publication approval", () => {
+  const env = config.worker.env as Record<string, { type: string; value?: string }>;
+  it("approves legal publication in the production Worker config and the reviewed baseline", () => {
+    expect(env.CITYWALK_LEGAL_PUBLICATION_APPROVED).toEqual({ type: "text", value: "1" });
+    expect(baseline.reviewedAdditions).toHaveProperty("CITYWALK_LEGAL_PUBLICATION_APPROVED", { type: "text", value: "1" });
+  });
+  it("keeps the operator identity as runtime secrets, never as source text", () => {
+    for (const name of ["CITYWALK_LEGAL_OPERATOR_NAME", "CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS", "CITYWALK_LEGAL_OPERATOR_POSTAL_CITY"]) {
+      expect(env[name]).toEqual({ type: "secret" });
+    }
+  });
+  it("rejects publication-approval drift against the baseline", () => {
+    const c = candidate(); c.env.CITYWALK_LEGAL_PUBLICATION_APPROVED.value = "0";
+    expect(() => checkBindingContract(c, baseline)).toThrow("Text binding changed: CITYWALK_LEGAL_PUBLICATION_APPROVED");
+  });
+});

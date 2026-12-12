@@ -15,6 +15,7 @@ export default defineConfig({
       CITYWALK_RUNTIME_ENV: bindings.text("production"),
       CITYWALK_LEGAL_ENTITY_TYPE: bindings.text("individual"),
       CITYWALK_LEGAL_OPERATOR_COUNTRY: bindings.text("Germany"),
+      CITYWALK_LEGAL_PUBLICATION_APPROVED: bindings.text("1"),
       // Owner-supplied public identity, kept out of source and build artifacts.
       CITYWALK_LEGAL_OPERATOR_NAME: bindings.secret(),
       CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS: bindings.secret(),
@@ -35,6 +36,11 @@ export default defineConfig({
       CITYWALK_MEDIA_S3_ACCESS_KEY_ID: bindings.secret(),
       CITYWALK_MEDIA_S3_SECRET_ACCESS_KEY: bindings.secret(),
       GROQ_API_KEY: bindings.secret(),
+      // App links for https://<domain>/open/:city/:slug. Public values, supplied
+      // by the owner at deploy time. Dedicated names keep them independent of
+      // the Sign in with Apple configuration.
+      CITYWALK_APPLE_APP_LINK_TEAM_ID: bindings.secret(),
+      CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS: bindings.secret(),
     },
   }),
 });

@@ -69,6 +69,10 @@
     }
   },
   "reviewedAdditions": {
+    "CITYWALK_LEGAL_PUBLICATION_APPROVED": {
+      "type": "text",
+      "value": "1"
+    },
     "CITYWALK_RUNTIME_ENV": {
       "type": "text",
       "value": "production"
@@ -88,6 +92,12 @@
       "type": "secret"
     },
     "CITYWALK_LEGAL_OPERATOR_POSTAL_CITY": {
+      "type": "secret"
+    },
+    "CITYWALK_APPLE_APP_LINK_TEAM_ID": {
+      "type": "secret"
+    },
+    "CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS": {
       "type": "secret"
     }
   }

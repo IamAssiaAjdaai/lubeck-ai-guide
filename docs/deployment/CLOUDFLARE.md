@@ -50,6 +50,7 @@ At minimum, configure the values CITYWALK actually uses, including:
 - Stripe secrets when web checkout is enabled
 - Groq / other AI provider keys when Ask CITYWALK is enabled
 - native Apple / Google billing verification credentials when those flows are enabled
+- `CITYWALK_APPLE_APP_LINK_TEAM_ID` and `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS` so `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` open `/open/:city/:slug` links in the app (both return 503 until set). Use these dedicated names: setting `CITYWALK_APPLE_TEAM_ID` alone half-configures Sign in with Apple, which then refuses to start
 
 Never commit these values.
 

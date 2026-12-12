@@ -16,6 +16,21 @@ describe("browser analytics consent runtime", () => {
     expect(identity).toBeGreaterThan(init);
   });
 
+  it("keeps remotely enabled PostHog UI off in code", () => {
+    const instrumentation = source("instrumentation-client.ts");
+    const config = instrumentation.slice(
+      instrumentation.indexOf("posthog.init"),
+      instrumentation.indexOf("});", instrumentation.indexOf("posthog.init")),
+    );
+
+    expect(config).toContain("disable_product_tours: true");
+    expect(config).toContain("disable_surveys: true");
+    expect(config).toContain("disable_conversations: true");
+    // Exception autocapture is loaded as an external script; keep it working.
+    expect(config).toContain("capture_exceptions: true");
+    expect(config).not.toContain("disable_external_dependency_loading");
+  });
+
   it("gates route and Marketing capture on first-party consent", () => {
     const journey = source("src/components/VisitorJourneyTracker.tsx");
     const marketing = source("src/components/marketing/MarketingLandingTracker.tsx");

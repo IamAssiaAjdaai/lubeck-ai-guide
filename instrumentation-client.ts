@@ -25,6 +25,11 @@ if (
     capture_pageleave: false,
     capture_exceptions: true,
     disable_session_recording: true,
+    // Remotely enabled UI loads extra PostHog scripts into CITYWALK pages;
+    // keep it off in code so project settings cannot switch it on.
+    disable_product_tours: true,
+    disable_surveys: true,
+    disable_conversations: true,
     persistence: "localStorage",
     request_batching: false,
     respect_dnt: true,

@@ -33,6 +33,7 @@ vi.mock("@/components/LanguageSelector", () => ({
 vi.mock("next/image", () => ({ default: ({src, alt}: {src:string;alt:string}) => <span data-image={src} role="img" aria-label={alt}/> }));
 
 import HomePage, { metadata as homeMetadata } from "@/app/page";
+import LandingNextPreviewPage, { metadata as previewMetadata } from "@/app/landing-next-preview/page";
 import ExplorePage from "@/app/explore/page";
 import { cities } from "@/data/cities";
 import { getTranslations, locales } from "@/lib/i18n";
@@ -44,10 +45,21 @@ const heroMedia: PublicMedia = { assetKey: "hero", kind: "image", purpose: "hero
 describe("Homepage cutover", () => {
   afterEach(cleanup);
 
+  it("shares the approved component with the noindex preview", () => {
+    expect(HomePage().type).toBe(LandingNextPreviewPage().type);
+    expect(HomePage().props).toEqual(LandingNextPreviewPage().props);
+    expect(previewMetadata.robots).toEqual({ index: false, follow: false });
+    expect(previewMetadata.alternates).toEqual({ canonical: "https://getcitywalk.com/" });
+  });
+
   it("renders the reviewed CITYWALK landing at root with indexable metadata", () => {
     render(<HomePage />);
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.textContent?.replace(/\s+/g, " ").replace("wayto", "way to")).toMatch(/A better way to walk a city/i);
+    expect(heading.textContent).toBe("Make every city your own.");
+    expect(document.querySelectorAll("main > section")).toHaveLength(9);
+    expect(screen.getByRole("link", { name: "Start exploring" }).getAttribute("href")).toBe("/explore");
+    expect(screen.getByRole("link", { name: /^Explore cities$/ }).getAttribute("href")).toBe("/explore");
+    expect(document.querySelectorAll('a[href*="apps.apple.com"],a[href*="play.google.com"]')).toHaveLength(0);
     expect(homeMetadata.robots).toEqual({ index: true, follow: true });
   });
 });
@@ -115,6 +127,15 @@ describe("Explore available cities", () => {
     expect(screen.getByRole("heading", { name: "Available cities" })).not.toBeNull();
     expect(screen.getByRole("heading", { name: "Hamburg" }).closest("a")).toBeNull();
     expect(screen.getByRole("heading", { name: "Düsseldorf" }).closest("a")).toBeNull();
+  });
+
+  it("links the cityless Explore tab to the available cities section of the Explore page", async () => {
+    await renderExplore();
+    const link = screen.getByRole("navigation", { name: "CITYWALK" }).querySelector('a[href^="/explore"]');
+    const [path, anchor] = link?.getAttribute("href")?.split("#") ?? [];
+    expect(path).toBe("/explore");
+    expect(anchor).toBe("available-cities");
+    expect(document.getElementById(anchor!)?.contains(screen.getByRole("heading", { name: "Available cities" }))).toBe(true);
   });
 
   it("renders Lübeck as the currently published available city", async () => {
