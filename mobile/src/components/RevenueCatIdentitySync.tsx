@@ -2,13 +2,16 @@ import { useEffect } from "react";
 
 import { nativeAuthClient } from "../lib/auth/client";
 import { syncRevenueCatIdentity } from "../lib/revenueCat";
+import { premiumEnabled } from "../lib/revenueCatPremiumCore";
+import { revenueCatCityPassEnabled } from "../lib/cityUnlock";
 
 export function RevenueCatIdentitySync() {
   const { data: session, isPending } = nativeAuthClient.useSession();
   const userId = session?.user.id;
+  const enabled = premiumEnabled() || revenueCatCityPassEnabled();
 
   useEffect(() => {
-    if (isPending) return;
+    if (!enabled || isPending) return;
     let active = true;
     void syncRevenueCatIdentity(userId).catch(() => {
       // RevenueCat is not an auth or access authority. A transient SDK/network
@@ -18,7 +21,7 @@ export function RevenueCatIdentitySync() {
     return () => {
       active = false;
     };
-  }, [isPending, userId]);
+  }, [enabled, isPending, userId]);
 
   return null;
 }

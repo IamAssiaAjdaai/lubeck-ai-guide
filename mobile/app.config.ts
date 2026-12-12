@@ -153,6 +153,14 @@ export function createCitywalkExpoConfig(
     android: {
       ...config.android,
       package: applicationIdentifier,
+      ...(environment === "production" ? {
+        blockedPermissions: Array.from(new Set([
+          ...(config.android?.blockedPermissions ?? []),
+          "android.permission.SYSTEM_ALERT_WINDOW",
+          "android.permission.READ_EXTERNAL_STORAGE",
+          "android.permission.WRITE_EXTERNAL_STORAGE",
+        ])),
+      } : {}),
       ...(appLinksEnabled ? { intentFilters: [...(config.android?.intentFilters ?? []), { action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: CITYWALK_APP_LINK_HOST, pathPrefix: "/open/" }], category: ["BROWSABLE", "DEFAULT"] }] } : {}),
     },
   };

@@ -45,7 +45,11 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_CITYWALK_ENV": "production",
-        "EXPO_PUBLIC_CITYWALK_API_ORIGIN": "https://getcitywalk.com"
+        "EXPO_PUBLIC_CITYWALK_API_ORIGIN": "https://getcitywalk.com",
+        "EXPO_PUBLIC_CITYWALK_REVENUECAT_PREMIUM": "0",
+        "EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS": "0",
+        "EXPO_PUBLIC_CITYWALK_UNLOCK_PREVIEW": "0",
+        "EXPO_PUBLIC_CITYWALK_BILLING": "disabled"
       },
       "environment": "production"
     },
@@ -61,6 +65,14 @@
       "ios": {
         "buildConfiguration": "Debug"
       },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "christmas-qa": {
+      "extends": "production",
+      "distribution": "internal",
+      "autoIncrement": false,
       "android": {
         "buildType": "apk"
       }

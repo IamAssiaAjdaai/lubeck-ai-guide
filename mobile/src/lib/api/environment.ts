@@ -11,7 +11,11 @@ export type ApiOriginInput = Readonly<{
   configuredOrigin?: string;
 }>;
 
-const DEVELOPMENT_FALLBACK_ORIGIN = "http://localhost:3000";
+function developmentFallbackOrigin(): string | undefined {
+  // Metro removes this fallback from release bundles. Missing release config fails closed.
+  if (typeof __DEV__ !== "undefined" && !__DEV__) return undefined;
+  return "http://localhost:3000";
+}
 
 export function resolveApiOrigin({
   environment = "development",
@@ -23,7 +27,7 @@ export function resolveApiOrigin({
 
   const mode = environment as MobileApiEnvironment;
   const candidate = configuredOrigin?.trim() ||
-    (mode === "development" ? DEVELOPMENT_FALLBACK_ORIGIN : undefined);
+    (mode === "development" ? developmentFallbackOrigin() : undefined);
 
   if (!candidate) {
     throw new Error(`A CITYWALK API origin is required for ${mode} builds.`);

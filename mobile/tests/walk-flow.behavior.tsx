@@ -1345,9 +1345,6 @@ describe("Screen 08 preserves onboarding without generating a walk", () => {
 });
 
 
-// S08 authorized TESTS ONLY. XFAILs document missing approved behavior, not working features.
-// Strict-red mode reruns these as ordinary tests to verify their actual failure reasons.
-const s08Gap = process.env.CITYWALK_S08_STRICT_RED === "1" ? it : it.fails;
 function observedS08Current(): import("../src/lib/walkStorage").CurrentWalk | undefined { return mocks.current; }
 describe("S08 approved-flow regression contract (production unchanged)", () => {
   const t = walkCopy("en");
@@ -1499,7 +1496,7 @@ describe("S08 approved-flow regression contract (production unchanged)", () => {
     expect(mocks.persist).toHaveBeenCalledTimes(2);
     expect(mocks.current?.phase).toBe("preview");
   });
-  s08Gap("[S08 XFAIL][D03] midnight cannot reinterpret an earlier-day HH:MM as a new deadline", async () => {
+  it("[S08 PASS][D03] midnight cannot reinterpret an earlier-day HH:MM as a new deadline", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-28T12:00:00"));
     setup(); await screen.findByRole("button", { name: t.continue });
@@ -1510,6 +1507,92 @@ describe("S08 approved-flow regression contract (production unchanged)", () => {
     await waitFor(() => expect(screen.queryByTestId("build-stage")).toBeNull());
     expect(mocks.persist).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: t.startWalk })).toBeNull();
+    await screen.findByText(t.invalid);
+
+    act(() => { expect(mocks.hardwareBack?.()).toBe(true); });
+    act(() => { expect(mocks.hardwareBack?.()).toBe(true); });
+    const deadlineInput = screen.getByLabelText(t.returnBy);
+    fireEvent.change(deadlineInput, { target: { value: "" } });
+    fireEvent.change(deadlineInput, { target: { value: "13:00" } });
+    await legacyConstraints();
+    fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
+    await screen.findByRole("button", { name: t.startWalk });
+    expect(mocks.current?.journey.settings.deadline).toBe(new Date("2026-10-29T13:00:00").getTime());
+  });
+  it("requires Return-by reconfirmation if the local time zone changes before Build", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-28T12:00:00"));
+    const previousZone = process.env.TZ;
+    try {
+      process.env.TZ = "Europe/Berlin";
+      setup();
+      await screen.findByRole("button", { name: t.continue });
+      fireEvent.change(screen.getByLabelText(t.returnBy), { target: { value: "23:59" } });
+      await legacyConstraints();
+      process.env.TZ = "America/New_York";
+      fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
+      await screen.findByText(t.invalid);
+      expect(mocks.persist).not.toHaveBeenCalled();
+    } finally {
+      if (previousZone === undefined) delete process.env.TZ;
+      else process.env.TZ = previousZone;
+    }
+  });
+  it("rejects Return-by when it expires during the build presentation", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-28T22:00:00"));
+    setup();
+    await screen.findByRole("button", { name: t.continue });
+    fireEvent.change(screen.getByLabelText(t.returnBy), { target: { value: "23:59" } });
+    await legacyConstraints();
+    await heldBuild();
+    vi.setSystemTime(new Date("2026-10-29T00:00:00"));
+    await act(async () => mocks.presented?.());
+    await screen.findByText(t.invalid);
+    expect(mocks.persist).not.toHaveBeenCalled();
+  });
+  it("preserves a committed Return-by timestamp after restart without rebasing it on Customize", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-28T22:00:00"));
+    setup();
+    await screen.findByRole("button", { name: t.continue });
+    fireEvent.change(screen.getByLabelText(t.returnBy), { target: { value: "23:59" } });
+    await preview();
+    const committed = mocks.current;
+    expect(committed?.journey.settings.deadline).toBe(new Date("2026-10-28T23:59:00").getTime());
+    cleanup();
+    mocks.persist.mockClear();
+    vi.setSystemTime(new Date("2026-10-29T00:05:00"));
+    setup();
+    await screen.findByRole("button", { name: t.startWalk });
+    fireEvent.click(screen.getByRole("button", { name: t.customize }));
+    expect((screen.getByLabelText(t.returnBy) as HTMLInputElement).value).toBe("23:59");
+    await legacyConstraints();
+    fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
+    await screen.findByText(t.invalid);
+    expect(mocks.persist).not.toHaveBeenCalled();
+    expect(mocks.current).toEqual(committed);
+  });
+  it("does not carry an unbuilt Return-by across restart and allows an ordinary walk across midnight", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-28T23:50:00"));
+    setup();
+    await screen.findByRole("button", { name: t.continue });
+    fireEvent.change(screen.getByLabelText(t.returnBy), { target: { value: "23:59" } });
+    cleanup();
+    setup();
+    await screen.findByRole("button", { name: t.continue });
+    expect((screen.getByLabelText(t.returnBy) as HTMLInputElement).value).toBe("");
+    await legacyConstraints();
+    fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
+    await screen.findByRole("button", { name: t.startWalk });
+    expect(mocks.current?.journey.settings.deadline).toBeUndefined();
+    expect(mocks.current?.journey.settings.minutes).toBe(120);
+    const { buildWalk } = await import("@citywalk/traveler-core/walkPlanner");
+    const route = buildWalk(places, mocks.current!.journey.settings, Date.now());
+    expect(route.minutes).toBeGreaterThan(10);
+    expect(route.minutes).toBeLessThanOrEqual(120);
+    expect(route.finish).toEqual(places[0].coordinates);
   });
   it("[S08 PASS][C03] all finish modes map to actual planner settings", async () => {
     for (const mode of ["anywhere", "loop", "destination"] as const) {
