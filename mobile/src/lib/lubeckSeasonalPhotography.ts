@@ -21,6 +21,7 @@ const labels: Readonly<Record<string, readonly [string, string, string, string]>
   es: ["Foto de archivo del mercado", "Foto del lugar", "Foto de archivo del montaje", "Recortada y redimensionada"],
   nl: ["Archieffoto van de markt", "Foto van de locatie", "Archieffoto van de opbouw", "Bijgesneden en verkleind"],
   sv: ["Arkivfoto av marknaden", "Foto av platsen", "Arkivfoto från uppbyggnaden", "Beskuren och förminskad"],
+  ar: ["صورة أرشيفية للسوق", "صورة لمكان الفعالية", "صورة أرشيفية للتجهيزات", "مقصوصة ومصغّرة الحجم"],
 };
 
 export function lubeckSeasonalPhoto(slug: string, locale: string) {

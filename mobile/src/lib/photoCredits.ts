@@ -1,4 +1,5 @@
 import placePhotoManifest from "./lubeckPlacePhotoManifest.json";
+import seasonalPhotoManifest from "./lubeckSeasonalPhotoManifest.json";
 import { placePhotoModificationNotice } from "./lubeckPlaceArtwork";
 import { welcomePhotos } from "./welcomeCopy";
 import { translatedPhotoUsage } from "./photoCreditsCopy";
@@ -104,7 +105,31 @@ const bundledPlacePhotoCredits = placePhotoManifest.map(photo => ({
   assets: `${photo.slug}-card.webp, ${photo.slug}-detail.webp`,
 }));
 
-export const photoCreditEntries = [...existingPhotoCreditEntries, ...bundledPlacePhotoCredits];
+// Seasonal Lübeck photos are credited inline on their place, and also listed here
+// so every bundled third-party photo appears on the photo-credits screen.
+const seasonalCreditLocations: Record<keyof typeof seasonalPhotoManifest, string> = {
+  "traditional-christmas-market": "Lübeck Christmas market, Markt",
+  "historic-christmas-market": "Historic Christmas market, St. Marien",
+  "maritime-christmas-market": "Maritime Christmas market, Koberg",
+  hafengluehen: "Hafenglühen, Drehbrücke",
+  maerchenwald: "Märchenwald, Lübeck",
+};
+
+const bundledSeasonalPhotoCredits = (Object.entries(seasonalPhotoManifest) as [keyof typeof seasonalPhotoManifest, (typeof seasonalPhotoManifest)[keyof typeof seasonalPhotoManifest]][]).map(([slug, photo]) => ({
+  id: `lubeck-seasonal-${slug}`,
+  location: seasonalCreditLocations[slug],
+  title: decodeURIComponent(photo.source.split("/File:")[1] ?? slug).replaceAll("_", " "),
+  creator: photo.creator,
+  source: photo.source,
+  license: photo.licenseUrl,
+  licenseName: photo.license,
+  sha256: photo.sha256,
+  en: placePhotoModificationNotice("en", photo.license),
+  de: placePhotoModificationNotice("de", photo.license),
+  assets: `lubeck-seasonal/${slug}.webp`,
+}));
+
+export const photoCreditEntries = [...existingPhotoCreditEntries, ...bundledPlacePhotoCredits, ...bundledSeasonalPhotoCredits];
 
 export { photoCreditsCopy } from "./photoCreditsCopy";
 

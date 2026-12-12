@@ -21,10 +21,11 @@ import LegalScreen from "../src/app/legal";
 import PhotoCreditsScreen from "../src/app/photo-credits";
 import { photoCreditEntries, photoCreditsCopy, photoCreditUsage } from "../src/lib/photoCredits";
 import { welcomePhotos } from "../src/lib/welcomeCopy";
+import { lubeckSeasonalPhoto } from "../src/lib/lubeckSeasonalPhotography";
 afterEach(() => { cleanup(); state.locale = "en"; state.image = undefined; vi.clearAllMocks(); });
 describe("guest photo credits", () => {
   it("retains every verified bundled source, exact license, creator, title, asset and bilingual modification record", () => {
-    expect(photoCreditEntries).toHaveLength(welcomePhotos.length + 4 + 18);
+    expect(photoCreditEntries).toHaveLength(welcomePhotos.length + 4 + 18 + 5);
     for (const photo of welcomePhotos) {
       const entry = photoCreditEntries.find(entry => entry.id === photo.id)!;
       expect(entry).toMatchObject({ source: photo.source, license: photo.license, licenseName: photo.licenseName });
@@ -32,6 +33,19 @@ describe("guest photo credits", () => {
       expect(new URL(entry.source).protocol).toBe("https:"); expect(new URL(entry.license).protocol).toBe("https:");
     }
     expect(photoCreditEntries.find(entry => entry.id === "lubeck")?.licenseName).toBe("CC BY-SA 3.0 DE");
+  });
+  it("lists the five seasonal Lübeck photos with creator, license link and a modification notice", () => {
+    const seasonal = photoCreditEntries.filter(entry => entry.id.startsWith("lubeck-seasonal-"));
+    expect(seasonal).toHaveLength(5);
+    for (const entry of seasonal) {
+      expect(entry.creator.length).toBeGreaterThan(0);
+      expect(new URL(entry.source).hostname).toBe("commons.wikimedia.org");
+      expect(new URL(entry.license).hostname).toBe("creativecommons.org");
+      expect(entry.en).toContain("Resized");
+      if (entry.licenseName.startsWith("CC BY-SA")) expect(entry.en).toContain("same license");
+      for (const locale of ["en", "de", "da", "es", "nl", "sv", "ar"] as const) expect(photoCreditUsage(entry, locale).trim().length).toBeGreaterThan(0);
+    }
+    expect(lubeckSeasonalPhoto("hafengluehen", "ar")?.attribution.text).toContain("مقصوصة ومصغّرة الحجم");
   });
   it("credits the verified Nürnberg thumbnail and provides its source and license links", () => {
     state.image = "nuernberg";
