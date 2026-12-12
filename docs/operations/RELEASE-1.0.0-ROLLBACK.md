@@ -25,7 +25,7 @@ The last array element is the active deployment. If it is not `bb3fd48b` at 100%
 Rolling back to `bb3fd48b` therefore:
 
 - brings the old, invalid Groq key back with it;
-- drops the secrets staged for 1.0.0: `CITYWALK_LEGAL_OPERATOR_NAME`, `CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS`, `CITYWALK_LEGAL_OPERATOR_POSTAL_CITY`, `CITYWALK_APPLE_APP_LINK_TEAM_ID` and `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS`. `bb3fd48b` has none of them; its code is older and does not read them;
+- drops the secrets staged for 1.0.0: `CITYWALK_LEGAL_OPERATOR_NAME`, `CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS`, `CITYWALK_LEGAL_OPERATOR_POSTAL_CITY`, `CITYWALK_LEGAL_PHONE`, `CITYWALK_APPLE_APP_LINK_TEAM_ID` and `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS`. `bb3fd48b` has none of them; its code is older and does not read them;
 - makes `POST /api/guide` fail closed with a generic error and `AI_PROVIDER_AUTH_FAILED` events. Content, walks and auth are unaffected (see [AI provider outage](./INCIDENT_RUNBOOKS.md#ai-provider-outage));
 - needs `--bypass-deployment-checks` with `cf workers deployments create`, because the target version has different secret values.
 
@@ -60,15 +60,27 @@ Result: newest version `29aa9352-a4ae-4e22-8350-5bde7c6b55ea`, **not deployed**.
 
 `29aa9352` is a copy of `7bc3f7dd`'s code plus these secrets. **Never deploy `29aa9352` itself.**
 
-The release code has no phone field on `/imprint`. It shows operator name, street, postal code and city, country (`Germany`), and the fixed support email. Publishing a phone number needs a code change.
+### Seventh secret: `CITYWALK_LEGAL_PHONE`
+
+§ 5 DDG expects a second fast contact channel besides email. PR #482 adds an optional `CITYWALK_LEGAL_PHONE`: it is shown on `/imprint` as a `tel:` link when set, and the page keeps the email-only contact when it is unset. A set but malformed value (not `+` with 7–15 digits) makes the imprint fail closed, and `legal:check` reports it. PR #482 must reach main before the 1.0.0 deploy for the phone to show.
+
+Stage it with `stage-legal-phone.zsh` from the owner's release notes folder. The script:
+
+- stops unless `bb3fd48b` is at 100% and `29aa9352` is the newest version;
+- checks that `29aa9352` holds the 11 live secrets plus the six staged ones;
+- prompts for the phone and validates it with the app's rule;
+- runs one `wrangler versions secret put CITYWALK_LEGAL_PHONE` (upload only, no deploy);
+- checks that traffic is unchanged and that the new version holds all seven release secrets, then prints `NEW VERSION ID`.
+
+Record that id here as the **staged base** once it exists. Like `29aa9352`, its code is `7bc3f7dd`: **never deploy it itself**.
 
 ## Release-day checklist (Worker)
 
 1. `npx wrangler deployments list --name citywalk-production`: the active deployment must be `bb3fd48b` at 100%.
-2. `npx wrangler versions list --name citywalk-production`: the newest version must be `29aa9352`. Anything newer means someone uploaded since; stop and find out what changed before going on.
-3. Upload release/1.0.0 as a new, not-deployed version. It inherits the six secrets from `29aa9352`.
-4. Check that the new version's secret names include all six, then promote that version (not `29aa9352`).
-5. If it fails: roll back to `bb3fd48b` (see above). The AI Guide will be down and the six secrets will be gone until a fixed release is deployed.
+2. `npx wrangler versions list --name citywalk-production`: the newest version must be the staged base, the version `stage-legal-phone.zsh` printed (one version on top of `29aa9352`). If the newest is still `29aa9352`, the phone is not staged yet: run that script first. Anything else means someone uploaded since; stop and find out what changed before going on.
+3. Upload release/1.0.0 as a new, not-deployed version. It inherits the seven release secrets from the staged base.
+4. Check that the new version's secret names include all seven (`CITYWALK_LEGAL_OPERATOR_NAME`, `CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS`, `CITYWALK_LEGAL_OPERATOR_POSTAL_CITY`, `CITYWALK_LEGAL_PHONE`, `GROQ_API_KEY`, `CITYWALK_APPLE_APP_LINK_TEAM_ID`, `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS`), then promote that version (not `29aa9352`, not the staged base).
+5. If it fails: roll back to `bb3fd48b` (see above). The AI Guide will be down and the seven release secrets will be gone until a fixed release is deployed.
 
 ## Database migrations: canonical numbering
 
