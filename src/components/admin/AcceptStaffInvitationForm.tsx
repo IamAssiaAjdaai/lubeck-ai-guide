@@ -26,9 +26,11 @@ export function AcceptStaffInvitationForm() {
   useEffect(() => {
     // The token lives in the fragment; drop it from the address bar at once.
     const value = new URLSearchParams(window.location.hash.slice(1)).get("token");
-    window.history.replaceState(null, "", window.location.pathname);
+    if (value) window.history.replaceState(null, "", window.location.pathname);
+    // Keep a token already read: React StrictMode runs this effect twice in
+    // development, and the second run finds the fragment already removed.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the browser-only fragment
-    setToken(value ?? "");
+    setToken((current) => current || (value ?? ""));
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
