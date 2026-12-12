@@ -15,6 +15,9 @@ export const NATIVE_AUTH_TRUSTED_ORIGINS = ["citywalk://", "citywalk://*"] as co
 
 type CreateAuthOptions = Readonly<{
   allowEmailSignUp?: boolean;
+  // Off only for the operator-run staff bootstrap, which runs outside a Next.js
+  // request and marks the operator-supplied email verified itself.
+  sendVerificationOnSignUp?: boolean;
 }>;
 
 export function createCitywalkAuth(
@@ -42,7 +45,7 @@ export function createCitywalkAuth(
     emailVerification: {
       sendVerificationEmail: async (data, request) =>
         (await import("./lifecycle/email.server")).sendEmailVerificationEmail(data, request),
-      sendOnSignUp: true,
+      sendOnSignUp: options.sendVerificationOnSignUp ?? true,
       sendOnSignIn: true,
       autoSignInAfterVerification: false,
       expiresIn: 60 * 60,
