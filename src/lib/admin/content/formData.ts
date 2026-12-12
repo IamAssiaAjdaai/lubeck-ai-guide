@@ -51,6 +51,11 @@ export function placeInputFromFormData(formData: FormData): PlaceInput {
     statusVerifiedAt: optionalField(formData, "statusVerifiedAt"),
     visitNoteVerifiedAt: optionalField(formData, "visitNoteVerifiedAt"),
     visitNoteValidUntil: optionalField(formData, "visitNoteValidUntil"),
+    season: formData.has("seasonStartDate") ? {
+      startDate: field(formData, "seasonStartDate").trim(),
+      endDate: field(formData, "seasonEndDate").trim(),
+      closedDates: field(formData, "seasonClosedDates").split(",").map(date => date.trim()).filter(Boolean),
+    } : undefined,
     image: optionalField(formData, "image"),
     tagSlugs: field(formData, "tagSlugs")
       .split(",")

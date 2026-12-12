@@ -108,7 +108,8 @@ function ExploreContent({ data: { city, places } }: { data: PublicCitySummaryRes
     } catch { setSaveError(true); }
     finally { locks.current.delete(place.slug); setBusy(new Set(locks.current)); }
   }
-  const visiblePlaces = places.filter(place => category === "all" || place.category === category);
+  const visiblePlaces = places.filter(place => category === "all" || place.category === category)
+    .sort((a, b) => Number(b.status === "seasonal") - Number(a.status === "seasonal"));
   return <VirtualizedScreen
     key={`explore-${fontScale}`}
     navigationLabelMaxFontSizeMultiplier={1.4}

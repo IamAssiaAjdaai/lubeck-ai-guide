@@ -1,3 +1,4 @@
+import type { SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import type {
   PlaceCategory,
   PlaceEnvironment,
@@ -28,6 +29,7 @@ export type PlaceRevisionSnapshot = Readonly<{
   statusVerifiedAt?: string;
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
+  season?: SeasonalWindow;
   image?: string;
   tagSlugs: readonly string[];
   localizations: readonly PlaceRevisionLocalization[];

@@ -1,3 +1,4 @@
+import { isActiveSeason, localSeasonDate } from "../../../packages/traveler-core/src/seasonalWindow";
 import { useCallback, useEffect, useState } from "react";
 
 import { citywalkApi } from "../lib/api/instance";
@@ -46,11 +47,20 @@ export function usePublicCity(
       citywalkApi.loadCitySummary(citySlug, locale, etag, signal),
     [citySlug, locale],
   );
-  return useCachedPublicContent(
+  const result = useCachedPublicContent(
     publicContentCacheKey("city", locale, citySlug),
     parseCitySummaryResponse,
     fetcher,
   );
+  const hasSeasonal = result.status === "available" && result.data.places.some(({ status }) => status === "seasonal");
+  const now = useSeasonClock(hasSeasonal);
+  if (!hasSeasonal || result.status !== "available") return result;
+  const today = localSeasonDate(result.data.city.timezone, now);
+  const places = result.data.places.filter(place => place.status !== "seasonal" || isActiveSeason(place.season, today));
+  if (places.length === result.data.places.length) return result;
+  const visible = new Set(places.map(place => place.slug));
+  const tours = result.data.tours.filter(tour => tour.stops.every(stop => visible.has(stop.placeSlug)));
+  return { ...result, data: { ...result.data, places, tours } };
 }
 
 export function usePublicPlace(
@@ -63,11 +73,18 @@ export function usePublicPlace(
       citywalkApi.loadPlace(citySlug, placeSlug, locale, etag, signal),
     [citySlug, locale, placeSlug],
   );
-  return useCachedPublicContent(
+  const result = useCachedPublicContent(
     publicContentCacheKey("place", locale, citySlug, placeSlug),
     parsePlaceResponse,
     fetcher,
   );
+  const seasonal = result.status === "available" && result.data.place.status === "seasonal";
+  const now = useSeasonClock(seasonal);
+  if (seasonal && result.status === "available" &&
+      !isActiveSeason(result.data.place.season, localSeasonDate(result.data.city.timezone, now))) {
+    return { status: "error", removed: true, retry: result.retry };
+  }
+  return result;
 }
 
 export function prefetchPublicCity(citySlug: string, locale: NativeLocale): Promise<void> {
@@ -150,6 +167,16 @@ function useCachedPublicContent<T>(
     ? cached ? { status: "available" as const, data: cached } : { status: "loading" as const }
     : state.result;
   return { ...result, retry };
+}
+
+function useSeasonClock(enabled: boolean): Date {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = setInterval(() => tick(value => value + 1), 30_000);
+    return () => clearInterval(timer);
+  }, [enabled]);
+  return new Date();
 }
 
 function contentError(error: unknown): { status: "error"; removed?: true } {

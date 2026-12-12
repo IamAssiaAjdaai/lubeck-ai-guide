@@ -1,6 +1,7 @@
 import "server-only";
 
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { localSeasonDate, parseSeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 
 import { getDb } from "@/db/client";
 import {
@@ -427,6 +428,7 @@ export async function createCmsPlace(input: PlaceInput, actorId: string) {
         statusVerifiedAt: input.statusVerifiedAt,
         visitNoteVerifiedAt: input.visitNoteVerifiedAt,
         visitNoteValidUntil: input.visitNoteValidUntil,
+        season: input.season,
         image: input.image,
         tags: [...input.tagSlugs],
         publicationStatus: input.publicationStatus,
@@ -478,6 +480,7 @@ export async function updateCmsPlace(
         statusVerifiedAt: input.statusVerifiedAt,
         visitNoteVerifiedAt: input.visitNoteVerifiedAt,
         visitNoteValidUntil: input.visitNoteValidUntil,
+        season: input.season,
         image: input.image,
         tags: [...input.tagSlugs],
         publicationStatus,
@@ -1020,6 +1023,13 @@ async function publishPlaceRevision(
     .for("update")
     .limit(1);
   if (!place) throw new CmsContentNotFoundError("Place");
+  if (place.status === "seasonal") {
+    const [city] = await tx.select({ timezone: citiesTable.timezone })
+      .from(citiesTable).where(eq(citiesTable.id, place.cityId)).limit(1);
+    if (!parseSeasonalWindow(place.season) || !localSeasonDate(city?.timezone, new Date())) {
+      throw new CmsContentIntegrityError("Publishing a seasonal experience requires a valid date window and destination timezone.");
+    }
+  }
   const [localizations, latestRevision] = await Promise.all([
     tx
       .select()
@@ -1072,6 +1082,7 @@ async function publishPlaceRevision(
     ...(place.statusVerifiedAt ? { statusVerifiedAt: place.statusVerifiedAt } : {}),
     ...(place.visitNoteVerifiedAt ? { visitNoteVerifiedAt: place.visitNoteVerifiedAt } : {}),
     ...(place.visitNoteValidUntil ? { visitNoteValidUntil: place.visitNoteValidUntil } : {}),
+    ...(place.season ? { season: place.season } : {}),
     ...(place.image ? { image: place.image } : {}),
     tagSlugs: place.tags,
     localizations: revisionLocalizations,

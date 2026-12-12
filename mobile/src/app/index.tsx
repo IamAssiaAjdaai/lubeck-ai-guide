@@ -1,3 +1,4 @@
+import { SeasonalCityLinks } from "../components/SeasonalCityLinks";
 import selectionGradient from "../../assets/images/selection-card-gradient.svg";
 import { CityPhotoCredits } from "../components/CityPhotoCredits";
 import selectionLubeck from "../../assets/images/introduction-holstentor.jpg";
@@ -399,6 +400,7 @@ export default function HomeScreen() {
           ))}
         </View>
       ) : null}
+      {available.map(city => <SeasonalCityLinks key={city.slug} citySlug={city.slug} locale={locale} />)}
       {cities.status === "error" ? (
         <View testID="home-cities-retry" style={styles.contentWarning}>
           <AppText variant="metadata" style={styles.warningText}>{messages.unavailable}</AppText>

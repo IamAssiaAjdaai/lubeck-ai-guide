@@ -13,6 +13,7 @@ const state = vi.hoisted(() => ({
   scroll: vi.fn(),
   section: undefined as string | undefined,
   locale: "en",
+  seasonalPlaces: [] as Array<{ slug: string; status: string; content: { name: string; shortDescription: string } }>,
   cities: [
     {
       slug: "lubeck",
@@ -113,6 +114,7 @@ vi.mock("../src/hooks/usePublicContent", () => ({
     data: { cities: state.cities },
     retry: state.retry,
   }),
+  usePublicCity: () => ({ status: "available", data: { places: state.seasonalPlaces } }),
   prefetchPublicCity: vi.fn(),
 }));
 vi.mock("../src/lib/api/instance", () => ({
@@ -139,8 +141,22 @@ afterEach(() => {
   state.locale = "en";
   state.section = undefined;
   state.citiesStatus = "available";
+  state.seasonalPlaces = [];
 });
 describe("native Home V2 (native bridges mocked)", () => {
+  it("shows seasonal experiences supplied by the city and clears them when eligibility ends", () => {
+    state.seasonalPlaces = [{
+      slug: "historic-christmas-market",
+      status: "seasonal",
+      content: { name: "Historic Christmas Market", shortDescription: "At Marienkirchhof." },
+    }];
+    const { rerender } = render(<HomeScreen />);
+    expect(screen.getByText("Seasonal experiences")).toBeTruthy();
+    expect(screen.getByText("Historic Christmas Market")).toBeTruthy();
+    state.seasonalPlaces = [];
+    rerender(<HomeScreen />);
+    expect(screen.queryByText("Seasonal experiences")).toBeNull();
+  });
   it("returns city-selection Explore to the top on the first tab transition", () => {
     const { rerender } = render(<HomeScreen />);
     state.scroll.mockClear();

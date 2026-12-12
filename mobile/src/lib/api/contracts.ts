@@ -1,3 +1,4 @@
+import { parseSeasonalWindow, type SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import { reportContentFallback } from "@citywalk/i18n/content";
 export type { SharedLocale as NativeLocale } from "@citywalk/i18n";
 
@@ -61,6 +62,7 @@ export type PublicPlace = LocalizedContent<Readonly<{
   environment?: "indoor" | "outdoor" | "mixed";
   pricing?: "free" | "paid" | "mixed" | "unknown";
   status?: "open" | "closed" | "renovation" | "seasonal" | "unknown";
+  season?: SeasonalWindow;
   tags?: readonly string[];
   image?: string;
   imageVariants?: PublicImageVariantUrls;
@@ -100,6 +102,8 @@ export type PublicCity = LocalizedContent<Readonly<{
   description?: string;
 }>> & Readonly<{
   slug: string;
+  countryCode?: string;
+  timezone?: string;
   media: readonly PublicMedia[];
 }>;
 
@@ -288,6 +292,7 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
   if (category !== "see" && category !== "eat" && category !== "fun") {
     throw new Error("Invalid place category.");
   }
+  const season = parseSeasonalWindow(object.season);
   return {
     slug: asString(object.slug, "place slug"),
     category,
@@ -299,6 +304,7 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
     ...(isEnvironment(object.environment) ? { environment: object.environment } : {}),
     ...(isPricing(object.pricing) ? { pricing: object.pricing } : {}),
     ...(isPlaceStatus(object.status) ? { status: object.status } : {}),
+    ...(season ? { season } : {}),
     tags: Array.isArray(object.tags)
       ? object.tags.flatMap((tag) => typeof tag === "string" && tag.trim() ? [tag] : [])
       : [],

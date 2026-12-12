@@ -182,6 +182,15 @@ export function PlaceFields({
         <Field label="Visit information checked on">
           <input className={inputClass} defaultValue={place?.visitNoteVerifiedAt ?? ""} name="visitNoteVerifiedAt" type="date" />
         </Field>
+        <Field label="Season starts (destination date)">
+          <input className={inputClass} name="seasonStartDate" type="date" defaultValue={place?.season?.startDate ?? ""} />
+        </Field>
+        <Field label="Last day of season (inclusive)">
+          <input className={inputClass} name="seasonEndDate" type="date" defaultValue={place?.season?.endDate ?? ""} />
+        </Field>
+        <Field label="Season closure dates (YYYY-MM-DD, comma separated)">
+          <input className={inputClass} name="seasonClosedDates" defaultValue={place?.season?.closedDates?.join(", ") ?? ""} />
+        </Field>
         <Field label="Visit information valid until">
           <input className={inputClass} defaultValue={place?.visitNoteValidUntil ?? ""} name="visitNoteValidUntil" type="date" />
         </Field>

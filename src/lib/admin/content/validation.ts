@@ -1,3 +1,4 @@
+import { parseSeasonalWindow, type SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import {
   PLACE_CATEGORIES,
   PLACE_ENVIRONMENTS,
@@ -64,6 +65,7 @@ export type PlaceInput = Readonly<{
   statusVerifiedAt?: string;
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
+  season?: SeasonalWindow | null;
   image?: string;
   tagSlugs: readonly string[];
   publicationStatus: PublicationStatus;
@@ -225,6 +227,7 @@ export function validatePlaceInput(value: PlaceInput): PlaceInput {
     ),
     pricing: requireEnum(value.pricing, PLACE_PRICING, "pricing"),
     status,
+    season: validatedSeason(value.season, status),
     statusVerifiedAt: optionalDate(value.statusVerifiedAt, "statusVerifiedAt"),
     visitNoteVerifiedAt: optionalDate(
       value.visitNoteVerifiedAt,
@@ -411,4 +414,11 @@ function requireEnum<TValue extends string>(
     throw new CmsValidationError([`${field} has an unsupported value.`]);
   }
   return value as TValue;
+}
+
+function validatedSeason(value: PlaceInput["season"], status: PlaceStatus | undefined) {
+  if (status !== "seasonal") return null;
+  const season = parseSeasonalWindow(value);
+  if (!season) throw new CmsValidationError(["Seasonal places require valid start, end and closure dates."]);
+  return season;
 }
