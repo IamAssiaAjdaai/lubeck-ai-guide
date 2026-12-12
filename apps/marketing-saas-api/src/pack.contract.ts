@@ -1,3 +1,5 @@
+import { writeOfflineCopy } from "./offline-pack-copy";
+import { withPostBasedPlan } from "./campaign-tasks";
 import { z } from "zod";
 export const channels = ["instagram", "facebook", "linkedin"] as const;
 export const goals = [
@@ -134,6 +136,7 @@ export type AllowedFact = {
 };
 export type PackInput = {
   businessName: string;
+  writingPreferences?: string[];
   goal: CampaignCommand["goal"];
   audience: string;
   channels: CampaignCommand["channels"];
@@ -181,10 +184,10 @@ export function composeOfflinePost(
     hook.trim(),
     ...statements.map(s => s.trim()).filter(Boolean),
     cta.trim(),
-  ].filter(Boolean).join("\\n\\n");
+  ].filter(Boolean).join("\n\n");
 }
 
-export function assemblePack(raw: unknown, input: PackInput): Pack {
+export function assemblePack(raw: unknown, input: PackInput, offline = false): Pack {
   const selected = packSelectionSchema.parse(raw);
   const facts = new Map(input.facts.map((f) => [f.id, f]));
   if (
@@ -200,7 +203,7 @@ export function assemblePack(raw: unknown, input: PackInput): Pack {
     )
       throw new Error("UNAPPROVED_PACK_REFERENCE");
   }
-  return {
+  const pack: Pack = {
     schemaVersion: 1,
     businessName: input.businessName,
     goal: input.goal,
@@ -224,6 +227,7 @@ export function assemblePack(raw: unknown, input: PackInput): Pack {
     facts: input.facts,
     editorialStatus: "draft",
   };
+  return offline ? withPostBasedPlan(writeOfflineCopy(pack)) : pack;
 }
 export function packMarkdown(
   pack: Pack,

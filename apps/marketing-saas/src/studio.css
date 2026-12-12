@@ -66,6 +66,7 @@
 .simple-workspace .pilot-projects { padding-block: 16px; }
 .simple-workspace .pilot-projects .button { background: #fff; color: #162d2c; }
 .simple-workspace .pilot-projects .button.primary { background: #e6eedc; border-color: #a9bc94; }
+.simple-workspace .pilot-projects .button.primary:hover { background: #dbe8cf; color: #162d2c; }
 .simple-workspace .company-profile .panel { margin: 20px 0; padding: 28px; }
 .simple-workspace .creative-studio.library-only { margin: 0; padding: 0; background: transparent; border: 0; }
 .simple-workspace .library-only .creative-heading { display: none; }

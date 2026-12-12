@@ -151,7 +151,7 @@ export class ProjectStore {
       const timestamp = new Date().toISOString();
       const first = (
         await client.query(
-          "SELECT context->>'createdAt' AS created_at FROM mkt_brand_versions WHERE project_id=$1 ORDER BY revision LIMIT 1",
+          "SELECT context->>'createdAt' AS created_at, context->'tone' AS tone FROM mkt_brand_versions WHERE project_id=$1 ORDER BY revision DESC LIMIT 1",
           [projectId],
         )
       ).rows[0];
@@ -161,10 +161,30 @@ export class ProjectStore {
         briefSourceId: "manual-brief",
         createdAt: first?.created_at ?? timestamp,
       });
+      if (first?.tone) context.tone = { ...context.tone, voice: first.tone.voice };
       context.revision = expectedRevision + 1;
       context.updatedAt = timestamp;
       // A correction starts a fresh evidence-bound review; no old approval survives.
       return this.append(client, actor, project, context, "revise", evidence);
+    });
+  }
+  async writeVoice(actor: Principal, projectId: string, expectedRevision: number, preference: string) {
+    return transaction(this.pool, async client => {
+      const project = await this.authorize(client, actor, projectId, true, true);
+      if (project.revision !== expectedRevision) throw new ApiError(409, "STALE_REVISION");
+      const row = (await client.query(
+        "SELECT context,evidence FROM mkt_brand_versions WHERE project_id=$1 AND revision=$2",
+        [projectId, expectedRevision],
+      )).rows[0];
+      if (!row) throw new ApiError(409, "BRAND_CONTEXT_REQUIRED");
+      const context = brandContextSchema.parse(row.context);
+      const voice = preference ? [preference] : [];
+      if (JSON.stringify(voice) === JSON.stringify(context.tone.voice)) return { revision: expectedRevision };
+      // Style is versioned but never creates, confirms or changes any fact.
+      return this.append(client, actor, project, {
+        ...context, revision: expectedRevision + 1, updatedAt: new Date().toISOString(),
+        tone: { ...context.tone, voice },
+      }, "revise", row.evidence);
     });
   }
   async appendDocument(actor: Principal, projectId: string, expectedRevision: number, preview: PdfPreview) {

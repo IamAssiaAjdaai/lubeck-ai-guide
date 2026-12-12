@@ -522,3 +522,10 @@
 .simple-workspace .overview-kpis dd p { margin-top: 6px; font-weight: 400; letter-spacing: normal; line-height: 1.6; }
 .simple-workspace .mobile-nav button { border: 0; }
 .simple-workspace .overview-job-note { max-width: 25ch; font-size: 13px; color: var(--workspace-muted); margin: 0; }
+
+.simple-workspace .tester-guide { margin-block: 24px; max-width: 760px; }
+.simple-workspace .tester-guide summary { cursor: pointer; font-weight: 700; }
+.simple-workspace .tester-guide ol { padding-inline-start: 24px; }
+.simple-workspace .tester-guide li + li { margin-block-start: 8px; }
+.simple-workspace .tester-guide fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.simple-workspace .tester-guide legend { font-weight: 700; margin-block-end: 12px; }

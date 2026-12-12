@@ -25,6 +25,7 @@ export function offlineEnvironment(input, privateDirectory) {
     MARKETING_QA_PRIVATE_DIRECTORY: privateDirectory, MARKETING_QA_STORAGE_STATE: join(privateDirectory, "auth.json"),
     MARKETING_CREATIVE_OBSERVATIONS_PATH: join(privateDirectory, "observations.json"),
     MARKETING_DEMO_MODE: "true", MARKETING_WORKSPACE_UX_ENABLED: "true", MARKETING_CREATIVE_QA_ENABLED: "true",
+    MARKETING_TEXT_ADMISSION_TEST: "false", MARKETING_LIVE_TEXT_WORKSPACE_ENABLED: "false", MARKETING_LIVE_TEXT_SPEND_APPROVED: "false", MARKETING_LIVE_TEXT_KILL_SWITCH: "true", MARKETING_LIVE_TEXT_AUTHORIZED_UNTIL: "",
     MARKETING_LOCAL_REGISTRATION_ENABLED: "false", MARKETING_AI_ENABLED: "false", MARKETING_REAL_IMAGE_TRANSPORT_ENABLED: "false",
     MARKETING_REAL_IMAGE_SPEND_APPROVED: "false", MARKETING_REAL_IMAGE_PRICE_BOUND_VERIFIED: "false", MARKETING_REAL_IMAGE_AUTHORIZED_UNTIL: "",
     // Explicitly allowed local mocks; real-provider gates above remain independently closed.
@@ -32,7 +33,7 @@ export function offlineEnvironment(input, privateDirectory) {
 }
 export const databaseTests = [
   "src/intake/pdf.integration.test.ts", "src/auth.integration.test.ts", "src/packs.integration.test.ts", "src/workspace.integration.test.ts", "src/consolidation.integration.test.ts",
-  "qa/service.integration.test.ts", "src/creative/creative.test.ts", "qa-creative-acceptance/acceptance.integration.test.ts",
+  "src/copywriting-v2.integration.test.ts", "qa-workflow/claim-policy.integration.test.ts", "qa/service.integration.test.ts", "src/creative/creative.test.ts", "qa-creative-acceptance/acceptance.integration.test.ts",
   "qa-creative-hardening/hardening.integration.test.ts", "qa-creative-provider/provider.integration.test.ts", "qa-creative-transport/transport.integration.test.ts",
 ].map(path => "apps/marketing-saas-api/" + path);
 async function main() {
@@ -74,7 +75,7 @@ async function main() {
     const unitEnv = { ...env }; delete unitEnv.MARKETING_TEST_DATABASE_URL; delete unitEnv.MARKETING_CREATIVE_TEST_DATABASE_URL;
     const unitFile = join(privateDirectory, "unit.json");
     await new Promise((resolvePromise, reject) => {
-      const child = spawn(process.execPath, ["--import", guard, "node_modules/vitest/vitest.mjs", "run", "apps/marketing-saas/src", "apps/marketing-saas-api/src", "apps/marketing-saas-api/qa-creative-acceptance", "apps/marketing-saas-api/qa-creative-hardening", "apps/marketing-saas-api/qa-creative-provider", "apps/marketing-saas-api/qa-creative-transport", "scripts/marketing-consolidate-ci.test.mjs", "--reporter=json", "--outputFile=" + unitFile], { cwd: root, env: unitEnv, stdio: "inherit" });
+      const child = spawn(process.execPath, ["--import", guard, "node_modules/vitest/vitest.mjs", "run", "apps/marketing-saas/src", "apps/marketing-saas-api/src", "apps/marketing-saas-api/qa-workflow", "apps/marketing-saas-api/qa-creative-acceptance", "apps/marketing-saas-api/qa-creative-hardening", "apps/marketing-saas-api/qa-creative-provider", "apps/marketing-saas-api/qa-creative-transport", "scripts/marketing-consolidate-ci.test.mjs", "--reporter=json", "--outputFile=" + unitFile], { cwd: root, env: unitEnv, stdio: "inherit" });
       child.once("error", reject); child.once("exit", code => code === 0 ? resolvePromise() : reject(Error("MARKETING_CI_UNIT_FAILED")));
     });
     const counts = data => ({ passed: data.numPassedTests, failed: data.numFailedTests, skipped: data.numPendingTests });
@@ -82,8 +83,23 @@ async function main() {
     const dbFile = join(privateDirectory, "database.json");
     await stage("marketing-database", ["node_modules/vitest/vitest.mjs", "run", "--no-file-parallelism", ...databaseTests, "--reporter=json", "--outputFile=" + dbFile], { MARKETING_LOCAL_REGISTRATION_ENABLED: "true" });
     summary.database = counts(JSON.parse(await readFile(dbFile, "utf8")));
+    // Live-shaped stubs need a fresh ledger: other DB fixtures intentionally leave unknown charges.
+    const admissionDatabase = new URL(env.MARKETING_DATABASE_URL);
+    const admissionName = "marketing_ci_admission_" + randomBytes(6).toString("hex");
+    const setupPool = new Pool({ connectionString: env.MARKETING_DATABASE_URL });
+    try { await setupPool.query('CREATE DATABASE "' + admissionName + '"'); } finally { await setupPool.end(); }
+    admissionDatabase.pathname = "/" + admissionName;
+    const admissionUrl = isolatedDatabaseUrl(admissionDatabase.href);
+    await stage("admission-database-migrations", ["--conditions=react-server", "--import", "tsx", "apps/marketing-saas-api/src/migrate.ts"], { MARKETING_DATABASE_URL: admissionUrl });
+    const admissionReport = join(privateDirectory, "admission.json");
+    await stage("live-workspace-admission-stub", ["node_modules/vitest/vitest.mjs", "run",
+      "apps/marketing-saas-api/src/copywriting-v2.integration.test.ts", "-t", "live workspace admission",
+      "--reporter=json", "--outputFile=" + admissionReport], {
+      MARKETING_TEST_DATABASE_URL: admissionUrl, MARKETING_TEXT_ADMISSION_TEST: "true",
+    });
+    summary.admission = counts(JSON.parse(await readFile(admissionReport, "utf8")));
     for (const [name, config] of [["api-types", "apps/marketing-saas-api/tsconfig.json"], ["ui-types", "apps/marketing-saas/tsconfig.json"]]) await stage(name, ["node_modules/typescript/bin/tsc", "--noEmit", "-p", config]);
-    await stage("marketing-lint", ["node_modules/eslint/bin/eslint.js", "apps/marketing-saas/src", "apps/marketing-saas-api/src", "apps/marketing-saas-api/qa-creative-acceptance", "apps/marketing-saas-api/qa-creative-hardening", "apps/marketing-saas-api/qa-creative-provider", "apps/marketing-saas-api/qa-creative-transport", "scripts/marketing-consolidate-ci.mjs", "scripts/marketing-consolidate-ci.test.mjs", "scripts/marketing-consolidate-browser.mjs", "scripts/marketing-consolidate-demo-browser.mjs", "scripts/marketing-consolidate-closed-browser.mjs"]);
+    await stage("marketing-lint", ["node_modules/eslint/bin/eslint.js", "apps/marketing-saas/src", "apps/marketing-saas-api/src", "apps/marketing-saas-api/qa-workflow", "apps/marketing-saas-api/qa-creative-acceptance", "apps/marketing-saas-api/qa-creative-hardening", "apps/marketing-saas-api/qa-creative-provider", "apps/marketing-saas-api/qa-creative-transport", "scripts/marketing-consolidate-ci.mjs", "scripts/marketing-consolidate-ci.test.mjs", "scripts/marketing-consolidate-browser.mjs", "scripts/marketing-consolidate-demo-browser.mjs", "scripts/marketing-consolidate-closed-browser.mjs"]);
     await stage("core-types", ["node_modules/typescript/bin/tsc", "--noEmit", "-p", "packages/marketing-core/tsconfig.json"]);
     await stage("marketing-build", ["node_modules/vite/bin/vite.js", "build", "--config", "apps/marketing-saas/vite.config.ts"]);
     await stage("test-database-integrity", ["--conditions=react-server", "--import", "tsx", "apps/marketing-saas-api/src/verify.ts"]);
@@ -106,11 +122,17 @@ async function main() {
     console.log("Waiting for the retained auth rate window; no limiter state is cleared.");
     await new Promise(resolvePromise => setTimeout(resolvePromise, 61000));
     summary.stages.push({ name: "auth-rate-window-retained", status: "PASS" });
+    await start(true);
+    await stage("second-authenticated-journey", ["scripts/marketing-consolidate-browser.mjs"], {
+      MARKETING_QA_SECOND_ACCOUNT: "true", MARKETING_BROWSER_EVIDENCE_ROOT: join(evidence, "workspace-second"),
+    });
+    await stop();
+    await new Promise(resolvePromise => setTimeout(resolvePromise, 61000));
     await start(false);
     await stage("closed-registration", ["scripts/marketing-consolidate-closed-browser.mjs"], { MARKETING_BROWSER_EVIDENCE_ROOT: join(evidence, "closed") });
     await stage("public-d2-demo", ["scripts/marketing-consolidate-demo-browser.mjs"], { MARKETING_BROWSER_EVIDENCE_ROOT: join(evidence, "demo") });
     await stage("database-integrity", ["--conditions=react-server", "--import", "tsx", "apps/marketing-saas-api/src/verify.ts"]);
-    for (const [key, file] of [["authenticated", "workspace/BROWSER-RESULTS.json"], ["closed", "closed/RESULTS.json"], ["demo", "demo/RESULTS.json"]]) {
+    for (const [key, file] of [["authenticated", "workspace/BROWSER-RESULTS.json"], ["secondAuthenticated", "workspace-second/BROWSER-RESULTS.json"], ["closed", "closed/RESULTS.json"], ["demo", "demo/RESULTS.json"]]) {
       const data = JSON.parse(await readFile(join(evidence, file), "utf8")); summary[key] = { checks: data.checks.length, status: "PASS" };
     }
     summary.status = "PASS";

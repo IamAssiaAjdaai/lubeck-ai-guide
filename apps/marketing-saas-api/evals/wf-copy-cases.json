@@ -1,0 +1,46 @@
+[
+  {
+    "id": "WF01",
+    "businessName": "Glanz UX · fiktiver Reinigungsbetrieb",
+    "goal": "mehr_anfragen",
+    "audience": "Büroleitungen in Düsseldorf",
+    "channels": ["instagram"],
+    "facts": [
+      {"id":"F1","statement":"Wir reinigen Büros in Düsseldorf.","sourceUrls":[]},
+      {"id":"F2","statement":"Eine Anfrage beginnt bei uns per E-Mail.","sourceUrls":[]},
+      {"id":"F3","statement":"Bitte halte vor der Anfrage die Bürofläche und gewünschte Reinigungstage bereit.","sourceUrls":[]}
+    ]
+  },
+  {
+    "id": "WF02",
+    "businessName": "Fiktiver Papierwaren-Shop",
+    "goal": "sichtbarkeit",
+    "audience": "Menschen, die Notizhefte online suchen",
+    "channels": ["facebook"],
+    "facts": [
+      {"id":"F1","statement":"Wir bieten linierte Notizhefte im Onlineshop an.","sourceUrls":[]},
+      {"id":"F2","statement":"Fragen zum Sortiment nehmen wir über das Kontaktformular als Anfrage entgegen.","sourceUrls":[]},
+      {"id":"F3","statement":"Bitte halte bei Rückfragen zum Sortiment den Artikelnamen bereit.","sourceUrls":[]}
+    ]
+  },
+  {
+    "id": "WF03",
+    "businessName": "Fiktives Schulungsbüro",
+    "goal": "mehr_anfragen",
+    "audience": "Leitungen kleiner Büroteams",
+    "channels": ["linkedin"],
+    "facts": [
+      {"id":"F1","statement":"Wir bieten Tabellenkalkulationsschulungen für Büroteams an.","sourceUrls":[]},
+      {"id":"F2","statement":"Eine Anfrage beginnt bei uns per E-Mail.","sourceUrls":[]},
+      {"id":"F3","statement":"Bitte halte für die Kursanfrage die Zahl der Teilnehmenden bereit.","sourceUrls":[]}
+    ]
+  },
+  {
+    "id": "WF04",
+    "businessName": "Fiktive Fahrradwerkstatt",
+    "goal": "mehr_anfragen",
+    "audience": "Menschen mit einem reparaturbedürftigen Fahrrad",
+    "channels": ["instagram"],
+    "facts": [{"id":"F1","statement":"Wir reparieren Fahrräder.","sourceUrls":[]}]
+  }
+]

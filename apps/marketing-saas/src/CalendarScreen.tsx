@@ -40,15 +40,12 @@ export default function CalendarScreen({project,onCreate,onOpenPack}:{
   const [view,setView]=useState<View>('week');
   const [cursor,setCursor]=useState<Date>(()=>dayStart(new Date()));
   const [selectedDay,setSelectedDay]=useState<string>(()=>dayKey(new Date()));
-  const [entries,setEntries]=useState<CalendarEntry[]>([]);
-  const [capped,setCapped]=useState(false);
-  const [loading,setLoading]=useState(false);
+  const [calendarResult,setCalendarResult]=useState<{key:string; entries:CalendarEntry[]; capped:boolean; error:string}|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [info,setInfo]=useState('');
   const [reload,setReload]=useState(0);
-  const [savedPosts,setSavedPosts]=useState<OverviewEntry[]>([]);
-  const [packsLoading,setPacksLoading]=useState(false);
+  const [packResult,setPackResult]=useState<{key:string; posts:OverviewEntry[]}|null>(null);
   const [drawer,setDrawer]=useState<Mode|null>(null);
   const [selectedPost,setSelectedPost]=useState('');
   const [plannedAt,setPlannedAt]=useState(()=>`${dayKey(new Date())}T12:00`);
@@ -81,23 +78,33 @@ export default function CalendarScreen({project,onCreate,onOpenPack}:{
 
   const range=useMemo(()=>rangeOf(cursor,view),[cursor,view]);
   const from=range.from.toISOString();const to=range.to.toISOString();
+  const projectId=project?.id;
+  const projectName=project?.name;
+  const calendarKey=JSON.stringify([projectId,from,to,reload]);
+  const packKey=JSON.stringify([projectId,reload]);
+  const calendar=calendarResult?.key===calendarKey?calendarResult:null;
+  const entries=useMemo(()=>calendar?.entries??[],[calendar]);
+  const capped=calendar?.capped??false;
+  const loading=Boolean(projectId&&!calendar);
+  const packs=packResult?.key===packKey?packResult:null;
+  const savedPosts=packs?.posts??[];
+  const packsLoading=Boolean(projectId&&!packs);
   useEffect(()=>{
-    if(!project){setEntries([]);return;}
-    let alive=true;setLoading(true);setError('');
-    void api<CalendarResponse>(`/api/projects/${encodeURIComponent(project.id)}/calendar?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
-      .then(value=>{if(alive){setEntries(value.entries);setCapped(value.capped);}})
-      .catch(e=>{if(alive){setEntries([]);setError(failure(e));}})
-      .finally(()=>{if(alive)setLoading(false);});
-    return ()=>{alive=false;};
-  },[project?.id,from,to,reload]);
+    if(!projectId)return;
+    let active=true;
+    void api<CalendarResponse>(`/api/projects/${encodeURIComponent(projectId)}/calendar?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+      .then(value=>{if(active)setCalendarResult({key:calendarKey,entries:value.entries,capped:value.capped,error:''});})
+      .catch(error=>{if(active)setCalendarResult({key:calendarKey,entries:[],capped:false,error:failure(error)});});
+    return ()=>{active=false;};
+  },[projectId,from,to,calendarKey]);
   useEffect(()=>{
-    if(!project){setSavedPosts([]);return;}
-    let alive=true;setPacksLoading(true);
-    void loadOverview([{id:project.id,name:project.name}]).then(data=>{
-      if(alive)setSavedPosts(data.entries.filter(e=>e.projectId===project.id&&e.kind==='pack'&&e.posts?.length===3));
-    }).catch(()=>{if(alive)setSavedPosts([]);}).finally(()=>{if(alive)setPacksLoading(false);});
-    return ()=>{alive=false;};
-  },[project?.id,reload]);
+    if(!projectId||!projectName)return;
+    let active=true;
+    void loadOverview([{id:projectId,name:projectName}]).then(data=>{
+      if(active)setPackResult({key:packKey,posts:data.entries.filter(e=>e.projectId===projectId&&e.kind==='pack'&&e.posts?.length===3)});
+    }).catch(()=>{if(active)setPackResult({key:packKey,posts:[]});});
+    return ()=>{active=false;};
+  },[projectId,projectName,packKey]);
 
   const days=useMemo(()=>Array.from({length:view==='week'?7:42},(_,index)=>addDays(range.from,index)),[range.from,view]);
   const byDay=useMemo(()=>{
@@ -173,7 +180,7 @@ export default function CalendarScreen({project,onCreate,onOpenPack}:{
     <div className="w-calendar-status-legend" aria-label="Statuslegende">
       {(['draft','review','ready','published'] as const).map(status=><span key={status}><i className={`w-calendar-dot ${status}`}/>{statusLabel[status]}</span>)}
     </div>
-    {error&&<p role="alert" className="w-calendar-error">{error}</p>}
+    {calendar?.error&&<p role="alert" className="w-calendar-error">{calendar.error}</p>}
     {info&&<p role="status" className="w-calendar-success">{info}</p>}
     {capped&&<p className="w-calendar-info">Zu viele Einträge für diese Ansicht. Wähle einen kürzeren Zeitraum.</p>}
     <div className="w-calendar-layout">

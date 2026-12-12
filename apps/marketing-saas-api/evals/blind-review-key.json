@@ -1,0 +1,26 @@
+{
+  "R01": {
+    "variant": "B",
+    "postIndex": 1
+  },
+  "R02": {
+    "variant": "A",
+    "postIndex": 2
+  },
+  "R03": {
+    "variant": "A",
+    "postIndex": 3
+  },
+  "R04": {
+    "variant": "A",
+    "postIndex": 1
+  },
+  "R05": {
+    "variant": "B",
+    "postIndex": 2
+  },
+  "R06": {
+    "variant": "B",
+    "postIndex": 3
+  }
+}

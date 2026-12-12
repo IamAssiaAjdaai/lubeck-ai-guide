@@ -1,0 +1,39 @@
+{
+  "mode": "synthetic-offline-draft-comparison",
+  "input": {
+    "businessName": "Fiktive Fahrradwerkstatt",
+    "goal": "mehr_anfragen",
+    "audience": "Menschen mit einem reparaturbedürftigen Fahrrad",
+    "channels": [
+      "instagram"
+    ],
+    "facts": [
+      {
+        "id": "F1",
+        "statement": "Wir reparieren Fahrräder.",
+        "sourceUrls": []
+      }
+    ]
+  },
+  "admission": {
+    "ready": false,
+    "themes": [
+      {
+        "id": "service",
+        "title": "Deine Leistung",
+        "factIds": [
+          "F1"
+        ],
+        "statement": "Wir reparieren Fahrräder."
+      }
+    ],
+    "reason": "missing_themes",
+    "questions": [
+      "Wie können Interessierte bei dir anfragen?",
+      "Was solltest du vor einer Anfrage von Interessierten wissen?"
+    ],
+    "limitation": "Konservative Wortregeln und deine Quellenprüfung ersetzen keine semantische oder fachliche Prüfung."
+  },
+  "before": null,
+  "after": null
+}

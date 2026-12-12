@@ -11,9 +11,11 @@ import {
   WebsiteIntakeError,
   intakeErrorMessages,
 } from "./intake/errors";
-import { demoWebsite } from "./demo-website";
+import { demoWebsite, isDemoWebsite } from "./demo-website";
 import { PdfIntake, PDF_MAX_BYTES } from './intake/pdf';
 import { PackService } from "./packs";
+import { createPackProvider } from "./pack.provider";
+import { parseControlledTextPricing } from "./text-admission";
 import { WorkspacePackService } from "./workspace-packs";
 import { WorkspaceService } from "./workspace";
 import { CalendarService, calendarRoute } from "./calendar.server";
@@ -77,7 +79,25 @@ export function createApi(
         },
       )
     : null;
-  const packs = config.workspace ? new WorkspacePackService(pool,config.demo) : new PackService(pool,config.demo);
+  const livePolicy = config.liveText ? {
+    ...config.textLimits,
+    pricing: () => parseControlledTextPricing(process.env),
+    assertEnabled() {
+      if (process.env.MARKETING_AI_ENABLED !== "true" ||
+          process.env.MARKETING_LIVE_TEXT_SPEND_APPROVED !== "true" ||
+          process.env.MARKETING_LIVE_TEXT_COUNT_REQUESTS_APPROVED !== "true" ||
+          process.env.MARKETING_LIVE_TEXT_KILL_SWITCH !== "false" ||
+          !liveDeadlineValid(process.env.MARKETING_LIVE_TEXT_AUTHORIZED_UNTIL ?? "", serverStartedAt)) {
+        throw new ApiError(503, "LIVE_TEXT_PAUSED");
+      }
+    },
+  } : undefined;
+  const packs = config.workspace
+    ? new WorkspacePackService(pool, config.demo, () => createPackProvider(config.demo, process.env, config.liveText), livePolicy?.global, livePolicy)
+    : new PackService(pool, config.demo, () => {
+        if (!config.demo) throw new ApiError(503, "LIVE_TEXT_PAUSED");
+        return createPackProvider(true);
+      });
   const workspace = new WorkspaceService(pool, creative);
   const calendar = new CalendarService(pool, workspace);
   const importer = createWebsiteImporter();
@@ -105,6 +125,7 @@ export function createApi(
           status: "ok",
           localOnly: true,
           demo: config.demo,
+          liveTextWorkspace: config.liveText,
           localRegistration: config.localRegistration,
           emailDelivery: "local_file_sink",
         });
@@ -240,7 +261,7 @@ export function createApi(
         throw new ApiError(405, "METHOD_NOT_ALLOWED");
       }
       const match =
-        /^\/api\/projects\/([^/]+)(?:\/(brief|confirm|import))?$/.exec(path);
+        /^\/api\/projects\/([^/]+)(?:\/(brief|confirm|import|writing-preferences))?$/.exec(path);
       if (!match) throw new ApiError(404, "NOT_FOUND");
       const projectId = id.parse(match[1]);
       if (request.method === "GET" && !match[2])
@@ -249,6 +270,14 @@ export function createApi(
         throw new ApiError(405, "METHOD_NOT_ALLOWED");
       // Authorize before body-sensitive work, import/network or quota/provider access.
       await store.authorize(pool, actor, projectId, true);
+      if (match[2] === "writing-preferences") {
+        if (!config.workspace) throw new ApiError(404, "NOT_FOUND");
+        const command = z.strictObject({
+          expectedRevision: z.number().int().positive(),
+          preference: z.string().trim().max(120),
+        }).parse(await request.json());
+        return Response.json(await store.writeVoice(actor, projectId, command.expectedRevision, command.preference));
+      }
       if (match[2] === "brief") {
         const command = briefCommand.parse(await request.json());
         // Browser briefs are declarations; a submitted locator is not ingestion evidence.
@@ -287,7 +316,7 @@ export function createApi(
           await request.json(),
         );
         const useDemo =
-          config.demo && /^https:\/\/glanz\.example\/?$/.test(input.websiteUrl);
+          config.demo && isDemoWebsite(input.websiteUrl);
         const result = await (useDemo ? demoImporter : importer)(input);
         return Response.json(
           await store.revise(

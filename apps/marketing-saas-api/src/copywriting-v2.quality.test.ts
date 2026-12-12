@@ -57,6 +57,16 @@ describe("Copywriting V2 quality gate", () => {
     );
   });
 
+  it.each([
+    ["COPYWRITING_REPEATED_OPENING", { hook: "Ein Erstgespräch", caption: "Ein Erstgespräch. Frag nach einem Termin." }],
+    ["COPYWRITING_REPEATED_CONTACT", { hook: "Anfragen per E-Mail", cta: "Sende uns eine E-Mail." }],
+    ["COPYWRITING_INTERNAL_COPY", { caption: "Zugeordnete Angaben: F2. Frag nach einem Termin." }],
+  ])("rejects %s in generated copy", (code, update) => {
+    const copy = clone();
+    Object.assign(copy.posts[1], update);
+    expect(assessCopywritingQuality(copy)).toBe(code);
+  });
+
   it("allows a repeated CTA", () => {
     const copy = clone();
     copy.posts[1].cta = copy.posts[0].cta;

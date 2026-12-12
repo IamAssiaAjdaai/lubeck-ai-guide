@@ -1,0 +1,29 @@
+[
+  {
+    "case": "Nordstich",
+    "status": "preview-and-export",
+    "previewSeconds": 1.774955958,
+    "approvalAndExportSeconds": 1.4468202090000004,
+    "text": [
+      "Du möchtest eine Anfrage stellen?\n\nWir bieten Änderungsarbeiten für Jacken an.\n\nEine Anfrage beginnt bei uns per E-Mail.",
+      "Das hilft uns bei deiner Anfrage\n\nBitte halte für die Anfrage die gewünschte Änderung bereit.\n\nSchick uns diese Angaben per E-Mail.",
+      "Was findest du bei uns?\n\nWir bieten Änderungsarbeiten für Jacken an.\n\nInteresse? Frag uns per E-Mail an."
+    ]
+  },
+  {
+    "case": "Fensterklar",
+    "status": "preview-and-export",
+    "previewSeconds": 1.6695183749999996,
+    "approvalAndExportSeconds": 0.9274684580000003,
+    "text": [
+      "Was bieten wir an?\n\nWir bieten Fensterreinigung für Hausverwaltungen an.\n\nBei Interesse können Sie uns per E-Mail anfragen.",
+      "Interesse an unserem Angebot?\n\nWir bieten Fensterreinigung für Hausverwaltungen an.\n\nEine Anfrage beginnt bei uns per E-Mail.",
+      "Was sollten Sie vor Ihrer Anfrage bereithalten?\n\nBitte halten Sie für die Anfrage die Zahl der Fenster bereit.\n\nSenden Sie uns diese Angaben per E-Mail."
+    ]
+  },
+  {
+    "case": "Radpunkt",
+    "status": "blocked",
+    "secondsToBlock": 1.2739304579999988
+  }
+]

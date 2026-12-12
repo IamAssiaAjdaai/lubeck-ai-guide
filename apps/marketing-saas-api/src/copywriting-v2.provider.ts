@@ -9,6 +9,17 @@ import {
 } from "./pack.contract";
 import { copywritingMessages } from "./copywriting-v2.prompt";
 
+export const maxCopywritingOutputTokens = 1800;
+export function copywritingRequest(model: string, input: PackInput, themeFactIds: readonly string[]) {
+  return {
+    model,
+    input: copywritingMessages(input, themeFactIds),
+    text: { format: zodTextFormat(copywritingV2Schema, "marketing_copywriting_v2") },
+    max_output_tokens: maxCopywritingOutputTokens,
+    store: false as const,
+  };
+}
+
 export type CopywritingV2Result = {
   copy: CopywritingV2;
   model: string;
@@ -40,18 +51,9 @@ export function createCopywritingV2Provider(
       input: PackInput,
       themeFactIds: readonly string[],
     ): Promise<CopywritingV2Result> {
-      const response = await client.responses.parse({
-        model: env.MARKETING_OPENAI_MODEL!,
-        input: copywritingMessages(input, themeFactIds),
-        text: {
-          format: zodTextFormat(
-            copywritingV2Schema,
-            "marketing_copywriting_v2",
-          ),
-        },
-        max_output_tokens: 1800,
-        store: false,
-      });
+      const response = await client.responses.parse(
+        copywritingRequest(env.MARKETING_OPENAI_MODEL!, input, themeFactIds),
+      );
 
       if (!response.output_parsed) {
         throw new Error("COPYWRITING_V2_EMPTY_OUTPUT");

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "LE01",
+    "businessName": "Klarbogen Büroreinigung · fiktiver Testbetrieb",
+    "objective": "Anfragen für regelmäßige Büroreinigung",
+    "goal": "mehr_anfragen",
+    "audience": "Büroleitungen kleiner Unternehmen in Düsseldorf",
+    "channels": ["linkedin"],
+    "writingPreferences": ["Sie-Anrede, präzise und unaufgeregt, ohne Emojis."],
+    "facts": [
+      {"id": "angebot", "statement": "Wir bieten regelmäßige Unterhaltsreinigung für Büroräume in Düsseldorf an.", "sourceUrls": []},
+      {"id": "anfrage", "statement": "Eine Anfrage für ein Erstgespräch kann per E-Mail gestellt werden.", "sourceUrls": []},
+      {"id": "vorbereitung", "statement": "Bitte halten Sie für die Anfrage die Bürofläche und die gewünschten Reinigungstage bereit.", "sourceUrls": []}
+    ]
+  },
+  {
+    "id": "LE02",
+    "businessName": "Finkenmaß Tischlerei · fiktiver Testbetrieb",
+    "objective": "Anfragen von Privatkundinnen und Privatkunden für Einbaumöbel",
+    "goal": "mehr_anfragen",
+    "audience": "Menschen in Bremen, die Stauraum für eine Dachschräge suchen",
+    "channels": ["instagram"],
+    "writingPreferences": ["Du-Anrede, handwerklich und konkret, keine Superlative."],
+    "facts": [
+      {"id": "angebot", "statement": "Wir bieten maßgefertigte Einbauschränke für Dachschrägen in Bremen an.", "sourceUrls": []},
+      {"id": "anfrage", "statement": "Eine Anfrage für ein Projekt ist per Kontaktformular möglich.", "sourceUrls": []},
+      {"id": "vorbereitung", "statement": "Bitte halte für das Erstgespräch die groben Maße und ein Foto der Dachschräge bereit.", "sourceUrls": []}
+    ]
+  },
+  {
+    "id": "LE03",
+    "businessName": "Faltlinie Papierwaren · fiktiver Testshop",
+    "objective": "Produktverkauf unterstützen durch verständliche Orientierung zum Sortiment und Kauf",
+    "goal": "sichtbarkeit",
+    "audience": "Menschen in Deutschland, die Schreibwaren für ihre Wochenplanung im Onlineshop kaufen möchten",
+    "channels": ["instagram"],
+    "writingPreferences": ["Kurze Sätze, Du-Anrede, sachlich-warm, keine künstliche Dringlichkeit."],
+    "facts": [
+      {"id": "angebot", "statement": "Wir bieten undatierte Wochenplaner im Format A5 an.", "sourceUrls": []},
+      {"id": "anfrage", "statement": "Für Fragen vor der Bestellung steht ein Kontaktformular zur Verfügung.", "sourceUrls": []},
+      {"id": "vorbereitung", "statement": "Bitte halte bei Produktfragen den Namen des Wochenplaners und das gewünschte Format bereit.", "sourceUrls": []}
+    ]
+  }
+]

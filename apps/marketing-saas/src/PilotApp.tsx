@@ -4,6 +4,8 @@ import { api } from "./api";
 import { serviceCity, serviceCitySchema, withServiceCity } from "./businessProfile";
 import { safeWorkspaceDestination, workspaceView } from "./routes";
 import PackWorkspace from "./PackWorkspace";
+import TesterGuide from "./TesterGuide";
+import CompetitorWorksheet from "./CompetitorWorksheet";
 import CalendarScreen from "./CalendarScreen";
 import WorkspaceOverview from "./WorkspaceOverview";
 import CreativeStudio from "./CreativeStudio";
@@ -46,6 +48,7 @@ export default function PilotApp() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [demo, setDemo] = useState(false);
+  const [liveText, setLiveText] = useState(false);
   const [localRegistration, setLocalRegistration] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]),
     [detail, setDetail] = useState<Detail | null>(null),
@@ -53,6 +56,7 @@ export default function PilotApp() {
   const [resumeId, setResumeId] = useState<string | undefined>();
   const [brandSection, setBrandSection] = useState<"profile"|"kit">("profile");
   const [packDirty, setPackDirty] = useState(false);
+  const [voiceSaved, setVoiceSaved] = useState("");
   function navigateTab(next: string) {
     if (packDirty && next !== tab) {
       setError(
@@ -70,6 +74,8 @@ export default function PilotApp() {
     [city, setCity] = useState(""),
     [cityError, setCityError] = useState(""),
     [claims, setClaims] = useState("");
+  const [manualFallback, setManualFallback] = useState(false);
+  const [intakeError, setIntakeError] = useState("");
   const [selected, setSelected] = useState<string[]>([]),
     [ack, setAck] = useState(false);
 
@@ -94,9 +100,9 @@ export default function PilotApp() {
   }
   useEffect(() => {
     let active = true;
-    void api<{ demo: boolean; localRegistration?: boolean }>("/api/health")
+    void api<{ demo: boolean; localRegistration?: boolean; liveTextWorkspace?: boolean }>("/api/health")
       .then((health) => {
-        if (active) { setDemo(health.demo); setLocalRegistration(health.localRegistration === true); }
+        if (active) { setDemo(health.demo); setLiveText(health.liveTextWorkspace === true); setLocalRegistration(health.localRegistration === true); }
       })
       .catch(() => {});
     void api<typeof session>("/api/auth/get-session")
@@ -140,6 +146,8 @@ export default function PilotApp() {
     }
   }
   async function open(projectId: string, reset = true) {
+    setIntakeError("");
+    setManualFallback(false);
     const value = await api<Detail>(`/api/projects/${projectId}`);
     setDetail(value);
     try {
@@ -158,12 +166,33 @@ export default function PilotApp() {
     setSelected([]);
     setAck(false);
   }
+  async function importWebsite(project: Project, url: string) {
+    setIntakeError("");
+    try {
+      await api(`/api/projects/${project.id}/import`, {
+        expectedRevision: project.revision, businessName: project.name, websiteUrl: url,
+      });
+      await open(project.id);
+      setManualFallback(false);
+    } catch {
+      setIntakeError("Die Website konnte nicht gelesen werden. Du kannst deine Angaben unten selbst eintragen.");
+      setManualFallback(true);
+    }
+  }
+
   async function create(event: FormEvent) {
     event.preventDefault();
+    const url = website.trim();
+    setIntakeError("");
+    setManualFallback(!url);
     await perform(async () => {
       const project = await api<Project>("/api/projects", { name });
-      setProjects(await api("/api/projects"));
       await open(project.id);
+      setProjects(await api("/api/projects"));
+      if (url) {
+        setWebsite(url);
+        await importWebsite(project, url);
+      }
     });
   }
   async function save(event: FormEvent) {
@@ -189,7 +218,7 @@ export default function PilotApp() {
           identity: {
             name,
             ...(summary ? { summary } : {}),
-            ...(website ? { website } : {}),
+            ...(detail.context?.identity.website ? { website: detail.context.identity.website } : {}),
           },
           facts,
           markets: withServiceCity(detail.context, parsedCity.data),
@@ -232,16 +261,17 @@ export default function PilotApp() {
           >
             <WorkspaceIdentity linked={false} />
           </a>
-          <div className="workspace-company"><label><span className="sr-only">Unternehmen</span><select aria-label="Aktuelles Unternehmen" value={detail?.id ?? ""} disabled={busy||packDirty} onChange={e=>void perform(()=>open(e.target.value))}><option value="" disabled>Unternehmen wählen</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div>
+          <div className="workspace-company"><label><span className="sr-only">Unternehmen</span><select aria-label="Aktuelles Unternehmen" value={detail?.id ?? ""} disabled={busy||packDirty} onChange={e=>{const projectId=e.target.value;void perform(async()=>{await open(projectId);setResumeId(undefined);});}}><option value="" disabled>Unternehmen wählen</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div>
           {demo&&<span className="workspace-mode"><span aria-hidden="true"/>Demo · ohne Live-KI</span>}
-          <details className="account-menu"><summary aria-label="Konto öffnen"><UserRound size={18} strokeWidth={1.7} aria-hidden="true"/><span className="account-name">{session.user.name}</span><ChevronDown size={13} aria-hidden="true"/></summary><div className="account-popover"><strong>{session.user.name}</strong><p>Lokales Testkonto · keine Live-KI</p><button className="button secondary" disabled={busy||packDirty} onClick={()=>void perform(async()=>{await api("/api/auth/sign-out",{});setSession(null);setDetail(null);setProjects([]);setResumeId(undefined);setTab("overview");history.replaceState(null,"","/auth");})}><LogOut size={15} aria-hidden="true"/>Abmelden</button></div></details>
+          <details className="account-menu"><summary aria-label="Konto öffnen"><UserRound size={18} strokeWidth={1.7} aria-hidden="true"/><span className="account-name">{session.user.name}</span><ChevronDown size={13} aria-hidden="true"/></summary><div className="account-popover"><strong>{session.user.name}</strong><p>{liveText ? "Geschlossener Testzugang · KI-Textentwürfe können pausiert sein" : "Lokales Testkonto · keine Live-KI"}</p><button className="button secondary" disabled={busy||packDirty} onClick={()=>void perform(async()=>{await api("/api/auth/sign-out",{});setSession(null);setDetail(null);setProjects([]);setResumeId(undefined);setTab("overview");history.replaceState(null,"","/auth");})}><LogOut size={15} aria-hidden="true"/>Abmelden</button></div></details>
         </header>
         <main className={`workspace ${tab === "overview" ? "reference-overview" : ""}`}>
           {tab !== "overview" && tab !== "calendar" && <div className="workspace-page-heading"><p className="eyebrow">{tab === "overview" ? `Willkommen zurück, ${session.user.name}.` : "Dein Marketing"}</p>
           <h1>{tab === "overview" ? "Dein Marketing im Überblick." : tab === "campaigns" ? "Inhalte erstellen" : tab === "contents" ? "Deine Content Packs" : tab === "projects" ? "Marke & Wissen" : tab === "media" ? "Deine Medien" : "Einstellungen"}</h1>
           <p className="workspace-intro">{tab === "overview" ? `${detail?.name??"Dein Unternehmen"} · Dein Wissen wird zu Inhalten. Du behältst die Freigabe.` : tab === "projects" ? "Dein Unternehmenswissen und deine Marke – die Grundlage für passende Inhalte." : tab === "contents" ? "Deine Kampagnen, Entwürfe und gespeicherten Beiträge. Alles unter deiner Kontrolle." : tab === "media" ? "Eigene Quellen hochladen, Rechte prüfen und für deine Beiträge freigeben." : "Einfach erstellen, prüfen und herunterladen. Du veröffentlichst selbst."}</p></div>}
           {(tab === "overview" || tab === "contents") && <WorkspaceOverview projects={projects} activeProjectId={detail?.id} onProfile={(pid)=>{if(packDirty){navigateTab("projects");return;}void perform(async()=>{if(pid&&pid!==detail?.id)await open(pid);setBrandSection("profile");navigateTab("projects");});}} listOnly={tab === "contents"} onCreate={()=>{setResumeId(undefined); if(!detail?.context){setBrandSection("profile");navigateTab("projects");}else navigateTab("campaigns");}} onMedia={()=>navigateTab("media")} onDrafts={()=>navigateTab("contents")} onCalendar={()=>navigateTab("calendar")} onResume={(pid,gid)=>void perform(async()=>{await open(pid);setResumeId(gid);navigateTab("campaigns");})} />}
-          {tab === "calendar" && <CalendarScreen
+          {tab === "overview" && (demo || liveText) && <TesterGuide liveText={liveText} />}
+          {tab === "calendar" && <CalendarScreen key={detail?.id}
             project={detail?{id:detail.id,name:detail.name,role:detail.role}:null}
             onCreate={()=>{setResumeId(undefined);if(!detail){setBrandSection("profile");navigateTab("projects");}else navigateTab("campaigns");}}
             onOpenPack={gid=>{setResumeId(gid);navigateTab("campaigns");}}
@@ -294,6 +324,9 @@ export default function PilotApp() {
                   onClick={() => {
                     setDetail(null);
                     setName("");
+                    setWebsite("");
+                    setIntakeError("");
+                    setManualFallback(false);
                   }}
                 >
                   + Unternehmen anlegen
@@ -302,8 +335,7 @@ export default function PilotApp() {
               {!detail ? (
                 <Panel title="Starte mit deinem Unternehmen">
                   <p className="muted">
-                    Ein Name reicht für den Anfang. Danach importierst du deine
-                    Website oder schreibst einen Kurzbrief.
+                    Gib deine Website an, damit wir Aussagen zur Prüfung vorschlagen. Ohne Website kannst du deine Angaben selbst eintragen.
                   </p>
                   <form onSubmit={create}>
                     <label>
@@ -315,6 +347,12 @@ export default function PilotApp() {
                         onChange={(e) => setName(e.target.value)}
                       />
                     </label>
+                    <label>
+                      Öffentliche Website (optional)
+                      <input type="url" maxLength={2048} value={website}
+                        onChange={event => setWebsite(event.target.value)}
+                        placeholder="https://dein-unternehmen.de" />
+                    </label>
                     <button className="button primary" disabled={busy}>
                       Unternehmen anlegen
                     </button>
@@ -324,20 +362,13 @@ export default function PilotApp() {
                 <>
                   <Panel title="Deine Unternehmensangaben">
                     <p className="muted">
-                      Website-Angaben sind Vorschläge. Du prüfst sie vor der
+                      {busy && !detail.context ? "Deine Eingaben werden verarbeitet. " : ""}Website-Angaben sind Vorschläge. Du prüfst sie vor der
                       Verwendung.
                     </p>
                     <form
                       onSubmit={(event) => {
                         event.preventDefault();
-                        void perform(async () => {
-                          await api(`/api/projects/${detail.id}/import`, {
-                            expectedRevision: detail.revision,
-                            businessName: name,
-                            websiteUrl: website,
-                          });
-                          await open(detail.id);
-                        });
+                        void perform(() => importWebsite(detail, website.trim()));
                       }}
                     >
                       <label>
@@ -357,7 +388,8 @@ export default function PilotApp() {
                         Website importieren
                       </button>
                     </form>
-                    <details open={!detail.context}>
+                    {intakeError && <p role="alert">{intakeError}</p>}
+                    <details key={detail.id + String(manualFallback)} open={manualFallback || !detail.context}>
                       <summary>
                         Oder: Unternehmensangaben manuell eintragen /
                         korrigieren
@@ -559,13 +591,31 @@ export default function PilotApp() {
                         className="button primary"
                         onClick={() => navigateTab("campaigns")}
                       >
-                        Weiter zum Marketing-Pack →
+                        Weiter zur Kampagne →
                       </button>
                     </div>
                   )}
                 </>
               )}
               </section>}
+              {brandSection === "profile" && detail?.context && <Panel title="Deine Schreibweise">
+                <p>Beschreibe kurz, wie deine Beiträge klingen sollen. Das ändert keine bestätigten Fakten. Neue KI-Entwürfe verwenden die gespeicherte Schreibweise.</p>
+                <form key={`${detail.id}:${detail.revision}`} onSubmit={event => {
+                  event.preventDefault();
+                  const preference = new FormData(event.currentTarget).get("writingPreference");
+                  void perform(async () => {
+                    await api(`/api/projects/${detail.id}/writing-preferences`, { expectedRevision: detail.revision, preference });
+                    await open(detail.id, false);
+                    setVoiceSaved(detail.id);
+                  });
+                }}>
+                  <label>Schreibwunsch (optional)<input name="writingPreference" type="text" maxLength={120} defaultValue={detail.context.tone.voice[0] ?? ""} placeholder="Zum Beispiel: kurze Sätze, persönlich und ruhig" disabled={detail.role === "viewer"} onChange={() => setVoiceSaved("")} /></label>
+                  <button className="button secondary" type="submit" disabled={busy || detail.role === "viewer"}>Schreibweise speichern</button>
+                </form>
+                <p>Nach einer Änderung musst du den Marketingplan erneut bestätigen. Bereits gespeicherte Texte bleiben unverändert.</p>
+                {voiceSaved === detail.id && <p role="status">Schreibweise gespeichert.</p>}
+              </Panel>}
+              {brandSection === "profile" && detail?.context && <CompetitorWorksheet key={`${detail.id}:${serviceCity(detail.context)}`} city={serviceCity(detail.context)} />}
               {brandSection==='kit'&&(detail?<div className="studio-kit-only"><CreativeStudio projectId={detail.id} version={1} locked={false} libraryOnly librarySection="kit"/></div>:<Panel title="Dein Unternehmen zuerst"><p>Lege zuerst dein Unternehmen an. Danach kannst du Farben, Schrift und Bildquellen hinterlegen.</p><button className="button primary" onClick={()=>setBrandSection('profile')}>Unternehmen anlegen</button></Panel>)}
             </>
           )}
@@ -578,6 +628,7 @@ export default function PilotApp() {
               initialGenerationId={resumeId}
               onProfile={()=>{setBrandSection("profile");navigateTab("projects");}}
               usageOnly={tab === "usage"}
+              liveText={liveText}
               onDirtyChange={setPackDirty}
             />
           )}

@@ -20,11 +20,19 @@ import { packMessages, promptVersion } from "./pack.prompt";
 import { copywritingMessages, copywritingPromptVersion } from "./copywriting-v2.prompt";
 import { applyCopywritingV2 } from "./copywriting-v2";
 import { assessThemes } from "./sufficiency";
+import { textCostBound, type ControlledTextPricing } from "./text-admission";
 export const plans = {
   starter: { price: 79, packs: 4, budget: 5_000_000 },
   growth: { price: 149, packs: 12, budget: 12_000_000 },
 } as const;
 const month = () => new Date().toISOString().slice(0, 7);
+export type LiveTextPolicy = {
+  perPack: number;
+  perUser: number;
+  monthlyAttempts?: number;
+  assertEnabled: () => void;
+  pricing?: () => ControlledTextPricing;
+};
 export class PackService {
   private store: ProjectStore;
   constructor(
@@ -33,6 +41,8 @@ export class PackService {
     private providerFactory: () => PackProvider = () =>
       createPackProvider(demo),
     private globalBudget = 10_000_000,
+    private livePolicy?: LiveTextPolicy,
+
   ) {
     this.store = new ProjectStore(pool);
   }
@@ -114,7 +124,13 @@ export class PackService {
         throw new ApiError(409, "IDEMPOTENCY_CONFLICT");
       return this.read(actor, projectId, prior.id);
     }
+    this.livePolicy?.assertEnabled();
+    const pricing = this.livePolicy?.pricing?.();
+    if (pricing && pricing.countCallMicroEur * 2 > this.livePolicy!.perPack)
+      throw new ApiError(429, "PER_PACK_COST_LIMIT");
     const provider = this.providerFactory();
+    if (Boolean(pricing) !== Boolean(provider.countedCampaign))
+      throw new ApiError(503, "LIVE_TEXT_COUNT_REQUIRED");
     const reserved = await transaction(this.pool, async (client) => {
       const authorized = await this.store.authorize(
         client,
@@ -145,6 +161,7 @@ export class PackService {
         goal: command.goal,
         audience: command.audience,
         channels: command.channels,
+        ...(context.tone.voice.length ? { writingPreferences: context.tone.voice } : {}),
         facts: approved.map((f) => ({
           id: f.id,
           statement: f.statement,
@@ -156,7 +173,7 @@ export class PackService {
       let inputBound =
         Buffer.byteLength(JSON.stringify(packMessages(input))) + 1024;
 
-      if (provider.copywritingV2) {
+      if (provider.copywritingV2 || provider.countedCampaign) {
         const gate = assessThemes(input.facts);
         if (!gate.ready)
           throw new ApiError(422, "THREE_THEMES_REQUIRED");
@@ -171,7 +188,8 @@ export class PackService {
         ) + 1024;
       }
       if (inputBound > 24000) throw new ApiError(422, "SHORTER_FACTS_REQUIRED");
-      const estimated = Math.ceil(
+      // A provisional hold covers counting and generation. It is reduced only after both provider counts.
+      const estimated = pricing ? this.livePolicy!.perPack : Math.ceil(
         inputBound * provider.inputRate +
         (maxOutputTokens + (provider.copywritingV2?.maxOutputTokens ?? 0)) *
           provider.outputRate,
@@ -179,7 +197,7 @@ export class PackService {
       if (
         !Number.isSafeInteger(estimated) ||
         estimated < 0 ||
-        estimated > 750_000
+        estimated > (this.livePolicy?.perPack ?? 750_000)
       )
         throw new ApiError(503, "PER_PACK_COST_LIMIT");
       // Common global lock then organization lock: reservations/finalization serialize.
@@ -218,6 +236,28 @@ export class PackService {
         Number(global.cost_micro_eur) + estimated > this.globalBudget
       )
         throw new ApiError(429, "GLOBAL_BUDGET_EXHAUSTED");
+      if (this.livePolicy) {
+        // Keep uncertain and in-flight charges reserved across month boundaries.
+        const { rows: [totals] } = await client.query(
+          `SELECT
+            coalesce(sum(cost_micro_eur) FILTER (WHERE user_id=$2),0) AS personal,
+            coalesce(sum(cost_micro_eur) FILTER (WHERE month<>$1),0) AS previous_holds,
+            count(*) FILTER (WHERE status='running')::int AS running,
+            count(*) FILTER (WHERE month=$1 OR $3::boolean)::int AS attempts,
+            count(*) FILTER (WHERE status<>'running' AND cost_kind='reserved_estimate')::int AS unknown
+           FROM mkt_generations WHERE provider = 'openai' AND
+             (month=$1 OR status='running' OR cost_kind='reserved_estimate' OR $3::boolean)`,
+          [period, actor.id, Boolean(pricing)],
+        );
+        if (totals.unknown > 0 || totals.attempts >= (this.livePolicy.monthlyAttempts ?? 10))
+          throw new ApiError(429, "GLOBAL_BUDGET_EXHAUSTED");
+        if (Number(totals.personal) + estimated > this.livePolicy.perUser)
+          throw new ApiError(429, "USER_AI_BUDGET_EXHAUSTED");
+        if (Number(global.cost_micro_eur) + Number(totals.previous_holds) + estimated > this.globalBudget)
+          throw new ApiError(429, "GLOBAL_BUDGET_EXHAUSTED");
+        if (totals.running > 0) throw new ApiError(429, "CONCURRENT_LIMIT");
+        this.livePolicy.assertEnabled();
+      }
       await client.query(
         "INSERT INTO mkt_usage_month(organization_id,month) VALUES($1,$2) ON CONFLICT DO NOTHING",
         [authorized.organization_id, period],
@@ -265,7 +305,7 @@ export class PackService {
           context.revision,
           provider.name,
           provider.model,
-          provider.copywritingV2
+          provider.copywritingV2 || provider.countedCampaign
             ? `${promptVersion}+${copywritingPromptVersion}`
             : promptVersion,
           estimated,
@@ -283,14 +323,68 @@ export class PackService {
     });
     if ("existing" in reserved)
       return this.read(actor, projectId, reserved.existing);
+    let reservation = reserved.estimated;
     let resolvedModel=provider.model;
     let content: Pack | undefined,
       inputTokens: number | null = null,
       outputTokens: number | null = null,
       cost = reserved.estimated,
+      knownCost = false,
       errorCode: string | undefined;
+    const recordCost = (input: number, output: number) => {
+      const estimate = Math.ceil(input * provider.inputRate + output * provider.outputRate);
+      if (!Number.isSafeInteger(estimate) || estimate < 0) throw new Error("INVALID_COST");
+      cost = estimate;
+      knownCost = true;
+      if (cost > reserved.estimated) throw new Error("RESERVATION_EXCEEDED");
+    };
+    const requireCurrentContext = async () => {
+      this.livePolicy!.assertEnabled();
+      const authorized = await this.store.authorize(this.pool, actor, projectId, true);
+      if (authorized.revision !== command.expectedRevision) throw new ApiError(409, "STALE_REVISION");
+      this.livePolicy!.assertEnabled();
+    };
     try {
-      const result = await provider.generate(reserved.input);
+      let counted: ReturnType<NonNullable<PackProvider["countedCampaign"]>> | undefined;
+      let planningTokens = 0;
+      let copyTokens = 0;
+      let countedCost = 0;
+      if (pricing && provider.countedCampaign) {
+        const gate = assessThemes(reserved.input.facts);
+        if (!gate.ready) throw new ApiError(422, "THREE_THEMES_REQUIRED");
+        counted = provider.countedCampaign(reserved.input, gate.themes.map(theme => theme.factIds[0]));
+        await requireCurrentContext();
+        planningTokens = await counted.planning.count();
+        await requireCurrentContext();
+        copyTokens = await counted.copy.count();
+        countedCost = pricing.countCallMicroEur * 2;
+        const bound = countedCost + textCostBound(planningTokens, counted.planning.maxOutputTokens, pricing)
+          + textCostBound(copyTokens, counted.copy.maxOutputTokens, pricing);
+        if (bound > reservation) throw new ApiError(429, "PER_PACK_COST_LIMIT");
+        await transaction(this.pool, async client => {
+          const project = await this.store.authorize(client, actor, projectId, true, true);
+          if (project.revision !== command.expectedRevision) throw new ApiError(409, "STALE_REVISION");
+          await client.query("SELECT pg_advisory_xact_lock(745012322)");
+          const status = await client.query("SELECT blocked FROM mkt_global_usage WHERE month=$1 FOR UPDATE", [reserved.period]);
+          if (status.rows[0]?.blocked !== false) throw new ApiError(429, "GLOBAL_BUDGET_EXHAUSTED");
+          await this.adjustUsage(client, reserved.organizationId, reserved.period, bound - reservation, false);
+          const updated = await client.query(
+            `UPDATE mkt_generations SET cost_micro_eur=$2,reserved_micro_eur=$2,
+             input=input || jsonb_build_object('textAdmission', $3::jsonb) WHERE id=$1 AND status='running'`,
+            [reserved.id, bound, JSON.stringify({
+              planningTokens, copyTokens, planningOutputLimit: counted!.planning.maxOutputTokens,
+              copyOutputLimit: counted!.copy.maxOutputTokens, pricing,
+            })],
+          );
+          if (updated.rowCount !== 1) throw new Error("LIVE_TEXT_RESERVATION_MISSING");
+          this.livePolicy!.assertEnabled();
+        });
+        reservation = bound;
+        await requireCurrentContext();
+      }
+
+      this.livePolicy?.assertEnabled();
+      const result = counted ? await counted.planning.generate(planningTokens) : await provider.generate(reserved.input);
       if (
         !Number.isSafeInteger(result.inputTokens) ||
         result.inputTokens < 0 ||
@@ -303,18 +397,29 @@ export class PackService {
       if(result.model){if(result.model.length>200)throw new Error("INVALID_PROVIDER_MODEL");resolvedModel=result.model;}
       inputTokens = result.inputTokens;
       outputTokens = result.outputTokens;
-      content = assemblePack(result.selection, reserved.input);
+      if (pricing && counted) {
+        if (inputTokens !== planningTokens || outputTokens > counted.planning.maxOutputTokens)
+          throw new ApiError(502, "LIVE_TEXT_USAGE_MISMATCH");
+        countedCost += textCostBound(inputTokens, outputTokens, pricing);
+        cost = countedCost;
+        knownCost = true;
+      } else recordCost(inputTokens, outputTokens);
+      content = assemblePack(
+        result.selection, reserved.input, provider.name === "demo" && !provider.copywritingV2 && !counted,
+      );
 
-      if (provider.copywritingV2) {
+      if (provider.copywritingV2 || counted) {
         const gate = assessThemes(reserved.input.facts);
         if (!gate.ready)
           throw new Error("COPYWRITING_THEMES_NOT_READY");
 
         const ids = gate.themes.map(t => t.factIds[0]);
-        const generated = await provider.copywritingV2.generate(
-          reserved.input,
-          ids,
-        );
+        if (counted) await requireCurrentContext();
+        this.livePolicy?.assertEnabled();
+        knownCost = false;
+        const generated = counted
+          ? await counted.copy.generate(copyTokens)
+          : await provider.copywritingV2!.generate(reserved.input, ids);
 
         if (
           !Number.isSafeInteger(generated.inputTokens) ||
@@ -327,40 +432,33 @@ export class PackService {
         inputTokens += generated.inputTokens;
         outputTokens += generated.outputTokens;
 
+        if (pricing && counted) {
+          if (generated.inputTokens !== copyTokens || generated.outputTokens > counted.copy.maxOutputTokens)
+            throw new ApiError(502, "LIVE_TEXT_USAGE_MISMATCH");
+          cost = countedCost + textCostBound(generated.inputTokens, generated.outputTokens, pricing);
+          if (cost > reservation) throw new Error("RESERVATION_EXCEEDED");
+          knownCost = true;
+        } else recordCost(inputTokens, outputTokens);
         content = applyCopywritingV2(content, generated.copy, ids);
         resolvedModel = `${resolvedModel}+${generated.model}`;
         if (resolvedModel.length > 200)
           throw new Error("INVALID_PROVIDER_MODEL");
       }
 
-      cost = Math.ceil(
-        inputTokens * provider.inputRate + outputTokens * provider.outputRate,
-      );
-      if (!Number.isSafeInteger(cost) || cost < 0)
-        throw new Error("INVALID_COST");
-      if (cost > reserved.estimated)
-        throw new Error("RESERVATION_EXCEEDED");
-    } catch {
+    } catch (error) {
       // Never finalize a partially assembled V1 pack when V2 fails.
       content = undefined;
-      errorCode = "GENERATION_FAILED";
+      errorCode = pricing && error instanceof ApiError ? error.code : "GENERATION_FAILED";
       // A provider may have incurred costs before failing.
       // Preserve the full reservation for operator reconciliation.
-      cost = reserved.estimated;
+      if (!knownCost) cost = reservation;
     }
     // A transport failure may have incurred cost. Keep the full reservation and slot
     // until operator reconciliation; never grant unlimited retries by refunding it.
     await transaction(this.pool, async (client) => {
       await client.query("SELECT pg_advisory_xact_lock(745012322)");
-      const delta = cost - reserved.estimated;
-      await client.query(
-        "UPDATE mkt_usage_month SET cost_micro_eur=cost_micro_eur+$3 WHERE organization_id=$1 AND month=$2",
-        [reserved.organizationId, reserved.period, delta],
-      );
-      await client.query(
-        "UPDATE mkt_global_usage SET cost_micro_eur=cost_micro_eur+$2,blocked=blocked OR $3 WHERE month=$1",
-        [reserved.period, delta, cost > reserved.estimated],
-      );
+      await this.adjustUsage(client, reserved.organizationId, reserved.period, cost - reservation,
+        cost > reservation || (!!this.livePolicy && !knownCost));
       await client.query(
         "UPDATE mkt_generations SET status=$2,cost_micro_eur=$3,input_tokens=$4,output_tokens=$5,cost_kind=$6,error_code=$7,output_revision=$8,model=$9,completed_at=now() WHERE id=$1",
         [
@@ -369,7 +467,7 @@ export class PackService {
           cost,
           inputTokens,
           outputTokens,
-          !content || inputTokens === null
+          !knownCost
             ? "reserved_estimate"
             : "configured_rate_estimate",
           errorCode ?? null,
@@ -385,6 +483,17 @@ export class PackService {
     });
     return this.read(actor, projectId, reserved.id);
   }
+  private async adjustUsage(client: PoolClient, organizationId: string, month: string, delta: number, blocked: boolean) {
+    const tenant = await client.query(
+      "UPDATE mkt_usage_month SET cost_micro_eur=cost_micro_eur+$3 WHERE organization_id=$1 AND month=$2",
+      [organizationId, month, delta],
+    );
+    const global = await client.query(
+      "UPDATE mkt_global_usage SET cost_micro_eur=cost_micro_eur+$2,blocked=blocked OR $3 WHERE month=$1",
+      [month, delta, blocked],
+    );
+    if (tenant.rowCount !== 1 || global.rowCount !== 1) throw new Error("LIVE_TEXT_RESERVATION_MISSING");
+  }
   async edit(
     actor: Principal,
     projectId: string,
@@ -393,10 +502,10 @@ export class PackService {
   ) {
     const command = editPackSchema.parse(raw);
     await transaction(this.pool, async (client) => {
-      await this.store.authorize(client, actor, projectId, true, true);
+      const project = await this.store.authorize(client, actor, projectId, true, true);
       const job = (
         await client.query(
-          "SELECT output_revision FROM mkt_generations WHERE id=$1 AND project_id=$2 FOR UPDATE",
+          "SELECT output_revision,context_revision FROM mkt_generations WHERE id=$1 AND project_id=$2 FOR UPDATE",
           [generationId, projectId],
         )
       ).rows[0];
@@ -422,6 +531,8 @@ export class PackService {
         "INSERT INTO mkt_pack_versions(generation_id,version,content,actor_id) VALUES($1,$2,$3,$4)",
         [generationId, version, JSON.stringify(content), actor.id],
       );
+      await this.carryTextReviews?.(client, generationId, project.revision, job.context_revision,
+        command.expectedVersion, previous, content);
       await client.query(
         "UPDATE mkt_generations SET output_revision=$2 WHERE id=$1",
         [generationId, version],
@@ -433,6 +544,10 @@ export class PackService {
     });
     return this.read(actor, projectId, generationId);
   }
+  protected carryTextReviews?(
+    client: PoolClient, generationId: string, revision: number, contextRevision: number,
+    version: number, previous: Pack, current: Pack,
+  ): Promise<void>;
   async export(
     actor: Principal,
     projectId: string,

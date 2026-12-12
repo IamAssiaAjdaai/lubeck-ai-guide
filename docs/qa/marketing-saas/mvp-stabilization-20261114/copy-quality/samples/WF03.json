@@ -1,0 +1,322 @@
+{
+  "mode": "synthetic-offline-draft-comparison",
+  "input": {
+    "businessName": "Fiktives Schulungsbüro",
+    "goal": "mehr_anfragen",
+    "audience": "Leitungen kleiner Büroteams",
+    "channels": [
+      "linkedin"
+    ],
+    "facts": [
+      {
+        "id": "F1",
+        "statement": "Wir bieten Tabellenkalkulationsschulungen für Büroteams an.",
+        "sourceUrls": []
+      },
+      {
+        "id": "F2",
+        "statement": "Eine Anfrage beginnt bei uns per E-Mail.",
+        "sourceUrls": []
+      },
+      {
+        "id": "F3",
+        "statement": "Bitte halte für die Kursanfrage die Zahl der Teilnehmenden bereit.",
+        "sourceUrls": []
+      }
+    ]
+  },
+  "admission": {
+    "ready": true,
+    "themes": [
+      {
+        "id": "service",
+        "title": "Deine Leistung",
+        "factIds": [
+          "F1"
+        ],
+        "statement": "Wir bieten Tabellenkalkulationsschulungen für Büroteams an."
+      },
+      {
+        "id": "process",
+        "title": "So beginnt die Zusammenarbeit",
+        "factIds": [
+          "F2"
+        ],
+        "statement": "Eine Anfrage beginnt bei uns per E-Mail."
+      },
+      {
+        "id": "preparation",
+        "title": "Gut vorbereitet",
+        "factIds": [
+          "F3"
+        ],
+        "statement": "Bitte halte für die Kursanfrage die Zahl der Teilnehmenden bereit."
+      }
+    ],
+    "reason": "ready",
+    "questions": [
+      "Für welche Kundengruppe oder welches Einsatzgebiet gilt dein Angebot?"
+    ],
+    "limitation": "Konservative Wortregeln und deine Quellenprüfung ersetzen keine semantische oder fachliche Prüfung."
+  },
+  "before": {
+    "schemaVersion": 1,
+    "businessName": "Fiktives Schulungsbüro",
+    "goal": "mehr_anfragen",
+    "audience": "Leitungen kleiner Büroteams",
+    "language": "de-DE",
+    "days": [
+      {
+        "day": 1,
+        "channel": "linkedin",
+        "action": "unternehmen_vorstellen",
+        "time": "09:00",
+        "factIds": [
+          "F1"
+        ],
+        "task": "Stelle dein Unternehmen mit einer bestätigten Aussage kurz vor."
+      },
+      {
+        "day": 2,
+        "channel": "linkedin",
+        "action": "leistung_erklaeren",
+        "time": "09:00",
+        "factIds": [
+          "F2"
+        ],
+        "task": "Erkläre eine bestätigte Leistung und lade zu Fragen ein."
+      },
+      {
+        "day": 3,
+        "channel": "linkedin",
+        "action": "frage_stellen",
+        "time": "09:00",
+        "factIds": [
+          "F3"
+        ],
+        "task": "Frage deine Zielgruppe, welche Unterstützung sie gerade braucht."
+      },
+      {
+        "day": 4,
+        "channel": "linkedin",
+        "action": "einblick_planen",
+        "time": "09:00",
+        "factIds": [
+          "F1"
+        ],
+        "task": "Wähle ein eigenes, zur Veröffentlichung freigegebenes Foto für einen Einblick in deine Arbeit."
+      },
+      {
+        "day": 5,
+        "channel": "linkedin",
+        "action": "post_veroeffentlichen",
+        "time": "09:00",
+        "factIds": [
+          "F2"
+        ],
+        "task": "Prüfe einen Entwurf und veröffentliche ihn bei Bedarf manuell auf deinem Kanal."
+      },
+      {
+        "day": 6,
+        "channel": "linkedin",
+        "action": "antworten_pruefen",
+        "time": "09:00",
+        "factIds": [
+          "F3"
+        ],
+        "task": "Lies eingegangene Kommentare und beantworte konkrete Fragen persönlich."
+      },
+      {
+        "day": 7,
+        "channel": "linkedin",
+        "action": "woche_auswerten",
+        "time": "09:00",
+        "factIds": [
+          "F1"
+        ],
+        "task": "Notiere Rückmeldungen und entscheide, welches Thema du nächste Woche vertiefen möchtest."
+      }
+    ],
+    "posts": [
+      {
+        "channel": "linkedin",
+        "factIds": [
+          "F1"
+        ],
+        "text": "Ein klarer Blick auf dein nächstes Projekt.\n\nWir bieten Tabellenkalkulationsschulungen für Büroteams an.\n\nDu möchtest mehr erfahren? Schreib uns eine Nachricht."
+      },
+      {
+        "channel": "linkedin",
+        "factIds": [
+          "F2"
+        ],
+        "text": "Was ist dir bei deinem Dienstleister wichtig?\n\nEine Anfrage beginnt bei uns per E-Mail.\n\nDu möchtest mehr erfahren? Schreib uns eine Nachricht."
+      },
+      {
+        "channel": "linkedin",
+        "factIds": [
+          "F3"
+        ],
+        "text": "Was brauchst du für deinen nächsten Schritt?\n\nBitte halte für die Kursanfrage die Zahl der Teilnehmenden bereit.\n\nDu möchtest mehr erfahren? Schreib uns eine Nachricht."
+      }
+    ],
+    "hooks": [
+      "Ein klarer Blick auf dein nächstes Projekt.",
+      "Was ist dir bei deinem Dienstleister wichtig?",
+      "Was brauchst du für deinen nächsten Schritt?"
+    ],
+    "cta": "Du möchtest mehr erfahren? Schreib uns eine Nachricht.",
+    "facts": [
+      {
+        "id": "F1",
+        "statement": "Wir bieten Tabellenkalkulationsschulungen für Büroteams an.",
+        "sourceUrls": []
+      },
+      {
+        "id": "F2",
+        "statement": "Eine Anfrage beginnt bei uns per E-Mail.",
+        "sourceUrls": []
+      },
+      {
+        "id": "F3",
+        "statement": "Bitte halte für die Kursanfrage die Zahl der Teilnehmenden bereit.",
+        "sourceUrls": []
+      }
+    ],
+    "editorialStatus": "draft"
+  },
+  "after": {
+    "schemaVersion": 1,
+    "businessName": "Fiktives Schulungsbüro",
+    "goal": "mehr_anfragen",
+    "audience": "Leitungen kleiner Büroteams",
+    "language": "de-DE",
+    "days": [
+      {
+        "day": 1,
+        "channel": "linkedin",
+        "action": "post_veroeffentlichen",
+        "time": "09:00",
+        "factIds": [
+          "F1",
+          "F2"
+        ],
+        "task": "Prüfe Beitrag 1 und veröffentliche ihn bei Bedarf manuell."
+      },
+      {
+        "day": 2,
+        "channel": "linkedin",
+        "action": "post_veroeffentlichen",
+        "time": "09:00",
+        "factIds": [
+          "F2",
+          "F1"
+        ],
+        "task": "Prüfe Beitrag 2 und veröffentliche ihn bei Bedarf manuell."
+      },
+      {
+        "day": 3,
+        "channel": "linkedin",
+        "action": "post_veroeffentlichen",
+        "time": "09:00",
+        "factIds": [
+          "F3",
+          "F2",
+          "F1"
+        ],
+        "task": "Prüfe Beitrag 3 und veröffentliche ihn bei Bedarf manuell."
+      },
+      {
+        "day": 4,
+        "channel": "linkedin",
+        "action": "einblick_planen",
+        "time": "09:00",
+        "factIds": [
+          "F1"
+        ],
+        "task": "Prüfe, ob ein eigenes Foto zu einem der Beiträge passt und dafür freigegeben ist."
+      },
+      {
+        "day": 5,
+        "channel": "linkedin",
+        "action": "frage_stellen",
+        "time": "09:00",
+        "factIds": [
+          "F2"
+        ],
+        "task": "Lade mit einem bestätigten Kontaktweg zu einer konkreten Frage zu einem der Beiträge ein."
+      },
+      {
+        "day": 6,
+        "channel": "linkedin",
+        "action": "antworten_pruefen",
+        "time": "09:00",
+        "factIds": [
+          "F3"
+        ],
+        "task": "Beantworte eingegangene Fragen persönlich."
+      },
+      {
+        "day": 7,
+        "channel": "linkedin",
+        "action": "woche_auswerten",
+        "time": "09:00",
+        "factIds": [
+          "F1"
+        ],
+        "task": "Notiere, welche Fragen du in einem nächsten Beitrag beantworten möchtest."
+      }
+    ],
+    "posts": [
+      {
+        "channel": "linkedin",
+        "factIds": [
+          "F1",
+          "F2"
+        ],
+        "text": "Tabellenkalkulationsschulungen für Büroteams\n\nWir bieten Tabellenkalkulationsschulungen für Büroteams an.\n\nSenden Sie uns Ihre Anfrage per E-Mail."
+      },
+      {
+        "channel": "linkedin",
+        "factIds": [
+          "F2",
+          "F1"
+        ],
+        "text": "Anfragen per E-Mail\n\nWir bieten Tabellenkalkulationsschulungen für Büroteams an.\n\nEine Anfrage beginnt bei uns per E-Mail.\n\nSenden Sie uns Ihre Anfrage per E-Mail."
+      },
+      {
+        "channel": "linkedin",
+        "factIds": [
+          "F3",
+          "F2",
+          "F1"
+        ],
+        "text": "Die Zahl der Teilnehmenden für die Anfrage\n\nWir bieten Tabellenkalkulationsschulungen für Büroteams an.\n\nBitte halten Sie für die Kursanfrage die Zahl der Teilnehmenden bereit.\n\nSenden Sie uns Ihre Anfrage per E-Mail."
+      }
+    ],
+    "hooks": [
+      "Tabellenkalkulationsschulungen für Büroteams",
+      "Anfragen per E-Mail",
+      "Die Zahl der Teilnehmenden für die Anfrage"
+    ],
+    "cta": "Senden Sie uns Ihre Anfrage per E-Mail.",
+    "facts": [
+      {
+        "id": "F1",
+        "statement": "Wir bieten Tabellenkalkulationsschulungen für Büroteams an.",
+        "sourceUrls": []
+      },
+      {
+        "id": "F2",
+        "statement": "Eine Anfrage beginnt bei uns per E-Mail.",
+        "sourceUrls": []
+      },
+      {
+        "id": "F3",
+        "statement": "Bitte halte für die Kursanfrage die Zahl der Teilnehmenden bereit.",
+        "sourceUrls": []
+      }
+    ],
+    "editorialStatus": "draft"
+  }
+}

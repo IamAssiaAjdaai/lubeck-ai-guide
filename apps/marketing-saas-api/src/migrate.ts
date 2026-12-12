@@ -1,3 +1,4 @@
+import { marketingMigrations } from "./migration-plan";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { Pool } from "pg";
@@ -11,16 +12,10 @@ try {
   await client.query(
     "CREATE TABLE IF NOT EXISTS mkt_migrations(name text PRIMARY KEY, sha256 text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())",
   );
-  for (const name of [
-    "0000_auth.sql",
-    "0001_saas.sql",
-    "0002_packs.sql",
-    "0003_reservation_metadata.sql",
-    ...(config.creative
-      ? ["0004_creative.sql", "0005_creative_privacy.sql"]
-      : []),
-    ...(config.workspace ? ["0006_workspace.sql", "0007_calendar.sql"] : []),
-  ]) {
+  const required = marketingMigrations.filter((_, index) =>
+    index < 4 || (index < 6 ? config.creative : config.workspace),
+  );
+  for (const name of required) {
     const sql = await readFile(
       new URL("../migrations/" + name, import.meta.url),
       "utf8",

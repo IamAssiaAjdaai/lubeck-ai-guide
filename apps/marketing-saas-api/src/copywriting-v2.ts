@@ -1,3 +1,5 @@
+import { confirmedContactChannels, hasUnsupportedContact } from "./copy-contact";
+import { withPostBasedPlan } from "./campaign-tasks";
 import { assessClaimRisk } from "./sufficiency";
 import { assessCopywritingQuality } from "./copywriting-v2.quality";
 import {
@@ -44,7 +46,12 @@ export function applyCopywritingV2(
     throw new Error("UNAPPROVED_COPY_FACT");
   }
 
-  return {
+  const contact = confirmedContactChannels(pack.facts);
+  if (copy.posts.some(post => hasUnsupportedContact(post.cta, contact))) {
+    throw new Error("COPYWRITING_UNSUPPORTED_CONTACT");
+  }
+
+  return withPostBasedPlan({
     ...pack,
     posts: pack.posts.map((post, i) => ({
       ...post,
@@ -57,5 +64,5 @@ export function applyCopywritingV2(
     hooks: copy.posts.map((post) => post.hook),
     cta: copy.posts[0].cta,
     editorialStatus: "draft",
-  };
+  });
 }

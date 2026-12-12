@@ -15,6 +15,8 @@ export const messages: Record<string, string> = {
   PDF_ALREADY_SAVED: "Diese Aussagen sind bereits im Profil gespeichert. Es wurde nichts überschrieben.",
   PDF_CONTEXT_LIMIT: "Das Profil enthält zu viele Fakten oder Quellen. Bitte die Auswahl verkleinern oder bestehende Angaben prüfen.",
   THREE_THEMES_REQUIRED: "Uns fehlen noch ein paar Angaben für drei unterschiedliche Beiträge. Bitte bestätigte Fakten ergänzen. Es wurde kein Kontingent reserviert.",
+  LIVE_TEXT_PAUSED: "KI-Textentwürfe sind derzeit pausiert. Es wurde kein neuer Auftrag gestartet.",
+  USER_AI_BUDGET_EXHAUSTED: "Dein KI-Kostenlimit ist erreicht. Gespeicherte Beiträge bleiben verfügbar.",
   THEMES_REVIEW_REQUIRED: "Bitte die drei Themen für den aktuellen Faktenstand prüfen und bestätigen.",
   WORKSPACE_OFFLINE_ONLY: "Diese lokale Workspace-Funktion ist derzeit nicht freigegeben.",
   WORKSPACE_CONTEXT_STALE: "Deine Unternehmensangaben haben sich geändert. Dieser alte Entwurf kann nicht erneut freigegeben werden. Bitte einen neuen Entwurf aus dem aktuellen Faktenstand erstellen.",
@@ -72,7 +74,7 @@ export const messages: Record<string, string> = {
     "Bitte höchstens 24 bestätigte Aussagen mit jeweils bis zu 500 Zeichen verwenden.",
   RATE_LIMITED:
     "Zu viele Generierungen. Bitte in einer Minute erneut versuchen.",
-  CONCURRENT_LIMIT: "Es laufen bereits zwei Aufträge. Bitte kurz warten.",
+  CONCURRENT_LIMIT: "Es läuft bereits ein Auftrag oder das gleichzeitige Limit ist erreicht. Bitte kurz warten.",
   GLOBAL_BUDGET_EXHAUSTED:
     "Das gemeinsame KI-Budget ist aufgebraucht. Bitte den Betreiber kontaktieren.",
   PER_PACK_COST_LIMIT:

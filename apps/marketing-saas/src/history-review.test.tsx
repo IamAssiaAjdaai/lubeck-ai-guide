@@ -4,7 +4,7 @@ import PackWorkspace from './PackWorkspace';
 import { api } from './api';
 vi.mock('./api', () => ({ api: vi.fn() }));
 const request = vi.mocked(api);
-const content = { posts: [0,1,2].map(i => ({ text: `Gespeicherter Beitrag ${i}`, channel: 'linkedin' })), hooks: ['A','B','C'], cta: 'Gespräch anfragen', days: [], facts: [] };
+const content = { posts: [0,1,2].map(i => ({ text: `Gespeicherter Beitrag ${i}`, channel: 'linkedin', factIds: ['f'+i] })), hooks: ['A','B','C'], cta: 'Gespräch anfragen', days: [], facts: [0,1,2].map(i => ({ id: 'f'+i, statement: 'Bestätigte Angabe '+i, sourceUrls: [] })) };
 const job = { id: 'g', status: 'completed', provider: 'mock', model: 'offline', output_revision: 2, context_revision: 1, versions: [2,1].map(version => ({ version, content })) };
 const reviews = [0,1,2].map(postIndex => ({ version: 2, postIndex, approved: true, textApproved: true, image: null }));
 let reviewRequest: () => Promise<unknown>;

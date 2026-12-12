@@ -1,3 +1,4 @@
+import { matchesPostCopy } from "./pack-copy";
 import { hasValidPostEvidence } from "./post-evidence";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
@@ -8,8 +9,8 @@ import { ProjectStore, transaction, type Principal } from "./store";
 import { assessThemes, assessClaimRisk } from "./sufficiency";
 import { channels, goals, type Pack } from "./pack.contract";
 import type { CreativeService } from "./creative/service";
-const digest = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
-const copyRisk = (pack: Pack) => assessClaimRisk([...pack.posts.map(p=>p.text),...pack.hooks,pack.cta]);
+export const workspaceDigest = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
+export const copyRisk = (pack: Pack) => assessClaimRisk([...pack.posts.map(p=>p.text),...pack.hooks,pack.cta]);
 const imageRef = z.strictObject({ kind: z.enum(["asset", "job"]), id: z.uuid() }).nullable();
 const draftSchema = z.strictObject({ goal: z.enum([...goals, "aktion_bewerben"]), audience: z.string().max(300), channel: z.enum(channels), themesReviewed: z.boolean().default(false), strategyFingerprint: z.string().optional(), expectedRevision: z.number().int().min(0) });
 const reviewSchema = z.strictObject({ expectedVersion: z.number().int().positive(), postIndex: z.number().int().min(0).max(2), image: imageRef, acknowledged: z.literal(true) });
@@ -42,7 +43,7 @@ export class WorkspaceService {
                     const gate = assessThemes(facts);
                     if (!gate.ready || d.goal === "aktion_bewerben")
                         throw new ApiError(422, "THREE_THEMES_REQUIRED");
-                    d.strategyFingerprint = digest({
+                    d.strategyFingerprint = workspaceDigest({
                         goal: d.goal,
                         audience: d.audience,
                         channel: d.channel,
@@ -70,7 +71,7 @@ export class WorkspaceService {
                         }))
                     : [];
             const gate = assessThemes(facts);
-            const expectedFingerprint = digest({
+            const expectedFingerprint = workspaceDigest({
                 goal: d.goal,
                 audience: d.audience,
                 channel: d.channel,
@@ -123,7 +124,7 @@ export class WorkspaceService {
                     const media = row.image && image ? await image(row.image, gid, version, i) : null;
                     if (row.image && !media)
                         throw Error('NO_MEDIA');
-                    const hash = digest({ content: p.content, revision, postIndex: i, image: media?.binding ?? null });
+                    const hash = workspaceDigest({ content: p.content, revision, postIndex: i, image: media?.binding ?? null });
                     return { version, postIndex: i, approved: !unsafeCopy && p.context_revision === revision && hash === row.binding_hash, textApproved: !unsafeCopy && p.context_revision === revision, image: row.image };
                 }
                 catch {
@@ -143,7 +144,7 @@ export class WorkspaceService {
             const media = d.image && image ? await image(d.image, gid, d.expectedVersion, d.postIndex) : null;
             if (d.image && !media)
                 throw new ApiError(409, "CREATIVE_QA_DISABLED");
-            const hash = digest({ content: p.content, revision, postIndex: d.postIndex, image: media?.binding ?? null });
+            const hash = workspaceDigest({ content: p.content, revision, postIndex: d.postIndex, image: media?.binding ?? null });
             await c.query("INSERT INTO mkt_workspace_reviews(generation_id,version,post_index,binding_hash,image,actor_id) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(generation_id,version,post_index) DO UPDATE SET binding_hash=$4,image=$5,actor_id=$6,created_at=now()", [gid, d.expectedVersion, d.postIndex, hash, d.image, actor.id]);
             return { postIndex: d.postIndex, approved: true };
         });
@@ -174,17 +175,39 @@ export class WorkspaceService {
                     media = await image(row.image, gid, d.expectedVersion, i);
                 }
                 if (d.scope === "campaign" || !row.image) {
-                    if (row.binding_hash !== digest({ content: p.content, revision, postIndex: i, image: media?.binding ?? null }))
+                    if (row.binding_hash !== workspaceDigest({ content: p.content, revision, postIndex: i, image: media?.binding ?? null }))
                         throw new ApiError(409, "POST_REVIEW_REQUIRED");
                 }
                 // For text-only with a previously approved image, version+context are still checked;
                 // row was created only by server-side review of this exact immutable pack version.
-                const text = `# Post ${i + 1} · ${p.content.posts[i].channel}\n\n${p.content.posts[i].text}\n\n${p.provider === 'demo' ? 'Demo-Modus: Diese Inhalte wurden nicht durch eine Live-KI erstellt.\n' : ''}Geprüfter Entwurf · Veröffentlichung erfolgt manuell.\n`;
+                const text = p.content.posts[i].text;
                 files.push({ name: `post-${i + 1}/beitrag.md`, base64: Buffer.from(text).toString('base64') });
                 if (media)
                     files.push({ name: `post-${i + 1}/bild.png`, base64: media.bytes.toString('base64') }, { name: `post-${i + 1}/bildhinweis.txt`, base64: Buffer.from(media.synthetic ? 'MOCK – OHNE KI GENERIERT\nSynthetische Illustration, kein dokumentarischer Nachweis.' : 'Eigene, freigegebene Quelle. Rechte und Verwendungszweck vor Veröffentlichung beachten.').toString('base64') });
             }
-            files.push({ name: 'marketing-aktivitaeten.md', base64: Buffer.from('# 7-Tage-Aktionsplan\n\nMarketingaktivitäten, keine sieben automatisch veröffentlichbaren Posts.\n\n' + p.content.days.map(d => `Tag ${d.day}: ${d.task}`).join('\n') + '\n\n## Hooks\n' + p.content.hooks.join('\n') + '\n\n## CTA\n' + p.content.cta).toString('base64') });
+            const plan = [
+                '# 7-Tage-Aktionsplan',
+                `Stand ${d.expectedVersion} · Im Arbeitsbereich freigegeben · Manuelle Veröffentlichung`,
+                ...(p.provider === "demo" ? ["Offline-Vorlage. Die Beitragsdateien enthalten den gespeicherten Text ohne Exporthinweise."] : []),
+                'Marketingaktivitäten, keine sieben automatisch veröffentlichbaren Posts.',
+                ...(p.content.posts.some(post => /synthetische redaktionsprüfung|demo-modus|mock-inhalt|platzhaltertext/iu.test(post.text))
+                    ? ["Mindestens ein gespeicherter Beitrag enthält einen Test- oder Demohinweis. Vor dem Veröffentlichen bitte im Editor korrigieren und erneut freigeben."] : []),
+                p.content.days.map(day => `Tag ${day.day}: ${day.task}`).join('\n'),
+                '## Einstiege und Handlungsaufforderungen',
+                'Maßgeblich sind die vollständigen freigegebenen Texte in den Beitragsdateien.',
+                ...p.content.posts.map((post, i) => {
+                    const match = matchesPostCopy(post.text, p.content.hooks[i], p.content.cta);
+                    return [
+                        `### Post ${i + 1}`,
+                        match.hook ? `Einstieg: ${p.content.hooks[i]}` : 'Einstieg: siehe freigegebenen Beitrag.',
+                        match.cta ? `Handlungsaufforderung: ${p.content.cta}` : 'Handlungsaufforderung: siehe freigegebenen Beitrag.',
+                        `Kanal: ${post.channel} · Datei: post-${i + 1}/beitrag.md`,
+                        'Zugeordnete Unternehmensangaben aus dem bestätigten Stand:',
+                        ...p.content.facts.filter(fact => post.factIds.includes(fact.id)).map(fact => `- ${fact.statement}`),
+                    ].join('\n\n');
+                }),
+            ].join('\n\n');
+            files.push({ name: 'marketing-aktivitaeten.md', base64: Buffer.from(plan).toString('base64') });
             await c.query("INSERT INTO mkt_pack_events(id,generation_id,version,actor_id,event) VALUES($1,$2,$3,$4,'manual_export')", [randomUUID(), gid, d.expectedVersion, actor.id]);
             return { files, manualPublishingOnly: true };
         });

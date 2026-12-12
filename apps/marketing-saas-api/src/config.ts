@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { z } from "zod";
+import { controlledTextAttempts, controlledTextCap } from "./text-admission";
 export function configuration(
   env: Record<string, string | undefined> = process.env,
 ) {
@@ -19,12 +20,33 @@ export function configuration(
     throw new Error("LOCAL_ORIGIN_REQUIRED");
   const secret = z.string().min(32).parse(env.MARKETING_AUTH_SECRET);
   const creative = env.MARKETING_CREATIVE_QA_ENABLED === "true";
-  if (creative && env.MARKETING_DEMO_MODE !== "true")
+  const liveText = env.MARKETING_LIVE_TEXT_WORKSPACE_ENABLED === "true";
+  if (creative && env.MARKETING_DEMO_MODE !== "true" && !liveText)
     throw new Error("CREATIVE_QA_REQUIRES_DEMO");
+  if (liveText && (creative || env.MARKETING_REAL_IMAGE_TRANSPORT_ENABLED === "true"))
+    throw new Error("LIVE_TEXT_REQUIRES_IMAGES_OFF");
+  if (liveText && (env.MARKETING_DEMO_MODE === "true" ||
+      env.MARKETING_WORKSPACE_UX_ENABLED !== "true" ||
+      env.MARKETING_COPYWRITING_V2_ENABLED !== "true" ||
+      env.MARKETING_LOCAL_REGISTRATION_ENABLED === "true")) {
+    throw new Error("LIVE_TEXT_REQUIRES_CLOSED_V2_WORKSPACE");
+  }
+  const textLimits = {
+    monthlyAttempts: z.coerce.number().int().positive()
+      .max(liveText ? controlledTextAttempts : 40)
+      .parse(env.MARKETING_TEXT_GLOBAL_ATTEMPTS ?? (liveText ? controlledTextAttempts : 10)),
+    perPack: z.coerce.number().int().positive().max(750_000).parse(env.MARKETING_TEXT_PACK_MICRO_EUR ?? 250_000),
+    perUser: z.coerce.number().int().positive().max(5_000_000).parse(env.MARKETING_TEXT_USER_MICRO_EUR ?? 500_000),
+    global: z.coerce.number().int().positive()
+      .max(liveText ? controlledTextCap : 10_000_000)
+      .parse(env.MARKETING_TEXT_GLOBAL_MICRO_EUR ?? (liveText ? controlledTextCap : 2_000_000)),
+  };
   return {
     localRegistration: env.MARKETING_DEMO_MODE === "true" && env.MARKETING_LOCAL_REGISTRATION_ENABLED === "true",
     creative,
-    workspace: env.MARKETING_WORKSPACE_UX_ENABLED === "true" && env.MARKETING_DEMO_MODE === "true",
+    workspace: env.MARKETING_WORKSPACE_UX_ENABLED === "true" && (env.MARKETING_DEMO_MODE === "true" || liveText),
+    liveText,
+    textLimits,
     // Three independent default-off approvals. None reads or validates a credential.
     realImage: {
       enabled: env.MARKETING_REAL_IMAGE_TRANSPORT_ENABLED === "true",

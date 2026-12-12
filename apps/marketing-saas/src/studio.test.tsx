@@ -40,8 +40,9 @@ describe('Studio content integrity and usable presentation',()=>{
   expect(nextAction(data,'a')).toMatchObject({generationId:'g',label:'Inhalte prüfen'});
   data.entries[1].date='2026-10-25';expect(nextAction(data,'a').label).toBe('Entwurf fortsetzen');
  });
- it('allows only the implemented private media destination, leaving strategy/calendar/video inactive',()=>{
+ it('allows implemented media and calendar destinations while rejecting unavailable views',()=>{
   expect(safeWorkspaceDestination('/workspace?view=media&next=https://evil.example')).toBe('/workspace?view=media');
-  for(const name of ['strategy','calendar','video','billing'])expect(safeWorkspaceDestination('/workspace?view='+name)).toBe('/workspace');
+  expect(safeWorkspaceDestination('/workspace?view=calendar')).toBe('/workspace?view=calendar');
+  for(const name of ['strategy','video','billing'])expect(safeWorkspaceDestination('/workspace?view='+name)).toBe('/workspace');
  });
 });

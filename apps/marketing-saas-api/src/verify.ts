@@ -1,3 +1,4 @@
+import { marketingMigrations } from "./migration-plan";
 import { Pool } from "pg";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -9,13 +10,15 @@ try {
   const journal = await pool.query(
     "SELECT name,sha256 FROM mkt_migrations ORDER BY name",
   );
-  if (
-    ![4, 5, 6, 7].includes(journal.rows.length) ||
-    (config.creative && journal.rows.length !== (config.workspace ? 7 : 6))
-  )
+  const applied = new Set<string>(journal.rows.map(row => row.name));
+  if (marketingMigrations.some((name, index) =>
+    (index < 4 || (index < 6 ? config.creative : config.workspace)) && !applied.has(name),
+  ) || applied.has("0004_creative.sql") !== applied.has("0005_creative_privacy.sql") ||
+      applied.has("0006_workspace.sql") !== applied.has("0007_calendar.sql")) {
     throw new Error("EXPECTED_SAAS_MIGRATIONS");
+  }
   for (const row of journal.rows) {
-    if (!/^000[0-6]_[a-z_]+\.sql$/.test(row.name))
+    if (!marketingMigrations.some(name => name === row.name))
       throw new Error("UNKNOWN_MIGRATION");
     const digest = createHash("sha256")
       .update(

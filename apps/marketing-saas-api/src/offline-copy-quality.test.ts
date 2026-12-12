@@ -45,4 +45,21 @@ describe("offline marketing copy baseline", () => {
       /garantiert|24\/7|kostenlos|zertifiziert|marktführer/i
     );
   });
+    it("uses real paragraph breaks instead of literal escape sequences", () => {
+    const text = composeOfflinePost(
+      "Was gehört zu einem gepflegten Büro?",
+      [service],
+      "Frage weitere Informationen an.",
+      "mehr_anfragen"
+    );
+
+    expect(text).toBe(
+      "Was gehört zu einem gepflegten Büro?\n\n" +
+      service +
+      "\n\nFrage weitere Informationen an."
+    );
+
+    expect(text).not.toContain("\\n");
+    expect(text.split("\n\n")).toHaveLength(3);
+  });
 });
