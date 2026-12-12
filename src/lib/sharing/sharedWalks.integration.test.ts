@@ -65,10 +65,22 @@ describe.runIf(process.env.SHARED_WALK_DB_INTEGRATION === "1")(
 
     beforeAll(async () => {
       const url = new URL(process.env.DATABASE_URL!);
-      if (process.env.GITHUB_ACTIONS !== "true" ||
-          !["localhost", "127.0.0.1"].includes(url.hostname) ||
-          url.port !== "5432" || url.pathname !== "/citywalk") {
-        throw new Error("Only disposable CI PostgreSQL is allowed");
+      const isCI =
+        process.env.GITHUB_ACTIONS === "true" &&
+        ["localhost", "127.0.0.1"].includes(url.hostname) &&
+        url.port === "5432" &&
+        url.pathname === "/citywalk";
+
+      const isLocalQA =
+        process.env.CITYWALK_SHARE_QA === "1" &&
+        process.env.GITHUB_ACTIONS !== "true" &&
+        url.hostname === "127.0.0.1" &&
+        url.port === "55433" &&
+        url.pathname === "/citywalk_share_qa" &&
+        url.username === "citywalk_qa";
+
+      if (!isCI && !isLocalQA) {
+        throw new Error("Only isolated CI or local QA PostgreSQL is allowed");
       }
       await getDb().insert(user).values([
         { id: ownerId, name: "Sharing owner", email: ownerId + "@example.test" },
