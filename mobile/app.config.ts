@@ -76,6 +76,9 @@ export function assertProductionBuildEnvironment(
       "Production EXPO_PUBLIC_CITYWALK_API_ORIGIN must be an absolute HTTPS origin.",
     );
   }
+  if (url.origin !== `https://${CITYWALK_APP_LINK_HOST}`) {
+    throw new Error(`Production CITYWALK API origin must be https://${CITYWALK_APP_LINK_HOST}.`);
+  }
 }
 
 export function assertNativeObservabilityBuildEnvironment(

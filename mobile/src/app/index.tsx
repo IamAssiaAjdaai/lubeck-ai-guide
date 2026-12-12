@@ -8,6 +8,10 @@ import { nativeTextStyle } from "../design/rtlPresentation";
 
 import homeHamburg from "../../assets/images/home-hamburg.webp";
 import homeDuesseldorf from "../../assets/images/home-duesseldorf.webp";
+import homeRegensburg from "../../assets/images/home-regensburg.jpg";
+import homeBremen from "../../assets/images/home-bremen.jpg";
+import homeHeidelberg from "../../assets/images/home-heidelberg.jpg";
+import homeNuernberg from "../../assets/images/home-nuernberg.jpg";
 import homeAppMark from "../../assets/images/citywalk-mark.svg";
 
 import homeCardGradient from "../../assets/images/home-card-gradient.svg";
@@ -66,6 +70,10 @@ function bundledCityImage(slug: string) {
     case "lubeck": return selectionLubeck;
     case "hamburg": return homeHamburg;
     case "duesseldorf": return homeDuesseldorf;
+    case "regensburg": return homeRegensburg;
+    case "bremen": return homeBremen;
+    case "heidelberg": return homeHeidelberg;
+    case "nuernberg": return homeNuernberg;
     default: return undefined;
   }
 }
@@ -134,7 +142,16 @@ function HomeCityCard({
         <AppText
           variant={isFeatured ? "heading" : "label"}
           numberOfLines={selection ? undefined : isFeatured ? 2 : 1}
-          style={[styles.destinationName, isFeatured && styles.featuredName, selection && styles.selectionName, selection && fontScale > 2.5 && styles.selectionAccessibleName]}
+        style={[
+          styles.destinationName,
+          isFeatured && styles.featuredName,
+          isFeatured && city.slug === "regensburg" && {
+            fontSize: 18,
+            lineHeight: 23,
+          },
+          selection && styles.selectionName,
+          fontScale > 2.5 && styles.selectionAccessibleName,
+        ]}
         >
           {cityName}
         </AppText>

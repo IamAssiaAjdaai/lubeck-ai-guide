@@ -1,10 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { resolveApiOrigin } from "../src/lib/api/environment";
+import { getConfiguredApiOrigin, resolveApiOrigin } from "../src/lib/api/environment";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 describe("mobile API origin", () => {
   it("uses a local development default", () => {
     expect(resolveApiOrigin({ environment: "development" })).toBe("http://localhost:3000");
+    expect(resolveApiOrigin({ environment: "development", configuredOrigin: "http://localhost:3000" })).toBe("http://localhost:3000");
+    vi.stubGlobal("__DEV__", true);
+    vi.stubEnv("EXPO_PUBLIC_CITYWALK_ENV", undefined);
+    vi.stubEnv("EXPO_PUBLIC_CITYWALK_API_ORIGIN", undefined);
+    expect(getConfiguredApiOrigin()).toBe("http://localhost:3000");
+  });
+
+  it.each([undefined, "development"])("rejects a release bundle with environment %s before it can default to localhost", environment => {
+    vi.stubGlobal("__DEV__", false);
+    vi.stubEnv("EXPO_PUBLIC_CITYWALK_ENV", environment);
+    vi.stubEnv("EXPO_PUBLIC_CITYWALK_API_ORIGIN", undefined);
+    expect(() => getConfiguredApiOrigin()).toThrow("Release bundles require an explicit CITYWALK preview or production environment");
   });
 
   it("accepts a LAN origin only for development", () => {
@@ -41,11 +58,15 @@ describe("mobile API origin", () => {
       .toThrow("cannot target a local host");
   });
 
-  it("requires a fixed HTTPS production build origin", () => {
-    expect(resolveApiOrigin({ environment: "production", configuredOrigin: "https://citywalk.example" }))
-      .toBe("https://citywalk.example");
-    expect(resolveApiOrigin({ environment: "production", configuredOrigin: "https://fcitywalk.example" }))
-      .toBe("https://fcitywalk.example");
+  it("requires the canonical production API origin", () => {
+    expect(resolveApiOrigin({ environment: "production", configuredOrigin: "https://getcitywalk.com" }))
+      .toBe("https://getcitywalk.com");
+    expect(() => resolveApiOrigin({ environment: "production" }))
+      .toThrow("required for production builds");
+    for (const origin of ["https://api.citywalk.example", "https://getcitywalk.com:8443"]) {
+      expect(() => resolveApiOrigin({ environment: "production", configuredOrigin: origin }))
+        .toThrow("must be https://getcitywalk.com");
+    }
     expect(() => resolveApiOrigin({ environment: "production", configuredOrigin: "http://citywalk.example" }))
       .toThrow("must use HTTPS");
   });

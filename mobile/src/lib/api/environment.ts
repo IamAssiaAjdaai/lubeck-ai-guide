@@ -12,6 +12,7 @@ export type ApiOriginInput = Readonly<{
 }>;
 
 const DEVELOPMENT_FALLBACK_ORIGIN = "http://localhost:3000";
+const PRODUCTION_API_ORIGIN = "https://getcitywalk.com";
 
 export function resolveApiOrigin({
   environment = "development",
@@ -57,13 +58,20 @@ export function resolveApiOrigin({
   if (mode !== "development" && isLocalHostname(parsed.hostname)) {
     throw new Error(`${capitalize(mode)} API origin cannot target a local host.`);
   }
+  if (mode === "production" && parsed.origin !== PRODUCTION_API_ORIGIN) {
+    throw new Error(`Production CITYWALK API origin must be ${PRODUCTION_API_ORIGIN}.`);
+  }
 
   return parsed.origin;
 }
 
 export function getConfiguredApiOrigin(): string {
+  const environment = process.env.EXPO_PUBLIC_CITYWALK_ENV;
+  if (typeof __DEV__ !== "undefined" && !__DEV__ && (!environment || environment === "development")) {
+    throw new Error("Release bundles require an explicit CITYWALK preview or production environment.");
+  }
   return resolveApiOrigin({
-    environment: process.env.EXPO_PUBLIC_CITYWALK_ENV,
+    environment,
     configuredOrigin: process.env.EXPO_PUBLIC_CITYWALK_API_ORIGIN,
   });
 }
