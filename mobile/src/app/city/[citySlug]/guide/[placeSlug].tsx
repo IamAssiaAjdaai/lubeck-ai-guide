@@ -1,3 +1,7 @@
+import { ContentRecovery } from "../../../../components/ContentRecovery";
+import { uxCopy } from "../../../../design/uxCopy";
+import { nativePlaceName } from "../../../../lib/displayNames";
+import { NativeBrand } from "../../../../components/NativeChrome";
 import { buildWalkGuideContext } from "@citywalk/traveler-core/walkGuideContext";
 import { remainingWalkBudget } from "@citywalk/traveler-core/walkJourney";
 import { loadActiveWalk } from "../../../../lib/walkStorage";
@@ -15,7 +19,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { CitywalkLoading } from "../../../../components/CitywalkLoading";
 import { NativeIcon } from "../../../../components/NativeIcon";
 import { AppText, EmptyState, InlineLoadingDots, MotionView, Screen, StatusMessage } from "../../../../components/ui";
 import { colors, radius, spacing, typography } from "../../../../design/tokens";
@@ -31,7 +34,6 @@ import {
 } from "../../../../lib/guideConversation";
 import { guideConversationStore } from "../../../../lib/guideConversationStorage";
 import { canSubmitGuideQuestion, classifyGuideFailure, isGuideAllowanceExhausted, type GuideFailure } from "../../../../lib/guideFailure";
-import { guideUpgradePath } from "../../../../lib/guideUpgrade";
 import { parsePlaceRouteIdentity } from "../../../../lib/routing";
 import { triggerCitywalkHaptic } from "../../../../lib/haptics";
 import { getScreenSafeAreaEdges, SCREEN_TOP_SPACING } from "../../../../lib/screenLayout";
@@ -88,20 +90,12 @@ export default function GuideScreen() {
     scrollRef.current?.scrollToEnd({ animated: conversation.length > 1 });
   }, [busy, conversation]);
 
-  if (!identity) return <Screen><StatusMessage>{messages.unavailable}</StatusMessage></Screen>;
+  if (!identity) return <Screen navigation={false}><StatusMessage>{messages.unavailable}</StatusMessage></Screen>;
   if (placeState.status === "loading" || guideState.status === "loading") {
-    return <Screen><CitywalkLoading variant="place" /></Screen>;
+    return <Screen navigation={false}><AppText variant="screenTitle">{messages.askGuideTitle}</AppText><AppText accessibilityLiveRegion="polite">{uxCopy(locale).assistant}</AppText><InlineLoadingDots /></Screen>;
   }
   if (placeState.status === "error" || guideState.status === "error") {
-    return (
-      <Screen>
-        <EmptyState
-          description={messages.guideUnavailable}
-          icon={<NativeIcon ios="sparkles" android="auto_awesome" color={colors.violet} size={28} />}
-          title={messages.askGuideTitle}
-        />
-      </Screen>
-    );
+    return <Screen navigation={false}><AppText variant="screenTitle">{messages.askGuideTitle}</AppText><ContentRecovery citySlug={identity.citySlug} retry={() => { placeState.retry(); guideState.retry(); }} /></Screen>;
   }
 
   const place = placeState.data.place;
@@ -111,7 +105,7 @@ export default function GuideScreen() {
     !guideState.data.eligible
   ) {
     return (
-      <Screen>
+      <Screen navigation={false}>
         <EmptyState
           description={messages.guideUnavailable}
           icon={<NativeIcon ios="sparkles" android="auto_awesome" color={colors.violet} size={28} />}
@@ -122,7 +116,7 @@ export default function GuideScreen() {
   }
   const { citySlug, placeSlug } = identity;
 
-  if (!hydrated) return <Screen><CitywalkLoading variant="place" /></Screen>;
+  if (!hydrated) return <Screen navigation={false}><AppText variant="screenTitle">{messages.askGuideTitle}</AppText><AppText accessibilityLiveRegion="polite">{uxCopy(locale).assistant}</AppText><InlineLoadingDots /></Screen>;
 
   const canSend = canSubmitGuideQuestion({ busy, hydrated, allowance, failure, question });
 
@@ -136,9 +130,21 @@ export default function GuideScreen() {
     return id;
   }
 
-  async function submitQuestion() {
-    if (!canSend) return;
-    const turn = startGuideTurn(conversation, question, nextMessageId("user"));
+  async function submitQuestion(nextQuestion = question) {
+    const submittedQuestion = nextQuestion.trim();
+    const canSubmit = canSubmitGuideQuestion({
+      busy,
+      hydrated,
+      allowance,
+      failure,
+      question: submittedQuestion,
+    });
+    if (!canSubmit) return;
+    const turn = startGuideTurn(
+      conversation,
+      submittedQuestion,
+      nextMessageId("user"),
+    );
     if (!turn) return;
 
     setConversation(turn.messages);
@@ -182,12 +188,19 @@ export default function GuideScreen() {
   }
 
   const limitReached = isGuideAllowanceExhausted(allowance) || failure === "daily_allowance";
-  const upgradePath = allowance?.tier === "free" ? guideUpgradePath(citySlug, locale) : undefined;
+  const showPremiumUpgrade = limitReached && allowance?.tier === "free";
   const sendDisabled = !canSend;
+  const hasTravelerMessage = conversation.some((message) => message.role === "user");
+  const suggestions = [
+    messages.guideSuggestionImportant,
+    messages.guideSuggestionNotice,
+    messages.guideSuggestionOneMinute,
+  ];
 
   return (
-    <SafeAreaView edges={getScreenSafeAreaEdges(false)} style={[styles.safeArea, { direction }]}>
+    <SafeAreaView edges={getScreenSafeAreaEdges(true)} style={[styles.safeArea, { direction }]}>
       <Stack.Screen options={{ title: messages.askGuideTitle }} />
+      <NativeBrand />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardView}
@@ -205,7 +218,7 @@ export default function GuideScreen() {
               </View>
               <View style={styles.guideHeading}>
                 <AppText variant="heading">{messages.askGuideTitle}</AppText>
-                <AppText variant="caption" style={styles.placeName}>{place.content.name}</AppText>
+                <AppText variant="caption" style={styles.placeName}>{nativePlaceName(placeState.data.city.slug, place.slug, place.content.name, locale)}</AppText>
               </View>
             </View>
             {allowance?.tier === "free" ? (
@@ -216,6 +229,31 @@ export default function GuideScreen() {
               </AppText>
             ) : null}
           </View>
+
+          {!hasTravelerMessage && !busy && !limitReached ? (
+            <View style={styles.suggestionSection}>
+              <AppText variant="label" style={styles.suggestionHeading}>
+                {messages.guideSuggestionsTitle}
+              </AppText>
+              <View style={styles.suggestionList}>
+                {suggestions.map((suggestion) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={suggestion}
+                    onPress={() => void submitQuestion(suggestion)}
+                    style={({ pressed }) => [
+                      styles.suggestionChip,
+                      pressed && styles.suggestionChipPressed,
+                    ]}
+                  >
+                    <AppText variant="metadata" style={styles.suggestionText}>
+                      {suggestion}
+                    </AppText>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
 
           <View style={styles.messages}>
             {conversation.map((message) => (
@@ -250,10 +288,10 @@ export default function GuideScreen() {
                       ? messages.guideFreeLimitBody.replace("{count}", String(allowance.limit))
                       : messages.guideRateLimited}
                 </AppText>
-                {upgradePath ? (
+                {showPremiumUpgrade ? (
                   <Pressable
                     accessibilityRole="link"
-                    onPress={() => void Linking.openURL(citywalkApi.resolveUrl(upgradePath))}
+                    onPress={() => router.navigate("/premium")}
                     style={({ pressed }) => [styles.upgradeButton, pressed && styles.sendButtonPressed]}
                   >
                     <AppText variant="label" style={styles.upgradeText}>{messages.guideUnlockPass}</AppText>
@@ -385,21 +423,37 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   keyboardView: { flex: 1 },
   conversation: {
+    width: "100%", maxWidth: 480, alignSelf: "center",
     flexGrow: 1,
     gap: spacing.lg,
     paddingBottom: spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: SCREEN_TOP_SPACING,
   },
-  guideHeader: { gap: spacing.sm },
+  guideHeader: { gap: spacing.sm, borderRadius: radius.hero, padding: spacing.md, backgroundColor: colors.surfaceMuted },
   guideIdentity: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   guideIcon: {
-    alignItems: "center", backgroundColor: "#DBEAFE", borderRadius: radius.pill,
+    alignItems: "center", backgroundColor: colors.primarySoft, borderRadius: radius.pill,
     height: 40, justifyContent: "center", width: 40,
   },
   guideHeading: { flex: 1 },
   placeName: { color: colors.textMuted },
   allowance: { color: colors.teal },
+  suggestionSection: { gap: spacing.sm },
+  suggestionHeading: { color: colors.textMuted },
+  suggestionList: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  suggestionChip: {
+    backgroundColor: colors.surface,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: "center",
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  suggestionChipPressed: { backgroundColor: colors.primarySoft, opacity: 0.9 },
+  suggestionText: { color: colors.primary },
   messages: { flex: 1, gap: spacing.sm, justifyContent: "flex-end" },
   bubble: {
     borderRadius: radius.lg,
@@ -442,6 +496,7 @@ const styles = StyleSheet.create({
   sourcePressed: { opacity: 0.65 },
   sourceText: { color: colors.primary, textDecorationLine: "underline" },
   composer: {
+    width: "100%", maxWidth: 480, alignSelf: "center",
     alignItems: "flex-end",
     backgroundColor: colors.surface,
     borderTopColor: colors.border,

@@ -2,6 +2,7 @@
   "name": "@citywalk/traveler-core",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "exports": {
@@ -11,5 +12,8 @@
     "./walkJourney": "./src/walkJourney.ts",
     "./walkCopy": "./src/walkCopy.ts",
     "./cityAvailability": "./src/cityAvailability.ts"
+  },
+  "dependencies": {
+    "@citywalk/i18n": "file:../i18n"
   }
 }

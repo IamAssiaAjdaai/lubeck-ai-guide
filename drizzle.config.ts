@@ -20,6 +20,11 @@ export default defineConfig({
     "./src/db/authSchema.ts",
     "./src/db/travelerSchema.ts",
     "./src/db/commerceSchema.ts",
+    "./src/db/rateLimitSchema.ts",
+    "./src/db/marketingSchema.ts",
+    "./src/db/marketingGenerationSchema.ts",
+    "./src/db/brandContextSchema.ts",
+    "./src/db/citywalkBrandContextSchema.ts",
   ],
   out: "./drizzle",
   ...(databaseUrl

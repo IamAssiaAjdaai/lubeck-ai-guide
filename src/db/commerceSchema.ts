@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   index,
   integer,
   pgEnum,
@@ -9,6 +10,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 import { user } from "@/db/authSchema";
 
@@ -37,6 +39,19 @@ export const commerceOrderStatusEnum = pgEnum("commerce_order_status", [
   "canceled",
   "failed",
 ]);
+
+export const commerceSubscriptionStatusEnum = pgEnum(
+  "commerce_subscription_status",
+  [
+    "active",
+    "grace_period",
+    "billing_issue",
+    "paused",
+    "canceled",
+    "expired",
+    "revoked",
+  ],
+);
 
 export const commerceEntitlementScopeEnum = pgEnum(
   "commerce_entitlement_scope",
@@ -147,20 +162,20 @@ export const commerceOrders = pgTable(
       .notNull()
       .references(() => commerceProducts.id, { onDelete: "restrict" }),
     priceId: integer("price_id")
-      .notNull()
       .references(() => commercePrices.id, { onDelete: "restrict" }),
     provider: text("provider").notNull(),
     providerCheckoutSessionId: text("provider_checkout_session_id"),
     providerPaymentIntentId: text("provider_payment_intent_id"),
     status: commerceOrderStatusEnum("status").default("pending").notNull(),
-    currency: text("currency").notNull(),
-    amountTotal: integer("amount_total").notNull(),
+    currency: text("currency"),
+    amountTotal: integer("amount_total"),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     refundedAt: timestamp("refunded_at", { withTimezone: true }),
     canceledAt: timestamp("canceled_at", { withTimezone: true }),
     ...createTimestamps(),
   },
   (table) => [
+    check("commerce_orders_financial_evidence", sql`(${table.priceId} IS NOT NULL AND ${table.currency} IS NOT NULL AND ${table.amountTotal} IS NOT NULL) OR (${table.provider} IN ('apple_sandbox', 'google_test') AND ${table.priceId} IS NULL AND ${table.currency} IS NULL AND ${table.amountTotal} IS NULL)`),
     index("commerce_orders_user_id_idx").on(table.userId),
     index("commerce_orders_status_idx").on(table.status),
     uniqueIndex("commerce_orders_checkout_session_unique").on(
@@ -170,6 +185,48 @@ export const commerceOrders = pgTable(
     uniqueIndex("commerce_orders_payment_intent_unique").on(
       table.provider,
       table.providerPaymentIntentId,
+    ),
+  ],
+);
+
+export const commerceSubscriptions = pgTable(
+  "commerce_subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => commerceProducts.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull(),
+    providerSubscriptionId: text("provider_subscription_id").notNull(),
+    providerProductId: text("provider_product_id").notNull(),
+    store: text("store").notNull(),
+    environment: text("environment").notNull(),
+    originalTransactionId: text("original_transaction_id"),
+    status: commerceSubscriptionStatusEnum("status").default("active").notNull(),
+    currentPeriodEndsAt: timestamp("current_period_ends_at", {
+      withTimezone: true,
+    }),
+    willRenew: boolean("will_renew").default(false).notNull(),
+    providerEventAt: timestamp("provider_event_at", { withTimezone: true }),
+    ...createTimestamps(),
+  },
+  (table) => [
+    index("commerce_subscriptions_user_status_period_idx").on(
+      table.userId,
+      table.status,
+      table.currentPeriodEndsAt,
+    ),
+    uniqueIndex("commerce_subscriptions_provider_subscription_unique").on(
+      table.provider,
+      table.providerSubscriptionId,
+    ),
+    uniqueIndex("commerce_subscriptions_provider_original_unique").on(
+      table.provider,
+      table.store,
+      table.originalTransactionId,
     ),
   ],
 );
@@ -204,9 +261,14 @@ export const commerceEntitlements = pgTable(
     productId: integer("product_id")
       .notNull()
       .references(() => commerceProducts.id, { onDelete: "restrict" }),
-    sourceOrderId: text("source_order_id")
-      .notNull()
-      .references(() => commerceOrders.id, { onDelete: "restrict" }),
+    sourceOrderId: text("source_order_id").references(
+      () => commerceOrders.id,
+      { onDelete: "restrict" },
+    ),
+    sourceSubscriptionId: text("source_subscription_id").references(
+      () => commerceSubscriptions.id,
+      { onDelete: "restrict" },
+    ),
     scopeType: commerceEntitlementScopeEnum("scope_type").notNull(),
     scopeKey: text("scope_key").notNull(),
     status: commerceEntitlementStatusEnum("status")
@@ -221,6 +283,10 @@ export const commerceEntitlements = pgTable(
     ...createTimestamps(),
   },
   (table) => [
+    check(
+      "commerce_entitlements_exactly_one_source",
+      sql`((${table.sourceOrderId} IS NOT NULL AND ${table.sourceSubscriptionId} IS NULL) OR (${table.sourceOrderId} IS NULL AND ${table.sourceSubscriptionId} IS NOT NULL))`,
+    ),
     index("commerce_entitlements_user_scope_idx").on(
       table.userId,
       table.scopeType,
@@ -228,9 +294,18 @@ export const commerceEntitlements = pgTable(
       table.status,
     ),
     index("commerce_entitlements_source_order_idx").on(table.sourceOrderId),
+    index("commerce_entitlements_source_subscription_idx").on(
+      table.sourceSubscriptionId,
+    ),
     uniqueIndex("commerce_entitlements_order_scope_unique").on(
       table.userId,
       table.sourceOrderId,
+      table.scopeType,
+      table.scopeKey,
+    ),
+    uniqueIndex("commerce_entitlements_subscription_scope_unique").on(
+      table.userId,
+      table.sourceSubscriptionId,
       table.scopeType,
       table.scopeKey,
     ),
@@ -240,4 +315,5 @@ export const commerceEntitlements = pgTable(
 export type CommerceProductRow = typeof commerceProducts.$inferSelect;
 export type CommercePriceRow = typeof commercePrices.$inferSelect;
 export type CommerceOrderRow = typeof commerceOrders.$inferSelect;
+export type CommerceSubscriptionRow = typeof commerceSubscriptions.$inferSelect;
 export type CommerceEntitlementRow = typeof commerceEntitlements.$inferSelect;

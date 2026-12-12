@@ -1,0 +1,106 @@
+name: Validate landing preview
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - "src/app/page.tsx"
+      - "src/app/privacy/**"
+      - "src/app/terms/**"
+      - "src/app/imprint/**"
+      - "src/app/support/**"
+      - "src/components/legal/**"
+      - "src/lib/legal.ts"
+      - "scripts/check-launch-routes.mjs"
+      - "src/app/landing-preview/**"
+      - "src/components/landing/**"
+      - "scripts/check-landing-preview.mjs"
+      - "src/proxy.ts"
+      - "src/lib/webSurface.ts"
+      - ".github/workflows/landing-preview-validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  landing-preview:
+    # Pinned: playwright@1.56.1 (installed below) has no Chromium build for
+    # ubuntu-latest = Ubuntu 26.04. Unpin after upgrading Playwright.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: citywalk_build
+          POSTGRES_USER: citywalk
+          POSTGRES_PASSWORD: citywalk
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U citywalk -d citywalk_build"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CITYWALK_CONTENT_SOURCE: code
+      DATABASE_URL: postgresql://citywalk:citywalk@127.0.0.1:5432/citywalk_build
+      BETTER_AUTH_URL: http://127.0.0.1:3100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set disposable build-only secret
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Migrate disposable route-test database
+        run: npm run db:migrate
+      - name: Build Next.js preview
+        run: npm run build
+      - name: Install isolated browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/citywalk-ui" --no-audit --no-fund --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/citywalk-ui/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check responsive preview on loopback only
+        shell: bash
+        run: |
+          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/citywalk-next.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3100/ > /dev/null; then break; fi
+            sleep 1
+          done
+          CITYWALK_PLAYWRIGHT_MODULE="$RUNNER_TEMP/citywalk-ui/node_modules/playwright" node scripts/check-landing-preview.mjs
+          CITYWALK_PLAYWRIGHT_MODULE="$RUNNER_TEMP/citywalk-ui/node_modules/playwright" node scripts/check-launch-routes.mjs
+          kill "$SERVER_PID"
+          wait "$SERVER_PID" || true
+          CITYWALK_LEGAL_ENTITY_TYPE=individual \
+            CITYWALK_LEGAL_OPERATOR_NAME="Synthetic Public Operator" \
+            CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS="Synthetic Street 1" \
+            CITYWALK_LEGAL_OPERATOR_POSTAL_CITY="12345 Synthetic City" \
+            CITYWALK_LEGAL_OPERATOR_COUNTRY=Germany \
+            CITYWALK_LEGAL_PUBLICATION_APPROVED=1 \
+            ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/citywalk-next-configured.log" 2>&1 &
+          SERVER_PID=$!
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3100/privacy > /dev/null; then break; fi
+            sleep 1
+          done
+          CITYWALK_LAUNCH_TEST_LEGAL_CONFIGURED=1 \
+            CITYWALK_PLAYWRIGHT_MODULE="$RUNNER_TEMP/citywalk-ui/node_modules/playwright" node scripts/check-launch-routes.mjs
+      - name: Upload design-review screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: citywalk-landing-preview
+          path: artifacts/landing-preview/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Validate Cloudflare bundle without deployment
+        run: |
+          npm run build:vinext
+          test -f .cloudflare/output/v0/workers/default/bundle/ssr/index.js
+          npm run deploy:vinext:dry-run

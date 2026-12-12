@@ -11,7 +11,7 @@ import loadingSource from "../src/components/CitywalkLoading.tsx?raw";
 const loadingScreens = {
   account: accountSource,
   city: citySource,
-  guide: guideSource,
+
   home: homeSource,
   place: placeSource,
   tour: tourSource,
@@ -33,10 +33,17 @@ describe("CITYWALK loading experience", () => {
     expect(loadingSource).toContain("heroPlaceholder");
     expect(loadingSource).toContain("cardPlaceholder");
     expect(loadingSource).not.toMatch(/setTimeout|delay/);
+    expect(loadingSource).not.toContain("ActivityIndicator");
+    expect(loadingSource).not.toContain("styles.mark");
+    expect(loadingSource).toContain("minHeight: 150");
+    expect(loadingSource).toContain("minHeight: 82");
   });
 
   it("uses inline chat thinking after a question instead of a full-screen loader", () => {
     expect(guideSource).toContain("messages.guideThinking");
+    expect(guideSource).toContain("uxCopy(locale).assistant");
+    expect(guideSource).toContain("InlineLoadingDots");
+    expect(guideSource).not.toContain("CitywalkLoading");
     expect(guideSource).toContain("styles.thinkingBubble");
     expect(guideSource).toContain("setConversation(turn.messages)");
   });

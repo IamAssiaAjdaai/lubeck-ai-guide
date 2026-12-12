@@ -22,6 +22,42 @@ type TravelerAccountPanelProps = Readonly<{
 
 type AuthMode = "sign-in" | "sign-up";
 
+type SignInFailure = "email-not-verified" | "invalid-credentials" | "unavailable" | "generic";
+
+function classifySignInFailure(error: unknown): SignInFailure {
+  if (!error || typeof error !== "object") return "generic";
+
+  const candidate = error as Record<string, unknown>;
+  const code = typeof candidate.code === "string" ? candidate.code.toUpperCase() : "";
+  const message = typeof candidate.message === "string" ? candidate.message.toLowerCase() : "";
+  const status =
+    typeof candidate.status === "number"
+      ? candidate.status
+      : typeof candidate.statusCode === "number"
+        ? candidate.statusCode
+        : undefined;
+
+  if (
+    code.includes("EMAIL_NOT_VERIFIED") ||
+    (message.includes("email") && message.includes("not verified"))
+  ) {
+    return "email-not-verified";
+  }
+
+  if (
+    status === 401 ||
+    code.includes("INVALID_EMAIL_OR_PASSWORD") ||
+    code.includes("INVALID_PASSWORD") ||
+    code.includes("INVALID_CREDENTIAL") ||
+    message.includes("invalid email or password")
+  ) {
+    return "invalid-credentials";
+  }
+
+  if (typeof status === "number" && status >= 500) return "unavailable";
+  return "generic";
+}
+
 export function TravelerAccountPanel({
   locale,
   nextHref,
@@ -33,6 +69,7 @@ export function TravelerAccountPanel({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
 
   async function linkGuestTrip(): Promise<boolean> {
     const identity = getBrowserVisitorSessionIdentity();
@@ -53,6 +90,7 @@ export function TravelerAccountPanel({
     setIsLoading(true);
     setError(null);
     setNotice(null);
+    setVerificationEmail(null);
 
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") ?? "").trim();
@@ -61,7 +99,17 @@ export function TravelerAccountPanel({
     try {
       const result = await authClient.signIn.email({ email, password });
       if (result.error) {
-        setError(copy.genericSignInError);
+        const failure = classifySignInFailure(result.error);
+        if (failure === "email-not-verified") {
+          setVerificationEmail(email);
+          setError(copy.emailNotVerified);
+        } else if (failure === "invalid-credentials") {
+          setError(copy.invalidCredentials);
+        } else if (failure === "unavailable") {
+          setError(copy.authUnavailable);
+        } else {
+          setError(copy.genericSignInError);
+        }
         return;
       }
 
@@ -74,7 +122,7 @@ export function TravelerAccountPanel({
       router.replace(nextHref);
       router.refresh();
     } catch {
-      setError(copy.genericSignInError);
+      setError(copy.authUnavailable);
     } finally {
       setIsLoading(false);
     }
@@ -92,16 +140,45 @@ export function TravelerAccountPanel({
     const password = String(formData.get("password") ?? "");
 
     try {
-      const result = await authClient.signUp.email({ name, email, password });
+      const result = await authClient.signUp.email({
+        name,
+        email,
+        password,
+        callbackURL: `/${locale}/account`,
+        fetchOptions: { headers: { "X-Citywalk-Locale": locale } },
+      });
       if (result.error) {
         setError(copy.genericSignUpError);
         return;
       }
 
       setMode("sign-in");
-      setNotice(copy.accountCreated);
+      setNotice(copy.verificationSent);
     } catch {
       setError(copy.genericSignUpError);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    if (!verificationEmail) return;
+    setIsLoading(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await authClient.sendVerificationEmail({
+        email: verificationEmail,
+        callbackURL: `/${locale}/account`,
+        fetchOptions: { headers: { "X-Citywalk-Locale": locale } },
+      });
+      if (result.error) {
+        setError(copy.genericSignInError);
+        return;
+      }
+      setNotice(copy.verificationResent);
+    } catch {
+      setError(copy.genericSignInError);
     } finally {
       setIsLoading(false);
     }
@@ -159,6 +236,7 @@ export function TravelerAccountPanel({
             setMode("sign-in");
             setError(null);
             setNotice(null);
+            setVerificationEmail(null);
           }}
         >
           {copy.signIn}
@@ -171,6 +249,7 @@ export function TravelerAccountPanel({
             setMode("sign-up");
             setError(null);
             setNotice(null);
+            setVerificationEmail(null);
           }}
         >
           {copy.signUp}
@@ -238,6 +317,16 @@ export function TravelerAccountPanel({
           <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
             {error}
           </p>
+        ) : null}
+        {verificationEmail ? (
+          <button
+            type="button"
+            className="button-secondary w-full disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={isLoading}
+            onClick={() => void handleResendVerification()}
+          >
+            {copy.resendVerification}
+          </button>
         ) : null}
 
         <button

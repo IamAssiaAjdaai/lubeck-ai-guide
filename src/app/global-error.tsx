@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import posthog from "posthog-js";
-import en from "@/translations/en.json";
+import { webCopy } from "@citywalk/i18n/adapters";
+const en = webCopy("en");
 
 export default function GlobalError({
   error,
@@ -11,6 +12,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     if (
+      window.location.pathname !== "/account/reset-password" &&
       process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN &&
       process.env.NEXT_PUBLIC_POSTHOG_HOST
     ) {

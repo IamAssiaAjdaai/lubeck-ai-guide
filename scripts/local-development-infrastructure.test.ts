@@ -17,7 +17,7 @@ describe("local development infrastructure bootstrap", () => {
 
     expect(harness.runCommand.mock.calls).toEqual([
       ["docker", ["info"]],
-      ["docker", ["compose", "up", "-d", "--wait"]],
+      ["docker", ["compose", "up", "-d", "--wait", "--remove-orphans"]],
       ["npm.cmd", ["run", "db:migrate"]],
     ]);
     expect(harness.launchDetached).not.toHaveBeenCalled();
@@ -155,9 +155,7 @@ describe("local development infrastructure bootstrap", () => {
     expect(packageJson.scripts.dev).toBe("next dev");
     expect(packageJson.scripts.prestart).toBe("npm run dev:infra");
     expect(packageJson.scripts.start).toBe("next start");
-    expect(packageJson.scripts["vercel-build"]).toBe(
-      "npm run db:migrate && next build",
-    );
+    expect(packageJson.scripts["vercel-build"]).toBeUndefined();
   });
 });
 

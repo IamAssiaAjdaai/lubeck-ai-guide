@@ -52,4 +52,3 @@ function validateUrl(value: string, name: string, allowLocalHttp: boolean): void
     throw new MediaIntegrityError(`${name} must not contain credentials.`);
   }
 }
-

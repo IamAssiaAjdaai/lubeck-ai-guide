@@ -16,7 +16,16 @@
       "environment": "preview",
       "env": {
         "EXPO_PUBLIC_CITYWALK_ENV": "preview",
-        "EXPO_PUBLIC_CITYWALK_API_ORIGIN": "https://lubeck-ai-guide-git-beta-store-iamassiaajdaais-projects.vercel.app"
+        "EXPO_PUBLIC_CITYWALK_GOOGLE_AUTH": "1",
+        "EXPO_PUBLIC_CITYWALK_APPLE_AUTH": "1"
+      },
+      "developmentClient": false,
+      "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "buildConfiguration": "Release"
       }
     },
     "store-beta": {
@@ -28,13 +37,32 @@
       },
       "env": {
         "EXPO_PUBLIC_CITYWALK_ENV": "preview",
-        "EXPO_PUBLIC_CITYWALK_API_ORIGIN": "https://lubeck-ai-guide-git-beta-store-iamassiaajdaais-projects.vercel.app"
+        "EXPO_PUBLIC_CITYWALK_GOOGLE_AUTH": "1",
+        "EXPO_PUBLIC_CITYWALK_APPLE_AUTH": "1"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_CITYWALK_ENV": "production"
+        "EXPO_PUBLIC_CITYWALK_ENV": "production",
+        "EXPO_PUBLIC_CITYWALK_API_ORIGIN": "https://getcitywalk.com"
+      },
+      "environment": "production"
+    },
+    "billing-sandbox": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_CITYWALK_ENV": "preview",
+        "EXPO_PUBLIC_CITYWALK_BILLING": "sandbox",
+        "EXPO_PUBLIC_CITYWALK_UNLOCK_PREVIEW": "1"
+      },
+      "ios": {
+        "buildConfiguration": "Debug"
+      },
+      "android": {
+        "buildType": "apk"
       }
     }
   },
@@ -44,7 +72,9 @@
         "track": "internal",
         "releaseStatus": "draft"
       },
-      "ios": {}
+      "ios": {
+        "ascAppId": "6815815964"
+      }
     },
     "production": {}
   }

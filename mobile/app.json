@@ -23,13 +23,19 @@
       "supportsTablet": true,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "usesAppleSignIn": true,
+      "entitlements": {
+        "com.apple.developer.applesignin": [
+          "Default"
+        ]
       }
     },
     "android": {
       "package": "com.citywalk.app.dev",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "backgroundColor": "#0787BE",
+        "backgroundColor": "#FAFAF8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -56,8 +62,15 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Allow CITYWALK to show your position on the city map while you use the app.",
-          "isIosBackgroundLocationEnabled": false,
-          "isAndroidBackgroundLocationEnabled": false
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
+          "locationAlwaysAndWhenInUsePermission": "Allow CITYWALK to keep your active walk updated on the Lock Screen while you are walking."
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enablePushNotifications": false
         }
       ],
       [
@@ -68,7 +81,8 @@
           "imageWidth": 168,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      "expo-iap"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,4 +1,7 @@
-import { resolveWalkGuideContext } from "@/lib/walk/guideContext";
+import {
+  resolveWalkGuideContext,
+  toWalkGuidePromptContext,
+} from "@/lib/walk/guideContext";
 import Groq from "groq-sdk";
 import { NextResponse } from "next/server";
 
@@ -15,11 +18,13 @@ import {
   retrieveGuideKnowledge,
 } from "@/lib/guideKnowledge.server";
 import { buildGuideSystemPrompt } from "@/lib/guidePrompt.server";
+import { hasUnsupportedYear } from "@/lib/guideGroundingGuard.server";
 import { getTranslations, isLocale } from "@/lib/i18n";
 import { aiGuideRateLimit } from "@/lib/rateLimit";
 import { enforceGuideDailyAllowance } from "@/lib/guideAllowance.server";
-import { resolveTourContext } from "@/lib/tourContext.server";
+import { InvalidTourContextError, resolveTourContext } from "@/lib/tourContext.server";
 import { getVerifiedKnowledgeProvider } from "@/lib/verifiedKnowledge.server";
+import { emitOperationalFailure } from "@/lib/operations/operationalEvent";
 
 type GuideMessage = Readonly<{
   role: "user" | "assistant";
@@ -133,6 +138,13 @@ export async function POST(request: Request) {
 
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
+      emitOperationalFailure({
+        category: "ai",
+        code: "AI_PROVIDER_NOT_CONFIGURED",
+        severity: "error",
+        retryable: false,
+        httpStatus: 500,
+      });
       return NextResponse.json(
         { error: "AI service is not configured." },
         { status: 500 },
@@ -183,6 +195,10 @@ export async function POST(request: Request) {
     }
 
     const walkContext = resolveWalkGuideContext(body.walkContext, snapshot.places, placeSlug);
+    // Keep one navigation source: a resolved published tour retains precedence.
+    const walkPromptContext = !tourContext && walkContext
+      ? toWalkGuidePromptContext(walkContext)
+      : undefined;
     const history = parseGuideHistory(body.history);
     const systemPrompt = buildGuideSystemPrompt({
       citySlug,
@@ -193,6 +209,7 @@ export async function POST(request: Request) {
       },
       locale,
       tourContext,
+      walkContext: walkPromptContext,
       knowledge,
     });
     const currentTurnQuestion = [
@@ -205,10 +222,10 @@ export async function POST(request: Request) {
       '"this building", "this church", or "this gate"',
       "in the CURRENT QUESTION refer to CURRENT STOP.",
       "",
-      ...(walkContext ? [
-        "TRAVELER NAVIGATION METADATA (self-reported, not verified factual evidence):",
-        JSON.stringify(walkContext),
-        "Use only for conversational context. Never claim a route change was performed. Direct changes to the trip controls, which require confirmation. Do not invent places or precise time savings. Verified knowledge remains the only factual evidence.",
+      ...(walkPromptContext ? [
+        "TRAVELER NAVIGATION METADATA (self-reported, privacy-minimized, not verified factual evidence):",
+        JSON.stringify(walkPromptContext),
+        "Precise start/finish coordinates and deadline timestamps are intentionally withheld from the language model. Use only for conversational context. Never claim a route change was performed. Direct changes to the trip controls, which require confirmation. Do not invent places, coordinates, routes, or precise time savings. Verified knowledge remains the only factual evidence.",
         "",
       ] : []),
       "CURRENT QUESTION:",
@@ -248,7 +265,7 @@ export async function POST(request: Request) {
         parsedAnswer &&
         (
           parsedAnswer.groundingStatus === "insufficient_evidence" ||
-          parsedAnswer.usedChunkIds.length > 0
+          (parsedAnswer.usedChunkIds.length > 0 && !hasUnsupportedYear(parsedAnswer, knowledge))
         )
       ) {
         guideAnswer = parsedAnswer;
@@ -266,20 +283,59 @@ export async function POST(request: Request) {
       allowance: toPublicGuideAllowance(allowance),
     });
   } catch (error: unknown) {
-    console.error("AI Guide error:", error);
-    const status =
-      typeof error === "object" &&
-      error !== null &&
-      "status" in error &&
-      typeof (error as { status?: unknown }).status === "number"
-        ? (error as { status: number }).status
-        : 500;
-    const message = status < 500 && error instanceof Error
-      ? error.message
-      : "AI Guide is temporarily unavailable.";
+    // The only request rejection thrown inside the try block: the traveler's
+    // tour context does not match published content.
+    if (error instanceof InvalidTourContextError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
 
-    return NextResponse.json({ error: message }, { status });
+    const failure = classifyGuideFailure(error);
+    emitOperationalFailure({
+      category: "ai",
+      code: failure.code,
+      severity: failure.severity,
+      retryable: failure.retryable,
+      httpStatus: failure.upstreamStatus,
+    });
+
+    // Never forward provider or exception text to the client: it can name the
+    // provider, the model, the key state or quota details.
+    return NextResponse.json(
+      { error: "AI Guide is temporarily unavailable." },
+      { status: failure.responseStatus },
+    );
   }
+}
+
+// Request rejections return (or throw InvalidTourContextError) before the
+// provider call, so any other error carrying a 4xx status comes from the AI
+// provider. The client gets a gateway failure, never the provider's own
+// 401/403/429: those describe the server's credentials or quota, not the
+// traveler's request.
+function classifyGuideFailure(error: unknown): Readonly<{
+  code: "AI_PROVIDER_AUTH_FAILED" | "AI_PROVIDER_RATE_LIMITED" | "AI_GUIDE_REQUEST_FAILED";
+  severity: "critical" | "warning" | "error";
+  retryable: boolean;
+  upstreamStatus: number;
+  responseStatus: number;
+}> {
+  const raw = typeof error === "object" && error !== null && "status" in error
+    ? (error as { status?: unknown }).status
+    : undefined;
+  const status = typeof raw === "number" && Number.isInteger(raw) && raw >= 400 && raw <= 599
+    ? raw
+    : 500;
+
+  if (status >= 500) {
+    return { code: "AI_GUIDE_REQUEST_FAILED", severity: "error", retryable: true, upstreamStatus: status, responseStatus: status };
+  }
+  if (status === 401 || status === 403) {
+    return { code: "AI_PROVIDER_AUTH_FAILED", severity: "critical", retryable: false, upstreamStatus: status, responseStatus: 502 };
+  }
+  if (status === 429) {
+    return { code: "AI_PROVIDER_RATE_LIMITED", severity: "warning", retryable: true, upstreamStatus: status, responseStatus: 502 };
+  }
+  return { code: "AI_GUIDE_REQUEST_FAILED", severity: "error", retryable: false, upstreamStatus: status, responseStatus: 502 };
 }
 
 function toPublicGuideAllowance(

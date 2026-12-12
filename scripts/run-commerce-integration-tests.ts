@@ -10,6 +10,8 @@ const result = spawnSync(
     "node_modules/vitest/vitest.mjs",
     "run",
     "src/lib/commerce/webhook.integration.test.ts",
+    "src/lib/commerce/subscriptionSource.integration.test.ts",
+    "src/lib/commerce/revenueCatWebhook.integration.test.ts",
   ],
   {
     env: { ...process.env, COMMERCE_DB_INTEGRATION: "1" },

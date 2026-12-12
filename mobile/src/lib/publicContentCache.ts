@@ -3,10 +3,19 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 export const PUBLIC_CONTENT_CACHE_VERSION = 1;
 export const PUBLIC_CONTENT_FRESH_MS = 5 * 60 * 1000;
 export const PUBLIC_CONTENT_MAX_STALE_MS = 24 * 60 * 60 * 1000;
+export const PUBLIC_CONTENT_OFFLINE_FALLBACK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type PublicContentFetch<T> =
   | Readonly<{ status: 200; data: T; etag?: string }>
-  | Readonly<{ status: 304; etag?: string }>;
+  | Readonly<{ status: 304; etag?: string }>
+  | Readonly<{ status: 404 | 410 }>;
+
+export class PublicContentRemovedError extends Error {
+  constructor(readonly status: 404 | 410) {
+    super(`CITYWALK public content is no longer available (${status}).`);
+    this.name = "PublicContentRemovedError";
+  }
+}
 
 type CacheEntry<T> = Readonly<{
   data: T;
@@ -25,11 +34,12 @@ type Storage = Pick<typeof AsyncStorage, "getItem" | "setItem" | "removeItem">;
 
 export type PublicContentMeasurement = Readonly<{
   key: string;
-  source: "memory" | "persisted" | "network";
+  source: "memory" | "persisted" | "offline" | "network";
   durationMs: number;
 }>;
 
 type MeasurementReporter = (measurement: PublicContentMeasurement) => void;
+type CacheListener = (removal?: PublicContentRemovedError) => void;
 
 export class PublicContentCache {
   private readonly memory = new Map<string, CacheEntry<unknown>>();
@@ -37,7 +47,7 @@ export class PublicContentCache {
     string,
     Readonly<{ promise: Promise<unknown>; controller: AbortController }>
   >();
-  private readonly listeners = new Map<string, Set<() => void>>();
+  private readonly listeners = new Map<string, Set<CacheListener>>();
 
   constructor(
     private readonly storage: Storage = AsyncStorage,
@@ -53,7 +63,7 @@ export class PublicContentCache {
     return entry.data as T;
   }
 
-  subscribe(key: string, listener: () => void): () => void {
+  subscribe(key: string, listener: CacheListener): () => void {
     const listeners = this.listeners.get(key) ?? new Set();
     listeners.add(listener);
     this.listeners.set(key, listeners);
@@ -77,11 +87,20 @@ export class PublicContentCache {
     }
 
     const persisted = await this.readPersisted(key, parse);
-    if (persisted) {
+    if (persisted && this.isUsable(persisted)) {
       this.memory.set(key, persisted);
       if (!this.isFresh(persisted)) void this.refresh(key, parse, fetcher, persisted).catch(() => undefined);
       this.measure(key, "persisted", startedAt);
       return persisted.data;
+    }
+    if (persisted) {
+      try {
+        return await this.refresh(key, parse, fetcher, persisted);
+      } catch (error) {
+        if (error instanceof PublicContentRemovedError) throw error;
+        this.measure(key, "offline", startedAt);
+        return persisted.data;
+      }
     }
     return this.refresh(key, parse, fetcher);
   }
@@ -126,7 +145,7 @@ export class PublicContentCache {
       if (
         stored.version !== PUBLIC_CONTENT_CACHE_VERSION ||
         !Number.isFinite(stored.storedAt) ||
-        this.now() - stored.storedAt > PUBLIC_CONTENT_MAX_STALE_MS
+        this.now() - stored.storedAt > PUBLIC_CONTENT_OFFLINE_FALLBACK_MS
       ) {
         await this.storage.removeItem(storageKey(key));
         return undefined;
@@ -155,6 +174,12 @@ export class PublicContentCache {
     const startedAt = this.now();
     const request = (async () => {
       const response = await fetcher(previous?.etag, controller.signal);
+      if (response.status === 404 || response.status === 410) {
+        await this.evict(key);
+        const removal = new PublicContentRemovedError(response.status);
+        this.listeners.get(key)?.forEach((listener) => listener(removal));
+        throw removal;
+      }
       const entry: CacheEntry<T> = response.status === 304 && previous
         ? { ...previous, ...(response.etag ? { etag: response.etag } : {}), storedAt: this.now() }
         : response.status === 200
@@ -172,6 +197,15 @@ export class PublicContentCache {
     })().finally(() => this.inflight.delete(key));
     this.inflight.set(key, { promise: request, controller });
     return request;
+  }
+
+  private async evict(key: string): Promise<void> {
+    this.memory.delete(key);
+    try {
+      await this.storage.removeItem(storageKey(key));
+    } catch {
+      // Memory eviction is authoritative even if persistent cleanup fails.
+    }
   }
 
   private async persist<T>(key: string, entry: CacheEntry<T>): Promise<void> {
