@@ -6,6 +6,7 @@ import {
   CITYWALK_SUPPORT_EMAIL,
   getLegalOperator,
   LEGAL_LAST_UPDATED,
+  legalPhoneHref,
   legalRobots,
 } from "@/lib/legal";
 import { citywalkPublicUrl } from "@/lib/site";
@@ -59,6 +60,9 @@ export default async function ImprintPage() {
       <section>
         <h2>Contact</h2>
         <p>Email: <a href={`mailto:${CITYWALK_SUPPORT_EMAIL}`}>{CITYWALK_SUPPORT_EMAIL}</a></p>
+        {operator.phone ? (
+          <p>Phone: <a href={legalPhoneHref(operator.phone)}>{operator.phone}</a></p>
+        ) : null}
       </section>
 
       {operator.registerName || operator.registerNumber ? (

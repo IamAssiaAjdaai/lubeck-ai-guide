@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getLegalOperator, legalRobots } from "@/lib/legal";
+import { getLegalOperator, isValidLegalPhone, legalPhoneHref, legalRobots } from "@/lib/legal";
 
 describe("legal operator configuration", () => {
   it.each(["CITYWALK_LEGAL_REGISTER_NAME", "CITYWALK_LEGAL_REGISTER_NUMBER"])("rejects a partial register pair: %s", (field) => {
@@ -83,5 +83,56 @@ describe("legal operator configuration", () => {
     expect(operator).not.toHaveProperty("registerName");
     expect(operator).not.toHaveProperty("registerNumber");
     expect(operator).not.toHaveProperty("vatId");
+  });
+});
+
+describe("optional legal phone", () => {
+  const complete = {
+    CITYWALK_LEGAL_ENTITY_TYPE: "individual",
+    CITYWALK_LEGAL_OPERATOR_NAME: "Synthetic Operator",
+    CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS: "Synthetic Street 1",
+    CITYWALK_LEGAL_OPERATOR_POSTAL_CITY: "12345 Synthetic City",
+    CITYWALK_LEGAL_OPERATOR_COUNTRY: "Germany",
+  };
+
+  it("keeps the current behaviour when the phone is unset or blank", () => {
+    for (const phone of [undefined, "", "   "]) {
+      const operator = getLegalOperator({ ...complete, CITYWALK_LEGAL_PHONE: phone });
+      expect(operator.isConfigured).toBe(true);
+      expect(operator.missingRequiredFields).toEqual([]);
+      expect(operator).not.toHaveProperty("phone");
+    }
+  });
+
+  it("exposes a valid international phone number, trimmed", () => {
+    const operator = getLegalOperator({ ...complete, CITYWALK_LEGAL_PHONE: "  +49 451 0000000 " });
+    expect(operator.isConfigured).toBe(true);
+    expect(operator.phone).toBe("+49 451 0000000");
+  });
+
+  it("fails closed on a malformed phone number without echoing it", () => {
+    const operator = getLegalOperator({ ...complete, CITYWALK_LEGAL_PHONE: "0451 0000000" });
+    expect(operator.isConfigured).toBe(false);
+    expect(operator).not.toHaveProperty("phone");
+    expect(operator.missingRequiredFields).toEqual(["valid phone number (international format, e.g. +49 451 1234567)"]);
+    expect(operator.missingRequiredFields.join(" ")).not.toContain("0451 0000000");
+  });
+
+  it.each([
+    ["+49 451 0000000", true],
+    ["+49 (0)451 000-0000", true],
+    ["+49/451/0000000", true],
+    ["+4945100000000000", false],
+    ["+49 12", false],
+    ["0451 0000000", false],
+    ["+49 451 0000000 ext. 2", false],
+    ["tel:+494510000000", false],
+  ])("validates %j as %s", (value, valid) => {
+    expect(isValidLegalPhone(value)).toBe(valid);
+  });
+
+  it("builds a dialable tel: link from the displayed number", () => {
+    expect(legalPhoneHref("+49 (0)451 000-0000")).toBe("tel:+4904510000000");
+    expect(legalPhoneHref("+49 451 0000000")).toBe("tel:+494510000000");
   });
 });
