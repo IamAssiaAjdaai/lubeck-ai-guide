@@ -25,6 +25,7 @@ The last array element is the active deployment. If it is not `bb3fd48b` at 100%
 Rolling back to `bb3fd48b` therefore:
 
 - brings the old, invalid Groq key back with it;
+- drops the secrets staged for 1.0.0: `CITYWALK_LEGAL_OPERATOR_NAME`, `CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS`, `CITYWALK_LEGAL_OPERATOR_POSTAL_CITY`, `CITYWALK_APPLE_APP_LINK_TEAM_ID` and `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS`. `bb3fd48b` has none of them; its code is older and does not read them;
 - makes `POST /api/guide` fail closed with a generic error and `AI_PROVIDER_AUTH_FAILED` events. Content, walks and auth are unaffected (see [AI provider outage](./INCIDENT_RUNBOOKS.md#ai-provider-outage));
 - needs `--bypass-deployment-checks` with `cf workers deployments create`, because the target version has different secret values.
 
@@ -44,9 +45,30 @@ Each time, Production went back to `bb3fd48b` at 100%, and the homepage and Lüb
 
 What this means for release day:
 
-- `7bc3f7dd` is still the newest uploaded version. `wrangler versions secret put` and `bindings.secret()` inherit from the newest version, so staged secrets start from `7bc3f7dd`, not from the live version.
-- Never run `wrangler versions deploy` on `7bc3f7dd` or on a version created from it by `versions secret put`: that would deploy `7bc3f7dd`'s code, not release/1.0.0.
+- Never run `wrangler versions deploy` on `7bc3f7dd` or on any version created from it by `versions secret put`: that would deploy `7bc3f7dd`'s code, not release/1.0.0.
 - Probes for new endpoints must allow for propagation: the old Worker can still answer for up to about 60 seconds after a switch.
+
+## Staged release secrets (2026-12-12)
+
+The owner ran the secret-staging script on 2026-12-12. It refused to run unless `bb3fd48b` was at 100% and `7bc3f7dd` was the newest version, compared their secret names (identical, 11 each), then added six secrets with `wrangler versions secret put` (upload only, no deploy):
+
+- `CITYWALK_LEGAL_OPERATOR_NAME`, `CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS`, `CITYWALK_LEGAL_OPERATOR_POSTAL_CITY`
+- `GROQ_API_KEY` (the new key)
+- `CITYWALK_APPLE_APP_LINK_TEAM_ID`, `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS`
+
+Result: newest version `29aa9352-a4ae-4e22-8350-5bde7c6b55ea`, **not deployed**. Live traffic stayed on `bb3fd48b` at 100%. Values are not recorded here.
+
+`29aa9352` is a copy of `7bc3f7dd`'s code plus these secrets. **Never deploy `29aa9352` itself.**
+
+The release code has no phone field on `/imprint`. It shows operator name, street, postal code and city, country (`Germany`), and the fixed support email. Publishing a phone number needs a code change.
+
+## Release-day checklist (Worker)
+
+1. `npx wrangler deployments list --name citywalk-production`: the active deployment must be `bb3fd48b` at 100%.
+2. `npx wrangler versions list --name citywalk-production`: the newest version must be `29aa9352`. Anything newer means someone uploaded since; stop and find out what changed before going on.
+3. Upload release/1.0.0 as a new, not-deployed version. It inherits the six secrets from `29aa9352`.
+4. Check that the new version's secret names include all six, then promote that version (not `29aa9352`).
+5. If it fails: roll back to `bb3fd48b` (see above). The AI Guide will be down and the six secrets will be gone until a fixed release is deployed.
 
 ## Database migrations: canonical numbering
 
