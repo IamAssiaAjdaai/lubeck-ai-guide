@@ -89,3 +89,34 @@ it("keeps the approved native-only purchase policy in public Terms", async () =>
   expect(screen.queryByText(/28-day launch access/i)).toBeNull();
   expect(screen.queryByText(/Stripe/i)).toBeNull();
 });
+
+describe("/imprint phone contact", () => {
+  it("shows a tel: link labelled Phone when CITYWALK_LEGAL_PHONE is set", async () => {
+    for (const [key, value] of Object.entries(identity)) vi.stubEnv(key, value);
+    vi.stubEnv("CITYWALK_LEGAL_PHONE", "+49 451 0000000");
+    render(await ImprintPage());
+    const link = screen.getByRole("link", { name: "+49 451 0000000" });
+    expect(link.getAttribute("href")).toBe("tel:+494510000000");
+    expect(link.parentElement?.textContent).toBe("Phone: +49 451 0000000");
+  });
+
+  it("keeps the email-only contact when CITYWALK_LEGAL_PHONE is unset", async () => {
+    for (const [key, value] of Object.entries(identity)) vi.stubEnv(key, value);
+    vi.stubEnv("CITYWALK_LEGAL_PHONE", "");
+    const element = await ImprintPage();
+    const html = renderToStaticMarkup(element);
+    render(element);
+    expect(screen.getByRole("link", { name: "support@getcitywalk.com" })).toBeDefined();
+    expect(html).not.toContain("Phone");
+    expect(html).not.toContain("tel:");
+  });
+
+  it("withholds the phone number until publication is approved", async () => {
+    for (const [key, value] of Object.entries(identity)) vi.stubEnv(key, value);
+    vi.stubEnv("CITYWALK_LEGAL_PUBLICATION_APPROVED", "0");
+    vi.stubEnv("CITYWALK_LEGAL_PHONE", "+49 451 0000000");
+    const html = renderToStaticMarkup(await ImprintPage());
+    expect(html).not.toContain("0000000");
+    expect(html).not.toContain("tel:");
+  });
+});
