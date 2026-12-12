@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import styles from "./landing-next.module.css";
 import { CityCards, cityAnswer, launchDescription, launchLabel } from "./cities";
 
@@ -11,8 +10,8 @@ export function Hero() {
           <h1 id="h1" className={styles.reveal}>Make every city your own.</h1>
           <p className={styles.lead + " " + styles.reveal + " " + styles.d2}>Discover remarkable places at your pace. Create personal walks, explore local stories, and make the most of your time.</p>
           <div className={styles.cta + " " + styles.reveal + " " + styles.d3}>
-            <Link className={styles.btn + " " + styles.btnPrimary} href="/explore" prefetch={false}>Start exploring</Link>
-            <a className={styles.btn + " " + styles.btnGhost} href="#download">Get the app</a>
+            <a className={styles.btn + " " + styles.btnPrimary} href="#download">Get the app</a>
+            <a className={styles.btn + " " + styles.btnGhost} href="#how">How it works</a>
           </div>
           <ul className={styles.trust + " " + styles.reveal + " " + styles.d3}>
             <li>
@@ -206,7 +205,7 @@ export function PersonalizedWalks() {
               <span>Estimated return</span>
               <span>16:45</span>
             </div>
-            <Link className={styles.btn + " " + styles.btnPrimary + " " + styles.wideCta} href="/explore" prefetch={false}>Explore cities</Link>
+            <a className={styles.btn + " " + styles.btnPrimary + " " + styles.wideCta} href="#cities">Explore cities</a>
           </div>
         </div>
       </div>
@@ -375,7 +374,7 @@ export function Download() {
             <span>iPhone · prelaunch</span>
             <span>Android · prelaunch</span>
           </div>
-          <Link className={styles.btn + " " + styles.btnGhost} href="/explore" prefetch={false}>Explore public content</Link>
+          <a className={styles.btn + " " + styles.btnGhost} href="#faq">App questions</a>
         </div>
         <figure className={styles.appIllustration}>
           <Image src="/images/landing-next/citywalk-app-illustration.webp" width={900} height={822} alt="Illustrative CITYWALK app showing a Lübeck Old Town walk with route map and highlights" sizes="(max-width: 1024px) 100vw, 560px" unoptimized />

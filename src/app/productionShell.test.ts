@@ -1,13 +1,30 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/server", () => ({ connection: vi.fn(async () => undefined) }));
 
-import { metadata as homeMetadata } from "@/app/page";
+import HomePage, { metadata as homeMetadata } from "@/app/page";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { CITYWALK_PUBLIC_ORIGIN, citywalkPublicUrl } from "@/lib/site";
 
 describe("production landing shell", () => {
+  it("keeps the approved marketing homepage independent of browser traveler navigation", () => {
+    const html = renderToStaticMarkup(HomePage());
+    expect(html).toContain("Make every city your own.");
+    expect(html).toContain("iPhone · prelaunch");
+    expect(html).toContain("Android · prelaunch");
+    const links = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    expect(links).toEqual(expect.arrayContaining([
+      "#download", "#how", "#cities", "#faq",
+      "/privacy", "/terms", "/imprint", "/support", "/account-deletion",
+    ]));
+    expect(links).not.toContain("/explore");
+    expect(links.every((href) =>
+      href.startsWith("#") || ["/privacy", "/terms", "/imprint", "/support", "/account-deletion"].includes(href),
+    )).toBe(true);
+  });
+
   it("uses the canonical CITYWALK public origin", () => {
     expect(CITYWALK_PUBLIC_ORIGIN).toBe("https://getcitywalk.com");
     expect(citywalkPublicUrl("/sitemap.xml")).toBe("https://getcitywalk.com/sitemap.xml");
