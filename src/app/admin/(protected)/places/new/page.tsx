@@ -5,9 +5,10 @@ import { createPlaceAction } from "@/app/admin/(protected)/content-actions";
 import { AdminFormShell, AdminNotice, PlaceFields } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader } from "@/components/admin/AdminContentUi";
 import { listAuthorizedCities, listAuthorizedTags } from "@/lib/admin/content/service.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export default async function NewPlacePage({ searchParams }: { searchParams: Promise<{ error?: string; city?: string }> }) {
-  const [query, cities, tags] = await Promise.all([searchParams, listAuthorizedCities(), listAuthorizedTags()]);
+  const [query, cities, tags] = await withAdminPageAccess(Promise.all([searchParams, listAuthorizedCities(), listAuthorizedTags()]));
   const selectedCity = query.city ? cities.find((city) => city.slug === query.city) : undefined;
   if (query.city && !selectedCity) notFound();
   const cityName = selectedCity ? (selectedCity.localizations[0]?.name ?? selectedCity.name) : undefined;

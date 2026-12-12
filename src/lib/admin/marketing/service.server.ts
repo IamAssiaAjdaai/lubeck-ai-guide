@@ -14,12 +14,11 @@ import {
 } from "@/db/marketingSchema";
 import { citiesTable, mediaAssetsTable } from "@/db/schema";
 import {
-  AdminAuthorizationError,
+  assertStaffCityCapability,
   requireAdminCapability,
 } from "@/lib/admin/authorization.server";
 import {
   hasActiveStaffCapability,
-  hasCityCapability,
   type StaffAccess,
 } from "@/lib/admin/permissions";
 import {
@@ -72,9 +71,7 @@ function assertCityCapability(
   cityId: number,
   capability: "marketing:view" | "marketing:manage",
 ) {
-  if (!hasCityCapability(staff, cityId, capability)) {
-    throw new AdminAuthorizationError(403, "FORBIDDEN");
-  }
+  assertStaffCityCapability(staff, cityId, capability);
 }
 
 export async function getMarketingWorkspace() {

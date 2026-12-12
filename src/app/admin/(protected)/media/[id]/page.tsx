@@ -15,6 +15,7 @@ import { ConfirmSubmitButton } from "@/components/admin/ConfirmSubmitButton";
 import { MediaRightsPanel } from "@/components/admin/MediaRightsPanel";
 import { getAuthorizedMediaAsset } from "@/lib/media/service.server";
 import { requireStaff } from "@/lib/admin/authorization.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { hasActiveStaffCapability } from "@/lib/admin/permissions";
 
 export default async function MediaDetailPage({ params, searchParams }: Readonly<{
@@ -24,7 +25,7 @@ export default async function MediaDetailPage({ params, searchParams }: Readonly
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const [asset, admin] = await Promise.all([getAuthorizedMediaAsset(id), requireStaff()]);
+  const [asset, admin] = await withAdminPageAccess(Promise.all([getAuthorizedMediaAsset(id), requireStaff()]));
   const canApprove = hasActiveStaffCapability(admin.staff, "publishing:publish");
   const canReview = hasActiveStaffCapability(admin.staff, "publishing:review");
   const canManage = hasActiveStaffCapability(admin.staff, "media:manage");

@@ -13,6 +13,7 @@ import {
   getMarketingEditorOptions,
   MarketingNotFoundError,
 } from "@/lib/admin/marketing/service.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export const metadata = {
   title: "Campaign | CITYWALK Control Center",
@@ -31,12 +32,12 @@ export default async function MarketingCampaignPage({
 
   let campaign;
   try {
-    campaign = await getMarketingCampaign(id);
+    campaign = await withAdminPageAccess(getMarketingCampaign(id));
   } catch (error) {
     if (error instanceof MarketingNotFoundError) notFound();
     throw error;
   }
-  const options = await getMarketingEditorOptions();
+  const options = await withAdminPageAccess(getMarketingEditorOptions());
   const cityContext = resolveRecordCityContext(query.cityId, campaign.cityId);
   const cities = cityContext
     ? options.cities.filter((city) => city.id === cityContext)

@@ -25,6 +25,7 @@ import {
   isMarketingPageState,
 } from "@/lib/admin/marketing/workflow";
 import { getMarketingWorkflowAccess } from "@/lib/admin/marketing/workflow.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export const metadata = {
   title: "Marketing page | CITYWALK Control Center",
@@ -43,16 +44,16 @@ export default async function MarketingPageEditor({
 
   let page;
   try {
-    page = await getMarketingPage(id);
+    page = await withAdminPageAccess(getMarketingPage(id));
   } catch (error) {
     if (error instanceof MarketingNotFoundError) notFound();
     throw error;
   }
 
-  const [options, workflowAccess] = await Promise.all([
+  const [options, workflowAccess] = await withAdminPageAccess(Promise.all([
     getMarketingEditorOptions(),
     getMarketingWorkflowAccess(page.cityId),
-  ]);
+  ]));
   const cityContext = resolveRecordCityContext(query.cityId, page.cityId);
   const cities = cityContext
     ? options.cities.filter((city) => city.id === cityContext)

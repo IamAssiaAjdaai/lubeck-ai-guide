@@ -4,10 +4,11 @@ import Link from "next/link";
 import { AdminNotice } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
 import { listAuthorizedPlaces } from "@/lib/admin/content/service.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export default async function PlacesPage({ searchParams }: { searchParams: Promise<{ error?: string; q?: string; category?: string; status?: string; city?: string }> }) {
   const query = await searchParams;
-  const authorizedPlaces = await listAuthorizedPlaces();
+  const authorizedPlaces = await withAdminPageAccess(listAuthorizedPlaces());
   const places = authorizedPlaces.filter((place) =>
     (!query.q || `${place.slug} ${place.localizations.map(({ name }) => name).join(" ")}`.toLowerCase().includes(query.q.toLowerCase())) &&
     (!query.category || place.category === query.category) &&

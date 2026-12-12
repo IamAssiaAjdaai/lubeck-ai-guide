@@ -10,6 +10,7 @@ import { getAuthorizedCity, listAuthorizedPlaces, listAuthorizedTours } from "@/
 import { isLocale } from "@/lib/i18n";
 import { listAuthorizedEntityMedia, listAuthorizedMediaAssets } from "@/lib/media/service.server";
 import { requireStaff } from "@/lib/admin/authorization.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { hasActiveStaffCapability, hasCityCapability } from "@/lib/admin/permissions";
 
 export default async function EditCityPage({
@@ -23,14 +24,14 @@ export default async function EditCityPage({
   const id = Number(rawId);
   if (!Number.isInteger(id)) notFound();
 
-  const [city, places, tours, mediaAssets, mediaAttachments, admin] = await Promise.all([
+  const [city, places, tours, mediaAssets, mediaAttachments, admin] = await withAdminPageAccess(Promise.all([
     getAuthorizedCity(id),
     listAuthorizedPlaces(),
     listAuthorizedTours(),
     listAuthorizedMediaAssets(),
     listAuthorizedEntityMedia("city", id),
     requireStaff(),
-  ]);
+  ]));
   const editingLocale = isLocale(query.locale) ? query.locale : "en";
   const placeCount = places.filter((place) => place.cityId === city.id).length;
   const walkCount = tours.filter((tour) => tour.cityId === city.id).length;

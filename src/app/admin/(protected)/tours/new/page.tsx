@@ -5,9 +5,10 @@ import { createTourAction } from "@/app/admin/(protected)/content-actions";
 import { AdminFormShell, AdminNotice, TourFields } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader } from "@/components/admin/AdminContentUi";
 import { listAuthorizedCities, listAuthorizedPlaces } from "@/lib/admin/content/service.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export default async function NewTourPage({ searchParams }: { searchParams: Promise<{ error?: string; city?: string }> }) {
-  const [query, cities, places] = await Promise.all([searchParams, listAuthorizedCities(), listAuthorizedPlaces()]);
+  const [query, cities, places] = await withAdminPageAccess(Promise.all([searchParams, listAuthorizedCities(), listAuthorizedPlaces()]));
   const selectedCity = query.city ? cities.find((city) => city.slug === query.city) : undefined;
   if (query.city && !selectedCity) notFound();
   const cityName = selectedCity ? (selectedCity.localizations[0]?.name ?? selectedCity.name) : undefined;

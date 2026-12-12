@@ -4,10 +4,11 @@ import Link from "next/link";
 import { AdminNotice } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, EmptyContent, StatusBadge } from "@/components/admin/AdminContentUi";
 import { listAuthorizedCities } from "@/lib/admin/content/service.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export default async function CitiesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const cities = await listAuthorizedCities();
+  const cities = await withAdminPageAccess(listAuthorizedCities());
 
   return (
     <section>
