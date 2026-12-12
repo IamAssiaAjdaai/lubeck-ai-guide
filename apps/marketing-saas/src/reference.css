@@ -219,3 +219,62 @@
  .simple-workspace .mobile-nav button > span { font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: -.015em; }
  .simple-workspace .workspace { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
 }
+.strategy-summary {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid #dce6d8;
+  border-radius: 18px;
+  background: #f5f8ef;
+}
+
+.strategy-summary h2 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.strategy-summary dl {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.strategy-summary dt {
+  font-size: 0.8rem;
+  color: #607267;
+}
+
+.strategy-summary dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.strategy-summary {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid #dce6d8;
+  border-radius: 18px;
+  background: #f5f8ef;
+}
+
+.strategy-summary h2 {
+  margin: 0 0 8px;
+  font-family: Fraunces, Georgia, serif;
+}
+
+.strategy-summary dl {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.strategy-summary dt {
+  color: #607267;
+  font-size: 0.82rem;
+}
+
+.strategy-summary dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

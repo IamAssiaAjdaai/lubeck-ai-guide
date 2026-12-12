@@ -24,6 +24,40 @@ import { createOpenAIHttpProvider } from "./creative/openai-http";
 
 const serverStartedAt = Date.now();
 const id = z.uuid();
+async function readBoundedPdf(
+  request: Request,
+  maxBytes: number,
+): Promise<Buffer> {
+  const reader = request.body?.getReader();
+
+  if (!reader) {
+    throw new ApiError(400, "PDF_EMPTY");
+  }
+
+  const chunks: Buffer[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) break;
+
+      total += value.byteLength;
+
+      if (total > maxBytes) {
+        throw new ApiError(413, "PDF_SIZE_LIMIT");
+      }
+
+      chunks.push(Buffer.from(value));
+    }
+
+    return Buffer.concat(chunks, total);
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
 const briefCommand = z.strictObject({
   expectedRevision: z.number().int().min(0),
   brief: rawBusinessBriefSchema,
@@ -342,7 +376,7 @@ export function startServer(
         if (key !== "set-cookie") res.setHeader(key, value);
       const cookies = response.headers.getSetCookie();
       if (cookies.length) res.setHeader("set-cookie", cookies);
-      res.end(Buffer.from(await response.arrayBuffer()));
+      res.end(await readBoundedPdf(request, PDF_MAX_BYTES));
     } catch (error) {
       res.statusCode = error instanceof ApiError ? error.status : 400;
       res.end(
