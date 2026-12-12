@@ -1,0 +1,211 @@
+{
+  "seedPolicy": "Persisted random seed; distribution bundles must exclude coordinator and QA sources.",
+  "key": [
+    {
+      "sampleId": "P-CD1C8E643C",
+      "caseId": "s01",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s01-v1.md",
+      "sourceSha256": "5f41370db41854ebeaff50fe760d2c3a4b1a3e646485f68aadafa56a1bd6df25",
+      "snapshotHash": "965220835591a7e6acfc3a8d4a6985dcb1364fe499ae9e63e9b2b6d73c2e1bbe"
+    },
+    {
+      "sampleId": "P-A223871DD1",
+      "caseId": "s01",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s01-v2.md",
+      "sourceSha256": "76b9fae38b30ac3388ccdafc38fae566da140f33666b224b9be1720a8af9985a",
+      "snapshotHash": "965220835591a7e6acfc3a8d4a6985dcb1364fe499ae9e63e9b2b6d73c2e1bbe"
+    },
+    {
+      "sampleId": "P-15440C0FA6",
+      "caseId": "s02",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s02-v1.md",
+      "sourceSha256": "cf348ac8d0c3dda129ab6934a57c801cf200aa3eb42feabeca3938209e7a61a2",
+      "snapshotHash": "b0aa25ca55170275cafe8325f09291b42c16788c9fb3ffb2872177fd8322d32e"
+    },
+    {
+      "sampleId": "P-4D3CCB9B63",
+      "caseId": "s02",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s02-v2.md",
+      "sourceSha256": "2c9a5d9414738943bc478253a41ebf6738fbb7036bcb5139c86e3aa691229b54",
+      "snapshotHash": "b0aa25ca55170275cafe8325f09291b42c16788c9fb3ffb2872177fd8322d32e"
+    },
+    {
+      "sampleId": "P-098AA04531",
+      "caseId": "s03",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s03-v1.md",
+      "sourceSha256": "b604de6cb4783d262e9bd97dc5904fd92babac0224641532c412bf3b3766ce26",
+      "snapshotHash": "f332a0555f875ce6c5da1cbb49d9d4d5d9a96ecc12824a35838502db5103985d"
+    },
+    {
+      "sampleId": "P-FEBC5F7381",
+      "caseId": "s03",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s03-v2.md",
+      "sourceSha256": "47e19fe03cab8e56573c5d27cdda2e5cac8fba1a9af1320e64d9151f0426f380",
+      "snapshotHash": "f332a0555f875ce6c5da1cbb49d9d4d5d9a96ecc12824a35838502db5103985d"
+    },
+    {
+      "sampleId": "P-C3ED255F78",
+      "caseId": "s04",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s04-v1.md",
+      "sourceSha256": "53e8a656e2f02c4a83ced5d4bc1ed43342f5db57de73d425955b4b6b5e5d74f6",
+      "snapshotHash": "71a010a6b97dd269ba3e2ff42a425afb43a0e21bbf7fe178e33e8220ebe2f3fa"
+    },
+    {
+      "sampleId": "P-87122AFE62",
+      "caseId": "s04",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s04-v2.md",
+      "sourceSha256": "f66c3d7400831b6d4dd3cf91f2c6ccdd024aa80c0ebc1fda6cd596cc5039baf6",
+      "snapshotHash": "71a010a6b97dd269ba3e2ff42a425afb43a0e21bbf7fe178e33e8220ebe2f3fa"
+    },
+    {
+      "sampleId": "P-76D7AF7CBA",
+      "caseId": "s05",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s05-v1.md",
+      "sourceSha256": "19b3792431e920ca6b45e34166e3b3f06e7d6677df76189267e8be7408f21641",
+      "snapshotHash": "7e2c3c0c69ca848db5e660bbb7cd2e865ea81033dd196cb0a4ca086825c5a91e"
+    },
+    {
+      "sampleId": "P-631E5BA0AD",
+      "caseId": "s05",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s05-v2.md",
+      "sourceSha256": "52e5183d02b94226908df88a33afd45e82b9d55a4f00ad0fdd95e585295c752e",
+      "snapshotHash": "7e2c3c0c69ca848db5e660bbb7cd2e865ea81033dd196cb0a4ca086825c5a91e"
+    },
+    {
+      "sampleId": "P-4AB787EFF7",
+      "caseId": "s06",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s06-v1.md",
+      "sourceSha256": "7d989d6aae82fbe0d88a036e7c595517c94fa0c9e862a5c9504e541d2c1a7162",
+      "snapshotHash": "ee03a681de42136f9c179f07260005b3d464e28f2034870d750ff1524d5f4afc"
+    },
+    {
+      "sampleId": "P-2492B7A865",
+      "caseId": "s06",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s06-v2.md",
+      "sourceSha256": "844a706ea6a5552a1ae465331ef8aad5992991bbc32349ca6759c96cb9ab90ac",
+      "snapshotHash": "ee03a681de42136f9c179f07260005b3d464e28f2034870d750ff1524d5f4afc"
+    },
+    {
+      "sampleId": "P-469A895EED",
+      "caseId": "s07",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s07-v1.md",
+      "sourceSha256": "191d4bd9c11b63757e61a07cd247181c8c49d97d947e0c7c5c9ffc4ec4b8e44a",
+      "snapshotHash": "1120446397f4267a6252ee50f886023f2f5eb3650c9071bd9331586ec80768ea"
+    },
+    {
+      "sampleId": "P-BE3DF99AC9",
+      "caseId": "s07",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s07-v2.md",
+      "sourceSha256": "77de1c9164c76b4f6458f6765bc539b5d43f5d21d346c367080a597cc1e523b3",
+      "snapshotHash": "1120446397f4267a6252ee50f886023f2f5eb3650c9071bd9331586ec80768ea"
+    },
+    {
+      "sampleId": "P-2B24E91F02",
+      "caseId": "s08",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s08-v1.md",
+      "sourceSha256": "a466321bb48f3828febf1aeff37e84ba1763fd0b9bb2b5eb2dccced063b31faa",
+      "snapshotHash": "a689e25bf425497c6684a212e8e968bd664d48edae26f6b082c05c187a06fce7"
+    },
+    {
+      "sampleId": "P-94D2BBE5B9",
+      "caseId": "s08",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s08-v2.md",
+      "sourceSha256": "4685106313df6f18f4e8efd0a23a3865aa0437a0f8c5daa117bfff63912b0702",
+      "snapshotHash": "a689e25bf425497c6684a212e8e968bd664d48edae26f6b082c05c187a06fce7"
+    },
+    {
+      "sampleId": "P-C83FD643CA",
+      "caseId": "s09",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s09-v1.md",
+      "sourceSha256": "09bc84c499665873c3bfe3542f710c343c89e7be3b3373cb1bca33dc3fe843b6",
+      "snapshotHash": "12818e4de6aa84b4b7f03a50cde8e5912a1500c813cb79b93ceac914bb0eac4d"
+    },
+    {
+      "sampleId": "P-E5B941B7F9",
+      "caseId": "s09",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s09-v2.md",
+      "sourceSha256": "0009ae4e6c9e55535c419d4602e938b2e96238acb1b8bef35c100c7bd6d090a4",
+      "snapshotHash": "12818e4de6aa84b4b7f03a50cde8e5912a1500c813cb79b93ceac914bb0eac4d"
+    },
+    {
+      "sampleId": "P-0581AC0DE4",
+      "caseId": "s10",
+      "mode": "v1",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s10-v1.md",
+      "sourceSha256": "c289fbf992a9abea039a37dd12f6b2e1909ba02ee3a9768adfd5fb46d42f7950",
+      "snapshotHash": "c3d3cd8ad7b5fc2e32a1c836f4d9e5c47d4d36a74cdf54f84f5a8c1eda838900"
+    },
+    {
+      "sampleId": "P-D55DC69A68",
+      "caseId": "s10",
+      "mode": "v2",
+      "sourceUrl": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/blob/4810ce7986bed93dc8b37ce83c299cb66650db2f/docs/qa/marketing-saas/ai-418/samples/s10-v2.md",
+      "sourceSha256": "2f0711a65089bdce6e8198ab0ddf36641e4f150b88937d1995fee9f5a9beb76d",
+      "snapshotHash": "c3d3cd8ad7b5fc2e32a1c836f4d9e5c47d4d36a74cdf54f84f5a8c1eda838900"
+    }
+  ],
+  "orders": {
+    "A": [
+      "P-631E5BA0AD",
+      "P-2B24E91F02",
+      "P-469A895EED",
+      "P-FEBC5F7381",
+      "P-E5B941B7F9",
+      "P-A223871DD1",
+      "P-BE3DF99AC9",
+      "P-2492B7A865",
+      "P-C3ED255F78",
+      "P-CD1C8E643C",
+      "P-4D3CCB9B63",
+      "P-C83FD643CA",
+      "P-D55DC69A68",
+      "P-94D2BBE5B9",
+      "P-4AB787EFF7",
+      "P-15440C0FA6",
+      "P-76D7AF7CBA",
+      "P-0581AC0DE4",
+      "P-098AA04531",
+      "P-87122AFE62"
+    ],
+    "B": [
+      "P-C83FD643CA",
+      "P-FEBC5F7381",
+      "P-469A895EED",
+      "P-0581AC0DE4",
+      "P-76D7AF7CBA",
+      "P-94D2BBE5B9",
+      "P-E5B941B7F9",
+      "P-4AB787EFF7",
+      "P-4D3CCB9B63",
+      "P-87122AFE62",
+      "P-BE3DF99AC9",
+      "P-A223871DD1",
+      "P-2492B7A865",
+      "P-15440C0FA6",
+      "P-631E5BA0AD",
+      "P-2B24E91F02",
+      "P-C3ED255F78",
+      "P-098AA04531",
+      "P-CD1C8E643C",
+      "P-D55DC69A68"
+    ]
+  }
+}

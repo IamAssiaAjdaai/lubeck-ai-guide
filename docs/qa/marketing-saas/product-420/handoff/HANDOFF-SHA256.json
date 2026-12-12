@@ -1,0 +1,12 @@
+{
+  "docs/qa/marketing-saas/product-420/handoff/sme-s07-participant.zip": "e63f2f06e74571ac36cb041dcf125fdd21427725d8845df1c32a45c6f5848c55",
+  "docs/qa/marketing-saas/product-420/handoff/reviewer-A-handoff.zip": "eff333ab0082d433488700e70b5843077d6e0e635fcdd2b9b40e5058df26fc7c",
+  "docs/qa/marketing-saas/product-420/handoff/reviewer-B-handoff.zip": "b2d2c4bbf90eff5cc4f817238257c88ba0fc726c083f9d9f6f3d436c15021a56",
+  "docs/qa/marketing-saas/product-420/handoff/sme-s06-participant.zip": "66026d64e1c887b6526524c0aababf9cc5d6ab408895e8673e77263f770e0101",
+  "docs/qa/marketing-saas/product-420/handoff/sme-s09-participant.zip": "0923816436e2c27d5c1c955a2ba180d64b6a62084819c20a80c05172247d0b00",
+  "docs/qa/marketing-saas/product-420/handoff/sme-s05-participant.zip": "2fb63308391c8afbf246b62a6a82424ad93394b540522c0aa81da3494a5ed448",
+  "docs/qa/marketing-saas/product-420/handoff/sme-s02-participant.zip": "21ad714df9a9736b2c58aec629ce547cab7c83e704aea2a0142f3cc6341a39b5",
+  "apps/marketing-saas-api/qa-acceptance/handoff.py": "11c67c3c15064e81856639fbc61bc1c758484afb0329fefafce44c252eab6d8b",
+  "apps/marketing-saas-api/qa-acceptance/handoff_test.py": "fb2b14775d5e6f8c8218b701248ab234422e7b70f644b743271d8eb736f0f501",
+  "apps/marketing-saas-api/qa-acceptance/handoff.test.ts": "a80df199899584ea5277ba787089c680d1b16bd60d8d90c7d4f93adf9bb7ff7e"
+}

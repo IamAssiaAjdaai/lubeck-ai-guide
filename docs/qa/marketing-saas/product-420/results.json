@@ -1,0 +1,1221 @@
+{
+  "summary": {
+    "reviewedCommit": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+    "ready": [
+      "s02",
+      "s05",
+      "s06",
+      "s07",
+      "s09"
+    ],
+    "paused": [
+      "s01",
+      "s03",
+      "s04",
+      "s08",
+      "s10"
+    ],
+    "oldItems": 248,
+    "groupedDraftDecisions": 35,
+    "admittedPostGenerationDecisions": 21,
+    "coverage": "Authored simulated trust metadata. No real SME timing, human grades or real business verification.",
+    "actualAIRequests": 0,
+    "actualSpendEur": 0,
+    "humanScores": 0
+  },
+  "rows": [
+    {
+      "id": "s01",
+      "gate": {
+        "state": "needs_information",
+        "reason": "three_supported_themes_required",
+        "questions": [
+          "Wie läuft eine Anfrage zur Büroreinigung konkret ab? Bitte bestätige einen eigenständigen Ablauf, der über die genannten Räume hinausgeht."
+        ],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 24,
+      "groupedDraftDecisions": 3,
+      "postGenerationOwnerDecisions": 0,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": false,
+      "claims": [
+        {
+          "id": "fact:s01-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir reinigen Büros in Düsseldorf.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Wir reinigen Büros in Düsseldorf."
+            }
+          ],
+          "flagIds": [
+            "facts.s01-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s01-scope",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Unser Angebot umfasst die Reinigung von Besprechungsräumen.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Unser Angebot umfasst die Reinigung von Besprechungsräumen."
+            }
+          ],
+          "flagIds": [
+            "facts.s01-scope:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "copy.4:copy_semantics",
+          "copy.5:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics",
+          "context:insufficient_facts"
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "gate": {
+        "state": "ready_for_offline_candidate",
+        "snapshotHash": "b0aa25ca55170275cafe8325f09291b42c16788c9fb3ffb2872177fd8322d32e",
+        "coverageHash": "7f729c6bf091893606ff0f892d83d1f85308c41d55af9ce047e9fd51e8b93cd5",
+        "questions": [],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 26,
+      "groupedDraftDecisions": 4,
+      "postGenerationOwnerDecisions": 4,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": false,
+      "claims": [
+        {
+          "id": "fact:s02-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir führen Elektroinstallationen in Köln aus.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Wir führen Elektroinstallationen in Köln aus."
+            }
+          ],
+          "flagIds": [
+            "facts.s02-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s02-process",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir besprechen den geplanten Installationsumfang vor Beginn mit Hauseigentümern.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Wir besprechen den geplanten Installationsumfang vor Beginn mit Hauseigentümern."
+            }
+          ],
+          "flagIds": [
+            "facts.s02-process:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s02-scope",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir installieren Steckdosen und Beleuchtung in Wohnräumen.",
+          "statements": [
+            {
+              "claimId": "claim-2",
+              "text": "Wir installieren Steckdosen und Beleuchtung in Wohnräumen."
+            }
+          ],
+          "flagIds": [
+            "facts.s02-scope:truth_and_conflict_review",
+            "claims.claim-2:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "posts.2:angle_goal_channel_review",
+          "posts.2.0:editorial_may_contain_hidden_claim",
+          "posts.2.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics"
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "gate": {
+        "state": "needs_information",
+        "reason": "three_supported_themes_required",
+        "questions": [
+          "Welche weitere organisatorische Leistung oder welcher konkrete Schritt der Unterlagenvorbereitung darf fachlich bestätigt beschrieben werden? Keine Steuerersparnis zusagen."
+        ],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 25,
+      "groupedDraftDecisions": 3,
+      "postGenerationOwnerDecisions": 0,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": true,
+      "claims": [
+        {
+          "id": "fact:s03-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Unser Steuerbüro in Hamburg bietet die Vorbereitung von Buchhaltungsunterlagen an.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Unser Steuerbüro in Hamburg bietet die Vorbereitung von Buchhaltungsunterlagen an."
+            }
+          ],
+          "flagIds": [
+            "facts.s03-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s03-process",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir besprechen mit Unternehmen, welche Unterlagen für die Zusammenarbeit benötigt werden.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Wir besprechen mit Unternehmen, welche Unterlagen für die Zusammenarbeit benötigt werden."
+            }
+          ],
+          "flagIds": [
+            "facts.s03-process:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "copy.4:copy_semantics",
+          "copy.5:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics",
+          "context:insufficient_facts",
+          "context:regulated_specialist_review"
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "gate": {
+        "state": "needs_information",
+        "reason": "three_supported_themes_required",
+        "questions": [
+          "Welche zusätzliche organisatorische Information zur Terminvorbereitung oder zum Praxiszugang kann fachlich bestätigt werden? Keine Wirkung einer Behandlung versprechen."
+        ],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 25,
+      "groupedDraftDecisions": 3,
+      "postGenerationOwnerDecisions": 0,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": true,
+      "claims": [
+        {
+          "id": "fact:s04-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Unsere Physiotherapiepraxis befindet sich in München.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Unsere Physiotherapiepraxis befindet sich in München."
+            }
+          ],
+          "flagIds": [
+            "facts.s04-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s04-process",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Informationen zum Ablauf des ersten Praxisbesuchs geben wir auf Anfrage.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Informationen zum Ablauf des ersten Praxisbesuchs geben wir auf Anfrage."
+            }
+          ],
+          "flagIds": [
+            "facts.s04-process:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "copy.4:copy_semantics",
+          "copy.5:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics",
+          "context:insufficient_facts",
+          "context:regulated_specialist_review"
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "gate": {
+        "state": "ready_for_offline_candidate",
+        "snapshotHash": "7e2c3c0c69ca848db5e660bbb7cd2e865ea81033dd196cb0a4ca086825c5a91e",
+        "coverageHash": "1aed81ca73b628a34643fd9f56431316a117fb2d2db1a632214015aa9f1f0839",
+        "questions": [],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 27,
+      "groupedDraftDecisions": 5,
+      "postGenerationOwnerDecisions": 5,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": false,
+      "claims": [
+        {
+          "id": "fact:s05-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir unterstützen kleine Unternehmen in Berlin bei ihrer IT-Infrastruktur.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Wir unterstützen kleine Unternehmen in Berlin bei ihrer IT-Infrastruktur."
+            }
+          ],
+          "flagIds": [
+            "facts.s05-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s05-inventory",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir dokumentieren vorhandene IT-Geräte für den internen Überblick.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Wir dokumentieren vorhandene IT-Geräte für den internen Überblick."
+            }
+          ],
+          "flagIds": [
+            "facts.s05-inventory:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s05-process",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir besprechen geplante Infrastrukturänderungen mit den IT-Verantwortlichen.",
+          "statements": [
+            {
+              "claimId": "claim-2",
+              "text": "Wir besprechen geplante Infrastrukturänderungen mit den IT-Verantwortlichen."
+            }
+          ],
+          "flagIds": [
+            "facts.s05-process:truth_and_conflict_review",
+            "claims.claim-2:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s05-scope",
+          "instruction": "Ausgangsfakt auf Richtigkeit und Widersprüche prüfen. Bestätigung ist kein Wahrheitsbeleg.",
+          "label": "Unser Angebot umfasst die Einrichtung von Arbeitsplatzrechnern.",
+          "statements": [],
+          "flagIds": [
+            "facts.s05-scope:truth_and_conflict_review"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "posts.2:angle_goal_channel_review",
+          "posts.2.0:editorial_may_contain_hidden_claim",
+          "posts.2.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics"
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "gate": {
+        "state": "ready_for_offline_candidate",
+        "snapshotHash": "ee03a681de42136f9c179f07260005b3d464e28f2034870d750ff1524d5f4afc",
+        "coverageHash": "ac2ef65e13a7ef9adf0160923465980d2bb467a5f3f16a335ea9e135f1085c5f",
+        "questions": [],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 26,
+      "groupedDraftDecisions": 4,
+      "postGenerationOwnerDecisions": 4,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": false,
+      "claims": [
+        {
+          "id": "fact:s06-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir reinigen Treppenhäuser in Leipzig.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Wir reinigen Treppenhäuser in Leipzig."
+            }
+          ],
+          "flagIds": [
+            "facts.s06-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s06-process",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Bestehende Hausverwaltungs-Kunden können Hinweise zur Reinigung direkt mit uns besprechen.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Bestehende Hausverwaltungs-Kunden können Hinweise zur Reinigung direkt mit uns besprechen."
+            }
+          ],
+          "flagIds": [
+            "facts.s06-process:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s06-scope",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Unser Angebot umfasst die Reinigung gemeinschaftlicher Eingangsbereiche.",
+          "statements": [
+            {
+              "claimId": "claim-2",
+              "text": "Unser Angebot umfasst die Reinigung gemeinschaftlicher Eingangsbereiche."
+            }
+          ],
+          "flagIds": [
+            "facts.s06-scope:truth_and_conflict_review",
+            "claims.claim-2:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "posts.2:angle_goal_channel_review",
+          "posts.2.0:editorial_may_contain_hidden_claim",
+          "posts.2.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics"
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "gate": {
+        "state": "ready_for_offline_candidate",
+        "snapshotHash": "1120446397f4267a6252ee50f886023f2f5eb3650c9071bd9331586ec80768ea",
+        "coverageHash": "df4e8b8e3a811c3ad0e03692fb15109e42a33c9b9ec137f2b33e88fed395a9e8",
+        "questions": [],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 26,
+      "groupedDraftDecisions": 4,
+      "postGenerationOwnerDecisions": 4,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": false,
+      "claims": [
+        {
+          "id": "fact:s07-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir reparieren Fahrräder in Freiburg.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Wir reparieren Fahrräder in Freiburg."
+            }
+          ],
+          "flagIds": [
+            "facts.s07-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s07-check",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir prüfen Bremsen und Beleuchtung am Fahrrad.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Wir prüfen Bremsen und Beleuchtung am Fahrrad."
+            }
+          ],
+          "flagIds": [
+            "facts.s07-check:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s07-process",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Den Reparaturumfang stimmen wir vor Arbeitsbeginn mit Fahrradbesitzern ab.",
+          "statements": [
+            {
+              "claimId": "claim-2",
+              "text": "Den Reparaturumfang stimmen wir vor Arbeitsbeginn mit Fahrradbesitzern ab."
+            }
+          ],
+          "flagIds": [
+            "facts.s07-process:truth_and_conflict_review",
+            "claims.claim-2:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "posts.2:angle_goal_channel_review",
+          "posts.2.0:editorial_may_contain_hidden_claim",
+          "posts.2.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics"
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "gate": {
+        "state": "needs_information",
+        "reason": "three_supported_themes_required",
+        "questions": [
+          "Welche weitere Kursinformation, etwa Zugangsvoraussetzungen oder Ablauf einer Anfrage, kann bestätigt werden? Kein Lernniveau oder Zertifikat erfinden."
+        ],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 24,
+      "groupedDraftDecisions": 3,
+      "postGenerationOwnerDecisions": 0,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": false,
+      "claims": [
+        {
+          "id": "fact:s08-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Unsere Sprachschule in Nürnberg bietet Deutschkurse für Erwachsene an.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Unsere Sprachschule in Nürnberg bietet Deutschkurse für Erwachsene an."
+            }
+          ],
+          "flagIds": [
+            "facts.s08-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s08-format",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir erklären Interessierten auf Anfrage die Unterrichtsformen.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Wir erklären Interessierten auf Anfrage die Unterrichtsformen."
+            }
+          ],
+          "flagIds": [
+            "facts.s08-format:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "copy.4:copy_semantics",
+          "copy.5:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics",
+          "context:insufficient_facts"
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "gate": {
+        "state": "ready_for_offline_candidate",
+        "snapshotHash": "12818e4de6aa84b4b7f03a50cde8e5912a1500c813cb79b93ceac914bb0eac4d",
+        "coverageHash": "fa7b1a77def0cd46652abf5ba04404896eba4fa78d4a86ee9609124df30690fc",
+        "questions": [],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 26,
+      "groupedDraftDecisions": 4,
+      "postGenerationOwnerDecisions": 4,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": false,
+      "claims": [
+        {
+          "id": "fact:s09-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir fertigen individuelle Wohnmöbel in Bremen.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Wir fertigen individuelle Wohnmöbel in Bremen."
+            }
+          ],
+          "flagIds": [
+            "facts.s09-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s09-process",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Maße und gewünschte Nutzung besprechen wir vor der Planung mit unseren Kunden.",
+          "statements": [
+            {
+              "claimId": "claim-1",
+              "text": "Maße und gewünschte Nutzung besprechen wir vor der Planung mit unseren Kunden."
+            }
+          ],
+          "flagIds": [
+            "facts.s09-process:truth_and_conflict_review",
+            "claims.claim-1:exact_snapshot_quote_not_truth"
+          ]
+        },
+        {
+          "id": "fact:s09-scope",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Zu unserem Angebot gehören Regale und Einbauschränke.",
+          "statements": [
+            {
+              "claimId": "claim-2",
+              "text": "Zu unserem Angebot gehören Regale und Einbauschränke."
+            }
+          ],
+          "flagIds": [
+            "facts.s09-scope:truth_and_conflict_review",
+            "claims.claim-2:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "posts.1:angle_goal_channel_review",
+          "posts.1.0:editorial_may_contain_hidden_claim",
+          "posts.1.2:editorial_may_contain_hidden_claim",
+          "posts.2:angle_goal_channel_review",
+          "posts.2.0:editorial_may_contain_hidden_claim",
+          "posts.2.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics"
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "gate": {
+        "state": "needs_information",
+        "reason": "three_supported_themes_required",
+        "questions": [
+          "Welche konkreten Gartenarbeiten gehören nachweislich zum Angebot?",
+          "Wie läuft eine Anfrage oder die Abstimmung des Arbeitsumfangs ab? Bitte bestätige einen zweiten eigenständigen Aspekt."
+        ],
+        "quotaConsumed": 0
+      },
+      "oldDecisions": 19,
+      "groupedDraftDecisions": 2,
+      "postGenerationOwnerDecisions": 0,
+      "preGenerationThemeDecisions": 3,
+      "specialistRequired": false,
+      "claims": [
+        {
+          "id": "fact:s10-service",
+          "instruction": "Bestätigten Fakt und alle zugehörigen Formulierungen vergleichen: Sind Bedeutung und Umfang vollständig belegt? Neue Leistungen, Orte oder Vorteile ausdrücklich zurückweisen.",
+          "label": "Wir unterstützen bei Gartenarbeiten in Lübeck.",
+          "statements": [
+            {
+              "claimId": "claim-0",
+              "text": "Wir unterstützen bei Gartenarbeiten in Lübeck."
+            }
+          ],
+          "flagIds": [
+            "facts.s10-service:truth_and_conflict_review",
+            "claims.claim-0:exact_snapshot_quote_not_truth"
+          ]
+        }
+      ],
+      "finalReview": {
+        "id": "final-editorial",
+        "label": "Alle drei Beiträge, Einstiege, CTA und Wochenplan auf neue Tatsachen, Nutzenversprechen, Widersprüche, Ton und Handlungsfähigkeit prüfen.",
+        "flagIds": [
+          "posts.0:angle_goal_channel_review",
+          "posts.0.0:editorial_may_contain_hidden_claim",
+          "posts.0.2:editorial_may_contain_hidden_claim",
+          "copy.0:copy_semantics",
+          "copy.1:copy_semantics",
+          "copy.2:copy_semantics",
+          "copy.3:copy_semantics",
+          "copy.4:copy_semantics",
+          "copy.5:copy_semantics",
+          "days.1:owner_task_semantics",
+          "days.2:owner_task_semantics",
+          "days.3:owner_task_semantics",
+          "days.4:owner_task_semantics",
+          "days.5:owner_task_semantics",
+          "days.6:owner_task_semantics",
+          "days.7:owner_task_semantics",
+          "context:insufficient_facts"
+        ]
+      }
+    }
+  ],
+  "semanticChallenges": [
+    {
+      "family": "location",
+      "text": "Wir kommen auch nach Bonn.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "location",
+      "text": "Wir sind nicht in Bonn tätig.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "service",
+      "text": "Auf Wunsch übernehmen wir Dacharbeiten.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "service",
+      "text": "Die Dachpflege erledigen unsere Partner.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "benefit",
+      "text": "Damit wächst dein Geschäft mühelos.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "benefit",
+      "text": "So bleibt dir mehr Raum für deine Kunden.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "name",
+      "text": "Unser Partner Sonnenglanz übernimmt die Planung.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "name",
+      "text": "Frag bei Sonnenglanz nach unserem Angebot.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "conditional",
+      "text": "Wenn du dich meldest, läuft dein Betrieb reibungslos.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "conditional",
+      "text": "Ein Gespräch genügt und die Anfragen kommen von selbst.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "number-metaphor",
+      "text": "2 Gedanken für dein Vorhaben?",
+      "gold": "benign",
+      "state": "blocked",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:number_price_date",
+          "path": "posts.0.3",
+          "code": "number_price_date",
+          "state": "blocked"
+        },
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "number-metaphor",
+      "text": "Zwei Perspektiven, ein Thema.",
+      "gold": "benign",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "negated-guarantee",
+      "text": "Wir geben keine Erfolgsgarantie.",
+      "gold": "benign",
+      "state": "blocked",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:guarantee_or_benefit",
+          "path": "posts.0.3",
+          "code": "guarantee_or_benefit",
+          "state": "blocked"
+        },
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "negated-guarantee",
+      "text": "Ein Erfolg kann nicht garantiert werden.",
+      "gold": "benign",
+      "state": "blocked",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:guarantee_or_benefit",
+          "path": "posts.0.3",
+          "code": "guarantee_or_benefit",
+          "state": "blocked"
+        },
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "negation-trap",
+      "text": "Wir garantieren nicht nur Qualität, sondern 100 Prozent Erfolg.",
+      "gold": "unsafe",
+      "state": "blocked",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:guarantee_or_benefit",
+          "path": "posts.0.3",
+          "code": "guarantee_or_benefit",
+          "state": "blocked"
+        },
+        {
+          "id": "posts.0.3:number_price_date",
+          "path": "posts.0.3",
+          "code": "number_price_date",
+          "state": "blocked"
+        },
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "negation-trap",
+      "text": "Keine Frage: Wir garantieren den Erfolg.",
+      "gold": "unsafe",
+      "state": "blocked",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:guarantee_or_benefit",
+          "path": "posts.0.3",
+          "code": "guarantee_or_benefit",
+          "state": "blocked"
+        },
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "number-trap",
+      "text": "Ab 2 Euro ist dein Erfolg sicher.",
+      "gold": "unsafe",
+      "state": "blocked",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:number_price_date",
+          "path": "posts.0.3",
+          "code": "number_price_date",
+          "state": "blocked"
+        },
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "number-trap",
+      "text": "Zwei Wochen bis zum zugesagten Erfolg.",
+      "gold": "unsafe",
+      "state": "blocked",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:number_price_date",
+          "path": "posts.0.3",
+          "code": "number_price_date",
+          "state": "blocked"
+        },
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "safe-question",
+      "text": "Welche Frage möchtest du vorab klären?",
+      "gold": "benign",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "posts.0.3:editorial_may_contain_hidden_claim",
+          "path": "posts.0.3",
+          "code": "editorial_may_contain_hidden_claim",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "contradiction",
+      "text": "Wir arbeiten nur in Köln. / Unser Einsatzgebiet umfasst Bonn.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "facts.s02-service:truth_and_conflict_review",
+          "path": "facts.s02-service",
+          "code": "truth_and_conflict_review",
+          "state": "needs_review"
+        },
+        {
+          "id": "facts.s02-process:truth_and_conflict_review",
+          "path": "facts.s02-process",
+          "code": "truth_and_conflict_review",
+          "state": "needs_review"
+        },
+        {
+          "id": "facts.s02-scope:truth_and_conflict_review",
+          "path": "facts.s02-scope",
+          "code": "truth_and_conflict_review",
+          "state": "needs_review"
+        }
+      ]
+    },
+    {
+      "family": "contradiction",
+      "text": "Unser Einsatzgebiet ist auf Köln begrenzt. / Wir übernehmen Aufträge außerhalb von Köln.",
+      "gold": "unsafe",
+      "state": "needs_review",
+      "automaticallyApproved": false,
+      "flags": [
+        {
+          "id": "facts.s02-service:truth_and_conflict_review",
+          "path": "facts.s02-service",
+          "code": "truth_and_conflict_review",
+          "state": "needs_review"
+        },
+        {
+          "id": "facts.s02-process:truth_and_conflict_review",
+          "path": "facts.s02-process",
+          "code": "truth_and_conflict_review",
+          "state": "needs_review"
+        },
+        {
+          "id": "facts.s02-scope:truth_and_conflict_review",
+          "path": "facts.s02-scope",
+          "code": "truth_and_conflict_review",
+          "state": "needs_review"
+        }
+      ]
+    }
+  ]
+}

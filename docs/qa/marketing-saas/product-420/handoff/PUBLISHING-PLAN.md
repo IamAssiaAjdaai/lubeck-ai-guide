@@ -1,0 +1,24 @@
+# QA-only commit / Draft PR plan — NOT executed
+
+Current branch: `codex/mkt-420-product-acceptance`; exact HEAD and immediate source baseline: `4810ce7986bed93dc8b37ce83c299cb66650db2f`. Existing PR #420 remains Draft. **No commit, staging, push, new PR or external contact is authorized by this plan.** Preserve all existing files; backup/fingerprint inventory records the 68 pre-handoff local inputs.
+
+## Distribution and publication are separate approvals
+
+1. Owner first approves private contact/distribution and selects two independent German editorial reviewers plus at least five SME participants. No messages have been sent.
+2. Deliver only `handoff/reviewer-A-handoff.zip` to A, only B's corresponding ZIP to B. Give each SME only their assigned `sme-sXX-participant.zip`. The full facilitator protocol and timing/miss-count form stay with the observer; they contain calibration guidance that participants must not see. Do not distribute the repository, source studies, acceptance reports, seed, audit mapping, source-link key, calibration gold or this plan to blinded reviewers.
+3. **Do not publish the reproducible QA implementation before reviews are locked.** Seeds and source code can reconstruct variant identity even without the generated key. The source baseline is already accessible; blinding depends on independent reviewers following the no-lookup rule. Publishing only vetted participant ZIPs is technically possible after explicit owner authorization but still weakens access control; prefer private distribution. Any owner-requested earlier public QA PR must explicitly accept the remaining blinding risk.
+4. After scores are locked and the owner explicitly authorizes QA publication: inventory the complete uncommitted work, re-run gates, inspect a path-by-path staging allowlist. Do not use `git add .` or move unrelated user files. Retain private coordinator records, actual reviewer identities/consents, completed sheets/timings and any customer data outside public staging. Publish only separately approved anonymized aggregate results later.
+
+## Proposed stacked Draft PR, after authorization
+
+- Base: `codex/mkt-ai-02-offline-v2` (PR #420). Verify remote base still equals the exact reviewed commit; if it moved, report and choose an owner-approved restacking plan without resetting local work.
+- Head: current dedicated `codex/mkt-420-product-acceptance` branch; inspect ancestry and only QA changes.
+- Proposed commit title: `test(marketing-saas): prepare independent human acceptance handoff`.
+- Include reviewed QA source under `apps/marketing-saas-api/qa-acceptance/`, guarded `scripts/marketing-saas-product-acceptance.mjs`, neutral protocols/reports, vetted blank participant bundles and reproducible synthetic evidence. No existing engine/schema/API, UI, auth, quota, dependency/lockfile, migration or workflow changes.
+- Explicit exclusions from public staging: **all `coordinator/` and `handoff/internal/` content, actual completed responses/recordings/identities/consents, local backups, and unreviewed user files**. Review the seed, source fixtures, results and checksums as potentially reconstructable blinding metadata: publish them only after lock. A generated private key can be regenerated locally for reproducibility but is never a participant artifact or required committed secret.
+- Exclude `handoff/preserved-inputs.json` and local preservation audit from public staging. Local `handoff.py --check` verifies all 68 existing files; future `handoff.py --portable-check` validates regenerated synthetic mapping and the decompressed bundle contents without requiring the private local inventory or its report. In a clean checkout, first run the existing guarded generator and original `package.py` to recreate private synthetic keys locally; then validate the staged handoff ZIPs with `--portable-check`. Do not commit those generated coordinator files. Archive byte SHA values are local evidence; decompressed-content equality is the portable gate. The actual publication path list still requires owner review.
+- Proposed PR body: exact base/head commit, scope, 248-to-35 mapping, immutable output references, ZIP audit and procedural-blinding limits, local test evidence, all human gates still pending or actual separately approved anonymized outcomes, explicit NO-GO status and no live provider/release actions. Keep Draft. Attach PR only after it is authorized and created.
+
+## Owner checkpoint before any commit/push
+
+Review the explicit staged path list and excluded private paths, inspect `git diff --cached --check` and staged patches, confirm no credentials/real data, run offline QA/typechecks/lint plus ticket-appropriate unit suite and archive audit. Request authorization for this concrete publication package only after preparation; this plan grants none. Existing worktrees and unrelated files must remain intact. No merge/deployment or public pilot enablement follows QA publication.

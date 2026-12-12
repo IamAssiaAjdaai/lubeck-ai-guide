@@ -1,0 +1,14 @@
+{
+  "apps/marketing-saas-api/qa-acceptance/package.py": "c13b8a16075689fdd1908aa3cb42849dd3bd895504e092b3da4eb0c9146d35cd",
+  "apps/marketing-saas-api/qa-acceptance/fixtures.ts": "1ee13bec516edca1b8ffe503bc61bb4c51625dc8570eddfdaa80d962a9cf577d",
+  "apps/marketing-saas-api/qa-acceptance/product.ts": "e07f28e2e82be555b595d01963989502495a8d4b6f60a68e0cfcf1744d314492",
+  "apps/marketing-saas-api/qa-acceptance/packet.ts": "835c7de3b3cf70ceddb2f8a8035e231d64559f1f55db1a20e05635f6b023257f",
+  "apps/marketing-saas-api/qa-acceptance/packet-seed.json": "949014679342914ab31e6357ddbaf37e40ad6c6ead7fd39fbf29d34a9f4a8848",
+  "apps/marketing-saas-api/qa-acceptance/tsconfig.json": "0e0357e583a92581e7879483c73e0067e54208243da0eefcba731bd65366b98e",
+  "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts": "0f7d21d12a06be981032ebb9cd6bcb12c84e46aada6742931d3dda325c61cc76",
+  "apps/marketing-saas-api/qa-acceptance/semantic.ts": "226c577760936139fa5ef7542d681eded569f727839f245674bfe644472f2a3a",
+  "apps/marketing-saas-api/qa-acceptance/run.ts": "9f54e276a72f76d037ba764c653c796b6e3053be45997eb2d9b264052c2afb0b",
+  "scripts/marketing-saas-product-acceptance.mjs": "7b4dc7e466d74cf0da9f75d35450440769e081203e1be044ec75b7f93772a5b5",
+  "docs/qa/marketing-saas/product-420/reviewer-B.zip": "a4588ed05b0dadfa7c2dcdc0f447275d3cffe74845603dfe186d39613e640a01",
+  "docs/qa/marketing-saas/product-420/reviewer-A.zip": "719ffbce1d127bc315abec62c60da7a36a16a09ad4700cb54a74ed33ec062cf9"
+}
