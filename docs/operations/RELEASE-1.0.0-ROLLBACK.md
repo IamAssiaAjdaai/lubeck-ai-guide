@@ -1,6 +1,33 @@
 # Release 1.0.0: Worker rollback and migration numbering
 
-Scope: Cloudflare Worker `citywalk-production` and the Production database for the CITYWALK 1.0.0 web/API release. This page records facts collected on 2026-12-12; it does not authorize any deploy, rollback, secret change or migration. Every Production action stays owner-approved.
+Scope: Cloudflare Worker `citywalk-production` and the Production database for the CITYWALK 1.0.0 web/API release. This page records facts collected on 2026-12-12, including the release itself; it does not authorize any deploy, rollback, secret change or migration. Every Production action stays owner-approved.
+
+## Released: 1.0.0 is live (2026-12-12)
+
+| Item | Value |
+| --- | --- |
+| Live Worker version | `eb78e0c5-6e64-4e5f-ad53-af3682fdbbcd`, 100% of traffic |
+| Deployment | `58692b17-035b-4308-8ed6-7b2487309a01`, 2026-12-12 13:51:22 UTC |
+| Code | main `186b09e3a8e1aada11b0bdf5b3aaa42314c61625`, tag `v1.0.0`; built with `npm run build:vinext` from a clean worktree and uploaded with `cf workers versions create --prebuilt` |
+| Secrets | 17: the 11 earlier names (with a new `GROQ_API_KEY` value) plus the six new release names |
+| Database | No migration run. Neon backup branch `backup-pre-1.0.0` (`br-damp-shape-b2pji8ii`, from production, no expiry) was created before the release. |
+
+Smoke test on `eb78e0c5`, all passed:
+
+- `/`, `/privacy`, `/terms`, `/imprint`, `/support` and `/account-deletion` return 200 with no "not configured" block, and `/imprint` shows the phone with a `tel:` link;
+- `/.well-known/apple-app-site-association` is valid and has `26RHL829H8.com.citywalk.app`;
+- `/.well-known/assetlinks.json` is valid and has 3 SHA-256 fingerprints (app signing, previous app signing, upload);
+- `/explore`, `/en/lubeck` and `/de/lubeck` return 307 to `/`;
+- `POST /api/guide` for `lubeck`/`holstentor` returns 200 with sources, and `wrangler tail` shows no AI provider 401, no 5xx and no exceptions.
+
+### First promotion rolled back
+
+| Time (UTC) | Action | Deployment |
+| --- | --- | --- |
+| 13:35:56 | `ffc1de53-ad94-4c19-a848-081df243dd58` (release code, 17 secrets) promoted to 100% | `a0432e57-5c90-4523-9c64-d036d8fc9d9f` |
+| 13:37:00 | Rolled back to `bb3fd48b` after about 64 s: `assetlinks.json` had 2 of 3 fingerprints (upload key not staged). All other checks run had passed. | `d5c40a08-032b-4997-a925-c5b5c72d8e36` |
+| 13:45:16 | `eb78e0c5` created: `ffc1de53` plus `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS` re-staged with all three keys (not deployed) | – |
+| 13:51:22 | `eb78e0c5` promoted to 100% | `58692b17-035b-4308-8ed6-7b2487309a01` |
 
 ## Rollback target
 
@@ -27,7 +54,14 @@ Rolling back to `bb3fd48b` therefore:
 - brings the old, invalid Groq key back with it;
 - drops the secrets staged for 1.0.0: `CITYWALK_LEGAL_OPERATOR_NAME`, `CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS`, `CITYWALK_LEGAL_OPERATOR_POSTAL_CITY`, `CITYWALK_LEGAL_PHONE`, `CITYWALK_APPLE_APP_LINK_TEAM_ID` and `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS`. `bb3fd48b` has none of them; its code is older and does not read them;
 - makes `POST /api/guide` fail closed with a generic error and `AI_PROVIDER_AUTH_FAILED` events. Content, walks and auth are unaffected (see [AI provider outage](./INCIDENT_RUNBOOKS.md#ai-provider-outage));
-- needs `--bypass-deployment-checks` with `cf workers deployments create`, because the target version has different secret values.
+- is refused by `wrangler versions deploy`: Cloudflare answers "A secret has changed since this version was active … GROQ_API_KEY" (code 10220). Use `cf workers deployments create` with `--bypass-deployment-checks`. This exact command was used successfully at 13:37:00 UTC on 2026-12-12:
+
+```bash
+npx cf workers deployments create --worker citywalk-production --strategy percentage --bypass-deployment-checks \
+  --versions '[{"version_id":"bb3fd48b-8f76-4bb6-aec7-bc9d9db5bc86","percentage":100}]'
+```
+
+`cf` needs its own login (`npx cf auth login`); being logged in to wrangler is not enough. On `bb3fd48b`, `/imprint` returns 404 (older code), and the app-link files lack the 1.0.0 values.
 
 After a rollback, either accept the AI Guide outage until a fixed release is deployed, or create a new version from `bb3fd48b` with the new key (an owner-approved secret change). Then revoke the old Groq key only once no deployed version uses it.
 
@@ -74,7 +108,14 @@ Stage it with `stage-legal-phone.zsh` from the owner's release notes folder. The
 
 Record that id here as the **staged base** once it exists. Like `29aa9352`, its code is `7bc3f7dd`: **never deploy it itself**.
 
-## Release-day checklist (Worker)
+## Release-day checklist (Worker), as planned
+
+Kept for the record. The release followed it, with these differences:
+
+- step 2: the newest version was `37f0190a` (the phone staged on top of `29aa9352`);
+- step 3: the upload command was `cf workers versions create --prebuilt`, not `wrangler versions upload`, because the build output has no wrangler config;
+- an extra fingerprint re-stage was needed (see "First promotion rolled back").
+
 
 1. `npx wrangler deployments list --name citywalk-production`: the active deployment must be `bb3fd48b` at 100%.
 2. `npx wrangler versions list --name citywalk-production`: the newest version must be the staged base, the version `stage-legal-phone.zsh` printed (one version on top of `29aa9352`). If the newest is still `29aa9352`, the phone is not staged yet: run that script first. Anything else means someone uploaded since; stop and find out what changed before going on.
