@@ -1,6 +1,7 @@
 import { resolveLocalizedContent } from "@citywalk/i18n/content";
 import { getLubeckEditorial, lubeckEditorialLocales } from "@/data/lubeckEditorial";
 import "server-only";
+import { seasonalStatus } from "../../../packages/traveler-core/src/seasonalWindow";
 import { isCityLaunched } from "@/data/cityAvailability";
 import { PublicContentNotFoundError } from "./errors";
 import { assertPublishedTourGraph } from "./tourIntegrity";
@@ -68,6 +69,7 @@ export type PublicCitySnapshot = Readonly<{
     content: Readonly<Partial<Record<Locale, PublicCityLocalization>>>;
   }>;
   places: readonly Place[];
+  seasonalExperiences?: readonly Place[];
   tours: readonly PublicTour[];
   media?: Readonly<{
     city: readonly PublicMedia[];
@@ -94,6 +96,7 @@ export type PublicPlaceCard = Readonly<{
   environment: Place["environment"];
   pricing: Place["pricing"];
   status?: Place["status"];
+  season?: Place["season"];
   tags: readonly string[];
   image?: string;
   imageVariants?: ReturnType<typeof publicLegacyImageVariants>;
@@ -141,21 +144,46 @@ export async function getPublicCitySnapshot(
   if (source === "code") {
     const snapshot = getCodeSnapshot(citySlug);
     assertCompleteSnapshot(snapshot);
-    return snapshot;
+    return filterSeasonalSnapshot(snapshot);
   }
   if (source === "database") {
     const snapshot = await loadPublishedDatabaseSnapshot(citySlug);
     assertCompleteSnapshot(snapshot);
-    return snapshot;
+    return filterSeasonalSnapshot(snapshot);
   }
   try {
     const snapshot = await loadPublishedDatabaseSnapshot(citySlug);
     assertCompleteSnapshot(snapshot);
-    return snapshot;
+    return filterSeasonalSnapshot(snapshot);
   } catch {
     console.warn("CITYWALK development auto source: using curated code because the database snapshot is unavailable.");
     return getCodeSnapshot(citySlug);
   }
+}
+
+export function filterSeasonalSnapshot(snapshot: PublicCitySnapshot, now = new Date()): PublicCitySnapshot {
+  if (!snapshot.places.some(({ status }) => status === "seasonal")) return snapshot;
+  const state = (place: Place) => seasonalStatus(place.season, snapshot.city.timezone, now);
+  const places = snapshot.places.filter(place => place.status !== "seasonal" || state(place) === "open");
+  const seasonalExperiences = snapshot.places.filter(place => {
+    if (place.status !== "seasonal") return false;
+    const status = state(place);
+    return status !== "expired" && status !== "unavailable";
+  });
+  const visible = new Set(places.map(({ slug }) => slug));
+  const discoverable = new Set([...visible, ...seasonalExperiences.map(({ slug }) => slug)]);
+  return {
+    ...snapshot,
+    places,
+    seasonalExperiences,
+    tours: snapshot.tours.filter(tour => tour.stops.every(stop => visible.has(stop.placeSlug))),
+    ...(snapshot.media ? {
+      media: {
+        ...snapshot.media,
+        places: Object.fromEntries(Object.entries(snapshot.media.places).filter(([slug]) => discoverable.has(slug))),
+      },
+    } : {}),
+  };
 }
 
 export async function getPublicCitySummaries(
@@ -214,6 +242,7 @@ export function toLocalizedPublicCityResponse(
         environment: place.environment,
         pricing: place.pricing,
         status: place.status,
+        ...(place.season ? { season: place.season } : {}),
         statusVerifiedAt: place.statusVerifiedAt,
         visitNoteVerifiedAt: place.visitNoteVerifiedAt,
         visitNoteValidUntil: place.visitNoteValidUntil,
@@ -249,9 +278,10 @@ export function toLocalizedPublicCitySummaryResponse(
   requestedLocale: Locale,
 ) {
   const full = toLocalizedPublicCityResponse(snapshot, requestedLocale);
-  return {
-    city: full.city,
-    places: full.places.map((place): PublicPlaceCard => ({
+  const seasonal = snapshot.seasonalExperiences?.length
+    ? toLocalizedPublicCityResponse({ ...snapshot, places: snapshot.seasonalExperiences, tours: [] }, requestedLocale).places
+    : [];
+  const card = (place: typeof full.places[number]): PublicPlaceCard => ({
       slug: place.slug,
       category: place.category,
       coordinates: place.coordinates,
@@ -259,6 +289,7 @@ export function toLocalizedPublicCitySummaryResponse(
       environment: place.environment,
       pricing: place.pricing,
       ...(place.status ? { status: place.status } : {}),
+      ...(place.season ? { season: place.season } : {}),
       tags: place.tags,
       ...(place.image ? { image: place.image } : {}),
       ...(place.imageVariants ? { imageVariants: place.imageVariants } : {}),
@@ -273,7 +304,11 @@ export function toLocalizedPublicCitySummaryResponse(
         name: place.content.name,
         shortDescription: place.content.shortDescription,
       },
-    })),
+    });
+  return {
+    city: full.city,
+    places: full.places.map(card),
+    ...(seasonal.length ? { seasonalExperiences: seasonal.map(card) } : {}),
     tours: full.tours.map((tour) => ({
       ...tour,
       content: {
@@ -295,7 +330,8 @@ export function toLocalizedPublicPlaceResponse(
   placeSlug: string,
   requestedLocale: Locale,
 ) {
-  const full = toLocalizedPublicCityResponse(snapshot, requestedLocale);
+  const seasonal = snapshot.seasonalExperiences?.find(({ slug }) => slug === placeSlug);
+  const full = toLocalizedPublicCityResponse(seasonal ? { ...snapshot, places: [seasonal], tours: [] } : snapshot, requestedLocale);
   const place = full.places.find(({ slug }) => slug === placeSlug);
   if (!place) throw new PublicContentNotFoundError("Published place not found.");
   return { city: full.city, place };
@@ -505,9 +541,14 @@ async function loadPublishedDatabaseSnapshot(
         lng: revision?.snapshot.longitude ?? place.longitude,
       },
       durationMinutes: revision?.snapshot.durationMinutes ?? place.durationMinutes,
+      ...((revision ? revision.snapshot.season : place.season)
+        ? { season: (revision ? revision.snapshot.season : place.season)! }
+        : {}),
       environment: revision?.snapshot.environment ?? place.environment,
       pricing: revision?.snapshot.pricing ?? place.pricing,
-      ...((revision?.snapshot.status ?? place.status) ? { status: revision?.snapshot.status ?? place.status! } : {}),
+      ...((revision ? revision.snapshot.status : place.status)
+        ? { status: (revision ? revision.snapshot.status : place.status)! }
+        : {}),
       ...((revision?.snapshot.statusVerifiedAt ?? place.statusVerifiedAt)
         ? { statusVerifiedAt: revision?.snapshot.statusVerifiedAt ?? place.statusVerifiedAt! }
         : {}),
@@ -634,6 +675,9 @@ async function loadPublishedDatabaseCitySummaries(): Promise<readonly PublicCity
           }
           const revision = currentRevisionByPlaceId.get(place.id);
           if (place.publicationStatus !== "published" && !revision) return false;
+          const source = revision ? revision.snapshot : place;
+          if (source.status === "seasonal" &&
+              seasonalStatus(source.season, city.timezone, new Date()) !== "open") return false;
           const localizationRows = revision
             ? revision.snapshot.localizations
             : placeLocalizations.filter(({ placeId }) => placeId === place.id);

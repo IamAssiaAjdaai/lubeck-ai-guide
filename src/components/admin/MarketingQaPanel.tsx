@@ -10,7 +10,7 @@ export function MarketingQaPanel({
   showPlaceSelection = true,
 }: Readonly<{
   action: (placeId?: number) => Promise<AiContentQaReport>;
-  verifiedPlaces?: readonly Readonly<{ id: number; slug: string }>[];
+  verifiedPlaces?: readonly Readonly<{ id: number; slug: string; name?: string }>[];
   showPlaceSelection?: boolean;
 }>) {
   const [report, setReport] = useState<AiContentQaReport | null>(null);
@@ -59,7 +59,7 @@ export function MarketingQaPanel({
         >
           <option value="">No place selected — deterministic checks only</option>
           {verifiedPlaces.map((place) => (
-            <option key={place.id} value={place.id}>{place.slug}</option>
+            <option key={place.id} value={place.id}>{place.name ?? place.slug}</option>
           ))}
         </select>
       </label>

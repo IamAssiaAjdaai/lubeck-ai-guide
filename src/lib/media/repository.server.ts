@@ -2,11 +2,14 @@ import "server-only";
 
 import { and, asc, eq, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 
+import { alias } from "drizzle-orm/pg-core";
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
 import { getDb } from "@/db/client";
 import {
   citiesTable,
   cityMediaTable,
   mediaAssetsTable,
+  placeLocalizationsTable,
   placeMediaTable,
   placeRevisionsTable,
   placesTable,
@@ -639,6 +642,8 @@ export async function listEntityMedia(
 
 export async function listMediaUsages(mediaAssetId: number) {
   const db = getDb();
+  const german = alias(placeLocalizationsTable, "media_usage_german");
+  const english = alias(placeLocalizationsTable, "media_usage_english");
   const [cities, places, tours] = await Promise.all([
     db
       .select({ attachment: cityMediaTable, entitySlug: citiesTable.slug })
@@ -646,9 +651,12 @@ export async function listMediaUsages(mediaAssetId: number) {
       .innerJoin(citiesTable, eq(cityMediaTable.cityId, citiesTable.id))
       .where(eq(cityMediaTable.mediaAssetId, mediaAssetId)),
     db
-      .select({ attachment: placeMediaTable, entitySlug: placesTable.slug })
+      .select({ attachment: placeMediaTable, entitySlug: placesTable.slug, citySlug: citiesTable.slug, german: german.name, english: english.name })
       .from(placeMediaTable)
       .innerJoin(placesTable, eq(placeMediaTable.placeId, placesTable.id))
+      .innerJoin(citiesTable, eq(placesTable.cityId, citiesTable.id))
+      .leftJoin(german, and(eq(german.placeId, placesTable.id), eq(german.locale, "de")))
+      .leftJoin(english, and(eq(english.placeId, placesTable.id), eq(english.locale, "en")))
       .where(eq(placeMediaTable.mediaAssetId, mediaAssetId)),
     db
       .select({ attachment: tourMediaTable, entitySlug: toursTable.slug })
@@ -658,7 +666,12 @@ export async function listMediaUsages(mediaAssetId: number) {
   ]);
   return [
     ...cities.map((usage) => ({ ...usage, entityType: "city" as const })),
-    ...places.map((usage) => ({ ...usage, entityType: "place" as const })),
+    ...places.map(({ attachment, entitySlug, citySlug, german, english }) => ({
+      attachment, entitySlug, entityType: "place" as const,
+      entityName: adminPlaceName({ slug: entitySlug, localizations: [
+        { locale: "de", name: german }, { locale: "en", name: english },
+      ] }, citySlug),
+    })),
     ...tours.map((usage) => ({ ...usage, entityType: "tour" as const })),
   ];
 }

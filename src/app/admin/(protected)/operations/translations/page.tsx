@@ -1,3 +1,4 @@
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
 import Link from "next/link";
 
 import {
@@ -53,7 +54,7 @@ export default async function TranslationOperationsPage({ searchParams }: Readon
       {!city ? <EmptyContent>No city is available in your staff scope.</EmptyContent> : view === "matrix" ? (
         <ContentTable>
           <TableHead><HeaderCell>Place</HeaderCell>{selectedLocales.map((locale) => <HeaderCell key={locale}><LocaleLabel locale={locale} /></HeaderCell>)}</TableHead>
-          <tbody>{places.map((place) => <tr key={place.id}><Cell><strong>{place.localizations.find(({ locale }) => locale === "en")?.name ?? place.slug}</strong></Cell>{selectedLocales.map((locale) => {
+          <tbody>{places.map((place) => <tr key={place.id}><Cell><strong>{adminPlaceName(place, city?.slug)}</strong></Cell>{selectedLocales.map((locale) => {
             const cell = cells.find((item) => item.place.id === place.id && item.locale === locale)!;
             return <Cell key={locale}><Link className="inline-flex min-h-11 items-center rounded-xl px-3 font-semibold text-primary hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-primary" href={translationEditorHref(place.id, locale)}>{field !== "overall" && !cell.completeness.fields[field] ? "Missing" : stateLabel(cell.state)}</Link></Cell>;
           })}</tr>)}</tbody>

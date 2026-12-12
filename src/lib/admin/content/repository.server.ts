@@ -1,3 +1,4 @@
+import { localSeasonDate, parseSeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import "server-only";
 
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
@@ -380,67 +381,67 @@ export async function listCmsWorkflowEvents(
     .orderBy(asc(contentWorkflowEventsTable.createdAt));
 }
 
-export async function createOrReuseCmsSourceForPlace(
-  placeId: number,
-  input: ContentSourceInput,
-  actorId: string,
-) {
-  return getDb().transaction(async (tx) => {
-    await lockCmsPlace(tx, placeId);
-    const now = new Date();
-    const [created] = await tx
-      .insert(contentSourcesTable)
-      .values({ ...input, createdByUserId: actorId, updatedByUserId: actorId, createdAt: now, updatedAt: now })
-      .onConflictDoNothing({ target: contentSourcesTable.canonicalUrl })
-      .returning();
-    const source = created ?? (await tx
-      .select()
-      .from(contentSourcesTable)
-      .where(eq(contentSourcesTable.canonicalUrl, input.canonicalUrl))
-      .limit(1))[0];
-    if (!source) throw new CmsContentIntegrityError("Source creation failed.");
-    await tx
-      .insert(placeSourcesTable)
-      .values({ placeId, sourceId: source.id, required: true, createdByUserId: actorId, createdAt: now })
-      .onConflictDoNothing();
-    return source;
-  });
+export async function createOrReuseCmsSourceForPlace(placeId: number, input: ContentSourceInput, actorId: string) {
+  return getDb().transaction(tx => createOrReuseCmsSourceForPlaceInTransaction(tx, placeId, input, actorId));
+}
+
+export async function createOrReuseCmsSourceForPlaceInTransaction(tx: CmsTransaction, placeId: number, input: ContentSourceInput, actorId: string) {
+  await lockCmsPlace(tx, placeId);
+  const now = new Date();
+  const [created] = await tx
+    .insert(contentSourcesTable)
+    .values({ ...input, createdByUserId: actorId, updatedByUserId: actorId, createdAt: now, updatedAt: now })
+    .onConflictDoNothing({ target: contentSourcesTable.canonicalUrl })
+    .returning();
+  const source = created ?? (await tx
+    .select()
+    .from(contentSourcesTable)
+    .where(eq(contentSourcesTable.canonicalUrl, input.canonicalUrl))
+    .limit(1))[0];
+  if (!source) throw new CmsContentIntegrityError("Source creation failed.");
+  await tx
+    .insert(placeSourcesTable)
+    .values({ placeId, sourceId: source.id, required: true, createdByUserId: actorId, createdAt: now })
+    .onConflictDoNothing();
+  return source;
 }
 
 export async function createCmsPlace(input: PlaceInput, actorId: string) {
-  const db = getDb();
-  return db.transaction(async (tx) => {
-    await assertCityExists(tx, input.cityId);
-    const now = new Date();
-    const [place] = await tx
-      .insert(placesTable)
-      .values({
-        cityId: input.cityId,
-        slug: input.slug,
-        category: input.category,
-        latitude: input.latitude,
-        longitude: input.longitude,
-        durationMinutes: input.durationMinutes,
-        environment: input.environment,
-        pricing: input.pricing,
-        status: input.status,
-        statusVerifiedAt: input.statusVerifiedAt,
-        visitNoteVerifiedAt: input.visitNoteVerifiedAt,
-        visitNoteValidUntil: input.visitNoteValidUntil,
-        image: input.image,
-        tags: [...input.tagSlugs],
-        publicationStatus: input.publicationStatus,
-        createdByUserId: actorId,
-        updatedByUserId: actorId,
-        createdAt: now,
-        updatedAt: now,
-      })
-      .returning();
-    if (!place) throw new CmsContentIntegrityError("Place creation failed.");
-    await savePlaceLocalizations(tx, place.id, input, actorId, now);
-    await replacePlaceTags(tx, place.id, input.tagSlugs);
-    return place;
-  });
+  return getDb().transaction(tx => createCmsPlaceInTransaction(tx, input, actorId));
+}
+
+export async function createCmsPlaceInTransaction(tx: CmsTransaction, input: PlaceInput, actorId: string) {
+  await assertCityExists(tx, input.cityId);
+  const now = new Date();
+  const [place] = await tx
+    .insert(placesTable)
+    .values({
+      cityId: input.cityId,
+      slug: input.slug,
+      category: input.category,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      durationMinutes: input.durationMinutes,
+      environment: input.environment,
+      pricing: input.pricing,
+      status: input.status,
+    season: input.season,
+      statusVerifiedAt: input.statusVerifiedAt,
+      visitNoteVerifiedAt: input.visitNoteVerifiedAt,
+      visitNoteValidUntil: input.visitNoteValidUntil,
+      image: input.image,
+      tags: [...input.tagSlugs],
+      publicationStatus: input.publicationStatus,
+      createdByUserId: actorId,
+      updatedByUserId: actorId,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
+  if (!place) throw new CmsContentIntegrityError("Place creation failed.");
+  await savePlaceLocalizations(tx, place.id, input, actorId, now);
+  await replacePlaceTags(tx, place.id, input.tagSlugs);
+  return place;
 }
 
 export async function updateCmsPlace(
@@ -449,70 +450,78 @@ export async function updateCmsPlace(
   actorId: string,
   expectedUpdatedAt: string,
 ) {
-  const db = getDb();
-  return db.transaction(async (tx) => {
-    await assertCityExists(tx, input.cityId);
-    const current = await lockCmsPlace(tx, id);
-    if (current.cityId !== input.cityId) {
-      await assertPlaceMovePreservesTourCities(tx, id, input.cityId);
-      await assertPlaceWithLiveRevisionCannotChangeIdentity(tx, id, "city");
-      await assertEntityMovePreservesMediaCity(tx, "place", id, input.cityId);
-    }
-    if (current.slug !== input.slug) {
-      await assertPlaceWithLiveRevisionCannotChangeIdentity(tx, id, "slug");
-    }
-    const publicationStatus = invalidatedStatus(current.publicationStatus);
-    const now = new Date();
-    const [place] = await tx
-      .update(placesTable)
-      .set({
-        cityId: input.cityId,
-        slug: input.slug,
-        category: input.category,
-        latitude: input.latitude,
-        longitude: input.longitude,
-        durationMinutes: input.durationMinutes,
-        environment: input.environment,
-        pricing: input.pricing,
-        status: input.status,
-        statusVerifiedAt: input.statusVerifiedAt,
-        visitNoteVerifiedAt: input.visitNoteVerifiedAt,
-        visitNoteValidUntil: input.visitNoteValidUntil,
-        image: input.image,
-        tags: [...input.tagSlugs],
-        publicationStatus,
-        updatedByUserId: actorId,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(placesTable.id, id),
-          eq(placesTable.updatedAt, new Date(expectedUpdatedAt)),
-        ),
-      )
-      .returning();
-    if (!place) {
-      const [exists] = await tx
-        .select({ id: placesTable.id })
-        .from(placesTable)
-        .where(eq(placesTable.id, id))
-        .limit(1);
-      if (!exists) throw new CmsContentNotFoundError("Place");
-      throw new CmsContentConflictError();
-    }
-    await savePlaceLocalizations(tx, id, input, actorId, now);
-    await replacePlaceTags(tx, id, input.tagSlugs);
-    await recordMaterialEditIfNeeded(
-      tx,
-      "place",
-      id,
-      current.publicationStatus,
+  return getDb().transaction((tx) => updateCmsPlaceInTransaction(tx, id, input, actorId, expectedUpdatedAt));
+}
+
+export async function updateCmsPlaceInTransaction(
+  tx: CmsTransaction,
+  id: number,
+  input: PlaceInput,
+  actorId: string,
+  expectedUpdatedAt: string,
+) {
+  await assertCityExists(tx, input.cityId);
+  const current = await lockCmsPlace(tx, id);
+  if (current.cityId !== input.cityId) {
+    await assertPlaceMovePreservesTourCities(tx, id, input.cityId);
+    await assertPlaceWithLiveRevisionCannotChangeIdentity(tx, id, "city");
+    await assertEntityMovePreservesMediaCity(tx, "place", id, input.cityId);
+  }
+  if (current.slug !== input.slug) {
+    await assertPlaceWithLiveRevisionCannotChangeIdentity(tx, id, "slug");
+  }
+  const publicationStatus = invalidatedStatus(current.publicationStatus);
+  const now = new Date();
+  const [place] = await tx
+    .update(placesTable)
+    .set({
+      cityId: input.cityId,
+      slug: input.slug,
+      category: input.category,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      durationMinutes: input.durationMinutes,
+      environment: input.environment,
+      pricing: input.pricing,
+      status: input.status,
+      season: input.season,
+      statusVerifiedAt: input.statusVerifiedAt,
+      visitNoteVerifiedAt: input.visitNoteVerifiedAt,
+      visitNoteValidUntil: input.visitNoteValidUntil,
+      image: input.image,
+      tags: [...input.tagSlugs],
       publicationStatus,
-      actorId,
-      now,
-    );
-    return place;
-  });
+      updatedByUserId: actorId,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(placesTable.id, id),
+        eq(placesTable.updatedAt, new Date(expectedUpdatedAt)),
+      ),
+    )
+    .returning();
+  if (!place) {
+    const [exists] = await tx
+      .select({ id: placesTable.id })
+      .from(placesTable)
+      .where(eq(placesTable.id, id))
+      .limit(1);
+    if (!exists) throw new CmsContentNotFoundError("Place");
+    throw new CmsContentConflictError();
+  }
+  await savePlaceLocalizations(tx, id, input, actorId, now);
+  await replacePlaceTags(tx, id, input.tagSlugs);
+  await recordMaterialEditIfNeeded(
+    tx,
+    "place",
+    id,
+    current.publicationStatus,
+    publicationStatus,
+    actorId,
+    now,
+  );
+  return place;
 }
 
 export async function listCmsTours() {
@@ -1020,6 +1029,15 @@ async function publishPlaceRevision(
     .for("update")
     .limit(1);
   if (!place) throw new CmsContentNotFoundError("Place");
+  if (place.status === "seasonal") {
+    const [city] = await tx.select({ timezone: citiesTable.timezone }).from(citiesTable)
+      .where(eq(citiesTable.id, place.cityId)).limit(1);
+    const season = parseSeasonalWindow(place.season);
+    if (!localSeasonDate(city?.timezone, new Date()) || !season ||
+        !Object.keys(season.weeklyHours ?? {}).length && !Object.keys(season.dateHours ?? {}).length) {
+      throw new CmsContentIntegrityError("Seasonal publication requires valid opening hours and a destination time zone.");
+    }
+  }
   const [localizations, latestRevision] = await Promise.all([
     tx
       .select()
@@ -1057,6 +1075,7 @@ async function publishPlaceRevision(
       shortDescription: localization.shortDescription,
       ...(localization.description ? { description: localization.description } : {}),
       ...(localization.story ? { story: localization.story } : {}),
+      ...(localization.narrationScript ? { narrationScript: localization.narrationScript } : {}),
       ...(localization.visitNotes ? { visitNotes: localization.visitNotes } : {}),
       facts: localization.facts,
     });
@@ -1072,6 +1091,7 @@ async function publishPlaceRevision(
     ...(place.statusVerifiedAt ? { statusVerifiedAt: place.statusVerifiedAt } : {}),
     ...(place.visitNoteVerifiedAt ? { visitNoteVerifiedAt: place.visitNoteVerifiedAt } : {}),
     ...(place.visitNoteValidUntil ? { visitNoteValidUntil: place.visitNoteValidUntil } : {}),
+    ...(place.season ? { season: place.season } : {}),
     ...(place.image ? { image: place.image } : {}),
     tagSlugs: place.tags,
     localizations: revisionLocalizations,
@@ -1217,6 +1237,7 @@ async function savePlaceLocalizations(
         shortDescription: localization.shortDescription,
         description: localization.description,
         story: localization.story,
+        narrationScript: localization.narrationScript,
         visitNotes: localization.visitNotes,
         facts: [...localization.facts],
         createdByUserId: actorId,
@@ -1231,6 +1252,7 @@ async function savePlaceLocalizations(
           shortDescription: localization.shortDescription,
           description: localization.description,
           story: localization.story,
+          narrationScript: localization.narrationScript,
           visitNotes: localization.visitNotes,
           facts: [...localization.facts],
           updatedByUserId: actorId,

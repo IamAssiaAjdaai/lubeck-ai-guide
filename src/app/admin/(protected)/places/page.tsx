@@ -1,3 +1,4 @@
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
 import { ArrowRight, MapPin, Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -9,7 +10,7 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
   const query = await searchParams;
   const authorizedPlaces = await listAuthorizedPlaces();
   const places = authorizedPlaces.filter((place) =>
-    (!query.q || `${place.slug} ${place.localizations.map(({ name }) => name).join(" ")}`.toLowerCase().includes(query.q.toLowerCase())) &&
+    (!query.q || `${adminPlaceName(place, place.city?.slug)} ${place.slug} ${place.localizations.map(({ name }) => name).join(" ")}`.toLowerCase().includes(query.q.toLowerCase())) &&
     (!query.category || place.category === query.category) &&
     (!query.status || place.publicationStatus === query.status) &&
     (!query.city || place.city?.slug === query.city));
@@ -48,7 +49,7 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
         {places.map((place) => (
           <Link className="surface-card group p-5 transition hover:border-primary/30 hover:shadow-md" href={`/admin/places/${place.id}`} key={place.id}>
             <div className="flex items-start justify-between gap-3"><span className="rounded-xl bg-primary/10 p-2 text-primary"><MapPin size={18} /></span><StatusBadge status={place.publicationStatus} /></div>
-            <h2 className="mt-4 text-lg font-extrabold">{place.localizations[0]?.name ?? place.slug}</h2>
+            <h2 className="mt-4 text-lg font-extrabold">{adminPlaceName(place, place.city?.slug)}</h2>
             <p className="mt-1 text-sm capitalize text-text-secondary">{place.category}{!query.city && place.city ? ` · ${place.city.slug}` : ""}</p>
             <p className="mt-4 flex items-center gap-2 text-sm font-bold text-primary">Continue editing <ArrowRight className="transition group-hover:translate-x-1" size={16} /></p>
           </Link>

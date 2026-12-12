@@ -1,3 +1,4 @@
+import type { SeasonalWindow } from "../../packages/traveler-core/src/seasonalWindow";
 import type { LandmarkContent } from "@/data/landmarkTranslations";
 import { getLandmarkAudioMap } from "@/data/landmarkAudio";
 import { landmarks as legacyLandmarks } from "@/data/landmarks";
@@ -52,6 +53,7 @@ export type Place = Readonly<{
   statusVerifiedAt?: string;
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
+  season?: SeasonalWindow;
   tags: readonly string[];
   audio?: Readonly<Partial<Record<Locale, string>>>;
   content: Readonly<Partial<Record<Locale, PlaceContent>>>;

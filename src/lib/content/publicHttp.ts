@@ -7,12 +7,13 @@ export function publicContentJsonResponse(
   request: Request,
   value: unknown,
   contentDurationMs: number,
+  timeSensitive = false,
 ): Response {
   const body = JSON.stringify(value);
   const version = createHash("sha256").update(body).digest("base64url");
   const etag = `"${version}"`;
   const headers = new Headers({
-    "Cache-Control": PUBLIC_CONTENT_CACHE_CONTROL,
+    "Cache-Control": timeSensitive ? "public, max-age=0, must-revalidate" : PUBLIC_CONTENT_CACHE_CONTROL,
     "Content-Length": String(Buffer.byteLength(body)),
     "Content-Type": "application/json; charset=utf-8",
     ETag: etag,

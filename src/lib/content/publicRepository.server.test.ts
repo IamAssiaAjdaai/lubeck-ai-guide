@@ -10,6 +10,7 @@ vi.mock("@/db/client", () => ({ getDb }));
 vi.mock("@/lib/media/publicMedia.server", () => ({ getPublicMediaSnapshot }));
 
 import {
+  filterSeasonalSnapshot,
   getPublicCitySummaries,
   getPublicCitySnapshot,
   isTravelerDiscoverableCity,
@@ -36,6 +37,26 @@ describe("public content repository", () => {
 
     expect(summaries.map(({ city }) => city.slug)).toEqual(["lubeck"]);
     expect(summaries[0]?.city.content.en?.shortDescription).toBeTruthy();
+  });
+
+  it("keeps a closed or upcoming event discoverable while excluding it from immediate walks", async () => {
+    const city = await getPublicCitySnapshot("lubeck", "code");
+    const market = {
+      ...city.places[0], slug: "test-market", status: "seasonal" as const,
+      season: { startDate: "2026-12-01", endDate: "2026-12-25", weeklyHours: { wed: "11:00-17:00" } },
+    };
+    const snapshot = { ...city, city: { ...city.city, timezone: "Europe/Berlin" }, places: [...city.places, market] };
+    for (const [time, open, discoverable] of [
+      ["2026-11-30T12:00Z", false, true], ["2026-12-02T09:00Z", false, true],
+      ["2026-12-02T10:00Z", true, true], ["2026-12-25T23:00Z", false, false],
+    ] as const) {
+      const current = filterSeasonalSnapshot(snapshot, new Date(time));
+      expect(current.places.some(({ slug }) => slug === market.slug)).toBe(open);
+      expect(current.seasonalExperiences?.some(({ slug }) => slug === market.slug)).toBe(discoverable);
+      const summary = toLocalizedPublicCitySummaryResponse(current, "en");
+      expect(Boolean(summary.seasonalExperiences?.some(({ slug }) => slug === market.slug))).toBe(discoverable);
+      if (discoverable) expect(toLocalizedPublicPlaceResponse(current, market.slug, "en").place.slug).toBe(market.slug);
+    }
   });
 
   it("filters unpublished cities and returns every published CMS city", async () => {

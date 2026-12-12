@@ -36,7 +36,22 @@ export default async function MediaDetailPage({ params, searchParams }: Readonly
     <dl className="surface-card mt-6 grid gap-5 p-5 text-sm sm:grid-cols-2 sm:p-7 lg:grid-cols-3">
       <Meta label="Stable asset key" value={asset.assetKey} mono /><Meta label="Object key" value={asset.objectKey ?? "External provider asset"} mono /><Meta label="City" value={`#${asset.cityId}`} /><Meta label="Kind" value={asset.kind} /><Meta label="MIME" value={asset.mimeType} /><Meta label="Size" value={asset.sizeBytes === null ? "Not finalized" : `${asset.sizeBytes} bytes`} /><Meta label="Locale" value={asset.locale ?? "Locale-neutral"} /><Meta label="Checksum" value={asset.checksumSha256 ?? "Not supplied by storage"} mono /><Meta label="Usage count" value={String(asset.usageCount)} /><Meta label="Created by" value={asset.createdByUserId ?? "Unknown actor"} mono /><Meta label="Updated by" value={asset.updatedByUserId ?? "Unknown actor"} mono /><Meta label="Updated" value={asset.updatedAt.toLocaleString("en")} />
     </dl>
-    <section className="surface-card mt-6 p-5 sm:p-7"><h2 className="text-lg font-bold">Usages</h2>{asset.usages.length === 0 ? <p className="mt-3 text-sm text-text-secondary">Not attached to content.</p> : <ul className="mt-3 space-y-2 text-sm">{asset.usages.map(({ attachment, entitySlug, entityType }) => <li key={`${entityType}-${attachment.id}`}><strong>{entityType}</strong> · {entitySlug} · {attachment.purpose}{attachment.locale ? ` · ${attachment.locale}` : ""}</li>)}</ul>}</section>
+    <section className="surface-card mt-6 p-5 sm:p-7">
+      <h2 className="text-lg font-bold">Usages</h2>
+      {asset.usages.length === 0 ? <p className="mt-3 text-sm text-text-secondary">Not attached to content.</p> : (
+        <ul className="mt-3 space-y-2 text-sm">
+          {asset.usages.map((usage) => {
+            const { attachment, entitySlug, entityType } = usage;
+            const label = entityType === "place" ? usage.entityName : entitySlug;
+            return (
+              <li key={`${entityType}-${attachment.id}`}>
+                <strong>{entityType}</strong> · {label} · {attachment.purpose}{attachment.locale ? ` · ${attachment.locale}` : ""}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
     <MediaRightsPanel
       canManage={canManage}
       canVerify={canApprove}
