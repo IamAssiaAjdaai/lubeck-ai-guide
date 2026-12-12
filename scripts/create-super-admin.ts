@@ -22,7 +22,9 @@ async function main() {
     console.log(
       result.status === "created"
         ? "Created active global CITYWALK super admin."
-        : "The active global CITYWALK super admin is already configured.",
+        : result.status === "verified_existing"
+          ? "Verified the email of the existing active global CITYWALK super admin; it can now sign in."
+          : "The active global CITYWALK super admin is already configured.",
     );
   } catch (error) {
     console.error(
