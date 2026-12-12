@@ -1,0 +1,70 @@
+{
+  "head": "3d34f1103c3b9cf4e4850903a0d01d29f9c6a7f2",
+  "workflow_runs": [
+    {
+      "id": 39953609359,
+      "name": "CI",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 846,
+      "jobs_url": "https://api.github.com/repos/IamAssiaAjdaai/lubeck-ai-guide/actions/runs/39953609359/jobs",
+      "logs_url": "https://api.github.com/repos/IamAssiaAjdaai/lubeck-ai-guide/actions/runs/39953609359/logs",
+      "workflow_id": 347674722
+    },
+    {
+      "id": 39953609401,
+      "name": "Database restore drill",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 37,
+      "jobs_url": "https://api.github.com/repos/IamAssiaAjdaai/lubeck-ai-guide/actions/runs/39953609401/jobs",
+      "logs_url": "https://api.github.com/repos/IamAssiaAjdaai/lubeck-ai-guide/actions/runs/39953609401/logs",
+      "workflow_id": 377808441
+    },
+    {
+      "id": 39953609686,
+      "name": "Validate Cloudflare vinext build",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 93,
+      "jobs_url": "https://api.github.com/repos/IamAssiaAjdaai/lubeck-ai-guide/actions/runs/39953609686/jobs",
+      "logs_url": "https://api.github.com/repos/IamAssiaAjdaai/lubeck-ai-guide/actions/runs/39953609686/logs",
+      "workflow_id": 374247037
+    }
+  ],
+  "observedJobs": {
+    "databaseIntegration": "success",
+    "mobile": "failure at Expo Doctor: 20/21 checks; seven patch-version mismatches in unchanged mobile dependencies",
+    "build": "in_progress at Run tests"
+  },
+  "mobileExpectedVsFound": {
+    "@expo/ui": [
+      "~57.0.26",
+      "57.0.25"
+    ],
+    "expo": [
+      "~57.0.31",
+      "57.0.30"
+    ],
+    "expo-location": [
+      "~57.0.22",
+      "57.0.21"
+    ],
+    "expo-network": [
+      "~57.0.3",
+      "57.0.2"
+    ],
+    "expo-observe": [
+      "~57.0.26",
+      "57.0.25"
+    ],
+    "expo-router": [
+      "~57.0.29",
+      "57.0.28"
+    ],
+    "expo-widgets": [
+      "~57.0.27",
+      "57.0.26"
+    ]
+  }
+}

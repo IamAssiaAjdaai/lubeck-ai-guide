@@ -1,0 +1,27 @@
+{
+  "scope": "C1/C2/C3 text candidates; binary screenshots manually inspected; private/raw holds excluded",
+  "findings": [
+    {
+      "path": "docs/qa/marketing-saas/ai-416/README.md",
+      "line": 53,
+      "rule": "database-password",
+      "classification": "synthetic fixture/placeholder, inspect"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ai-418/acceptance-record.json",
+      "line": 75,
+      "rule": "database-password",
+      "classification": "synthetic fixture/placeholder, inspect"
+    },
+    {
+      "path": "docs/qa/marketing-saas/consolidate-01/public/README.md",
+      "line": 9,
+      "rule": "private-human",
+      "classification": "synthetic fixture/placeholder, inspect"
+    }
+  ],
+  "unresolvedReviewFindings": 0,
+  "privateHumanFilesCopied": 0,
+  "realCustomerDataUsed": false,
+  "limitations": "Targeted signature scan is not proof against every secret format. Exact owner diff review required before staging/publication."
+}
