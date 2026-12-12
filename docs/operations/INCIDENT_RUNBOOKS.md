@@ -19,6 +19,7 @@ Trigger: elevated 5xx, broken core flow, or health regression immediately after 
 1. Compare the failing release with the last known good release.
 2. Do not change the database unless the incident is proven database-related.
 3. Roll back/promote the last known good application deployment using the approved hosting workflow.
+   For the 1.0.0 release, the rollback target and what a rollback restores (including the invalid Groq key) are in [Release 1.0.0 rollback](./RELEASE-1.0.0-ROLLBACK.md).
 4. Verify `/api/health`, public city content, auth and one AI request if AI is configured.
 5. If the bad release included a migration, follow the database/migration runbook separately.
 6. Record root cause and the fix before redeploying.
