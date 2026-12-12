@@ -1,0 +1,29 @@
+{
+  "base": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "files": {
+    ".gitignore": "a532e20d23aa6de8f102efbcb3de48d4645cceb19b815cacb864022b7fc4a6a4",
+    "apps/marketing-saas-api/migrations/0004_creative.sql": "1ee9d60fb837c9d5d6909659427aafb5204031956d47f2919bc96c977b07b0f9",
+    "apps/marketing-saas-api/src/config.ts": "c95df03bb6909c10cf75179f0f49fb5397b107e44a9cb047401401f559e1322c",
+    "apps/marketing-saas-api/src/creative/contract.ts": "03af73f071f82eb29160b48dca099c60a978c756fbc925533f3f239fae6608e1",
+    "apps/marketing-saas-api/src/creative/creative.test.ts": "ee97f562488400082debaa86e7cbca2048daaca248ca611e422c64375396be23",
+    "apps/marketing-saas-api/src/creative/provider-ports.ts": "2ea0fe72f2556324e57ef36dc609097fc315dbf05dbc6ef05ab679bee800e726",
+    "apps/marketing-saas-api/src/creative/provider.ts": "ab5aea7541b00d348b96f7a2621ffcd40a17161ca431e543022c085b5b589391",
+    "apps/marketing-saas-api/src/creative/routes.ts": "9ebb237c4c656d9da7e6d8d567a6ac87a7a51211e2dc9368b0bcea895f4ed41b",
+    "apps/marketing-saas-api/src/creative/service.ts": "8e821ce8705e71c45f266552b320970511310e8dc15af08937f6109903febd1a",
+    "apps/marketing-saas-api/src/creative/storage.ts": "35854ff8f76369f1cf1c6735f340ee102277701de39cdfa8af0221cf88bc3381",
+    "apps/marketing-saas-api/src/creative/sweep.ts": "f3b8f74b98a94c92bbd3ac2180ef19d640558348516e5eedf9d5fb0fd81e7156",
+    "apps/marketing-saas-api/src/migrate.ts": "2ba48b9820e0adb53f21d88a5fbf07a79ab96ed0d8c733bf3cc1f3c5efd2625b",
+    "apps/marketing-saas-api/src/server.ts": "b2dec22982225bb3a680c815a716dd92447449f6bf26252181b102c100b16a3f",
+    "apps/marketing-saas-api/src/verify.ts": "c70ecac7a8c6de7ae14ce0ee722ccc1657ffef8b74cc4491f7f43b0725b51561",
+    "apps/marketing-saas/src/CreativeStudio.tsx": "873a0734599215423c6dc7b8b61279e5fbbfbc04a6660fdf6a486e0b39815761",
+    "apps/marketing-saas/src/PackWorkspace.tsx": "4ce7e9391c6dd94f6b067e7ab0b5431eb5dcd2ea1ca2e60bc0ebd2c9b7860bcd",
+    "apps/marketing-saas/src/api.ts": "c50ee69a3afded0b212eab1b568f7a2ee5791800b8d5d32b2bbb0267c723663c",
+    "apps/marketing-saas/src/creative.css": "76d669dde46e35d9d208ab17bde2e4bb83e4ca947250005a8a3408501cadf865",
+    "apps/marketing-saas/vite.config.ts": "5dd8f9839b897a5b0140497be631e17ec8bcffae3398f8f565b3a745910f3f2a",
+    "package-lock.json": "3eb1badae153d2db0e38b3b745a8e21593e5c8692ef79c58b5c588e9bac78d95",
+    "package.json": "87ae1811cd2b4859876e30a8c618034b11dbadc3d4e94949df1ed5071db91bff",
+    "scripts/marketing-creative-browser.mjs": "4514ffef3b43a1ee23ffcc22d252c4309c3fd8ac8497d1b8a0eadfe0a573a611",
+    "scripts/marketing-creative-local.mjs": "5e991f805f73aa5b4ce40660df1e6d679bcffe623622e0cccff465b893a2bf39",
+    "scripts/marketing-creative-offline-guard.mjs": "fe35bb7a3638a45844a242406c002ba995e094e84e8414e82de45e19f6572103"
+  }
+}

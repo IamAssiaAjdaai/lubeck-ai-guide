@@ -1,0 +1,29 @@
+[
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-03\/exports\/DEMO-creative-96e0fdb0-e0d3-4a39-a661-8506d2aef029.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-03\/exports\/DEMO-creative-c43914c4-e71f-40b7-92d1-b07cf7c29919.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-03\/exports\/DEMO-creative-eb3cf4f7-160c-47bc-8560-b277492a830a.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  }
+]

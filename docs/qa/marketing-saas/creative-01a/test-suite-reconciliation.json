@@ -1,0 +1,460 @@
+{
+  "creative": {
+    "passed": 1625,
+    "skipped": 179,
+    "failed": 0,
+    "total": 1804,
+    "files": 263
+  },
+  "human": {
+    "passed": 1668,
+    "skipped": 161,
+    "failed": 0,
+    "total": 1829,
+    "files": 264
+  },
+  "common": {
+    "tests": 1776,
+    "files": 262,
+    "statuses": {
+      "passed": 1615,
+      "skipped": 161
+    },
+    "statusDifferences": [],
+    "changedCommonFiles": []
+  },
+  "creativeOnly": {
+    "count": 28,
+    "statuses": {
+      "passed": 10,
+      "skipped": 18
+    },
+    "tests": [
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing canonicalizes object key order but preserves ordered editorial data",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing accepts and normalizes real PNG/JPEG/WebP; strips metadata",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing rejects active or unsupported MIME image/svg+xml",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing rejects active or unsupported MIME text/html",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing rejects active or unsupported MIME application/octet-stream",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing rejects spoofed MIME, corrupt, oversize, tiny, oversized dimensions and animation",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing renders deterministic branded mock pixels without fetch, even with a key present",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing uses private permissions and opaque keys; refuses symlink reads",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing blocks non-loopback fetch and socket connections in a guarded subprocess",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "offline creative media validation and compositing requires demo mode for the creative capability",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting carries unresolved reservations and concurrency across UTC month boundaries",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting discards late image output after processing cancellation without freeing uncertain capacity early",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting expires queued image work before rendering and never refunds the attempt",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting blocks another reservation when a conservative reconciled-cost lower bound exceeds budget",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting persists upload, review, kit, mock creation, attachment and export alongside unchanged v1",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting rejects cross-tenant media, packs, jobs, writes, forged approvals and viewer writes",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting invalidates exact approval and export after text changes",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting invalidates exact approval and export after facts changes",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting invalidates exact approval and export after kit changes",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting invalidates exact approval and export after asset changes",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting invalidates exact approval and export after delete changes",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting rejects stale asset and kit commands and wrong output hashes",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting atomically reserves once for duplicate requests and enforces concurrency and monthly attempts",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting runs video polling lifecycle with private manifest, cancellation and conservative unknown costs",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting handles video expiry/error from queued",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting handles video expiry/error from processing",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting handles video expiry/error from failed",
+        "status": "skipped"
+      },
+      {
+        "file": "apps/marketing-saas-api/src/creative/creative.test.ts",
+        "name": "Creative PostgreSQL isolation, lifecycle, immutable bindings and accounting gates API routes by session, origin, flag and project; exposes no video admission or storage key",
+        "status": "skipped"
+      }
+    ]
+  },
+  "humanOnly": {
+    "count": 53,
+    "statuses": {
+      "passed": 53
+    },
+    "tests": [
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging known unsafe or explicitly contradictory sources cannot consume quota even with coverage metadata",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's01' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's02' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's03' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's04' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's05' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's06' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's07' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's08' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's09' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging 's10' admits exactly three reviewed factual themes or asks without quota",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging missing, unauthorized, stale or fabricated source coverage does not charge",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging three IDs are not three distinct themes or three useful messages",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging duplicate source statements with distinct IDs cannot create commercial variety",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging regulated context requires specialist coverage before admission",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging never marks undersized candidate 0 as complete paid pack",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging never marks undersized candidate 2 as complete paid pack",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging never marks undersized candidate 3 as complete paid pack",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging never marks undersized candidate 7 as complete paid pack",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "pre-generation sufficiency before charging never marks undersized candidate 9 as complete paid pack",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "consolidated review without losing safety covers every flag, displays proposed claims, reduces actions to factual cards plus final review",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "consolidated review without losing safety does not hide non-entailed paraphrases behind exact source facts",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "consolidated review without losing safety approves exact version only after all cards plus final review",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "consolidated review without losing safety keeps policy blocking issues non-overridable",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "consolidated review without losing safety preserves tenant, version, hash and edit invalidation",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "consolidated review without losing safety does not drop specialist gate when a regulated three-post case becomes sufficient",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'location': 'Wir kommen auch nach Bonn.' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'location': 'Wir sind nicht in Bonn tätig.' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'service': 'Auf Wunsch übernehmen wir Dacharbeite…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'service': 'Die Dachpflege erledigen unsere Partn…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'benefit': 'Damit wächst dein Geschäft mühelos.' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'benefit': 'So bleibt dir mehr Raum für deine Kun…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'name': 'Unser Partner Sonnenglanz übernimmt d…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'name': 'Frag bei Sonnenglanz nach unserem Ang…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'conditional': 'Wenn du dich meldest, läuft dein Betr…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'conditional': 'Ein Gespräch genügt und die Anfragen …' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'number-metaphor': '2 Gedanken für dein Vorhaben?' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'number-metaphor': 'Zwei Perspektiven, ein Thema.' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'negated-guarantee': 'Wir geben keine Erfolgsgarantie.' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'negated-guarantee': 'Ein Erfolg kann nicht garantiert werd…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'negation-trap': 'Wir garantieren nicht nur Qualität, s…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'negation-trap': 'Keine Frage: Wir garantieren den Erfo…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'number-trap': 'Ab 2 Euro ist dein Erfolg sicher.' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'number-trap': 'Zwei Wochen bis zum zugesagten Erfolg.' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'safe-question': 'Welche Frage möchtest du vorab klären?' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'contradiction': 'Wir arbeiten nur in Köln. / Unser Ein…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "semantic challenge evidence 'contradiction': 'Unser Einsatzgebiet ist auf Köln begr…' stays unresolved or blocked",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "blinded packet has two independent balanced randomized orders, all twenty outputs, no mode labels or key in reviewer content",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "blinded packet preserves every frozen experimental contract and existing UI path in source diff",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/acceptance.test.ts",
+        "name": "hermetic acceptance runner reproduces with fake ambient credentials and rejects a live switch",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/handoff.test.ts",
+        "name": "audits the exact mapping and both blind reviewer bundles portably",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/handoff.test.ts",
+        "name": "rejects key, identity, credential, missing-output and path-leak regressions",
+        "status": "passed"
+      },
+      {
+        "file": "apps/marketing-saas-api/qa-acceptance/handoff.test.ts",
+        "name": "does not prefill real scores, SME durations or missed critical claims",
+        "status": "passed"
+      }
+    ]
+  },
+  "explanation": "1668 = 1615 shared passes + 53 Human Acceptance passes; 1625 = 1615 shared passes + 10 Creative non-DB passes. Difference 43 = 53 - 10. Creative adds 18 DB tests skipped in its general run, explicitly passed separately. Python's 9 cases are inside a Vitest wrapper, not 9 additional Vitest results.",
+  "sharedInstalledDependencies": true,
+  "configHashes": {
+    "vitest.config.ts": {
+      "same": true,
+      "sha256": "e19de4aaf8379cb62bad41c32ca0f4fdc4f16a74da1face9b813d9c8f2b90e85"
+    },
+    "tsconfig.json": {
+      "same": true,
+      "sha256": "e39a5700009d409b2c443db0ea0d6e4985ade3c559571a570b3c5140b247afe7"
+    }
+  }
+}

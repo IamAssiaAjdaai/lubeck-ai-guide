@@ -1,0 +1,29 @@
+{
+  "head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "scope": "Creative-03 delta against preserved uncommitted Creative-02 baseline",
+  "files": {
+    "apps/marketing-saas-api/migrations/0005_creative_privacy.sql": "de92b34c83c8477ce920d32603e0f48cbb7f50fafeae208ea0cc82aec963fa8f",
+    "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts": "2ec8950d379a35ba3b171a9876e2072f2e28bd5e790a8cc4d0eea08b078fd133",
+    "apps/marketing-saas-api/qa-creative-provider/contract.test.ts": "eb736b4b85c54afae8cc94554863a257b2836b5c409829b62fdc6d1697b04e50",
+    "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts": "f0ead978c67baca4c8c3fe8eba91af09466a1420c1d7ff7e0a0eef5ca3ac0401",
+    "apps/marketing-saas-api/qa-creative-provider/tsconfig.json": "977f190edfdf75ae76022e8414f45770ed20ba96125a980bf958816dcaf1cba6",
+    "apps/marketing-saas-api/src/config.ts": "9fc26e25610443aeebee449d686d7c7ae62614a42decff9e15788e27acacba02",
+    "apps/marketing-saas-api/src/creative/contract.ts": "0a3761bd50d0a7e67015c149e7a0e18baf5cadfa89194733fe60c3637f423fca",
+    "apps/marketing-saas-api/src/creative/image-adapter.ts": "abc97980306f256c2538bafaac0623ad9be3a5534048a4cb98483b0309f2ce1a",
+    "apps/marketing-saas-api/src/creative/policy.ts": "32bc6e8617689cc3765e2c53b83704cf6b581e85962000437e30f3c07a0652e1",
+    "apps/marketing-saas-api/src/creative/provider.ts": "1d21d17c0cd05a2ad3df22c6e0ac8240a042343718ef05352950989efc35fca7",
+    "apps/marketing-saas-api/src/creative/reconcile.ts": "ada9c53c870bb4fa0a5a27bd9ef1226ece3f6b86179bfd032886ef294da86258",
+    "apps/marketing-saas-api/src/creative/routes.ts": "37c2fdcabeb97b4d2f6ab7d6b4e4fedb52e1f29c2df5301517dda491f26a4f3b",
+    "apps/marketing-saas-api/src/creative/service.ts": "b55e9a5bc4f4de7c7da0b423ae1fd6c484b5d6b7f5a245a83a1f7d225f841c02",
+    "apps/marketing-saas-api/src/migrate.ts": "70a6b92d8c7c48cc07f34c1839306b3536acb0deb46871be0b683f58f3f718f7",
+    "apps/marketing-saas-api/src/server.ts": "1518d1725b7275d382666d657d8f77fdfdb6b69de3334f5971503b8ea9bb82dc",
+    "apps/marketing-saas-api/src/verify.ts": "01ce3527f5b2899613aa8dddf630cbd2d663165a0a1b767ecd8341bc2fd3e81f",
+    "apps/marketing-saas/src/CreativeStudio.tsx": "f29bee541ba3638f811032f906b275892059e47184348424541137729ed1f92f",
+    "apps/marketing-saas/src/api.ts": "8fcfe590b54c9b03d014f4f6103b204e854a9cf0dcf55b106f19a87402e747c3",
+    "apps/marketing-saas/src/creative.css": "eaccfef898de6b3fcb30c9b855c50c235cbd840c588f2629d0ca9a7ff560905e",
+    "scripts/marketing-creative-03-browser.mjs": "28441202e7c3f497c5a2d4767b3efdbf40ed6c3ec15aaa647c063642d11b3308",
+    "scripts/marketing-creative-03-preserve.mjs": "c5ce2f09c9abf938e3519deb4f003d24aa09c10138d825343a5300e6583c6e33",
+    "scripts/marketing-creative-03-reconcile.mjs": "73e5177824a3cc28bbaadb9cb37465f76e6d53ca3fe9055333ee0fed64c7114d",
+    "scripts/marketing-creative-local.mjs": "c55b5c14ea2c9a8bcd3507b26ff9f63222f5e7a19b086d8cca81a2bca4f902a2"
+  }
+}

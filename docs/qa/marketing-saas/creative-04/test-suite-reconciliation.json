@@ -1,0 +1,497 @@
+{
+  "previousCreative03": {
+    "cases": 1862,
+    "statusDifferences": [],
+    "added": 58
+  },
+  "status": "PASS",
+  "current": {
+    "passed": 1690,
+    "skipped": 230,
+    "failed": 0,
+    "total": 1920,
+    "files": 271
+  },
+  "baselineCreative": {
+    "passed": 1625,
+    "skipped": 179,
+    "total": 1804
+  },
+  "historicalCreativeCasesRetained": 1804,
+  "missingHistoricalCases": [],
+  "historicalStatusDifferences": [],
+  "sharedWithHuman": {
+    "cases": 1776,
+    "files": 262,
+    "statusDifferences": [],
+    "differentSourceFiles": []
+  },
+  "newSinceOriginalInventory": [
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit shares per-kind organization concurrency across projects while image and video limits remain independent :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit settles a known image mock failure without refunding attempts or retrying duplicates :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit denies expired output and clears attachment/review availability before cleanup :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit rejects modified approved sources before preview, admission and export :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects missing source at preview, admission, approval and existing export without leaking paths :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects atomic replacement and in-place mutation; another tenant cannot mutate or preview the source :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions renders the validated captured bytes, not a path reopened after asynchronous provider work :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects a source changed while rendering before publishing any completed output :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions keeps source pixels unchanged and exports only an allowlisted privacy manifest :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions requires regeneration of legacy disclosure without modifying approved historical bytes :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions denies preview, review, attachment and export at the exact expiry boundary before cleanup :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions persists failed source deletion before unlink and safely retries the original revision :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions persists failed source deletion after unlink and safely retries the original revision :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions retains failed expired-output deletion keys until a verified idempotent retry succeeds :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions recovers interrupted jobs without releasing unknown reservations, including late success callbacks :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions recovers interrupted jobs without releasing unknown reservations, including late failure callbacks :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions keeps video manifest mock-only and minimizes its downloaded bytes :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions prunes only old orphans and pending files; preserves tenant references and waits for writers :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 atomic storage regressions retries failed orphan unlink without losing the file or following foreign paths :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 atomic storage regressions publishes complete immutable bytes; duplicate publication cannot overwrite and pending faults are recoverable :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) blocks missing or invalid owner before any network :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) blocks missing or invalid price before any network :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) blocks missing or invalid access before any network :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) blocks missing or invalid expiry before any network :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) blocks missing or invalid count before any network :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) blocks missing or invalid budget before any network :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) blocks missing or invalid snapshot before any network :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) executes the frozen reviewed brief once, with no review/attach/export or retries :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs :: one-request experiment execution plan (intercepted loopback API only) stale brief, disabled provider and API failure stop before generation :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/review-state.test.mjs :: real-provider review error disclosure using authored API state only IMAGE_COMPOSITION_FAILED never claims zero costs or suggests generating a replacement :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/review-state.test.mjs :: real-provider review error disclosure using authored API state only IMAGE_REQUEST_REJECTED never claims zero costs or suggests generating a replacement :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/review-state.test.mjs :: real-provider review error disclosure using authored API state only CREATIVE_KILL_SWITCH never claims zero costs or suggests generating a replacement :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/review-state.test.mjs :: real-provider review error disclosure using authored API state only IMAGE_TIMEOUT never claims zero costs or suggests generating a replacement :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) runs exact-version review, attachment and export with one dispatch under duplicate execution; unknown costs stay reserved :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) holds costs on HTTP rejection, never repeats an ambiguous job :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) bounds HTTP timeout and does not allow a subsequent process request to retry :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) late successful response after cancel does not zero the vendor reservation or expose output :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) late successful response after kill does not zero the vendor reservation or expose output :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) late successful response after expiry does not zero the vendor reservation or expose output :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) late successful response after stale does not zero the vendor reservation or expose output :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) default-off provider returns known zero before dispatch, releasing only a provably undispatched reservation :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) prevents cross-tenant job execution before transport and preserves global holds :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) recovers a storage interruption without retrying dispatch or releasing the unknown charge :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) composition failure after dispatch is never described or settled as a free mock failure :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) requires an exact human-reviewed text-only brief before reserving any real-request quota :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts :: Creative-04 database + intercepted HTTP boundary (no external generation) stale confirmed facts fail before any HTTP dispatch :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests expires server spend authorization and rejects absent, stale or overlong windows :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests server configuration defaults all three live gates off without reading secrets :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests enabled blocks before credential or network access :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests killSwitch blocks before credential or network access :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests spendApproved blocks before credential or network access :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests priceBoundVerified blocks before credential or network access :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests emits only a pinned, single, low-quality text-to-image request and keeps costs unknown on success :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests HTTP 400 never retries or assumes zero billing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests HTTP 401 never retries or assumes zero billing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests HTTP 403 never retries or assumes zero billing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests HTTP 429 never retries or assumes zero billing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests HTTP 500 never retries or assumes zero billing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests HTTP 302 never retries or assumes zero billing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects malformed or URL results without follow-up fetch :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects malformed or URL results without follow-up fetch :: 1",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects malformed or URL results without follow-up fetch :: 2",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects malformed or URL results without follow-up fetch :: 3",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects malformed or URL results without follow-up fetch :: 4",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects actual 64×64 png pixels before resizing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects actual 1024×1024 jpeg pixels before resizing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects actual 1024×1000 png pixels before resizing :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects false size metadata :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests bounds declared and chunked response sizes and rejects incorrect HTTP MIME :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests does not leak transport messages containing credentials :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests timeout aborts a single dispatch; cancellation cannot recall vendor work or prove zero cost :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests deadline also bounds a stalled response body :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects unsupported or unbounded edit before dispatch :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects unsupported or unbounded webp before dispatch :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects unsupported or unbounded reference before dispatch :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects unsupported or unbounded prompt before dispatch :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests rejects unsupported or unbounded idempotency before dispatch :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-transport/transport.test.ts :: Creative-04 intercepted real HTTP transport; authored pixels, no external requests pre-dispatch abort and missing credentials are known zero, without calling HTTP :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) prepares bounded text-to-image requests for 1:1 without deprecated response_format :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) prepares bounded text-to-image requests for 4:5 without deprecated response_format :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) prepares bounded text-to-image requests for 16:9 without deprecated response_format :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) prepares byte-bound multipart edits for the pinned alternate model; source data is never a URL :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) rejects unsupported model, empty edit references, generate-with-references, cancelled input and missing cost bounds :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) keeps live providers disabled with a synthetic inherited key and blocks non-mock dispatch :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) ingests a real decoded authored png fixture and strips image metadata :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) ingests a real decoded authored webp fixture and strips image metadata :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) rejects response URLs, multiple outputs, invalid base64, active content, wrong MIME and oversized responses :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure undefined as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 400 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 401 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 403 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 429 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 500 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) wraps facts as data and prohibits documentary claims without pretending this guarantees semantic safety :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) uses distinct authored mock styles with deterministic pixels and mandatory mock provenance :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) bounds a stalled provider attempt, aborts it and keeps the charge unknown :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls previews without quota and binds the exact facts/kit/selected references before reservation :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls rejects foreign, unapproved and changed reference bytes before quota :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls completes the enhanced reference-mock journey with exact source and review binding :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls runs an authored generate wire fixture through the existing review, attachment and export workflow :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls runs an authored edit wire fixture through the existing review, attachment and export workflow :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls requires an owner and exact revision; erases historical metadata without altering v1 or cost usage :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls denies a same-tenant editor and viewer erasure rights :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls revokes immediately despite failed erasure unlink, then recovers with the original command :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls rolls back metadata erasure on database failure without deleting source files :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls purges expired private history at 30 days and settled records at 90 days while holding unknown costs :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls holds unknown cost on timeout and never automatically resubmits the ambiguous request :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls holds reservations after a mock response with unknown charge :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls holds reservations after a mock response with invalid image :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls preserves timeout reservations across full erasure and repeated recovery :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls enforces the dynamic kill switch before reservation and before queued execution :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls discards a late result after owner erasure without releasing its unresolved reservation :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls finishes pending erasure through recovery without replaying a private owner command :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls serializes global image attempts admission across tenants and keeps video limits independent :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls serializes global image concurrent admission across tenants and keeps video limits independent :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls serializes global image budget admission across tenants and keeps video limits independent :: 0",
+      "status": "skipped"
+    }
+  ],
+  "humanOnlyCases": 53,
+  "humanScoresOrTimingsAdded": false
+}

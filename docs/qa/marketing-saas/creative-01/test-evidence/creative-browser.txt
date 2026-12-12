@@ -1,0 +1,29 @@
+PASS no overflow brand-kit/media 1440
+PASS no overflow brand-kit/media 768
+PASS no overflow brand-kit/media 390
+PASS no overflow brand-kit/media 375
+PASS actual private mock image rendered with deterministic branding
+PASS manual export produces demo PNG and bound review metadata
+PASS export is honestly marked synthetic/demo/mock, never documentary evidence
+PASS exported pixel hash matches the exact reviewed output
+PASS no overflow creative workspace 1440
+PASS axe WCAG A/AA has no automated violations 1440
+PASS no overflow creative workspace 768
+PASS axe WCAG A/AA has no automated violations 768
+PASS no overflow creative workspace 390
+PASS axe WCAG A/AA has no automated violations 390
+PASS no overflow creative workspace 375
+PASS axe WCAG A/AA has no automated violations 375
+PASS real HTTP rejects PNG bytes spoofed as JPEG
+PASS HTTP bridge enforces 3 MiB upload cap
+PASS private media API requires a verified session
+PASS Vite refuses private QA media filesystem paths
+PASS unsaved Pack edits disable creative admission
+PASS new saved text version invalidates prior creative approval and export
+PASS unchanged green landing no overflow 1440
+PASS unchanged green landing no overflow 768
+PASS unchanged green landing no overflow 390
+PASS unchanged green landing no overflow 375
+PASS no external browser requests were attempted
+PASS no browser JavaScript errors
+CREATIVE_BROWSER_PASS checks=30 widths=1440,768,390,375

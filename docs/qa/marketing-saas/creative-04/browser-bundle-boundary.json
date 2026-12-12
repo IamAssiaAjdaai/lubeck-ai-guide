@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "scannedFiles": 3,
+  "forbiddenMarkers": [
+    "https://api.openai.com",
+    "MARKETING_IMAGE_OPENAI_API_KEY",
+    "gpt-image-2.5-flare-2026-09-08",
+    "synthetic-intercept-only-never-a-key",
+    "synthetic-transport-contract-only"
+  ],
+  "hits": []
+}

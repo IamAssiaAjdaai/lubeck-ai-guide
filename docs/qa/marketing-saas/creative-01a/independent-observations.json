@@ -1,0 +1,15 @@
+{
+  "unsweptExpiredAttachment": {
+    "state": "completed",
+    "expired": true,
+    "attached": true,
+    "exportDenied": true
+  },
+  "sourceIntegrity": {
+    "approvedHash": "b3cf9789fde37e19f1a21cd739db36a312201921564457fa6bb912c17c8f90c7",
+    "servedHash": "03c8129ea167630b47eee931aef7f5d78e8830036971c07e2049fe73dc89d995",
+    "matchesApproved": false,
+    "threat": "privileged local-file modification, not a demonstrated cross-tenant/API exploit",
+    "replacementUsedInApprovedExport": true
+  }
+}

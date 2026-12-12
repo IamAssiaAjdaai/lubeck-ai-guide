@@ -1,0 +1,1 @@
+Earlier diagnostic capture from the browser harness iteration, before the accessible-role/mobile-navigation selectors were corrected. Final acceptance is browser-results.json and screenshots/. No current product failure is inferred from this retained diagnostic.

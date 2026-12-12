@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "current": {
+    "passed": 1627,
+    "skipped": 197,
+    "failed": 0,
+    "total": 1824,
+    "files": 265
+  },
+  "baselineCreative": {
+    "passed": 1625,
+    "skipped": 179,
+    "total": 1804
+  },
+  "historicalCreativeCasesRetained": 1804,
+  "missingHistoricalCases": [],
+  "historicalStatusDifferences": [],
+  "sharedWithHuman": {
+    "cases": 1776,
+    "files": 262,
+    "statusDifferences": [],
+    "differentSourceFiles": []
+  },
+  "newSinceOriginalInventory": [
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit shares per-kind organization concurrency across projects while image and video limits remain independent :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit settles a known image mock failure without refunding attempts or retrying duplicates :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit denies expired output and clears attachment/review availability before cleanup :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit rejects modified approved sources before preview, admission and export :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects missing source at preview, admission, approval and existing export without leaking paths :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects atomic replacement and in-place mutation; another tenant cannot mutate or preview the source :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions renders the validated captured bytes, not a path reopened after asynchronous provider work :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects a source changed while rendering before publishing any completed output :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions keeps source pixels unchanged and exports only an allowlisted privacy manifest :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions requires regeneration of legacy disclosure without modifying approved historical bytes :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions denies preview, review, attachment and export at the exact expiry boundary before cleanup :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions persists failed source deletion before unlink and safely retries the original revision :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions persists failed source deletion after unlink and safely retries the original revision :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions retains failed expired-output deletion keys until a verified idempotent retry succeeds :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions recovers interrupted jobs without releasing unknown reservations, including late success callbacks :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions recovers interrupted jobs without releasing unknown reservations, including late failure callbacks :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions keeps video manifest mock-only and minimizes its downloaded bytes :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions prunes only old orphans and pending files; preserves tenant references and waits for writers :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 atomic storage regressions retries failed orphan unlink without losing the file or following foreign paths :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 atomic storage regressions publishes complete immutable bytes; duplicate publication cannot overwrite and pending faults are recoverable :: 0",
+      "status": "passed"
+    }
+  ],
+  "humanOnlyCases": 53,
+  "humanScoresOrTimingsAdded": false
+}

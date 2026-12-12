@@ -2,9 +2,20 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { BrandContext } from "@marketing/core";
 import { api } from "./api";
 import PackWorkspace from "./PackWorkspace";
+import WorkspaceOverview from "./WorkspaceOverview";
+import CreativeStudio from "./CreativeStudio";
+import "./workspace.css";
 import AuthForm from "./auth/AuthForm";
 import "./pilot.css";
 import BrandIdentity from "./brand/BrandIdentity";
+import { House, SquarePen, Files, Palette, Settings2, ShieldCheck, UserRound, ChevronDown, LogOut } from "lucide-react";
+const workspaceNav = [
+  {key:"overview",label:"Übersicht",shortLabel:"Übersicht",icon:House},
+  {key:"campaigns",label:"Inhalte erstellen",shortLabel:"Erstellen",icon:SquarePen},
+  {key:"contents",label:"Meine Inhalte",shortLabel:"Inhalte",icon:Files},
+  {key:"projects",label:"Marke & Medien",shortLabel:"Marke",icon:Palette},
+  {key:"usage",label:"Einstellungen & Plan",shortLabel:"Plan",icon:Settings2},
+];
 type Project = { id: string; name: string; revision: number; role?: string };
 type Detail = Project & {
   context: BrandContext | null;
@@ -29,7 +40,9 @@ export default function PilotApp() {
   const [demo, setDemo] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]),
     [detail, setDetail] = useState<Detail | null>(null),
-    [tab, setTab] = useState("projects");
+    [tab, setTab] = useState("overview");
+  const [resumeId, setResumeId] = useState<string | undefined>();
+  const [profileOpen, setProfileOpen] = useState(false);
   const [packDirty, setPackDirty] = useState(false);
   function navigateTab(next: string) {
     if (packDirty && next !== tab) {
@@ -50,7 +63,9 @@ export default function PilotApp() {
   async function refreshSession() {
     const current = await api<typeof session>("/api/auth/get-session");
     setSession(current);
-    if (current) setProjects(await api("/api/projects"));
+    setTab("overview");
+    setResumeId(undefined);
+    if (current) { const items = await api<Project[]>("/api/projects"); setProjects(items); if(items[0]) await open(items[0].id); }
   }
   useEffect(() => {
     let active = true;
@@ -65,7 +80,7 @@ export default function PilotApp() {
         setSession(current);
         if (current) {
           const items = await api<Project[]>("/api/projects");
-          if (active) setProjects(items);
+          if (active) { setProjects(items); if(items[0]) await open(items[0].id); }
         }
       })
       .catch(() => {
@@ -150,33 +165,16 @@ export default function PilotApp() {
     return <AuthForm onSignedIn={refreshSession} />;
   }
   return (
-    <div className="shell">
+    <div className="shell simple-workspace">
       <aside className="sidebar">
         <div className="brand">
           <BrandIdentity />
         </div>
         <nav className="side-nav" aria-label="Arbeitsbereich">
-          {[
-            ["projects", "Unternehmen"],
-            ["campaigns", "Marketing-Packs"],
-            ["usage", "Nutzung & Plan"],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              aria-current={tab === key ? "page" : undefined}
-              className={tab === key ? "active" : ""}
-              onClick={() => navigateTab(key)}
-            >
-              <span aria-hidden="true">
-                {key === "projects" ? "▣" : key === "campaigns" ? "✦" : "◔"}
-              </span>
-              {label}
-            </button>
-          ))}
+          {workspaceNav.map(({key,label,icon:Icon})=><button key={key} aria-current={tab===key?"page":undefined} className={tab===key?"active":""} onClick={()=>navigateTab(key)}><Icon size={18} strokeWidth={1.7} aria-hidden="true"/><span>{label}</span></button>)}
         </nav>
         <p className="sidebar-note">
-          Du behältst die Kontrolle. Kein Inhalt wird automatisch
-          veröffentlicht.
+          <ShieldCheck size={18} strokeWidth={1.6} aria-hidden="true"/><span>Dein Inhalt. Deine Freigabe.<small>Du veröffentlichst selbst.</small></span>
         </p>
       </aside>
       <div className="main">
@@ -188,44 +186,15 @@ export default function PilotApp() {
           >
             <BrandIdentity linked={false} />
           </a>
-          <strong>{session.user.name}</strong>
-          <span className="preview-pill">LOKALER PILOT</span>
-          <button
-            className="button secondary"
-            disabled={busy || packDirty}
-            onClick={() =>
-              void perform(async () => {
-                await api("/api/auth/sign-out", {});
-                setSession(null);
-                setDetail(null);
-              })
-            }
-          >
-            Abmelden
-          </button>
+          <div className="workspace-company"><label><span className="sr-only">Unternehmen</span><select aria-label="Aktuelles Unternehmen" value={detail?.id ?? ""} disabled={busy||packDirty} onChange={e=>void perform(()=>open(e.target.value))}><option value="" disabled>Unternehmen wählen</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div>
+          {demo&&<span className="workspace-mode"><span aria-hidden="true"/>Demo · ohne Live-KI</span>}
+          <details className="account-menu"><summary aria-label="Konto öffnen"><UserRound size={18} strokeWidth={1.7} aria-hidden="true"/><span className="account-name">{session.user.name}</span><ChevronDown size={13} aria-hidden="true"/></summary><div className="account-popover"><strong>{session.user.name}</strong><p>Lokales Testkonto · keine Live-KI</p><button className="button secondary" disabled={busy||packDirty} onClick={()=>void perform(async()=>{await api("/api/auth/sign-out",{});setSession(null);setDetail(null);})}><LogOut size={15} aria-hidden="true"/>Abmelden</button></div></details>
         </header>
         <main className="workspace">
-          <div className="eyebrow">DEIN MARKETING-ARBEITSBEREICH</div>
-          {demo && (
-            <p role="status" className="pilot-demo">
-              DEMO — synthetische Website: https://glanz.example ·
-              deterministische Packs, keine echte KI.
-            </p>
-          )}
-          <h1>
-            {tab === "projects"
-              ? "Dein Unternehmen"
-              : tab === "campaigns"
-                ? "Deine Marketing-Packs"
-                : "Nutzung & Plan"}
-          </h1>
-          <p className="workspace-intro">
-            {tab === "projects"
-              ? "Die Grundlage für Inhalte, die zu deinem Betrieb passen. Prüfe deine Angaben, bevor du eine Kampagne planst."
-              : tab === "campaigns"
-                ? "Ein Ziel. Eine Woche. Deine Worte. Erstelle, prüfe und exportiere deinen nächsten Marketingplan."
-                : "Dein monatlicher Rahmen – transparent und ohne automatische Buchung."}
-          </p>
+          <div className="workspace-page-heading"><p className="eyebrow">{tab === "overview" ? "Dein Workspace" : "Dein Marketing"}</p>
+          <h1>{tab === "overview" ? "Was möchtest du heute erstellen?" : tab === "campaigns" ? "Inhalte erstellen" : tab === "contents" ? "Meine Inhalte" : tab === "projects" ? "Marke & Medien" : "Einstellungen & Plan"}</h1>
+          <p className="workspace-intro">{tab === "overview" ? "Dein Marketing. Einfach an einem Ort." : tab === "projects" ? "Dein Unternehmensprofil, deine Marke und deine privaten Bilder." : "Einfach erstellen, prüfen und herunterladen. Du veröffentlichst selbst."}</p></div>
+          {(tab === "overview" || tab === "contents") && <WorkspaceOverview projects={projects} listOnly={tab === "contents"} onCreate={()=>{setResumeId(undefined); if(!detail?.context){setProfileOpen(true);navigateTab("projects");}else navigateTab("campaigns");}} onMedia={()=>navigateTab("projects")} onDrafts={()=>navigateTab("contents")} onResume={(pid,gid)=>void perform(async()=>{await open(pid);setResumeId(gid);navigateTab("campaigns");})} />}
           {error && (
             <div role="alert" className="pilot-error">
               {error}
@@ -257,6 +226,7 @@ export default function PilotApp() {
           )}
           {tab === "projects" && (
             <>
+              <details className="company-profile" open={profileOpen || !detail?.context} onToggle={e=>setProfileOpen(e.currentTarget.open)}><summary>Unternehmensprofil · Angaben und Fakten prüfen</summary>
               <div className="pilot-projects">
                 {projects.map((p) => (
                   <button
@@ -385,9 +355,9 @@ export default function PilotApp() {
                   {detail.context?.facts.some((f) => f.confirmation) && (
                     <div className="workspace-next">
                       <div>
-                        <strong>Deine Grundlage steht.</strong>
+                        <strong>Deine Angaben sind gespeichert.</strong>
                         <p>
-                          Plane jetzt deine Woche mit den bestätigten Fakten.
+                          Im nächsten Schritt prüfen wir, ob sie drei unterschiedliche Themen tragen.
                         </p>
                       </div>
                       <button
@@ -400,11 +370,7 @@ export default function PilotApp() {
                   )}
                   {detail.context && (
                     <Panel title="2. Fakten prüfen und bestätigen">
-                      <p className="muted">
-                        Revision {detail.revision} · Verlauf:{" "}
-                        {detail.history.join(", ")} · Bestätigung ist keine
-                        Freigabe zur Veröffentlichung.
-                      </p>
+                      <p className="muted">Prüfe Aussage und Quelle. Bestätigte Fakten musst du nicht erneut auswählen. Neue oder geänderte Angaben sind zunächst ungeprüft.</p><details><summary>Quellenstand und Verlauf</summary><p>Stand {detail.revision} · Verlauf: {detail.history.join(", ")}. Bestätigung ist keine Veröffentlichung.</p></details>
                       {detail.context.missingInformation.length > 0 && (
                         <details>
                           <summary>
@@ -450,7 +416,8 @@ export default function PilotApp() {
                           <label className="pilot-checkbox">
                             <input
                               type="checkbox"
-                              checked={selected.includes(f.id)}
+                              checked={!!f.confirmation || selected.includes(f.id)}
+                              disabled={busy || !!f.confirmation || detail.role === "viewer"}
                               onChange={(e) =>
                                 setSelected((current) =>
                                   e.target.checked
@@ -537,13 +504,17 @@ export default function PilotApp() {
                   )}
                 </>
               )}
+              </details>
+              {detail && <CreativeStudio projectId={detail.id} version={1} locked={false} libraryOnly />}
             </>
           )}
-          {tab !== "projects" && (
+          {(tab === "campaigns" || tab === "usage") && (
             <PackWorkspace
-              key={tab}
+              key={`${tab}:${detail?.id ?? "new"}`}
               projects={projects}
               initialProjectId={detail?.id}
+              initialGenerationId={resumeId}
+              onProfile={()=>{setProfileOpen(true);navigateTab("projects");}}
               usageOnly={tab === "usage"}
               onDirtyChange={setPackDirty}
             />
@@ -551,19 +522,7 @@ export default function PilotApp() {
         </main>
       </div>
       <nav className="mobile-nav" aria-label="Mobile Navigation">
-        {[
-          ["projects", "Unternehmen"],
-          ["campaigns", "Packs"],
-          ["usage", "Nutzung"],
-        ].map(([key, label]) => (
-          <button
-            key={key}
-            aria-current={tab === key ? "page" : undefined}
-            onClick={() => navigateTab(key)}
-          >
-            {label}
-          </button>
-        ))}
+        {workspaceNav.map(({key,shortLabel,icon:Icon})=><button key={key} aria-current={tab===key?"page":undefined} onClick={()=>navigateTab(key)}><Icon size={19} strokeWidth={1.7} aria-hidden="true"/><span>{shortLabel}</span></button>)}
       </nav>
     </div>
   );

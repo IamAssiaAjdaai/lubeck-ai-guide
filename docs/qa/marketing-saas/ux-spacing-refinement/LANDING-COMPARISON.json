@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "format": "raw",
+    "width": 1440,
+    "height": 10347,
+    "channels": 3,
+    "depth": "uchar",
+    "premultiplied": false,
+    "hasAlpha": false,
+    "size": 44699040
+  },
+  "current": {
+    "format": "raw",
+    "width": 1440,
+    "height": 10347,
+    "channels": 3,
+    "depth": "uchar",
+    "premultiplied": false,
+    "hasAlpha": false,
+    "size": 44699040
+  },
+  "identicalPixels": true
+}

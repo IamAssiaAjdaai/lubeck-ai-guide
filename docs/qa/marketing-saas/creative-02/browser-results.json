@@ -1,0 +1,116 @@
+{
+  "status": "PASS",
+  "exportFiles": [
+    "DEMO-creative-57387928-8aaf-470a-94c5-facfd51c1758.png",
+    "DEMO-creative-57387928-8aaf-470a-94c5-facfd51c1758-nachweis.json"
+  ],
+  "reviewedBinding": {
+    "contextHash": "2f7273e18240056619e108c1e28d43a9c5346bb2840c5ead4917376806c30dad",
+    "contextRevision": 2,
+    "postHash": "5d771b9f9fe62df005e94f48e70cd5d21283498a62745ae2735b9a08fc9186a0",
+    "kitRevision": 1
+  },
+  "outputHash": "cbc6cef99c5d371d0f6ba0d2b2acbd92fa24ee8649cdfa9287daf2dfb425e44a",
+  "checks": [
+    "UI upload → metadata → independent rights/source acknowledgement → approval",
+    "no overflow brand-kit/media 1440",
+    "no overflow brand-kit/media 768",
+    "no overflow brand-kit/media 390",
+    "no overflow brand-kit/media 375",
+    "actual private mock image rendered with deterministic branding",
+    "manual export produces demo PNG and bound review metadata",
+    "export is honestly marked synthetic/demo/mock, never documentary evidence",
+    "exported pixel hash matches the exact reviewed output",
+    "manifest v2 explicitly discloses mock origin",
+    "external export omits review actor and full business context",
+    "no overflow creative workspace 1440",
+    "axe WCAG A/AA has no automated violations 1440",
+    "review/export jump reaches controls 768",
+    "no overflow creative workspace 768",
+    "axe WCAG A/AA has no automated violations 768",
+    "review/export jump reaches controls 390",
+    "no overflow creative workspace 390",
+    "axe WCAG A/AA has no automated violations 390",
+    "review/export jump reaches controls 375",
+    "no overflow creative workspace 375",
+    "axe WCAG A/AA has no automated violations 375",
+    "cached history label reflects expiry rather than ready",
+    "cached UI denies expired export before server cleanup",
+    "cached expired image no longer presented as attached",
+    "real HTTP rejects PNG bytes spoofed as JPEG",
+    "HTTP bridge enforces 3 MiB upload cap",
+    "private media API requires a verified session",
+    "Vite refuses private QA media filesystem paths",
+    "unsaved Pack edits disable creative admission",
+    "new saved text version invalidates prior creative approval and export",
+    "existing text quota remains unchanged by image creation and export",
+    "unchanged green landing no overflow 1440",
+    "unchanged green landing no overflow 768",
+    "unchanged green landing no overflow 390",
+    "unchanged green landing no overflow 375",
+    "second synthetic tenant signup uses local-only Better Auth",
+    "second tenant verification remains in the local file sink",
+    "second tenant authenticates independently",
+    "second tenant owns a separate project",
+    "cross-tenant direct route denied: JOB/api/projects/PROJECT/creative",
+    "cross-tenant direct route denied: JOB/api/projects/PROJECT/creative/assets/ASSET",
+    "cross-tenant direct route denied: JOB/api/projects/PROJECT/creative/jobs/57387928-8aaf-470a-94c5-facfd51c1758/output",
+    "asset ID cannot be borrowed into another tenant's own project",
+    "cross-tenant deletion denied before mutation",
+    "authorized owner can directly preview the source asset",
+    "deleted asset cannot be fetched directly, even by its owner",
+    "no external browser requests were attempted",
+    "no browser JavaScript errors"
+  ],
+  "axe": [
+    {
+      "width": 1440,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "provider": "mock",
+  "widths": [
+    1440,
+    768,
+    390,
+    375
+  ]
+}

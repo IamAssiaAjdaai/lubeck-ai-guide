@@ -1,0 +1,78 @@
+{
+  "scope": "default-off local Creative foundation; no live provider acceptance",
+  "sourceBaseline": "4810ce7986bed93dc8b37ce83c299cb66650db2f plus preserved uncommitted Creative01-04 delta",
+  "ownerVisualApprovalIn04C": false,
+  "humanEditorialAcceptanceIn04C": false,
+  "historicalVerification": {
+    "unit-results": {
+      "passed": 1690,
+      "failed": 0,
+      "skipped": 230,
+      "total": 1920,
+      "sourceSha256": "0aabf6284e6b02cf727d2399085ba5aab6d13723a3f4f7820662b6a58e999ae0",
+      "newRunIn04C": false
+    },
+    "creative-integration": {
+      "passed": 144,
+      "failed": 0,
+      "skipped": 0,
+      "total": 144,
+      "sourceSha256": "e7dfde6ae6c85133830ac723f09c2330235fe781a460489db49b7ab1c2b1df9a",
+      "newRunIn04C": false
+    },
+    "legacy-integration": {
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "total": 28,
+      "sourceSha256": "c51edd07da9df1473e48ca73e0cca63a03e53c3418829d7c44aa3ab287b47fdc",
+      "newRunIn04C": false
+    },
+    "browser": {
+      "status": "PASS",
+      "checks": 57,
+      "widths": [
+        1440,
+        768,
+        390,
+        375
+      ],
+      "sourceSha256": "05b04e1851403faa77e633c7c45ba00f470acd877fc63426b563629e616b86e5",
+      "newRunIn04C": false
+    }
+  },
+  "syntheticScreenshots": [
+    {
+      "path": "screenshots/creative-result-1440.png",
+      "sha256": "0b8f0b658e3c76a57002b1a8a56e0a3f019d0f60fef41d8a7e903aec94f8521a",
+      "origin": "docs/qa/marketing-saas/creative-04/screenshots/creative-result-1440.png",
+      "visualReview": "synthetic content; no human reviewer identity, credential or auth URL visible; reviewed in04C",
+      "newScreenshot": false
+    },
+    {
+      "path": "screenshots/review-actions-768.png",
+      "sha256": "be455e31f022eb94c040f5cebd1fe55eaa5a11be73d2658a37190ca5ff128ece",
+      "origin": "docs/qa/marketing-saas/creative-04/screenshots/review-actions-768.png",
+      "visualReview": "synthetic content; no human reviewer identity, credential or auth URL visible; reviewed in04C",
+      "newScreenshot": false
+    },
+    {
+      "path": "screenshots/review-actions-390.png",
+      "sha256": "b8cb1ed5f3aa65aca65ef4ab51e7da41ec239d82bf160ac2c0084b88426a9a71",
+      "origin": "docs/qa/marketing-saas/creative-04/screenshots/review-actions-390.png",
+      "visualReview": "synthetic content; no human reviewer identity, credential or auth URL visible; reviewed in04C",
+      "newScreenshot": false
+    },
+    {
+      "path": "screenshots/review-actions-375.png",
+      "sha256": "1da40c656f0632f98e8bfa577a5f4e329c770c3371cb3df36808fe9cb5b7207e",
+      "origin": "docs/qa/marketing-saas/creative-04/screenshots/review-actions-375.png",
+      "visualReview": "synthetic content; no human reviewer identity, credential or auth URL visible; reviewed in04C",
+      "newScreenshot": false
+    }
+  ],
+  "liveExecution": "NO-GO",
+  "providerActivation": false,
+  "spendAuthorizedIn04C": "0",
+  "video": "internal mock manifests only; no playable media or generation control"
+}

@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "branch": "codex/mkt-creative-01-foundation",
+  "head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "existingUncommittedFiles": 454,
+  "matchingExistingFiles": 454,
+  "changedExistingFiles": [],
+  "missingExistingFiles": [],
+  "newFilesOutside04B": [],
+  "stagedStateBefore": [],
+  "stagedStateAfter": [],
+  "unstagedTrackedFiles": [
+    ".gitignore",
+    "apps/marketing-saas-api/src/config.ts",
+    "apps/marketing-saas-api/src/migrate.ts",
+    "apps/marketing-saas-api/src/server.ts",
+    "apps/marketing-saas-api/src/verify.ts",
+    "apps/marketing-saas/src/PackWorkspace.tsx",
+    "apps/marketing-saas/src/api.ts",
+    "apps/marketing-saas/vite.config.ts",
+    "package-lock.json",
+    "package.json"
+  ],
+  "privateBackup": {
+    "path": "/private/tmp/mkt-creative-04b-before.tar.gz",
+    "sha256": "bed65aaac250328dcfb8702e17245d3e2bd3a9e24613d4afdc4bb1f669b76d0b",
+    "mode": "0o600",
+    "publicBundle": false
+  },
+  "humanReview": {
+    "protected": 117,
+    "matching": 117,
+    "changed": 0,
+    "privateManifestSha256": "81050a7c562f3f7e6467fad75b2f0f0409ed89e5a176f5d6ea44ea8851862992",
+    "individualHashesRemainPrivate": true
+  },
+  "ignoredCredentialsRead": false,
+  "applicationSourceModified": false,
+  "liveProviderRequests": 0,
+  "spend": "0",
+  "commits": 0,
+  "pushes": 0,
+  "deployments": 0
+}

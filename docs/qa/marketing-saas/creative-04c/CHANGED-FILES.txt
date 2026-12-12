@@ -1,0 +1,22 @@
+04C adds only preservation/audit/curated-evidence files; all471 pre-existing files remain unchanged.
+docs/qa/marketing-saas/creative-04c/COMMIT-MANIFEST.json
+docs/qa/marketing-saas/creative-04c/INITIAL-SHA256.json
+docs/qa/marketing-saas/creative-04c/INVENTORY.json
+docs/qa/marketing-saas/creative-04c/PLAN.md
+docs/qa/marketing-saas/creative-04c/PRESERVATION.json
+docs/qa/marketing-saas/creative-04c/SCAN-REDACTED.json
+docs/qa/marketing-saas/creative-04c/UPSTREAM.json
+docs/qa/marketing-saas/creative-04c/commit-lists/C1-application.paths
+docs/qa/marketing-saas/creative-04c/commit-lists/C2-offline-tests.paths
+docs/qa/marketing-saas/creative-04c/commit-lists/C3-public-evidence.paths
+docs/qa/marketing-saas/creative-04c/commit-lists/HOLD-historical-helpers.paths
+docs/qa/marketing-saas/creative-04c/commit-lists/HOLD-raw-evidence.paths
+docs/qa/marketing-saas/creative-04c/public/ACCEPTANCE-SUMMARY.json
+docs/qa/marketing-saas/creative-04c/public/EVIDENCE-SHA256.json
+docs/qa/marketing-saas/creative-04c/public/README.md
+docs/qa/marketing-saas/creative-04c/public/screenshots/creative-result-1440.png
+docs/qa/marketing-saas/creative-04c/public/screenshots/review-actions-375.png
+docs/qa/marketing-saas/creative-04c/public/screenshots/review-actions-390.png
+docs/qa/marketing-saas/creative-04c/public/screenshots/review-actions-768.png
+docs/qa/marketing-saas/creative-04c/verify-plan.py
+docs/qa/marketing-saas/creative-04c/CHANGED-FILES.txt

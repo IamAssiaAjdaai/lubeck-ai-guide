@@ -1,0 +1,16 @@
+apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts
+apps/marketing-saas-api/qa-creative-acceptance/tsconfig.json
+apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts
+apps/marketing-saas-api/qa-creative-hardening/tsconfig.json
+apps/marketing-saas-api/qa-creative-provider/contract.test.ts
+apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts
+apps/marketing-saas-api/qa-creative-provider/tsconfig.json
+apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs
+apps/marketing-saas-api/qa-creative-transport/review-state.test.mjs
+apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts
+apps/marketing-saas-api/qa-creative-transport/transport.test.ts
+apps/marketing-saas-api/qa-creative-transport/tsconfig.json
+apps/marketing-saas-api/src/creative/creative.test.ts
+scripts/marketing-creative-offline-guard.mjs
+scripts/marketing-image-live-experiment.mjs
+docs/qa/marketing-saas/creative-04/live-experiment.proposed.json

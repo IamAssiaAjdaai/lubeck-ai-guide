@@ -1,0 +1,51 @@
+{
+  "status": "ESTIMATE_ONLY_NOT_MAXIMUM_LIABILITY",
+  "model": "gpt-image-2.5-flare-2026-09-08",
+  "billingCurrencyForPublishedRates": "USD",
+  "textInputUsdPerMillionTokens": "5",
+  "imageInputUsdPerMillionTokens": "8",
+  "imageOutputUsdPerMillionTokens": "30",
+  "inputImageCount": 0,
+  "partialImageCount": 0,
+  "cachedDiscountAssumed": false,
+  "batchDiscountAssumed": false,
+  "mainlineResponsesModel": null,
+  "inputTokenPlanningAllowance": 8192,
+  "inputTokenActual": null,
+  "inputAllowanceIsNotVerifiedTokenizerBound": true,
+  "calculator": {
+    "source": "https://developers.openai.com/api/docs/guides/image-generation#cost-and-latency",
+    "verification": "Browser accessibility state: GPT Image 2.5; low selected; width1024; height1024; output tokens196; estimated output cost$0.00588",
+    "estimatedOutputTokens": 196,
+    "estimatedOutputUsd": "0.00588",
+    "isContractualMaximum": false
+  },
+  "usdPlanningSubtotal": "0.04684",
+  "fx": {
+    "source": "https://www.ecb.europa.eu/stats/shared/pdf/eurofxref.pdf?9da42029fbb41561c4ba91bf07ce3f56=",
+    "date": "2026-10-22",
+    "usdPerEur": "1.1205",
+    "executableFxQuote": false
+  },
+  "eurPlanningSubtotal": "0.04180276662204373047746541722",
+  "illustrativeOnlyTaxesAndFxFees": {
+    "taxPercent": 19,
+    "fxFeePercent": 3,
+    "fixedFeesAssumed": "0",
+    "actualTaxAndFeesVerified": false,
+    "eurTotal": "0.05123765104863900044622936188"
+  },
+  "proposedBudgetEur": "0.10",
+  "guaranteedMaximumLiabilityEur": null,
+  "defensibleAsPlanningAllowance": true,
+  "defensibleAsGuaranteedMaximum": false,
+  "providerProjectsInspected": 0,
+  "providerRequests": 0,
+  "spend": "0",
+  "sources": {
+    "model": "https://developers.openai.com/api/docs/models/gpt-image-2.5-flare",
+    "rates": "https://developers.openai.com/api/docs/pricing",
+    "hardLimits": "https://developers.openai.com/api/docs/guides/spend-limits",
+    "prepaid": "https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing"
+  }
+}

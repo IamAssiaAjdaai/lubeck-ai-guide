@@ -1,0 +1,13 @@
+# Creative-04 official contract review — 2026-10-22
+
+Selected transport model: `gpt-image-2.5-flare-2026-09-08`. The public model page explicitly lists this dated snapshot and text/image input with image output. It is documented as the default current Flare model, not an experimental identifier. This verifies public documentation, **not this account's eligibility**. No model-list or generation API was called. [Official model page](https://developers.openai.com/api/docs/models/gpt-image-2.5-flare).
+
+The implemented subset uses `POST /v1/images/generations`, one image, low quality, opaque background, PNG/base64 and no streaming. Sizes are 1024×1024, 1024×1280 and 1536×864. The reference documents custom sizes divisible by 16 within its aspect and pixel limits. These selected sizes stay below its experimental resolution range. Legacy `response_format` is omitted. Only the square size is proposed for the first experiment. [Official generation contract](https://developers.openai.com/api/reference/resources/images/methods/generate).
+
+Image editing is documented, but deliberately **not enabled in the real transport**. Approved photos remain supported by the existing mock editing contract; sending any reference or an edit to the new transport is rejected before dispatch. Approved logos are byte-validated and composited locally. No remote asset download, arbitrary endpoint, redirect or automatic retry exists.
+
+Standard documented token rates: text input **$5 / million**, image input **$8 / million**, image output **$30 / million**. No image input is proposed. No batch/cache discount is assumed. These are USD token prices, not a fixed image price or EUR spending guarantee. [Official pricing](https://developers.openai.com/api/docs/pricing).
+
+**Blocking uncertainty:** the reviewed Images request contract exposes no monetary cap or `max_output_tokens` parameter. The Flare page warns that the older Image 2 calculator does not estimate Image 2.5 token consumption. We found no defensible maximum output-token bound for the selected request. Response byte limits, timeout, local reservations and a project budget do not establish a vendor billing ceiling. Do not assert `MARKETING_REAL_IMAGE_PRICE_BOUND_VERIFIED=true` without separately reviewed, enforceable evidence covering currency, fees and taxes.
+
+Offline fixtures are authored JSON and deterministic Sharp pixels. None establishes real availability, latency, output compatibility, safety or billing behavior. Prompt instructions and approved source facts cannot guarantee the model will avoid visual hallucinations; exact-output human review remains mandatory.

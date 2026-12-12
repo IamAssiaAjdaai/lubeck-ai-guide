@@ -1,0 +1,63 @@
+{
+  "demo": true,
+  "synthetic": true,
+  "provider": "mock",
+  "notDocumentaryEvidence": true,
+  "outputHash": "ce51f28926e25c7732d40e8a3bab35dc22978f3c7d7652f3e7fc6175173225e7",
+  "brief": {
+    "kit": {
+      "style": "ruhig",
+      "colors": [
+        "#162D2C",
+        "#F0F3EC",
+        "#D0EB8D",
+        "#C8BCEE"
+      ],
+      "logoId": "4775301b-ac1e-4e51-b488-a725ddc6b836",
+      "photoIds": [],
+      "revision": 1,
+      "typography": "Manrope"
+    },
+    "facts": [
+      {
+        "id": "web-1-2",
+        "statement": "Wir reinigen Büros in Düsseldorf."
+      }
+    ],
+    "ratio": "4:5",
+    "binding": {
+      "assets": [
+        {
+          "id": "4775301b-ac1e-4e51-b488-a725ddc6b836",
+          "hash": "6e6fd04d0d420ce736bd07e07e757a922ef3f26cfb2cca79768fda41788a4bcb",
+          "revision": 3
+        }
+      ],
+      "version": 1,
+      "postHash": "5d771b9f9fe62df005e94f48e70cd5d21283498a62745ae2735b9a08fc9186a0",
+      "postIndex": 0,
+      "contextHash": "eff781fa4b6296998c50ca6d32713412533e37210f0c485300becda3b7dc2e0c",
+      "kitRevision": 1,
+      "generationId": "66249dfe-4198-4ce1-a7b6-63f46484a738",
+      "contextRevision": 2
+    },
+    "objective": "leistung_erklaeren",
+    "synthetic": true,
+    "constraints": [
+      "Abstrakte Illustration, kein dokumentarisches Foto.",
+      "Keine erfundenen Mitarbeiter, Räume, Produkte, Ergebnisse, Preise, Zertifikate oder Garantien.",
+      "Post-Text ist redaktioneller Inhalt, keine verifizierte Tatsachenquelle.",
+      "Referenzfotos bleiben Quellenmaterial; das Mock verwendet nur das freigegebene Logo.",
+      "Nur manuelle Veröffentlichung nach gemeinsamer Bild- und Textprüfung."
+    ],
+    "editorialText": "Ein klarer Blick auf dein nächstes Projekt.\n\nWir reinigen Büros in Düsseldorf.\n\nDu möchtest mehr erfahren? Schreib uns eine Nachricht.",
+    "schemaVersion": 1
+  },
+  "review": {
+    "at": "2026-10-22T16:55:16.931Z",
+    "actor": "w6ZaWoiENGaXNtZev0LIXVeTPiNxw0bU",
+    "bindingHash": "5b7ca7ac14471d18f206ca64e4ee17d1cb60b1bd2bf54f127cea9d84d5a583b4"
+  },
+  "manualPublishingOnly": true,
+  "expiresAt": "2026-10-23T16:55:16.690Z"
+}

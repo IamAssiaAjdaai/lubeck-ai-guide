@@ -1,0 +1,54 @@
+{
+  "baselineDirtyFiles": 492,
+  "preservedFiles": 492,
+  "unchangedExistingFiles": 483,
+  "authorizedSourceUpdates": [
+    {
+      "path": "apps/marketing-saas-api/src/config.ts",
+      "beforeSha256": "d46c6b8ddd24d5c664109a391275db33273b1eb6303fa93187abab246b6f0b57",
+      "afterSha256": "b85205bf178c9d3e00163f055703446a9b2920f4450fb9ef2ad87b8b9236d25e"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/creative/service.ts",
+      "beforeSha256": "4219757a7368b49d9585fafd65b3a11e71f63435a426483e5f27c7e89bbf9eac",
+      "afterSha256": "27090a4e762570ee5bdad86e7e1840c3a623117b4d75705dadd5a58f8862920a"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/migrate.ts",
+      "beforeSha256": "70a6b92d8c7c48cc07f34c1839306b3536acb0deb46871be0b683f58f3f718f7",
+      "afterSha256": "8b9d89c43a7a244fa1c2599549f7f8487ce35a13a0c23e4f0383b2b12c0639db"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/server.ts",
+      "beforeSha256": "7350593e822316577996e9b7cbb16425703674007d09f8907cc3579c126c0f84",
+      "afterSha256": "db41752368aaaedf97499a23e3df04c124ca6c877ad1f94b76c9db77c4bf8385"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/verify.ts",
+      "beforeSha256": "01ce3527f5b2899613aa8dddf630cbd2d663165a0a1b767ecd8341bc2fd3e81f",
+      "afterSha256": "4a0ebce444c577b1b2348418218158c7a4e0e12ce7dc5a9f916f9fc6d09cc35a"
+    },
+    {
+      "path": "apps/marketing-saas/src/CreativeStudio.tsx",
+      "beforeSha256": "a49e652a3787b115d8576900903dca3d9daf57b940f3a53544e1e5a9c79c8c51",
+      "afterSha256": "eaf5275f047bcc30923400f90388ecf598c7c41a974cafee9539f50174f30223"
+    },
+    {
+      "path": "apps/marketing-saas/src/PackWorkspace.tsx",
+      "beforeSha256": "4ce7e9391c6dd94f6b067e7ab0b5431eb5dcd2ea1ca2e60bc0ebd2c9b7860bcd",
+      "afterSha256": "e4dbe83c05e4512be14b3463c34d1cc71af9d48aa5981b8711de6024514f3915"
+    },
+    {
+      "path": "apps/marketing-saas/src/api.ts",
+      "beforeSha256": "8fcfe590b54c9b03d014f4f6103b204e854a9cf0dcf55b106f19a87402e747c3",
+      "afterSha256": "bc566f10a700c97b58d9dcb0792e6658b2edf635cfe1550b11639c20b7888a1c"
+    },
+    {
+      "path": "scripts/marketing-creative-local.mjs",
+      "beforeSha256": "b4f053cb0df17d845595eb59ebd4abce2a402174fa6b1a876aede49c8598555a",
+      "afterSha256": "ab7a1b562bb274584665045a255d7d941276888c7f2eb66e07e21cd0ae94bda9"
+    }
+  ],
+  "archive": "private local archive; not distributable",
+  "indexEmpty": true
+}

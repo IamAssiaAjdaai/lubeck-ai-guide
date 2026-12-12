@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "initialUncommittedFiles": 348,
+  "changedInitialFiles": [
+    "apps/marketing-saas-api/src/config.ts",
+    "apps/marketing-saas-api/src/creative/contract.ts",
+    "apps/marketing-saas-api/src/creative/image-adapter.ts",
+    "apps/marketing-saas-api/src/creative/provider.ts",
+    "apps/marketing-saas-api/src/creative/routes.ts",
+    "apps/marketing-saas-api/src/creative/service.ts",
+    "apps/marketing-saas-api/src/server.ts",
+    "apps/marketing-saas/src/CreativeStudio.tsx",
+    "scripts/marketing-creative-local.mjs"
+  ],
+  "missingInitialFiles": [],
+  "historicalEvidenceChanged": [],
+  "humanProtected": {
+    "total": 117,
+    "matching": 117,
+    "changed": 0
+  },
+  "unexpectedTrackedChanges": [],
+  "privateBackup": "Private pre-sprint tar backup retained outside repository; not a public artifact."
+}

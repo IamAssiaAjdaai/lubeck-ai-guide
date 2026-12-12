@@ -1,0 +1,19 @@
+{
+  "creative": {
+    "initialUncommittedFiles": 86,
+    "changedInitialFiles": [],
+    "unchangedHead": true
+  },
+  "human": {
+    "initialUncommittedFiles": 115,
+    "changedInitialFiles": [],
+    "unchangedHead": true
+  },
+  "historical117": {
+    "checked": 117,
+    "matching": 117,
+    "changed": 0
+  },
+  "applicationRepairs": [],
+  "commitPushMergeDeploy": false
+}

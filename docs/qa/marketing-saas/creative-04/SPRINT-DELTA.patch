@@ -1,0 +1,2768 @@
+--- /dev/null
++++ b/apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs
+@@ -0,0 +1,120 @@
++// @vitest-environment node
++import { describe, it, expect, vi } from "vitest";
++import {
++  experimentPreflight,
++  runExperiment,
++} from "../../../scripts/marketing-image-live-experiment.mjs";
++const manifest = () => ({
++  schemaVersion: 1,
++  status: "AUTHORIZED",
++  model: "gpt-image-2.5-flare-2026-09-08",
++  maximumRequests: 1,
++  maximumConcurrent: 1,
++  maximumSpendMicroEur: 100000,
++  quality: "low",
++  size: "1024x1024",
++  outputFormat: "png",
++  ownerApproval: "SYNTHETIC_AUTHORED_TEST_NOT_AN_OWNER_APPROVAL",
++  expiresAt: new Date(Date.now() + 600000).toISOString(),
++  providerBoundEvidence: {
++    reviewed: true,
++    sha256: "a".repeat(64),
++    enforcedMaximumMicroEur: 100000,
++    includesCurrencyFeesAndTaxes: true,
++  },
++  modelAccessEvidence: "AUTHORED_FIXTURE_NOT_ACCESS_EVIDENCE",
++  projectId: "046c0404-0000-4000-8000-000000000002",
++  generationId: "046c0404-0000-4000-8000-000000000003",
++  expectedVersion: 1,
++  reviewedBriefHash: "b".repeat(64),
++  idempotencyKey: "046c0404-0000-4000-8000-000000000001",
++});
++const auth = {
++  cookies: [
++    {
++      domain: "127.0.0.1",
++      name: "synthetic-local-session",
++      value: "synthetic-not-a-session",
++      expires: -1,
++    },
++  ],
++};
++describe("one-request experiment execution plan (intercepted loopback API only)", () => {
++  it.each([
++    "owner",
++    "price",
++    "access",
++    "expiry",
++    "count",
++    "budget",
++    "snapshot",
++  ])("blocks missing or invalid %s before any network", async (mode) => {
++    const m = manifest();
++    if (mode === "owner") m.ownerApproval = null;
++    if (mode === "price") m.providerBoundEvidence = null;
++    if (mode === "access") m.modelAccessEvidence = null;
++    if (mode === "expiry")
++      m.expiresAt = new Date(Date.now() - 1000).toISOString();
++    if (mode === "count") m.maximumRequests = 2;
++    if (mode === "budget") m.maximumSpendMicroEur = 100001;
++    if (mode === "snapshot") m.reviewedBriefHash = null;
++    expect(experimentPreflight(m).status).toBe("BLOCKED");
++    const fetcher = vi.fn(() => {
++      throw Error("NO_NETWORK");
++    });
++    await expect(runExperiment(m, auth, fetcher)).rejects.toThrow(
++      "LIVE_EXPERIMENT_PREFLIGHT_BLOCKED",
++    );
++    expect(fetcher).not.toHaveBeenCalled();
++  });
++  it("executes the frozen reviewed brief once, with no review/attach/export or retries", async () => {
++    const m = manifest(),
++      fetcher = vi.fn(async (url, init) => {
++        expect(url.startsWith("http://127.0.0.1:3168/api/")).toBe(true);
++        if (url.endsWith("creative-capabilities"))
++          return Response.json({ enabled: true, provider: "openai" });
++        if (url.endsWith("/brief"))
++          return Response.json({ briefHash: m.reviewedBriefHash });
++        if (url.endsWith("/jobs")) {
++          const body = JSON.parse(init.body);
++          expect(body).toMatchObject({
++            postIndex: 0,
++            ratio: "1:1",
++            creative: {
++              operation: "generate",
++              referenceIds: [],
++              outputFormat: "png",
++            },
++          });
++          return Response.json({ id: "046c0404-0000-4000-8000-000000000004" });
++        }
++        if (url.endsWith("/process"))
++          return Response.json({ state: "completed" });
++        throw Error("UNEXPECTED_ENDPOINT");
++      });
++    expect(await runExperiment(m, auth, fetcher)).toMatchObject({
++      state: "completed",
++      billing: "UNRESOLVED_RESERVATION_RETAINED",
++      automaticRetry: false,
++    });
++    expect(fetcher).toHaveBeenCalledTimes(4);
++  });
++  it("stale brief, disabled provider and API failure stop before generation", async () => {
++    for (const mode of ["stale", "disabled", "failure"]) {
++      const fetcher = vi.fn(async (url) =>
++        mode === "failure"
++          ? new Response("redacted", { status: 500 })
++          : url.endsWith("creative-capabilities")
++            ? Response.json({
++                enabled: true,
++                provider: mode === "disabled" ? "mock" : "openai",
++              })
++            : Response.json({ briefHash: "c".repeat(64) }),
++      );
++      await expect(runExperiment(manifest(), auth, fetcher)).rejects.toThrow();
++      expect(fetcher.mock.calls.some(([u]) => u.endsWith("/process"))).toBe(
++        false,
++      );
++    }
++  });
++});
+--- /dev/null
++++ b/apps/marketing-saas-api/qa-creative-transport/review-state.test.mjs
+@@ -0,0 +1,80 @@
++// @vitest-environment jsdom
++import { createElement } from "react";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { render, screen, cleanup } from "@testing-library/react";
++const mock = vi.hoisted(() => ({ api: vi.fn() }));
++vi.mock("../../marketing-saas/src/api", () => ({ api: mock.api }));
++import CreativeStudio from "../../marketing-saas/src/CreativeStudio";
++import { initialState, limits } from "../src/creative/contract";
++afterEach(() => {
++  cleanup();
++  mock.api.mockReset();
++});
++describe("real-provider review error disclosure using authored API state only", () => {
++  it.each([
++    "IMAGE_COMPOSITION_FAILED",
++    "IMAGE_REQUEST_REJECTED",
++    "CREATIVE_KILL_SWITCH",
++    "IMAGE_TIMEOUT",
++  ])(
++    "%s never claims zero costs or suggests generating a replacement",
++    async (error) => {
++      const kit = initialState().kit;
++      mock.api.mockImplementation(async (path) =>
++        path === "/api/creative-capabilities"
++          ? { enabled: true }
++          : {
++              provider: "openai",
++              revision: 1,
++              kit,
++              assets: [],
++              facts: [],
++              contextRevision: 2,
++              usage: { limits, entries: [] },
++              jobs: [
++                {
++                  id: "synthetic-job",
++                  kind: "image",
++                  provider: "openai",
++                  state: "failed",
++                  providerPending: true,
++                  error,
++                  expiresAt: new Date(Date.now() + 600000).toISOString(),
++                  brief: {
++                    schemaVersion: 1,
++                    synthetic: true,
++                    objective: "leistung_erklaeren",
++                    ratio: "1:1",
++                    facts: [],
++                    editorialText: "Fiktiver Review-Test",
++                    constraints: [],
++                    kit,
++                    binding: {
++                      generationId: "synthetic-generation",
++                      version: 1,
++                      postIndex: 0,
++                    },
++                  },
++                },
++              ],
++            },
++      );
++      render(
++        createElement(CreativeStudio, {
++          projectId: "synthetic-project",
++          generationId: "synthetic-generation",
++          version: 1,
++          locked: false,
++        }),
++      );
++      const alert = await screen.findByRole("alert");
++      expect(alert.textContent).toContain("Die Kostenlage ist unklar");
++      expect(alert.textContent).toContain("keinen Ersatzauftrag starten");
++      expect(screen.queryByText(/0 € echte Anbieter-Kosten/)).toBeNull();
++      expect(
++        screen.getByRole("option", { name: /Mit freigegebenen Referenzen/ })
++          .disabled,
++      ).toBe(true);
++    },
++  );
++});
+--- /dev/null
++++ b/apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts
+@@ -0,0 +1,477 @@
++// @vitest-environment node
++import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
++vi.mock("server-only", () => ({}));
++import { randomUUID } from "node:crypto";
++import { mkdtemp, rm } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import sharp from "sharp";
++import { Pool } from "pg";
++import { configuration } from "../src/config";
++import { ProjectStore } from "../src/store";
++import { PackService } from "../src/packs";
++import { CreativeService } from "../src/creative/service";
++import * as rendering from "../src/creative/provider";
++import { PrivateMedia } from "../src/creative/storage";
++import { createOpenAIHttpProvider } from "../src/creative/openai-http";
++
++const url = process.env.MARKETING_CREATIVE_TEST_DATABASE_URL;
++const config = url
++  ? configuration({
++      MARKETING_DATABASE_URL: url,
++      MARKETING_AUTH_SECRET: "synthetic-audit-secret-at-least-32-characters",
++      MARKETING_DEMO_MODE: "true",
++      MARKETING_CREATIVE_QA_ENABLED: "true",
++    })
++  : null;
++const pool = config
++  ? new Pool({ connectionString: config.databaseUrl, max: 8 })
++  : null;
++const directories: string[] = [];
++
++afterEach(() => {
++  vi.restoreAllMocks();
++  vi.unstubAllGlobals();
++});
++afterAll(async () => {
++  await pool?.end();
++  for (const dir of directories)
++    await rm(dir, { recursive: true, force: true });
++});
++async function fixture() {
++  vi.stubGlobal(
++    "fetch",
++    vi.fn(() => {
++      throw new Error("OFFLINE_AUDIT_FETCH_BLOCKED");
++    }),
++  );
++  const actor = { id: randomUUID() };
++  await pool!.query(
++    'INSERT INTO "user"(id,name,email,"emailVerified") VALUES($1,$2,$3,true)',
++    [
++      actor.id,
++      "Synthetic independent acceptance",
++      `independent-${actor.id}@example.test`,
++    ],
++  );
++  const store = new ProjectStore(pool!),
++    packs = new PackService(pool!, true);
++  async function project() {
++    const p = await store.create(actor, "Fiktive Büroreinigung QA");
++    await store.revise(actor, p.id, 0, {
++      rawText: "Synthetic acceptance only",
++      identity: { name: "Fiktive Büroreinigung" },
++      facts: [{ id: "office", statement: "Wir reinigen Büros in Düsseldorf." }],
++    });
++    await store.confirm(actor, p.id, 1, ["office"]);
++    const pack = await packs.generate(actor, p.id, {
++      expectedRevision: 2,
++      goal: "mehr_anfragen",
++      audience: "Büroleitungen",
++      language: "de-DE",
++      channels: ["linkedin"],
++      idempotencyKey: randomUUID(),
++    });
++    return { p, pack };
++  }
++  const first = await project(),
++    dir = await mkdtemp(join(tmpdir(), "creative-01a-"));
++  directories.push(dir);
++  let time = Date.now();
++  const media = new PrivateMedia(dir);
++  const service = new CreativeService(pool!, media, () => new Date(time));
++  const command = (generationId = first.pack.id) => ({
++    generationId,
++    expectedVersion: 1,
++    postIndex: 0,
++    objective: "leistung_erklaeren",
++    ratio: "4:5",
++    idempotencyKey: randomUUID(),
++  });
++  return {
++    actor,
++    media,
++    dir,
++    store,
++    packs,
++    project,
++    ...first,
++    service,
++    command,
++    advance: (ms: number) => {
++      time += ms;
++    },
++  };
++}
++const transport = (fetcher: typeof fetch) =>
++  createOpenAIHttpProvider(
++    {
++      enabled: () => true,
++      killSwitch: () => false,
++      spendApproved: () => true,
++      priceBoundVerified: () => true,
++      secret: () => "synthetic-transport-contract-only",
++    },
++    fetcher,
++  );
++async function payload() {
++  return Response.json({
++    data: [
++      {
++        b64_json: (
++          await sharp({
++            create: {
++              width: 1024,
++              height: 1280,
++              channels: 3,
++              background: "#C8BCEE",
++            },
++          })
++            .png()
++            .toBuffer()
++        ).toString("base64"),
++      },
++    ],
++    output_format: "png",
++    size: "1024x1280",
++  });
++}
++async function charge(id: string) {
++  return (
++    await pool!.query(
++      "SELECT uncertain,active,finalized_micro_eur FROM mkt_creative_charges WHERE id=$1",
++      [id],
++    )
++  ).rows[0];
++}
++const creative = {
++  operation: "generate" as const,
++  referenceIds: [] as string[],
++  style: "abstrakt" as const,
++  outputFormat: "png" as const,
++};
++async function admit(
++  service: CreativeService,
++  f: Awaited<ReturnType<typeof fixture>>,
++) {
++  const command = { ...f.command(), creative };
++  const preview = await service.previewBrief(f.actor, f.p.id, command);
++  return service.enqueue(f.actor, f.p.id, "image", {
++    ...command,
++    reviewedBriefHash: preview.briefHash,
++  });
++}
++const describeDb = config ? describe : describe.skip;
++describeDb(
++  "Creative-04 database + intercepted HTTP boundary (no external generation)",
++  () => {
++    it("runs exact-version review, attachment and export with one dispatch under duplicate execution; unknown costs stay reserved", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(payload),
++        service = new CreativeService(pool!, f.media, undefined, {
++          provider: transport(fetcher),
++        }),
++        cmd = { ...f.command(), creative, reviewedBriefHash: "0".repeat(64) };
++      cmd.reviewedBriefHash = (
++        await service.previewBrief(f.actor, f.p.id, cmd)
++      ).briefHash;
++      const j = await service.enqueue(f.actor, f.p.id, "image", cmd);
++      expect((await service.enqueue(f.actor, f.p.id, "image", cmd)).id).toBe(
++        j.id,
++      );
++      await Promise.all([
++        service.processImage(f.actor, f.p.id, j.id),
++        service.processImage(f.actor, f.p.id, j.id),
++      ]);
++      expect(fetcher).toHaveBeenCalledTimes(1);
++      const job = (await service.read(f.actor, f.p.id)).jobs[0];
++      expect(job).toMatchObject({
++        provider: "openai",
++        state: "completed",
++        disclosureVersion: 3,
++        providerPending: true,
++      });
++      await expect(
++        service.output(f.actor, f.p.id, j.id, true),
++      ).rejects.toMatchObject({ code: "CREATIVE_REVIEW_REQUIRED" });
++      await expect(
++        service.review(f.actor, f.p.id, j.id, {
++          outputHash: "0".repeat(64),
++          imageReviewed: true,
++          textReviewed: true,
++          syntheticAcknowledged: true,
++        }),
++      ).rejects.toThrow();
++      await service.review(f.actor, f.p.id, j.id, {
++        outputHash: job.outputHash,
++        imageReviewed: true,
++        textReviewed: true,
++        syntheticAcknowledged: true,
++      });
++      await service.attach(f.actor, f.p.id, j.id);
++      const out = await service.output(f.actor, f.p.id, j.id, true);
++      expect(out.metadata).toMatchObject({
++        provider: "openai",
++        generationMethod: "ai_generated",
++        providerModel: "gpt-image-2.5-flare-2026-09-08",
++        disclosure: "KI – SYNTHETISCHE ILLUSTRATION",
++        notDocumentaryEvidence: true,
++      });
++      expect(JSON.stringify(out.metadata)).not.toContain(
++        "synthetic-transport-contract-only",
++      );
++      expect(JSON.stringify(out.metadata)).not.toContain(f.actor.id);
++      expect(out.metadata.providerOutputHash).toHaveLength(64);
++      expect(await charge(j.id)).toEqual({
++        uncertain: true,
++        active: true,
++        finalized_micro_eur: null,
++      });
++      await service.processImage(f.actor, f.p.id, j.id);
++      expect(fetcher).toHaveBeenCalledTimes(1);
++    });
++    it("holds costs on HTTP rejection, never repeats an ambiguous job", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(
++          async () => new Response("synthetic vendor error", { status: 400 }),
++        ),
++        service = new CreativeService(pool!, f.media, undefined, {
++          provider: transport(fetcher),
++        });
++      const j = await admit(service, f);
++      await service.processImage(f.actor, f.p.id, j.id);
++      await service.processImage(f.actor, f.p.id, j.id);
++      expect(fetcher).toHaveBeenCalledTimes(1);
++      expect(await charge(j.id)).toEqual({
++        uncertain: true,
++        active: true,
++        finalized_micro_eur: null,
++      });
++      expect((await service.read(f.actor, f.p.id)).jobs[0]).toMatchObject({
++        state: "failed",
++        error: "IMAGE_REQUEST_REJECTED",
++      });
++    });
++    it("bounds HTTP timeout and does not allow a subsequent process request to retry", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(
++          async (_u: Parameters<typeof fetch>[0], init?: RequestInit) =>
++            new Promise<Response>((_resolve, reject) =>
++              init?.signal?.addEventListener(
++                "abort",
++                () => reject(Error("abort")),
++                { once: true },
++              ),
++            ),
++        ),
++        service = new CreativeService(pool!, f.media, undefined, {
++          provider: transport(fetcher),
++          timeoutMs: 15,
++        });
++      const j = await admit(service, f);
++      await service.processImage(f.actor, f.p.id, j.id);
++      await service.processImage(f.actor, f.p.id, j.id);
++      expect(fetcher).toHaveBeenCalledTimes(1);
++      expect(await charge(j.id)).toMatchObject({
++        uncertain: true,
++        active: true,
++      });
++    });
++    it.each(["cancel", "kill", "expiry", "stale"])(
++      "late successful response after %s does not zero the vendor reservation or expose output",
++      async (mode) => {
++        const f = await fixture();
++        let release!: () => void,
++          started!: () => void,
++          kill = false,
++          time = Date.now();
++        const ready = new Promise<void>((r) => {
++            started = r;
++          }),
++          wait = new Promise<void>((r) => {
++            release = r;
++          });
++        const fetcher = vi.fn(async () => {
++          started();
++          await wait;
++          return payload();
++        });
++        const service = new CreativeService(
++          pool!,
++          f.media,
++          () => new Date(time),
++          { provider: transport(fetcher), killSwitch: () => kill },
++        );
++        const j = await admit(service, f),
++          work = service.processImage(f.actor, f.p.id, j.id);
++        await ready;
++        if (mode === "cancel") await service.cancel(f.actor, f.p.id, j.id);
++        if (mode === "kill") kill = true;
++        if (mode === "expiry") time += 25 * 60 * 60 * 1000;
++        if (mode === "stale")
++          await f.store.revise(f.actor, f.p.id, 2, {
++            rawText: "New synthetic facts",
++            identity: { name: "New QA" },
++            facts: [{ id: "new", statement: "Andere bestätigte Grundlage." }],
++          });
++        release();
++        await work;
++        expect(await charge(j.id)).toEqual({
++          uncertain: true,
++          active: true,
++          finalized_micro_eur: null,
++        });
++        await expect(service.output(f.actor, f.p.id, j.id)).rejects.toThrow();
++        expect(fetcher).toHaveBeenCalledTimes(1);
++      },
++    );
++    it("default-off provider returns known zero before dispatch, releasing only a provably undispatched reservation", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(payload),
++        provider = createOpenAIHttpProvider(
++          {
++            enabled: () => false,
++            killSwitch: () => false,
++            spendApproved: () => false,
++            priceBoundVerified: () => false,
++            secret: () => {
++              throw Error("SECRET_MUST_NOT_BE_READ");
++            },
++          },
++          fetcher,
++        ),
++        service = new CreativeService(pool!, f.media, undefined, { provider });
++      const j = await admit(service, f);
++      await service.processImage(f.actor, f.p.id, j.id);
++      expect(fetcher).not.toHaveBeenCalled();
++      expect(await charge(j.id)).toEqual({
++        uncertain: false,
++        active: false,
++        finalized_micro_eur: 0,
++      });
++    });
++    it("prevents cross-tenant job execution before transport and preserves global holds", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(payload),
++        service = new CreativeService(pool!, f.media, undefined, {
++          provider: transport(fetcher),
++          global: { attempts: 1000, concurrent: 1, budget: 100000 },
++        });
++      // Earlier cases keep intentional uncertain holds; this global admission must remain closed.
++      await expect(admit(service, f)).rejects.toMatchObject({
++        code: "CREATIVE_GLOBAL_LIMIT",
++      });
++      const other = await fixture(),
++        j = await other.service.enqueue(
++          other.actor,
++          other.p.id,
++          "image",
++          other.command(),
++        );
++      await expect(
++        service.processImage(f.actor, other.p.id, j.id),
++      ).rejects.toThrow();
++      expect(fetcher).not.toHaveBeenCalled();
++    });
++    it("recovers a storage interruption without retrying dispatch or releasing the unknown charge", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(payload);
++      let time = Date.now();
++      const service = new CreativeService(
++        pool!,
++        f.media,
++        () => new Date(time),
++        { provider: transport(fetcher) },
++      );
++      const j = await admit(service, f);
++      const fault = vi
++        .spyOn(f.media, "write")
++        .mockRejectedValueOnce(Error("synthetic storage failure"));
++      await expect(service.processImage(f.actor, f.p.id, j.id)).rejects.toThrow(
++        "synthetic storage failure",
++      );
++      fault.mockRestore();
++      time += 16 * 60 * 1000;
++      expect(await service.recoverInterrupted(f.actor, f.p.id)).toEqual({
++        interrupted: 1,
++      });
++      expect(await service.recoverInterrupted(f.actor, f.p.id)).toEqual({
++        interrupted: 0,
++      });
++      await service.processImage(f.actor, f.p.id, j.id);
++      expect(fetcher).toHaveBeenCalledTimes(1);
++      expect(await charge(j.id)).toEqual({
++        uncertain: true,
++        active: true,
++        finalized_micro_eur: null,
++      });
++    });
++    it("composition failure after dispatch is never described or settled as a free mock failure", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(payload),
++        service = new CreativeService(pool!, f.media, undefined, {
++          provider: transport(fetcher),
++        }),
++        j = await admit(service, f);
++      vi.spyOn(rendering, "compose").mockRejectedValueOnce(
++        Error("synthetic composition failure"),
++      );
++      await service.processImage(f.actor, f.p.id, j.id);
++      expect((await service.read(f.actor, f.p.id)).jobs[0]).toMatchObject({
++        state: "failed",
++        error: "IMAGE_COMPOSITION_FAILED",
++        providerPending: true,
++      });
++      expect(await charge(j.id)).toEqual({
++        uncertain: true,
++        active: true,
++        finalized_micro_eur: null,
++      });
++    });
++    it("requires an exact human-reviewed text-only brief before reserving any real-request quota", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(payload),
++        service = new CreativeService(pool!, f.media, undefined, {
++          provider: transport(fetcher),
++        });
++      await expect(
++        service.enqueue(f.actor, f.p.id, "image", f.command()),
++      ).rejects.toMatchObject({ code: "LIVE_IMAGE_TEXT_ONLY_PNG_REQUIRED" });
++      await expect(
++        service.enqueue(f.actor, f.p.id, "image", {
++          ...f.command(),
++          creative,
++          reviewedBriefHash: "0".repeat(64),
++        }),
++      ).rejects.toMatchObject({ code: "CREATIVE_BRIEF_REVIEW_REQUIRED" });
++      expect(
++        (
++          await pool!.query(
++            "SELECT count(*)::int AS n FROM mkt_creative_charges WHERE project_id=$1",
++            [f.p.id],
++          )
++        ).rows[0].n,
++      ).toBe(0);
++      expect(fetcher).not.toHaveBeenCalled();
++    });
++    it("stale confirmed facts fail before any HTTP dispatch", async () => {
++      const f = await fixture(),
++        fetcher = vi.fn(payload),
++        service = new CreativeService(pool!, f.media, undefined, {
++          provider: transport(fetcher),
++        }),
++        j = await admit(service, f);
++      await f.store.revise(f.actor, f.p.id, 2, {
++        rawText: "Updated QA",
++        identity: { name: "Fiktive Änderung" },
++        facts: [{ id: "new", statement: "Neue Information." }],
++      });
++      await service.processImage(f.actor, f.p.id, j.id);
++      expect(fetcher).not.toHaveBeenCalled();
++      expect(await charge(j.id)).toMatchObject({
++        uncertain: false,
++        finalized_micro_eur: 0,
++      });
++    });
++  },
++);
+--- /dev/null
++++ b/apps/marketing-saas-api/qa-creative-transport/transport.test.ts
+@@ -0,0 +1,324 @@
++// @vitest-environment node
++import { afterEach, describe, expect, it, vi } from "vitest";
++vi.mock("server-only", () => ({}));
++import sharp from "sharp";
++import { randomUUID } from "node:crypto";
++import { initialState, type Brief } from "../src/creative/contract";
++import { configuration, liveDeadlineValid } from "../src/config";
++import {
++  createOpenAIHttpProvider,
++  imageTransportContract,
++  type TransportGates,
++} from "../src/creative/openai-http";
++import {
++  executeImageProvider,
++  type ImageInput,
++} from "../src/creative/image-adapter";
++const input = (): ImageInput => ({
++  brief: {
++    schemaVersion: 1,
++    synthetic: true,
++    ratio: "1:1",
++    objective: "leistung_erklaeren",
++    facts: [{ id: "office", statement: "Wir reinigen Büros." }],
++    editorialText: "PRIVATE_EDITORIAL_DO_NOT_FORWARD",
++    constraints: [],
++    kit: initialState().kit,
++    binding: {
++      generationId: randomUUID(),
++      version: 1,
++      postIndex: 0,
++      postHash: "hash",
++      contextRevision: 2,
++      contextHash: "hash",
++      kitRevision: 0,
++      assets: [],
++    },
++  } satisfies Brief,
++  references: [],
++  signal: new AbortController().signal,
++  idempotencyKey: randomUUID(),
++  maximumChargeMicroEur: 100000,
++});
++const gates = (): TransportGates => ({
++  enabled: () => true,
++  killSwitch: () => false,
++  spendApproved: () => true,
++  priceBoundVerified: () => true,
++  secret: vi.fn(() => "synthetic-intercept-only-never-a-key"),
++});
++async function image(
++  width = 1024,
++  height = 1024,
++  format: "png" | "jpeg" = "png",
++) {
++  return sharp({
++    create: { width, height, channels: 3, background: "#D0EB8D" },
++  })
++    [format]()
++    .toBuffer();
++}
++const response = (raw: unknown) => Response.json(raw);
++const wire = async () => ({
++  data: [{ b64_json: (await image()).toString("base64") }],
++  size: "1024x1024",
++  output_format: "png",
++  usage: { total_tokens: 1 },
++});
++const intercepted = (
++  fn: (...args: Parameters<typeof fetch>) => Promise<Response>,
++) => vi.fn(fn) as ReturnType<typeof vi.fn<typeof fetch>>;
++afterEach(() => {
++  vi.restoreAllMocks();
++  vi.unstubAllGlobals();
++});
++describe("Creative-04 intercepted real HTTP transport; authored pixels, no external requests", () => {
++  it("expires server spend authorization and rejects absent, stale or overlong windows", () => {
++    const start = Date.parse("2026-10-22T10:00:00Z");
++    expect(liveDeadlineValid("", start, start)).toBe(false);
++    expect(liveDeadlineValid("2026-10-22T09:59:00Z", start, start)).toBe(false);
++    expect(liveDeadlineValid("2026-10-22T11:01:00Z", start, start)).toBe(false);
++    expect(liveDeadlineValid("2026-10-22T10:30:00Z", start, start)).toBe(true);
++    expect(
++      liveDeadlineValid("2026-10-22T10:30:00Z", start, start + 1800000),
++    ).toBe(false);
++  });
++  it("server configuration defaults all three live gates off without reading secrets", () => {
++    const c = configuration({
++      MARKETING_DATABASE_URL:
++        "postgresql://synthetic@127.0.0.1:55499/marketing_qa",
++      MARKETING_AUTH_SECRET: "synthetic-test-secret-at-least-32-characters",
++    });
++    expect(c.realImage).toEqual({
++      enabled: false,
++      authorizedUntil: "",
++      spendApproved: false,
++      priceBoundVerified: false,
++    });
++  });
++  it.each([
++    "enabled",
++    "killSwitch",
++    "spendApproved",
++    "priceBoundVerified",
++  ] as const)("%s blocks before credential or network access", async (gate) => {
++    const g = gates();
++    g[gate] = () => gate === "killSwitch";
++    const fetcher = intercepted(async () => {
++      throw Error("NETWORK_FORBIDDEN");
++    });
++    await expect(
++      createOpenAIHttpProvider(g, fetcher).generate(input()),
++    ).rejects.toMatchObject({ charge: "known_zero", automaticRetry: false });
++    expect(g.secret).not.toHaveBeenCalled();
++    expect(fetcher).not.toHaveBeenCalled();
++  });
++  it("emits only a pinned, single, low-quality text-to-image request and keeps costs unknown on success", async () => {
++    vi.stubGlobal(
++      "fetch",
++      vi.fn(() => {
++        throw Error("EXTERNAL_NETWORK_FORBIDDEN");
++      }),
++    );
++    const fixture = await wire(),
++      fetcher = intercepted(async () => response(fixture)),
++      p = createOpenAIHttpProvider(gates(), fetcher),
++      i = input();
++    const out = await executeImageProvider(p, i);
++    expect(out).toMatchObject({
++      mime: "image/png",
++      mock: false,
++      charge: "unknown",
++    });
++    expect((await sharp(out.bytes).metadata()).width).toBe(800);
++    expect(fetcher).toHaveBeenCalledTimes(1);
++    const [url, init] = fetcher.mock.calls[0];
++    expect(url).toBe(imageTransportContract.endpoint);
++    expect(init?.redirect).toBe("error");
++    const body = JSON.parse(init?.body as string);
++    expect(body).toMatchObject({
++      model: imageTransportContract.model,
++      n: 1,
++      quality: "low",
++      size: "1024x1024",
++      output_format: "png",
++      background: "opaque",
++      moderation: "auto",
++      stream: false,
++    });
++    expect(JSON.stringify(body)).not.toContain(i.brief.editorialText);
++    expect(JSON.stringify(out)).not.toContain("synthetic-intercept-only");
++    expect(JSON.stringify(p)).not.toContain("synthetic-intercept-only");
++    expect(globalThis.fetch).not.toHaveBeenCalled();
++  });
++  it.each([400, 401, 403, 429, 500, 302])(
++    "HTTP %s never retries or assumes zero billing",
++    async (status) => {
++      const fetcher = intercepted(
++        async () => new Response("DO_NOT_LOG_VENDOR_BODY", { status }),
++      );
++      await expect(
++        createOpenAIHttpProvider(gates(), fetcher).generate(input()),
++      ).rejects.toMatchObject({ charge: "unknown", automaticRetry: false });
++      expect(fetcher).toHaveBeenCalledTimes(1);
++    },
++  );
++  it.each([
++    {},
++    { data: [] },
++    { data: [{ url: "https://untrusted.invalid/a.png", b64_json: "AAAA" }] },
++    { data: [{ b64_json: "bad base64" }] },
++    { data: [{ b64_json: "AAAA" }], output_format: "webp" },
++  ])(
++    "rejects malformed or URL results without follow-up fetch",
++    async (raw) => {
++      const fetcher = intercepted(async () => response(raw));
++      await expect(
++        createOpenAIHttpProvider(gates(), fetcher).generate(input()),
++      ).rejects.toMatchObject({ charge: "unknown" });
++      expect(fetcher).toHaveBeenCalledTimes(1);
++    },
++  );
++  it.each([
++    [64, 64, "png"],
++    [1024, 1024, "jpeg"],
++    [1024, 1000, "png"],
++  ] as const)(
++    "rejects actual %s×%s %s pixels before resizing",
++    async (w, h, type) => {
++      const fetcher = intercepted(async () =>
++        response({
++          data: [{ b64_json: (await image(w, h, type)).toString("base64") }],
++        }),
++      );
++      await expect(
++        createOpenAIHttpProvider(gates(), fetcher).generate(input()),
++      ).rejects.toMatchObject({
++        code: "IMAGE_RESULT_DIMENSIONS_OR_TYPE_INVALID",
++        charge: "unknown",
++      });
++    },
++  );
++  it("rejects false size metadata", async () => {
++    const raw = await wire();
++    raw.size = "2048x2048";
++    await expect(
++      createOpenAIHttpProvider(
++        gates(),
++        intercepted(async () => response(raw)),
++      ).generate(input()),
++    ).rejects.toMatchObject({ charge: "unknown" });
++  });
++  it("bounds declared and chunked response sizes and rejects incorrect HTTP MIME", async () => {
++    for (const r of [
++      new Response("{}", { headers: { "content-type": "image/png" } }),
++      new Response("{}", {
++        headers: {
++          "content-type": "application/json",
++          "content-length": "99999999",
++        },
++      }),
++      new Response(
++        new Uint8Array(imageTransportContract.maximumResponseBytes + 1),
++        { headers: { "content-type": "application/json" } },
++      ),
++    ]) {
++      await expect(
++        createOpenAIHttpProvider(
++          gates(),
++          intercepted(async () => r),
++        ).generate(input()),
++      ).rejects.toMatchObject({ charge: "unknown" });
++    }
++  });
++  it("does not leak transport messages containing credentials", async () => {
++    const g = gates();
++    await expect(
++      createOpenAIHttpProvider(
++        g,
++        intercepted(async () => {
++          throw Error(g.secret());
++        }),
++      ).generate(input()),
++    ).rejects.toMatchObject({
++      message: "IMAGE_PROVIDER_RESPONSE_FAILED",
++      charge: "unknown",
++    });
++  });
++  it("timeout aborts a single dispatch; cancellation cannot recall vendor work or prove zero cost", async () => {
++    const fetcher = intercepted(
++      async (_url, init) =>
++        new Promise((_resolve, reject) =>
++          init?.signal?.addEventListener(
++            "abort",
++            () => reject(Error("abort")),
++            { once: true },
++          ),
++        ),
++    );
++    await expect(
++      executeImageProvider(
++        createOpenAIHttpProvider(gates(), fetcher),
++        input(),
++        15,
++      ),
++    ).rejects.toMatchObject({ code: "IMAGE_TIMEOUT", charge: "unknown" });
++    expect(fetcher).toHaveBeenCalledTimes(1);
++  });
++  it("deadline also bounds a stalled response body", async () => {
++    const fetcher = intercepted(
++      async () =>
++        new Response(new ReadableStream({ start() {} }), {
++          headers: { "content-type": "application/json" },
++        }),
++    );
++    await expect(
++      executeImageProvider(
++        createOpenAIHttpProvider(gates(), fetcher),
++        input(),
++        15,
++      ),
++    ).rejects.toMatchObject({ charge: "unknown" });
++    expect(fetcher).toHaveBeenCalledTimes(1);
++  });
++  it.each(["edit", "webp", "reference", "prompt", "idempotency"])(
++    "rejects unsupported or unbounded %s before dispatch",
++    async (mode) => {
++      const i = input();
++      i.brief.creative = {
++        operation: mode === "edit" ? "edit" : "generate",
++        referenceIds: [],
++        style: "abstrakt",
++        outputFormat: mode === "webp" ? "webp" : "png",
++      };
++      if (mode === "reference") i.brief.creative.referenceIds = [randomUUID()];
++      if (mode === "prompt")
++        i.brief.facts = [{ id: "long", statement: "x".repeat(9000) }];
++      if (mode === "idempotency") i.idempotencyKey = "header\r\ninjection";
++      const fetcher = intercepted(async () => response(await wire()));
++      await expect(
++        createOpenAIHttpProvider(gates(), fetcher).generate(i),
++      ).rejects.toMatchObject({ charge: "known_zero" });
++      expect(fetcher).not.toHaveBeenCalled();
++    },
++  );
++  it("pre-dispatch abort and missing credentials are known zero, without calling HTTP", async () => {
++    const i = input(),
++      controller = new AbortController();
++    controller.abort();
++    i.signal = controller.signal;
++    const fetcher = intercepted(async () => response(await wire()));
++    await expect(
++      createOpenAIHttpProvider(gates(), fetcher).generate(i),
++    ).rejects.toMatchObject({ charge: "known_zero" });
++    const g = gates();
++    g.secret = () => undefined;
++    await expect(
++      createOpenAIHttpProvider(g, fetcher).generate(input()),
++    ).rejects.toMatchObject({
++      code: "IMAGE_SERVER_CREDENTIAL_REQUIRED",
++      charge: "known_zero",
++    });
++    expect(fetcher).not.toHaveBeenCalled();
++  });
++});
+--- /dev/null
++++ b/apps/marketing-saas-api/qa-creative-transport/tsconfig.json
+@@ -0,0 +1 @@
++{ "extends": "../tsconfig.json", "include": ["./**/*.ts"], "exclude": [] }
+--- a/apps/marketing-saas-api/src/config.ts
++++ b/apps/marketing-saas-api/src/config.ts
+@@ -23,6 +23,14 @@
+     throw new Error("CREATIVE_QA_REQUIRES_DEMO");
+   return {
+     creative,
++    // Three independent default-off approvals. None reads or validates a credential.
++    realImage: {
++      enabled: env.MARKETING_REAL_IMAGE_TRANSPORT_ENABLED === "true",
++      authorizedUntil: env.MARKETING_REAL_IMAGE_AUTHORIZED_UNTIL ?? "",
++      spendApproved: env.MARKETING_REAL_IMAGE_SPEND_APPROVED === "true",
++      priceBoundVerified:
++        env.MARKETING_REAL_IMAGE_PRICE_BOUND_VERIFIED === "true",
++    },
+     creativeGlobal: {
+       attempts: z.coerce
+         .number()
+@@ -56,3 +64,17 @@
+     port: Number(env.MARKETING_API_PORT ?? 3109),
+   };
+ }
++
++/** A configuration assertion, not vendor billing enforcement or spending authorization. */
++export function liveDeadlineValid(
++  value: string,
++  startedAt: number,
++  now = Date.now(),
++) {
++  const deadline = Date.parse(value);
++  return (
++    Number.isFinite(deadline) &&
++    deadline > now &&
++    deadline <= startedAt + 3600000
++  );
++}
+--- a/apps/marketing-saas-api/src/creative/contract.ts
++++ b/apps/marketing-saas-api/src/creative/contract.ts
+@@ -94,13 +94,15 @@
+   id: string;
+   kind: "image" | "video";
+   state: JobState;
+-  provider: "mock";
++  provider: "mock" | "openai";
+   createdAt: string;
+   expiresAt: string;
+   phaseAt: string;
+   providerPending: boolean;
+   brief: Brief;
+-  disclosureVersion?: 2;
++  disclosureVersion?: 2 | 3;
++  providerOutputHash?: string;
++  providerModel?: string;
+   outputKey?: string;
+   outputHash?: string;
+   outputMime?: "image/png" | "application/json";
+--- a/apps/marketing-saas-api/src/creative/image-adapter.ts
++++ b/apps/marketing-saas-api/src/creative/image-adapter.ts
+@@ -36,11 +36,13 @@
+   }
+ }
+ export interface CreativeImageProvider {
+-  readonly id: "mock" | "openai-disabled";
++  readonly id: "mock" | "openai-disabled" | "openai";
+   generate(input: ImageInput): Promise<{
+     bytes: Buffer;
+     mime: "image/png";
+     mock: boolean;
++    providerOutputHash?: string;
++    providerModel?: string;
+     charge: "known_zero" | "unknown";
+   }>;
+ }
+@@ -237,7 +239,7 @@
+   input: Omit<ImageInput, "signal">,
+   timeoutMs = 30000,
+ ) {
+-  if (provider.id !== "mock")
++  if (provider.id === "openai-disabled")
+     throw new ImageProviderError("LIVE_IMAGE_PROVIDER_DISABLED", "known_zero");
+   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000)
+     throw new ImageProviderError("IMAGE_TIMEOUT_BOUND_REQUIRED", "known_zero");
+@@ -253,9 +255,9 @@
+         }, timeoutMs);
+       }),
+     ]);
+-    if (!output.mock)
+-      throw new ImageProviderError("LIVE_IMAGE_PROVIDER_DISABLED", "unknown");
+-    if (output.charge !== "known_zero")
++    if (output.mock !== (provider.id === "mock"))
++      throw new ImageProviderError("IMAGE_PROVENANCE_MISMATCH", "unknown");
++    if (provider.id === "mock" && output.charge !== "known_zero")
+       throw new ImageProviderError("IMAGE_COST_UNKNOWN", "unknown");
+     // Decode/re-encode only bounded inert pixels before any storage or compositor use.
+     const normalized = await normalizeImage(output.bytes, output.mime);
+--- /dev/null
++++ b/apps/marketing-saas-api/src/creative/openai-http.ts
+@@ -0,0 +1,215 @@
++import "server-only";
++import sharp from "sharp";
++import { z } from "zod";
++import {
++  ImageProviderError,
++  prepareOpenAI,
++  providerFailure,
++  type CreativeImageProvider,
++  type ImageInput,
++} from "./image-adapter";
++import { digest, normalizeImage } from "./provider";
++
++export const imageTransportContract = Object.freeze({
++  model: "gpt-image-2.5-flare-2026-09-08" as const,
++  endpoint: "https://api.openai.com/v1/images/generations",
++  maximumResponseBytes: 4 * 1024 * 1024 + 65536,
++  maximumImageBytes: 3 * 1024 * 1024,
++  maximumPromptBytes: 8192,
++  timeoutMs: 30000,
++  attempts: 1,
++});
++export type TransportGates = {
++  enabled: () => boolean;
++  killSwitch: () => boolean;
++  spendApproved: () => boolean;
++  priceBoundVerified: () => boolean;
++  secret: () => string | undefined;
++};
++const resultSchema = z
++  .object({
++    data: z
++      .array(
++        z
++          .object({
++            b64_json: z
++              .string()
++              .min(4)
++              .max(4 * 1024 * 1024),
++            url: z.never().optional(),
++            revised_prompt: z.string().max(32000).optional(),
++          })
++          .strict(),
++      )
++      .length(1),
++    output_format: z.literal("png").optional(),
++    size: z.string().optional(),
++    // Billing data is not a charge receipt. Never release a reservation from this response.
++    usage: z.unknown().optional(),
++  })
++  .passthrough();
++async function readBounded(response: Response, signal: AbortSignal) {
++  const max = imageTransportContract.maximumResponseBytes;
++  const length = response.headers.get("content-length");
++  if (length && (!/^\d+$/.test(length) || Number(length) > max)) {
++    await response.body?.cancel();
++    throw new ImageProviderError("IMAGE_RESPONSE_TOO_LARGE", "unknown");
++  }
++  if (!response.body)
++    throw new ImageProviderError("IMAGE_RESULT_INVALID", "unknown");
++  const reader = response.body.getReader();
++  const chunks: Buffer[] = [];
++  let size = 0;
++  const abort = () => {
++    void reader.cancel().catch(() => {});
++  };
++  signal.addEventListener("abort", abort, { once: true });
++  try {
++    while (true) {
++      if (signal.aborted)
++        throw new ImageProviderError("IMAGE_CANCELLED", "unknown");
++      const chunk = await reader.read();
++      if (chunk.done) break;
++      size += chunk.value.byteLength;
++      if (size > max)
++        throw new ImageProviderError("IMAGE_RESPONSE_TOO_LARGE", "unknown");
++      chunks.push(Buffer.from(chunk.value));
++    }
++    if (signal.aborted)
++      throw new ImageProviderError("IMAGE_CANCELLED", "unknown");
++    return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
++  } finally {
++    signal.removeEventListener("abort", abort);
++    await reader.cancel().catch(() => {});
++    reader.releaseLock();
++  }
++}
++/** Real HTTP implementation. Tests inject an intercepted fetch. No retries, URL downloads, redirects or SDK. */
++export function createOpenAIHttpProvider(
++  gates: TransportGates,
++  transport: typeof fetch = (...args) => fetch(...args),
++): CreativeImageProvider {
++  return {
++    id: "openai",
++    async generate(input: ImageInput) {
++      // Fail before touching credentials or transport, even if a credential exists in the environment.
++      if (!gates.enabled() || gates.killSwitch())
++        throw new ImageProviderError(
++          "LIVE_IMAGE_PROVIDER_DISABLED",
++          "known_zero",
++        );
++      if (!gates.spendApproved() || !gates.priceBoundVerified())
++        throw new ImageProviderError(
++          "LIVE_IMAGE_SPEND_NOT_AUTHORIZED",
++          "known_zero",
++        );
++      const request = prepareOpenAI(input, imageTransportContract.model);
++      if (
++        request.encoding !== "json" ||
++        input.references.length ||
++        input.brief.creative?.referenceIds.length ||
++        request.body.output_format !== "png"
++      )
++        throw new ImageProviderError(
++          "LIVE_IMAGE_TEXT_ONLY_PNG_REQUIRED",
++          "known_zero",
++        );
++      if (
++        Buffer.byteLength(request.body.prompt, "utf8") >
++          imageTransportContract.maximumPromptBytes ||
++        !z.uuid().safeParse(input.idempotencyKey).success
++      )
++        throw new ImageProviderError(
++          "IMAGE_REQUEST_BOUND_INVALID",
++          "known_zero",
++        );
++      const key = gates.secret();
++      if (!key || key.length < 16 || key.length > 512 || /[\r\n]/.test(key))
++        throw new ImageProviderError(
++          "IMAGE_SERVER_CREDENTIAL_REQUIRED",
++          "known_zero",
++        );
++      // Gates can change while a job is queued; check again immediately before dispatch.
++      if (!gates.enabled() || gates.killSwitch() || input.signal.aborted)
++        throw new ImageProviderError(
++          "LIVE_IMAGE_PROVIDER_DISABLED",
++          "known_zero",
++        );
++      try {
++        const response = await transport(imageTransportContract.endpoint, {
++          method: "POST",
++          redirect: "error",
++          signal: input.signal,
++          headers: {
++            Authorization: `Bearer ${key}`,
++            "Content-Type": "application/json",
++            // Local DB claiming is authoritative. Do not assume the vendor deduplicates this header.
++            "Idempotency-Key": input.idempotencyKey,
++          },
++          body: JSON.stringify(request.body),
++        });
++        if (response.status !== 200) {
++          await response.body?.cancel();
++          throw providerFailure(response.status);
++        }
++        if (
++          !/^application\/json(?:\s*;|$)/i.test(
++            response.headers.get("content-type") ?? "",
++          )
++        ) {
++          await response.body?.cancel();
++          throw new ImageProviderError(
++            "IMAGE_RESPONSE_MIME_INVALID",
++            "unknown",
++          );
++        }
++        const result = resultSchema.parse(
++          await readBounded(response, input.signal),
++        );
++        const encoded = result.data[0].b64_json;
++        const bytes = Buffer.from(encoded, "base64");
++        if (
++          bytes.toString("base64") !== encoded ||
++          bytes.length > imageTransportContract.maximumImageBytes
++        )
++          throw new ImageProviderError("IMAGE_RESULT_INVALID", "unknown");
++        const [width, height] = request.body.size.split("x").map(Number);
++        const meta = await sharp(bytes, {
++          limitInputPixels: 16_777_216,
++        }).metadata();
++        // Validate source pixels BEFORE normalization/composition. No cropping to hide wrong dimensions.
++        if (
++          meta.format !== "png" ||
++          meta.width !== width ||
++          meta.height !== height ||
++          (meta.pages ?? 1) !== 1 ||
++          (result.size && result.size !== request.body.size)
++        )
++          throw new ImageProviderError(
++            "IMAGE_RESULT_DIMENSIONS_OR_TYPE_INVALID",
++            "unknown",
++          );
++        const normalized = await normalizeImage(bytes, "image/png");
++        if (input.signal.aborted || gates.killSwitch())
++          throw new ImageProviderError("IMAGE_CANCELLED", "unknown");
++        return {
++          bytes: normalized.data,
++          mime: "image/png",
++          mock: false,
++          providerOutputHash: digest(bytes),
++          providerModel: imageTransportContract.model,
++          charge: "unknown",
++        };
++      } catch (error) {
++        if (error instanceof ImageProviderError) throw error;
++        // Never serialize vendor error bodies, request objects, credentials or thrown transport messages.
++        throw new ImageProviderError(
++          input.signal.aborted
++            ? "IMAGE_CANCELLED"
++            : "IMAGE_PROVIDER_RESPONSE_FAILED",
++          "unknown",
++        );
++      }
++    },
++  };
++}
+--- a/apps/marketing-saas-api/src/creative/provider.ts
++++ b/apps/marketing-saas-api/src/creative/provider.ts
+@@ -133,7 +133,12 @@
+   })();
+   await fontSetup;
+ }
+-export async function compose(brief: Brief, background: Buffer, logo?: Buffer) {
++export async function compose(
++  brief: Brief,
++  background: Buffer,
++  logo?: Buffer,
++  mock = true,
++) {
+   await fonts();
+   const [width, height] = dimensions(brief.ratio);
+   const fontfile = fileURLToPath(
+@@ -159,7 +164,7 @@
+     .toBuffer();
+   const mockLabel = await sharp({
+     text: {
+-      text: `<span foreground="#162D2C" weight="bold">${mockDisclosure}</span>`,
++      text: `<span foreground="#162D2C" weight="bold">${mock ? mockDisclosure : "KI – SYNTHETISCHE ILLUSTRATION"}</span>`,
+       font: "Manrope Bold 28",
+       fontfile: fileURLToPath(
+         new URL(
+--- a/apps/marketing-saas-api/src/creative/routes.ts
++++ b/apps/marketing-saas-api/src/creative/routes.ts
+@@ -12,7 +12,7 @@
+   if (path === "/api/creative-capabilities" && request.method === "GET")
+     return Response.json({
+       enabled: !!service,
+-      provider: "mock",
++      provider: service?.imageProvider ?? "mock",
+       videoControl: false,
+     });
+   const m =
+--- a/apps/marketing-saas-api/src/creative/service.ts
++++ b/apps/marketing-saas-api/src/creative/service.ts
+@@ -58,6 +58,11 @@
+   ) {
+     globalPolicySchema.parse(options.global ?? defaultGlobalImagePolicy);
+     this.store = new ProjectStore(pool);
++  }
++  get imageProvider() {
++    return this.options.provider?.id === "openai"
++      ? ("openai" as const)
++      : ("mock" as const);
+   }
+   private async work<T>(
+     actor: Principal,
+@@ -299,7 +304,7 @@
+         const legacyDisclosure =
+           job.kind === "image" &&
+           job.state === "completed" &&
+-          job.disclosureVersion !== 2;
++          job.disclosureVersion !== (job.provider === "openai" ? 3 : 2);
+         stale ||= legacyDisclosure;
+         const available =
+           job.state === "completed" && !!job.outputKey && !expired && !stale;
+@@ -330,9 +335,13 @@
+           : (context?.facts
+               .filter((f) => f.confirmation)
+               .map((f) => ({ id: f.id, statement: f.statement })) ?? []),
+-        usage: { limits, entries: charges.rows, simulation: true },
++        usage: {
++          limits,
++          entries: charges.rows,
++          simulation: this.imageProvider === "mock",
++        },
+         localOnly: true,
+-        provider: "mock",
++        provider: this.options.provider?.id === "openai" ? "openai" : "mock",
+       };
+     });
+   }
+@@ -724,6 +733,17 @@
+       ).rows[0];
+       if (!gen) fail("PACK_NOT_FOUND", 404);
+       const brief = await this.snapshot(w, command);
++      if (kind === "image" && this.imageProvider === "openai") {
++        if (
++          !command.creative ||
++          command.creative.operation !== "generate" ||
++          command.creative.referenceIds.length ||
++          command.creative.outputFormat !== "png"
++        )
++          fail("LIVE_IMAGE_TEXT_ONLY_PNG_REQUIRED");
++        if (command.reviewedBriefHash !== digest(brief))
++          fail("CREATIVE_BRIEF_REVIEW_REQUIRED");
++      }
+       if (command.creative && command.reviewedBriefHash !== digest(brief))
+         fail("CREATIVE_BRIEF_REVIEW_REQUIRED");
+       if (kind === "image") {
+@@ -765,7 +785,10 @@
+         id: randomUUID(),
+         kind,
+         state: "queued",
+-        provider: "mock",
++        provider:
++          kind === "image" && this.options.provider?.id === "openai"
++            ? "openai"
++            : "mock",
+         createdAt: now.toISOString(),
+         phaseAt: now.toISOString(),
+         expiresAt: new Date(+now + 24 * 60 * 60 * 1000).toISOString(),
+@@ -846,22 +869,32 @@
+     );
+     if (!claimed) return;
+     let output: Buffer;
++    let providerOutputHash: string | undefined;
++    let providerModel: string | undefined;
++    // After dispatch, local composition/storage/cancellation never proves a vendor charge was zero.
++    let knownZero = claimed.job.provider === "mock";
+     try {
++      const provider = this.options.provider ?? applicationMockProvider;
++      if ((provider.id === "openai") !== (claimed.job.provider === "openai"))
++        throw new ImageProviderError("IMAGE_PROVIDER_CHANGED", "known_zero");
++      const result = await executeImageProvider(
++        provider,
++        {
++          brief: claimed.job.brief,
++          references: claimed.references,
++          idempotencyKey: claimed.job.id,
++          maximumChargeMicroEur: limits.image.reservation,
++        },
++        this.options.timeoutMs,
++      );
++      knownZero = result.charge === "known_zero";
++      providerModel = result.providerModel;
++      providerOutputHash = result.providerOutputHash ?? digest(result.bytes);
+       output = await compose(
+         claimed.job.brief,
+-        (
+-          await executeImageProvider(
+-            this.options.provider ?? applicationMockProvider,
+-            {
+-              brief: claimed.job.brief,
+-              references: claimed.references,
+-              idempotencyKey: claimed.job.id,
+-              maximumChargeMicroEur: limits.image.reservation,
+-            },
+-            this.options.timeoutMs,
+-          )
+-        ).bytes,
++        result.bytes,
+         claimed.logo,
++        result.mock,
+       );
+     } catch (error) {
+       await this.work(actor, projectId, "image_failed", async (w) => {
+@@ -871,11 +904,15 @@
+         j.error =
+           error instanceof ImageProviderError
+             ? error.code
+-            : "MOCK_RENDER_FAILED";
++            : j.provider === "openai"
++              ? "IMAGE_COMPOSITION_FAILED"
++              : "MOCK_RENDER_FAILED";
+         await this.settle(
+           w,
+           j,
+-          !(error instanceof ImageProviderError && error.charge === "unknown"),
++          error instanceof ImageProviderError
++            ? error.charge === "known_zero"
++            : knownZero,
+         );
+       });
+       return;
+@@ -886,7 +923,7 @@
+       if (this.options.killSwitch?.()) {
+         j.state = "failed";
+         j.error = "CREATIVE_KILL_SWITCH";
+-        await this.settle(w, j, true);
++        await this.settle(w, j, knownZero);
+         return;
+       }
+       if (
+@@ -894,7 +931,7 @@
+         this.clock().getTime() >= Date.parse(j.expiresAt)
+       ) {
+         if (j.state !== "cancelled") j.state = "expired";
+-        await this.settle(w, j, true);
++        await this.settle(w, j, knownZero);
+         return;
+       }
+       try {
+@@ -902,7 +939,7 @@
+       } catch {
+         j.state = "failed";
+         j.error = "CREATIVE_SNAPSHOT_STALE";
+-        await this.settle(w, j, true);
++        await this.settle(w, j, knownZero);
+         return;
+       }
+       const key = randomUUID();
+@@ -910,9 +947,11 @@
+       j.outputKey = key;
+       j.outputHash = digest(output);
+       j.outputMime = "image/png";
+-      j.disclosureVersion = 2;
++      j.disclosureVersion = j.provider === "openai" ? 3 : 2;
++      j.providerOutputHash = providerOutputHash;
++      j.providerModel = providerModel;
+       j.state = "completed";
+-      await this.settle(w, j, true);
++      await this.settle(w, j, knownZero);
+     });
+   }
+   async review(
+@@ -949,7 +988,10 @@
+       this.clock().getTime() >= Date.parse(j.expiresAt)
+     )
+       fail("CREATIVE_UNAVAILABLE");
+-    if (j.kind === "image" && j.disclosureVersion !== 2)
++    if (
++      j.kind === "image" &&
++      j.disclosureVersion !== (j.provider === "openai" ? 3 : 2)
++    )
+       fail("MOCK_DISCLOSURE_REGENERATION_REQUIRED");
+     await this.bound(w, projectId, j);
+   }
+@@ -1018,11 +1060,20 @@
+               : {}),
+             demo: true,
+             synthetic: true,
+-            provider: "mock",
+-            generationMethod: "deterministic_mock",
++            provider: j.provider,
++            ...(j.provider === "openai"
++              ? {
++                  providerOutputHash: j.providerOutputHash,
++                  providerModel: j.providerModel,
++                }
++              : {}),
++            generationMethod:
++              j.provider === "openai" ? "ai_generated" : "deterministic_mock",
+             disclosure:
+               j.kind === "image"
+-                ? "MOCK – OHNE KI GENERIERT"
++                ? j.provider === "openai"
++                  ? "KI – SYNTHETISCHE ILLUSTRATION"
++                  : "MOCK – OHNE KI GENERIERT"
+                 : "MOCK-VIDEOMANIFEST – KEIN VIDEO",
+             notDocumentaryEvidence: true,
+             outputHash: j.outputHash,
+--- a/apps/marketing-saas-api/src/server.ts
++++ b/apps/marketing-saas-api/src/server.ts
+@@ -2,7 +2,7 @@
+ import { Pool } from "pg";
+ import { z } from "zod";
+ import { fromNodeHeaders } from "better-auth/node";
+-import { configuration } from "./config";
++import { configuration, liveDeadlineValid } from "./config";
+ import { createSaasAuth } from "./auth";
+ import { ProjectStore, type Principal } from "./store";
+ import { ApiError } from "./errors";
+@@ -18,7 +18,9 @@
+ import { CreativeService } from "./creative/service";
+ import { PrivateMedia } from "./creative/storage";
+ import { creativeRoute } from "./creative/routes";
++import { createOpenAIHttpProvider } from "./creative/openai-http";
+ 
++const serverStartedAt = Date.now();
+ const id = z.uuid();
+ const briefCommand = z.strictObject({
+   expectedRevision: z.number().int().min(0),
+@@ -47,7 +49,25 @@
+         new PrivateMedia(config.mediaDirectory),
+         undefined,
+         {
+-          global: config.creativeGlobal,
++          global: config.realImage.enabled
++            ? { attempts: 1, concurrent: 1, budget: 100000 }
++            : config.creativeGlobal,
++          provider: config.realImage.enabled
++            ? createOpenAIHttpProvider({
++                enabled: () => config.realImage.enabled,
++                killSwitch: () =>
++                  process.env.MARKETING_CREATIVE_KILL_SWITCH !== "false",
++                spendApproved: () =>
++                  config.realImage.spendApproved &&
++                  liveDeadlineValid(
++                    config.realImage.authorizedUntil,
++                    serverStartedAt,
++                  ),
++                priceBoundVerified: () => config.realImage.priceBoundVerified,
++                // Lazy and server-only; never accessed by default/offline runner.
++                secret: () => process.env.MARKETING_IMAGE_OPENAI_API_KEY,
++              })
++            : undefined,
+           killSwitch: () =>
+             process.env.MARKETING_CREATIVE_KILL_SWITCH !== "false",
+         },
+--- a/apps/marketing-saas/src/CreativeStudio.tsx
++++ b/apps/marketing-saas/src/CreativeStudio.tsx
+@@ -24,6 +24,7 @@
+   legacyDisclosure?: boolean;
+ };
+ type View = {
++  provider: "mock" | "openai";
+   revision: number;
+   erasure?: { requestedAt: string; completedAt?: string; policyVersion: 1 };
+   kit: Kit;
+@@ -212,6 +213,7 @@
+   const unavailable = locked || !!job?.stale || expired;
+   const reviewKey = `${job?.id}:${job?.outputHash}:${version}:${locked}:${expired}:${job?.stale}`;
+   const reviewed = reviewedFor === reviewKey;
++  const real = view?.provider === "openai";
+   return (
+     <section className="panel creative-studio" aria-labelledby="creative-title">
+       <div className="creative-heading">
+@@ -219,7 +221,11 @@
+           <p className="eyebrow">Creative Studio · lokale QA</p>
+           <h2 id="creative-title">Dein Text. Ein passender Bildentwurf.</h2>
+         </div>
+-        <span className="creative-badge">Nur Mock · keine KI-Kosten</span>
++        <span className="creative-badge">
++          {real
++            ? "Begrenzter KI-Test · Kostenprüfung offen"
++            : "Nur Mock · keine KI-Kosten"}
++        </span>
+       </div>
+       <p>
+         Private Testumgebung mit synthetischen Daten. Illustrationen sind kein
+@@ -468,7 +474,9 @@
+                     }
+                     requestKey.current = null;
+                     setNotice(
+-                      "Mock-Entwurf erstellt. Bitte Bild und gespeicherten Post gemeinsam prüfen.",
++                      real
++                        ? "KI-Entwurf erstellt. Bitte Bild und gespeicherten Post gemeinsam prüfen. Kostenreservierung bleibt gesperrt."
++                        : "Mock-Entwurf erstellt. Bitte Bild und gespeicherten Post gemeinsam prüfen.",
+                     );
+                   });
+                 }}
+@@ -540,8 +548,10 @@
+                       })
+                     }
+                   >
+-                    <option value="generate">Text zu Bild · Mock</option>
+-                    <option value="edit">
++                    <option value="generate">
++                      Text zu Bild{real ? " · KI-Test" : " · Mock"}
++                    </option>
++                    <option value="edit" disabled={real}>
+                       Mit freigegebenen Referenzen · Mock
+                     </option>
+                   </select>
+@@ -629,7 +639,9 @@
+                       Brand Kit v{briefPreview.brief.binding.kitRevision} ·{" "}
+                       {creative.referenceIds.length} freigegebene Referenzen ·{" "}
+                       {ratio}. Logo und Schrift werden exakt zusammengesetzt.
+-                      Export bleibt ein ausdrücklich markiertes Mock-PNG.
++                      {real
++                        ? "Export bleibt als synthetische KI-Illustration markiert."
++                        : "Export bleibt ein ausdrücklich markiertes Mock-PNG."}
+                     </p>
+                     <p>
+                       Abstrakte Illustration. Keine erfundenen Personen, Räume,
+@@ -655,7 +667,7 @@
+                   className="button primary"
+                   disabled={busy || locked || !briefReady}
+                 >
+-                  Mock-Bild erstellen
++                  {real ? "Begrenzten KI-Test anfragen" : "Mock-Bild erstellen"}
+                 </button>
+               </form>
+               {locked && (
+@@ -704,21 +716,31 @@
+                     {job.state === "completed" && !unavailable ? (
+                       <img
+                         src={`${root}/jobs/${job.id}/output`}
+-                        alt="Synthetische geometrische Mock-Illustration, ohne KI generiert; keine echte Unternehmensaufnahme"
++                        alt={
++                          job.provider === "openai"
++                            ? "KI-generierte synthetische Illustration; keine echte Unternehmensaufnahme"
++                            : "Synthetische geometrische Mock-Illustration, ohne KI generiert; keine echte Unternehmensaufnahme"
++                        }
+                       />
+                     ) : (
+                       <p>
+                         {expired
+-                          ? "Ausgabe abgelaufen. Bitte einen neuen Mock-Entwurf erstellen."
++                          ? job.provider === "openai"
++                            ? "Ausgabe abgelaufen. Kostenreservierung prüfen; keinen Ersatzauftrag starten."
++                            : "Ausgabe abgelaufen. Bitte einen neuen Mock-Entwurf erstellen."
+                           : job.legacyDisclosure
+-                            ? "Älterer Mock ohne aktuelle Kennzeichnung. Bitte neu erstellen."
++                            ? job.provider === "openai"
++                              ? "Kennzeichnung fehlt. Ausgabe bleibt gesperrt; Kostenreservierung prüfen."
++                              : "Älterer Mock ohne aktuelle Kennzeichnung. Bitte neu erstellen."
+                             : job.stale
+                               ? "Grundlage geändert. Neuen Entwurf erstellen."
+                               : stateLabels[job.state]}
+                       </p>
+                     )}
+                     <span>
+-                      MOCK – OHNE KI GENERIERT · Synthetische Illustration
++                      {job.provider === "openai"
++                        ? "KI – SYNTHETISCHE ILLUSTRATION"
++                        : "MOCK – OHNE KI GENERIERT · Synthetische Illustration"}
+                     </span>
+                   </div>
+                   <div
+@@ -744,7 +766,9 @@
+                               })
+                             }
+                           >
+-                            Mock verarbeiten
++                            {job.provider === "openai"
++                              ? "KI-Test verarbeiten"
++                              : "Mock verarbeiten"}
+                           </button>
+                         )}
+                         <button
+@@ -775,19 +799,27 @@
+                     </details>
+                     {job.error && (
+                       <p role="alert">
+-                        {job.error === "MOCK_RENDER_FAILED"
+-                          ? "Mock konnte nicht gerendert werden. Es sind keine Anbieter-Kosten entstanden."
+-                          : [
+-                                "IMAGE_TIMEOUT",
+-                                "IMAGE_COST_UNKNOWN",
+-                                "IMAGE_RESULT_INVALID",
++                        {job.provider === "openai" && job.providerPending
++                          ? "Die Kostenlage ist unklar. Keine automatische Wiederholung und keinen Ersatzauftrag starten. Die Reservierung bleibt gesperrt."
++                          : job.provider === "openai" &&
++                              [
++                                "LIVE_IMAGE_SPEND_NOT_AUTHORIZED",
++                                "IMAGE_SERVER_CREDENTIAL_REQUIRED",
+                               ].includes(job.error)
+-                            ? "Die Antwort oder Kostenlage ist unklar. Keine automatische Wiederholung. Die Reservierung bleibt gesperrt."
+-                            : job.error === "CREATIVE_KILL_SWITCH"
+-                              ? "Bildaufträge sind global gesperrt. Es wurde kein neuer Anbieter-Aufruf gestartet."
+-                              : job.error === "LIVE_IMAGE_PROVIDER_DISABLED"
+-                                ? "Reale Bildanbieter bleiben gesperrt. Es wurde kein Anbieter kontaktiert."
+-                                : "Die Bildgrundlage ist nicht mehr aktuell. Bitte neu erstellen."}
++                            ? "Der Anbieter-Aufruf ist nicht freigegeben oder die Server-Konfiguration fehlt. Es wurde kein Anbieter kontaktiert."
++                            : job.error === "MOCK_RENDER_FAILED"
++                              ? "Mock konnte nicht gerendert werden. Es sind keine Anbieter-Kosten entstanden."
++                              : [
++                                    "IMAGE_TIMEOUT",
++                                    "IMAGE_COST_UNKNOWN",
++                                    "IMAGE_RESULT_INVALID",
++                                  ].includes(job.error)
++                                ? "Die Antwort oder Kostenlage ist unklar. Keine automatische Wiederholung. Die Reservierung bleibt gesperrt."
++                                : job.error === "CREATIVE_KILL_SWITCH"
++                                  ? "Bildaufträge sind global gesperrt. Es wurde kein neuer Anbieter-Aufruf gestartet."
++                                  : job.error === "LIVE_IMAGE_PROVIDER_DISABLED"
++                                    ? "Reale Bildanbieter bleiben gesperrt. Es wurde kein Anbieter kontaktiert."
++                                    : "Die Bildgrundlage ist nicht mehr aktuell. Bitte neu erstellen."}
+                       </p>
+                     )}
+                     <label className="pilot-checkbox">
+@@ -908,10 +940,12 @@
+           <p className="creative-quota">
+             Bild-QA:{" "}
+             {view.usage.entries.find((e) => e.kind === "image")?.attempts ?? 0}{" "}
+-            / {view.usage.limits.image.attempts} Versuche im Monat. Simulation:
+-            0 € echte Anbieter-Kosten. Ungeklärte Reservierungen bleiben
+-            gesperrt. Video ist ausschließlich als interner Mock-Vertrag
+-            vorbereitet.
++            / {view.usage.limits.image.attempts} Versuche im Monat.{" "}
++            {real
++              ? "Anbieter-Abrechnung noch nicht bestätigt."
++              : "Simulation: 0 € echte Anbieter-Kosten."}{" "}
++            Ungeklärte Reservierungen bleiben gesperrt. Video ist ausschließlich
++            als interner Mock-Vertrag vorbereitet.
+           </p>
+         </>
+       )}
+--- /dev/null
++++ b/scripts/marketing-creative-04-browser.mjs
+@@ -0,0 +1,615 @@
++import { chromium } from "playwright";
++import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { createRequire } from "node:module";
++import { createHash, randomUUID } from "node:crypto";
++import sharp from "sharp";
++const require = createRequire(import.meta.url);
++const origin = "http://127.0.0.1:3168";
++const logoName = `Synthetisches QA-Logo ${Date.now()}`;
++const root = "docs/qa/marketing-saas/creative-04";
++await mkdir(root + "/screenshots", { recursive: true });
++await mkdir(root + "/exports", { recursive: true });
++const browser = await chromium.launch({ channel: "chrome", headless: true });
++const context = await browser.newContext({
++  storageState: "/private/tmp/marketing-creative-04-auth.json",
++  viewport: { width: 1440, height: 1000 },
++  acceptDownloads: true,
++});
++const external = [],
++  errors = [],
++  checks = [];
++await context.route("**/*", (route) => {
++  if (new URL(route.request().url()).origin === origin) return route.continue();
++  external.push(route.request().url());
++  return route.abort();
++});
++context.setDefaultTimeout(20000);
++const page = await context.newPage();
++page.on("pageerror", (e) => errors.push(e.message));
++const assert = (value, message) => {
++  if (!value) throw new Error(message);
++  checks.push(message);
++  console.log(`PASS ${message}`);
++};
++async function json(path, body) {
++  const r = await context.request.fetch(origin + path, {
++    method: body === undefined ? "GET" : "POST",
++    headers: body === undefined ? {} : { origin },
++    ...(body === undefined ? {} : { data: body }),
++  });
++  if (!r.ok()) throw new Error(`HTTP ${r.status()} ${path}: ${await r.text()}`);
++  return r.json();
++}
++try {
++  await page.setViewportSize({ width: 1440, height: 1000 });
++  await page.goto(origin + "/auth");
++  await page
++    .getByRole("button", { name: "Marketing-Packs", exact: true })
++    .click();
++  await page
++    .getByRole("button", { name: /· Demo · Entwurf/ })
++    .first()
++    .click();
++  const studio = page.locator(".creative-studio");
++  await studio
++    .getByRole("heading", { name: "Dein Text. Ein passender Bildentwurf." })
++    .waitFor();
++  await studio
++    .locator("summary")
++    .filter({ hasText: "Private Mediathek" })
++    .click();
++  const logo = await sharp(
++    Buffer.from(
++      '<svg width="160" height="160" xmlns="http://www.w3.org/2000/svg"><rect width="160" height="160" rx="32" fill="#162D2C"/><circle cx="80" cy="80" r="40" fill="#D0EB8D"/><rect x="70" y="30" width="20" height="100" fill="#C8BCEE"/></svg>',
++    ),
++  )
++    .png()
++    .toBuffer();
++  const assetCount = await studio.locator(".creative-asset").count();
++  await studio.getByLabel("QA-Bild hochladen").setInputFiles({
++    name: "synthetisches-qa-logo.png",
++    mimeType: "image/png",
++    buffer: logo,
++  });
++  await studio.getByText(/Privat gespeichert/).waitFor();
++  await page.waitForFunction(
++    (n) => document.querySelectorAll(".creative-asset").length === n + 1,
++    assetCount,
++  );
++  const card = studio.locator(".creative-asset").last();
++  await card.getByLabel("Bildname").fill(logoName);
++  await card
++    .getByLabel("Bildbeschreibung")
++    .fill(
++      "Geometrisches Testzeichen in Forest, Lime und Lilac; keine finale Marke.",
++    );
++  await card.getByLabel("Verwendung").selectOption("logo");
++  await card.getByRole("button", { name: "Bildangaben speichern" }).click();
++  await card.getByText(/eigene QA-Datei · v2/).waitFor();
++  await card.getByRole("checkbox").check();
++  await card.getByRole("button", { name: "Quelle freigeben" }).click();
++  await card.getByText(/Freigegebene Quelle/).waitFor();
++  checks.push(
++    "UI upload → metadata → independent rights/source acknowledgement → approval",
++  );
++  const photoName = `Synthetische QA-Referenz ${Date.now()} · kein realer Betrieb`;
++  const countBeforePhoto = await studio.locator(".creative-asset").count();
++  await studio.getByLabel("QA-Bild hochladen").setInputFiles({
++    name: "synthetic-reference.png",
++    mimeType: "image/png",
++    buffer: logo,
++  });
++  await page.waitForFunction(
++    (n) => document.querySelectorAll(".creative-asset").length === n + 1,
++    countBeforePhoto,
++  );
++  const photoCard = studio.locator(".creative-asset").last();
++  await photoCard.getByLabel("Bildname").fill(photoName);
++  await photoCard
++    .getByLabel("Bildbeschreibung")
++    .fill(
++      "Synthetisches geometrisches QA-Motiv, kein Foto realer Mitarbeiter oder Räume.",
++    );
++  await photoCard.getByLabel("Verwendung").selectOption("business_photo");
++  await photoCard
++    .getByRole("button", { name: "Bildangaben speichern" })
++    .click();
++  await photoCard.getByText(/eigene QA-Datei · v2/).waitFor();
++  await photoCard.getByRole("checkbox").check();
++  await photoCard.getByRole("button", { name: "Quelle freigeben" }).click();
++  await photoCard.getByText(/Freigegebene Quelle/).waitFor();
++  await studio.locator("summary").filter({ hasText: "Brand Kit" }).click();
++  await studio
++    .getByLabel("Freigegebenes Logo")
++    .selectOption({ label: logoName });
++  await studio.getByRole("checkbox", { name: photoName, exact: true }).check();
++  await studio.getByRole("button", { name: "Brand Kit speichern" }).click();
++  await studio.getByText(/Brand Kit gespeichert/).waitFor();
++  for (const width of [1440, 768, 390, 375]) {
++    await page.setViewportSize({ width, height: 1000 });
++    await studio.screenshot({
++      path: `${root}/screenshots/brand-kit-media-${width}.png`,
++    });
++    assert(
++      !(await page.evaluate(
++        () => document.documentElement.scrollWidth > innerWidth,
++      )),
++      `no overflow brand-kit/media ${width}`,
++    );
++  }
++  await studio.locator("summary").filter({ hasText: "Brand Kit" }).click();
++  await studio
++    .locator("summary")
++    .filter({ hasText: "Private Mediathek" })
++    .click();
++  await studio
++    .getByRole("combobox", { name: "Bildstil", exact: true })
++    .selectOption("editorial");
++  await studio
++    .getByRole("combobox", { name: "Bildgrundlage", exact: true })
++    .selectOption("edit");
++  await studio
++    .getByRole("group", { name: "Freigegebene Referenzen wählen · maximal 4" })
++    .getByRole("checkbox", { name: photoName, exact: true })
++    .check();
++  assert(
++    await studio
++      .getByRole("button", { name: "Mock-Bild erstellen", exact: true })
++      .isDisabled(),
++    "image admission requires preview and human brief confirmation",
++  );
++  const previewProject = (await json("/api/projects"))[0];
++  const beforePreview = (
++    await json(`/api/projects/${previewProject.id}/creative`)
++  ).usage;
++  await studio
++    .getByRole("button", { name: "Bildbrief prüfen", exact: true })
++    .click();
++  await studio
++    .getByText("Bildbrief bereit. Noch kein Versuch oder Budget reserviert.")
++    .waitFor();
++  assert(
++    JSON.stringify(
++      (await json(`/api/projects/${previewProject.id}/creative`)).usage,
++    ) === JSON.stringify(beforePreview),
++    "preview consumes no attempt or cost reservation",
++  );
++  for (const width of [1440, 768, 390, 375]) {
++    await page.setViewportSize({ width, height: 1000 });
++    await studio
++      .getByRole("region", { name: "Vorschau des Bildbriefs" })
++      .scrollIntoViewIfNeeded();
++    await page.screenshot({
++      path: `${root}/screenshots/brief-preview-${width}.png`,
++    });
++    assert(
++      !(await page.evaluate(
++        () => document.documentElement.scrollWidth > innerWidth,
++      )),
++      `brief preview no overflow ${width}`,
++    );
++  }
++  await studio
++    .getByRole("checkbox", {
++      name: "Ich habe den Bildbrief und die freigegebenen Fakten geprüft.",
++    })
++    .check();
++  await studio
++    .getByRole("button", { name: "Mock-Bild erstellen", exact: true })
++    .click();
++  await studio.getByText(/Mock-Entwurf erstellt/).waitFor();
++  await page.waitForFunction(() => {
++    const img = document.querySelector(".creative-art img");
++    return img?.complete && img.naturalWidth === 800;
++  });
++  assert(
++    await studio
++      .locator(".creative-art img")
++      .evaluate((img) => img.complete && img.naturalWidth === 800),
++    "actual private mock image rendered with deterministic branding",
++  );
++  await studio
++    .getByRole("checkbox", { name: /Ich habe dieses Bild und diesen Text/ })
++    .check();
++  await studio
++    .getByRole("button", { name: "Prüfen und am Post anhängen" })
++    .click();
++  await studio.getByRole("button", { name: "Am Post angehängt" }).waitFor();
++  const downloads = [];
++  page.on("download", (d) => downloads.push(d));
++  await studio
++    .getByRole("button", { name: "Demo-Bild + Nachweis exportieren" })
++    .click();
++  await studio
++    .getByText(/Demo-Bild und Versionsnachweis heruntergeladen/)
++    .waitFor();
++  for (let n = 0; n < 30 && downloads.length < 2; n++)
++    await page.waitForTimeout(100);
++  assert(
++    downloads.length === 2,
++    "manual export produces demo PNG and bound review metadata",
++  );
++  for (const d of downloads)
++    await d.saveAs(`${root}/exports/${d.suggestedFilename()}`);
++  const files = downloads.map((d) => d.suggestedFilename()),
++    meta = JSON.parse(
++      await readFile(
++        `${root}/exports/${files.find((n) => n.endsWith(".json"))}`,
++        "utf8",
++      ),
++    );
++  const png = await readFile(
++    `${root}/exports/${files.find((n) => n.endsWith(".png"))}`,
++  );
++  assert(
++    meta.demo &&
++      meta.synthetic &&
++      meta.notDocumentaryEvidence &&
++      meta.provider === "mock",
++    "export is honestly marked synthetic/demo/mock, never documentary evidence",
++  );
++  assert(
++    createHash("sha256").update(png).digest("hex") === meta.outputHash,
++    "exported pixel hash matches the exact reviewed output",
++  );
++  assert(
++    meta.manifestVersion === 2 &&
++      meta.disclosure === "MOCK – OHNE KI GENERIERT",
++    "manifest v2 explicitly discloses mock origin",
++  );
++  assert(
++    !JSON.stringify(meta).includes('"actor"') &&
++      !meta.brief &&
++      !meta.facts &&
++      !meta.kit,
++    "external export omits review actor and full business context",
++  );
++  const axe = [];
++  for (const width of [1440, 768, 390, 375]) {
++    await page.setViewportSize({ width, height: 1000 });
++    await page.evaluate(() => document.fonts.ready);
++    await studio.screenshot({
++      path: `${root}/screenshots/creative-workspace-${width}.png`,
++    });
++    if (width <= 768) {
++      const jump = studio.getByRole("link", {
++        name: "Direkt zu Bildprüfung & Export ↓",
++      });
++      await jump.click();
++      const target = studio.locator(".creative-review");
++      assert(
++        await target.evaluate((el) => {
++          const r = el.getBoundingClientRect();
++          return r.top >= 0 && r.top < innerHeight;
++        }),
++        `review/export jump reaches controls ${width}`,
++      );
++      await page.screenshot({
++        path: `${root}/screenshots/review-actions-${width}.png`,
++      });
++    }
++    await studio.locator(".creative-result").scrollIntoViewIfNeeded();
++    await page.screenshot({
++      path: `${root}/screenshots/creative-result-${width}.png`,
++    });
++    assert(
++      !(await page.evaluate(
++        () => document.documentElement.scrollWidth > innerWidth,
++      )),
++      `no overflow creative workspace ${width}`,
++    );
++    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
++    const result = await page.evaluate(() =>
++      window.axe.run(document, {
++        runOnly: {
++          type: "tag",
++          values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
++        },
++      }),
++    );
++    axe.push({
++      width,
++      violations: result.violations,
++      incomplete: result.incomplete.map((v) => ({
++        id: v.id,
++        nodes: v.nodes.length,
++      })),
++    });
++    assert(
++      result.violations.length === 0,
++      `axe WCAG A/AA has no automated violations ${width}`,
++    );
++  }
++  const expiryPage = await context.newPage();
++  await expiryPage.clock.install();
++  await expiryPage.goto(page.url());
++  await expiryPage
++    .getByRole("button", { name: "Marketing-Packs", exact: true })
++    .click();
++  await expiryPage
++    .getByRole("button", { name: /· Demo · Entwurf/ })
++    .first()
++    .click();
++  const expiryStudio = expiryPage.locator(".creative-studio");
++  await expiryStudio
++    .getByRole("button", { name: "Am Post angehängt" })
++    .waitFor();
++  await expiryPage.clock.fastForward(25 * 60 * 60 * 1000);
++  await expiryStudio.getByText(/Ausgabe abgelaufen/).waitFor();
++  assert(
++    (
++      await expiryStudio
++        .getByLabel("Bildverlauf")
++        .locator("option:checked")
++        .innerText()
++    ).includes("Abgelaufen"),
++    "cached history label reflects expiry rather than ready",
++  );
++  assert(
++    await expiryStudio
++      .getByRole("button", { name: "Demo-Bild + Nachweis exportieren" })
++      .isDisabled(),
++    "cached UI denies expired export before server cleanup",
++  );
++  assert(
++    (await expiryStudio
++      .getByRole("button", { name: "Am Post angehängt" })
++      .count()) === 0,
++    "cached expired image no longer presented as attached",
++  );
++  await expiryPage.setViewportSize({ width: 375, height: 1000 });
++  await expiryStudio.screenshot({
++    path: root + "/screenshots/expired-before-cleanup-375.png",
++  });
++  await expiryPage.close();
++  const projects = await json("/api/projects"),
++    pid = projects[0].id,
++    base = `/api/projects/${pid}/creative`;
++  const upload = await context.request.post(origin + base + "/assets", {
++    headers: { origin, "content-type": "image/jpeg" },
++    data: logo,
++  });
++  assert(
++    upload.status() === 400,
++    "real HTTP rejects PNG bytes spoofed as JPEG",
++  );
++  const large = await context.request.post(origin + base + "/assets", {
++    headers: { origin, "content-type": "image/png" },
++    data: Buffer.alloc(3 * 1024 * 1024 + 1),
++  });
++  assert(large.status() === 413, "HTTP bridge enforces 3 MiB upload cap");
++  const unauthed = await browser.newContext();
++  const unauth = await unauthed.request.get(origin + base);
++  assert(
++    unauth.status() === 401,
++    "private media API requires a verified session",
++  );
++  await unauthed.close();
++  const asset = (await json(base)).assets.at(-1);
++  const storageProbe = await context.request.get(
++    origin +
++      "/@fs" +
++      tmpdir() +
++      "/marketing-creative-marketing_creative_04_browser_qa/.qa-creative-media/" +
++      asset.id,
++  );
++  assert(
++    [403, 404].includes(storageProbe.status()),
++    "Vite refuses private QA media filesystem paths",
++  );
++  await page.getByRole("tab", { name: "3 Posts", exact: true }).click();
++  const editor = page.getByRole("textbox", { name: /^Beitrag 1/ });
++  await editor.fill(
++    (await editor.inputValue()) +
++      "\n\nSynthetische QA-Änderung für den Freigabetest.",
++  );
++  assert(
++    await studio
++      .getByRole("button", { name: "Mock-Bild erstellen", exact: true })
++      .isDisabled(),
++    "unsaved Pack edits disable creative admission",
++  );
++  await page
++    .getByRole("button", { name: "Änderungen speichern", exact: true })
++    .click();
++  await studio
++    .getByText("Grundlage geändert. Neuen Entwurf erstellen.")
++    .waitFor();
++  assert(
++    await studio
++      .getByRole("button", { name: "Demo-Bild + Nachweis exportieren" })
++      .isDisabled(),
++    "new saved text version invalidates prior creative approval and export",
++  );
++  await studio.screenshot({ path: root + "/screenshots/stale-review-375.png" });
++  await page.setViewportSize({ width: 1440, height: 1000 });
++  await page
++    .getByRole("button", { name: "Nutzung & Plan", exact: true })
++    .click();
++  await page.getByText(/2 von 4 Packs verfügbar/, { exact: true }).waitFor();
++  checks.push(
++    "existing text quota remains unchanged by image creation and export",
++  );
++  for (const width of [1440, 768, 390, 375]) {
++    await page.setViewportSize({ width, height: 1000 });
++    await page.goto(origin + "/");
++    await page.evaluate(() => document.fonts.ready);
++    await page.screenshot({
++      path: `${root}/screenshots/green-landing-${width}.png`,
++    });
++    assert(
++      !(await page.evaluate(
++        () => document.documentElement.scrollWidth > innerWidth,
++      )),
++      `unchanged green landing no overflow ${width}`,
++    );
++  }
++  // Independent audit: use a SECOND real Better Auth session, never a claimed identity header.
++  const other = await browser.newContext();
++  const email = `audit-tenant-${randomUUID()}@example.test`;
++  const password = "Synthetic-acceptance-only-2026!";
++  const signup = await other.request.post(origin + "/api/auth/sign-up/email", {
++    headers: { origin },
++    data: { name: "Synthetische zweite Organisation", email, password },
++  });
++  assert(
++    signup.ok(),
++    "second synthetic tenant signup uses local-only Better Auth",
++  );
++  let verify;
++  for (const file of await readdir(".qa-mail")) {
++    const m = JSON.parse(await readFile(".qa-mail/" + file, "utf8"));
++    if (m.to === email && m.kind === "verify") verify = m;
++  }
++  assert(
++    !!verify && new URL(verify.url).origin === origin,
++    "second tenant verification remains in the local file sink",
++  );
++  await other.request.get(verify.url);
++  const signin = await other.request.post(origin + "/api/auth/sign-in/email", {
++    headers: { origin },
++    data: { email, password },
++  });
++  assert(signin.ok(), "second tenant authenticates independently");
++  const created = await other.request.post(origin + "/api/projects", {
++    headers: { origin },
++    data: { name: "Zweite synthetische QA-Organisation" },
++  });
++  assert(created.ok(), "second tenant owns a separate project");
++  const secondProject = await created.json();
++  const current = await json(base),
++    assetId = current.assets.at(-1).id;
++  for (const target of [
++    base,
++    base + "/assets/" + assetId,
++    base +
++      "/jobs/" +
++      files.find((f) => f.endsWith(".png")).slice("DEMO-creative-".length, -4) +
++      "/output",
++  ]) {
++    const forbidden = await other.request.get(origin + target, {
++      headers: {
++        "x-user-id": "synthetic-forged-identity",
++        "x-organization-id": pid,
++      },
++    });
++    assert(
++      forbidden.status() === 404,
++      "cross-tenant direct route denied: " +
++        target.replace(pid, "PROJECT").replace(assetId, "ASSET"),
++    );
++  }
++  const borrowed = await other.request.get(
++    origin + `/api/projects/${secondProject.id}/creative/assets/${assetId}`,
++  );
++  assert(
++    borrowed.status() === 404,
++    "asset ID cannot be borrowed into another tenant's own project",
++  );
++  const mutate = await other.request.post(
++    origin + base + "/assets/" + assetId + "/delete",
++    {
++      headers: { origin },
++      data: { expectedRevision: current.assets.at(-1).revision },
++    },
++  );
++  assert(
++    mutate.status() === 404,
++    "cross-tenant deletion denied before mutation",
++  );
++  await other.close();
++  const beforeDelete = await context.request.get(
++    origin + base + "/assets/" + assetId,
++  );
++  assert(
++    beforeDelete.ok(),
++    "authorized owner can directly preview the source asset",
++  );
++  await json(base + "/assets/" + assetId + "/delete", {
++    expectedRevision: current.assets.at(-1).revision,
++  });
++  const afterDelete = await context.request.get(
++    origin + base + "/assets/" + assetId,
++  );
++  assert(
++    afterDelete.status() === 404,
++    "deleted asset cannot be fetched directly, even by its owner",
++  );
++  await page.setViewportSize({ width: 1440, height: 1000 });
++  await page.goto(origin + "/auth");
++  await page
++    .getByRole("button", { name: "Marketing-Packs", exact: true })
++    .click();
++  await page
++    .getByRole("button", { name: /· Demo · Entwurf/ })
++    .first()
++    .click();
++  await studio
++    .locator("summary")
++    .filter({ hasText: "Datenschutz & lokale Löschung" })
++    .click();
++  await studio
++    .getByRole("checkbox", {
++      name: "Ich möchte die lokalen Creative-Daten einschließlich ihrer Historie löschen.",
++    })
++    .check();
++  await studio
++    .getByRole("button", { name: "Creative-Daten endgültig löschen" })
++    .click();
++  await studio
++    .getByText(/Creative-Daten und historische Freigaben gelöscht/)
++    .waitFor();
++  const erased = await json(base);
++  assert(
++    erased.assets.length === 0 &&
++      erased.jobs.length === 0 &&
++      !!erased.erasure.completedAt,
++    "owner erasure removes Creative metadata and confirms completed local cleanup",
++  );
++  assert(
++    (
++      await page.getByRole("textbox", { name: /^Beitrag 1/ }).inputValue()
++    ).includes("Synthetische QA-Änderung"),
++    "Creative erasure preserves existing v1 Pack content",
++  );
++  for (const width of [1440, 375]) {
++    await page.setViewportSize({ width, height: 1000 });
++    await studio.screenshot({
++      path: `${root}/screenshots/erasure-complete-${width}.png`,
++    });
++  }
++  assert(external.length === 0, "no external browser requests were attempted");
++  assert(errors.length === 0, "no browser JavaScript errors");
++  await writeFile(
++    root + "/browser-results.json",
++    JSON.stringify(
++      {
++        status: "PASS",
++        exportFiles: files,
++        reviewedBinding: meta.snapshot,
++        outputHash: meta.outputHash,
++        checks,
++        axe,
++        errors,
++        external,
++        provider: "mock",
++        widths: [1440, 768, 390, 375],
++      },
++      null,
++      2,
++    ),
++  );
++  console.log(
++    `CREATIVE_BROWSER_PASS checks=${checks.length} widths=1440,768,390,375`,
++  );
++} catch (error) {
++  console.error(
++    "Visible errors",
++    await page.getByRole("alert").allTextContents(),
++  );
++  await page.screenshot({ path: root + "/browser-failure.png" });
++  throw error;
++} finally {
++  await browser.close();
++}
+--- /dev/null
++++ b/scripts/marketing-creative-04-preserve.mjs
+@@ -0,0 +1,68 @@
++import { readFile, writeFile } from "node:fs/promises";
++import { createHash } from "node:crypto";
++import { execFileSync } from "node:child_process";
++const [beforeFile, protectedFile, human] = process.argv.slice(2);
++if (!human)
++  throw Error(
++    "Usage: node script BEFORE_MANIFEST PROTECTED_MANIFEST HUMAN_WORKTREE",
++  );
++const hash = async (p) =>
++  createHash("sha256")
++    .update(await readFile(p))
++    .digest("hex");
++const before = JSON.parse(await readFile(beforeFile, "utf8")),
++  protectedFiles = JSON.parse(await readFile(protectedFile, "utf8"));
++const changes = [],
++  missing = [],
++  historical = [];
++for (const [file, expected] of Object.entries(before))
++  try {
++    if ((await hash(file)) !== expected) {
++      changes.push(file);
++      if (file.startsWith("docs/qa/")) historical.push(file);
++    }
++  } catch {
++    missing.push(file);
++  }
++const humanChanges = [];
++for (const [file, expected] of Object.entries(protectedFiles))
++  try {
++    if ((await hash(human + "/" + file)) !== expected) humanChanges.push(file);
++  } catch {
++    humanChanges.push(file);
++  }
++const tracked = execFileSync("git", ["diff", "--name-only"], {
++  encoding: "utf8",
++})
++  .trim()
++  .split("\n")
++  .filter(Boolean);
++const baselineTracked = tracked.filter((f) => !Object.hasOwn(before, f));
++const result = {
++  status:
++    missing.length ||
++    historical.length ||
++    humanChanges.length ||
++    baselineTracked.length
++      ? "FAIL"
++      : "PASS",
++  head: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
++  initialUncommittedFiles: Object.keys(before).length,
++  changedInitialFiles: changes,
++  missingInitialFiles: missing,
++  historicalEvidenceChanged: historical,
++  humanProtected: {
++    total: Object.keys(protectedFiles).length,
++    matching: Object.keys(protectedFiles).length - humanChanges.length,
++    changed: humanChanges.length,
++  },
++  unexpectedTrackedChanges: baselineTracked,
++  privateBackup:
++    "Private pre-sprint tar backup retained outside repository; not a public artifact.",
++};
++await writeFile(
++  "docs/qa/marketing-saas/creative-04/preservation-evidence.json",
++  JSON.stringify(result, null, 2) + "\n",
++);
++console.log(JSON.stringify(result));
++if (result.status !== "PASS") process.exitCode = 1;
+--- /dev/null
++++ b/scripts/marketing-creative-04-reconcile.mjs
+@@ -0,0 +1,105 @@
++import { readFile, writeFile } from "node:fs/promises";
++import { relative } from "node:path";
++import { createHash } from "node:crypto";
++const root = process.cwd(),
++  dir = "docs/qa/marketing-saas",
++  human =
++    "/Users/assia/.codex/worktrees/marketing-product-acceptance/lubeck-ai-guide";
++const read = async (p) => JSON.parse(await readFile(p, "utf8"));
++function inventory(r, base) {
++  const map = new Map();
++  for (const file of r.testResults) {
++    const seen = new Map();
++    for (const t of file.assertionResults) {
++      const n = seen.get(t.fullName) ?? 0;
++      seen.set(t.fullName, n + 1);
++      map.set(
++        `${relative(base, file.name)} :: ${t.fullName} :: ${n}`,
++        t.status,
++      );
++    }
++  }
++  if (map.size !== r.numTotalTests) throw Error("COUNT_MISMATCH");
++  return map;
++}
++const current = await read(
++    dir + "/creative-04/test-evidence/unit-results.json",
++  ),
++  old = await read(dir + "/creative-01a/test-evidence/creative-full.json"),
++  h = await read(dir + "/creative-01a/test-evidence/human-full.json");
++const previous = await read(
++  dir + "/creative-03/test-evidence/unit-results.json",
++);
++const prev = inventory(previous, root);
++const c = inventory(current, root),
++  o = inventory(old, root),
++  b = inventory(h, human);
++const oldMissing = [...o.keys()].filter((k) => !c.has(k)),
++  changed = [...o.keys()].filter((k) => c.has(k) && c.get(k) !== o.get(k));
++const shared = [...b.keys()].filter((k) => o.has(k));
++const humanChanged = shared.filter((k) => c.get(k) !== b.get(k));
++const files = [...new Set(shared.map((k) => k.split(" :: ")[0]))];
++const digest = (x) => createHash("sha256").update(x).digest("hex");
++const different = [];
++for (const file of files)
++  if (
++    digest(await readFile(root + "/" + file)) !==
++    digest(await readFile(human + "/" + file))
++  )
++    different.push(file);
++const previousDifferences = [...prev.keys()].filter(
++  (k) => !c.has(k) || c.get(k) !== prev.get(k),
++);
++const result = {
++  previousCreative03: {
++    cases: prev.size,
++    statusDifferences: previousDifferences,
++    added: [...c.keys()].filter((k) => !prev.has(k)).length,
++  },
++  status:
++    oldMissing.length ||
++    changed.length ||
++    humanChanged.length ||
++    different.length ||
++    previousDifferences.length ||
++    !current.success
++      ? "FAIL"
++      : "PASS",
++  current: {
++    passed: current.numPassedTests,
++    skipped: current.numPendingTests,
++    failed: current.numFailedTests,
++    total: current.numTotalTests,
++    files: current.testResults.length,
++  },
++  baselineCreative: {
++    passed: old.numPassedTests,
++    skipped: old.numPendingTests,
++    total: old.numTotalTests,
++  },
++  historicalCreativeCasesRetained: o.size,
++  missingHistoricalCases: oldMissing,
++  historicalStatusDifferences: changed,
++  sharedWithHuman: {
++    cases: shared.length,
++    files: files.length,
++    statusDifferences: humanChanged,
++    differentSourceFiles: different,
++  },
++  newSinceOriginalInventory: [...c.keys()]
++    .filter((k) => !o.has(k))
++    .map((key) => ({ key, status: c.get(key) })),
++  humanOnlyCases: [...b.keys()].filter((k) => !o.has(k)).length,
++  humanScoresOrTimingsAdded: false,
++};
++await writeFile(
++  dir + "/creative-04/test-suite-reconciliation.json",
++  JSON.stringify(result, null, 2) + "\n",
++);
++if (result.status !== "PASS") process.exitCode = 1;
++console.log(
++  JSON.stringify({
++    ...result,
++    newSinceOriginalInventory: result.newSinceOriginalInventory.length,
++  }),
++);
+--- a/scripts/marketing-creative-local.mjs
++++ b/scripts/marketing-creative-local.mjs
+@@ -18,6 +18,10 @@
+   MARKETING_MAIL_DIRECTORY: root + ".qa-mail",
+   MARKETING_DEMO_MODE: "true",
+   MARKETING_AI_ENABLED: "false",
++  MARKETING_REAL_IMAGE_TRANSPORT_ENABLED: "false",
++  MARKETING_REAL_IMAGE_SPEND_APPROVED: "false",
++  MARKETING_REAL_IMAGE_AUTHORIZED_UNTIL: "",
++  MARKETING_REAL_IMAGE_PRICE_BOUND_VERIFIED: "false",
+   MARKETING_CREATIVE_QA_ENABLED: "true",
+   MARKETING_CREATIVE_KILL_SWITCH:
+     process.env.MARKETING_CREATIVE_KILL_SWITCH ?? "false",
+--- /dev/null
++++ b/scripts/marketing-image-live-experiment.mjs
+@@ -0,0 +1,154 @@
++// Owner-operated future experiment. Default invocation is a credential-free, network-free preflight.
++import { readFile, stat } from "node:fs/promises";
++import { pathToFileURL } from "node:url";
++const uuid =
++  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
++const hash = /^[0-9a-f]{64}$/;
++export function experimentPreflight(m, now = Date.now()) {
++  const blockers = [];
++  if (
++    m.schemaVersion !== 1 ||
++    m.model !== "gpt-image-2.5-flare-2026-09-08" ||
++    m.maximumRequests !== 1 ||
++    m.maximumConcurrent !== 1 ||
++    m.maximumSpendMicroEur !== 100000 ||
++    m.quality !== "low" ||
++    m.size !== "1024x1024" ||
++    m.outputFormat !== "png"
++  )
++    blockers.push("EXACT_ONE_REQUEST_010_EUR_CONTRACT_REQUIRED");
++  if (!m.ownerApproval || m.status !== "AUTHORIZED")
++    blockers.push("SEPARATE_EXPLICIT_OWNER_AUTHORIZATION_REQUIRED");
++  const end = Date.parse(m.expiresAt ?? "");
++  if (!Number.isFinite(end) || end <= now || end > now + 3600000)
++    blockers.push("FRESH_MAXIMUM_ONE_HOUR_WINDOW_REQUIRED");
++  if (
++    !m.providerBoundEvidence?.reviewed ||
++    !hash.test(m.providerBoundEvidence.sha256 ?? "") ||
++    !Number.isSafeInteger(m.providerBoundEvidence.enforcedMaximumMicroEur) ||
++    m.providerBoundEvidence.enforcedMaximumMicroEur < 1 ||
++    m.providerBoundEvidence.enforcedMaximumMicroEur > 100000 ||
++    m.providerBoundEvidence.includesCurrencyFeesAndTaxes !== true
++  )
++    blockers.push(
++      "ENFORCEABLE_VENDOR_SPEND_BOUND_WITH_FX_FEES_TAXES_UNVERIFIED",
++    );
++  if (!m.modelAccessEvidence)
++    blockers.push("ACCOUNT_MODEL_ELIGIBILITY_UNVERIFIED");
++  if (
++    ![m.projectId, m.generationId, m.idempotencyKey].every(
++      (v) => typeof v === "string" && uuid.test(v),
++    ) ||
++    !hash.test(m.reviewedBriefHash ?? "") ||
++    !Number.isSafeInteger(m.expectedVersion) ||
++    m.expectedVersion < 1
++  )
++    blockers.push(
++      "EXACT_SYNTHETIC_PROJECT_POST_VERSION_AND_HUMAN_REVIEWED_BRIEF_REQUIRED",
++    );
++  return {
++    status: blockers.length
++      ? "BLOCKED"
++      : "READY_FOR_OWNER_AUTHORIZED_EXECUTION",
++    maximumRequests: 1,
++    maximumSpendMicroEur: 100000,
++    blockers,
++  };
++}
++export async function runExperiment(m, auth, localFetch = fetch) {
++  const verdict = experimentPreflight(m);
++  if (verdict.blockers.length) throw Error("LIVE_EXPERIMENT_PREFLIGHT_BLOCKED");
++  const origin = "http://127.0.0.1:3168";
++  // Local authenticated session only. Never accept a provider key or configurable destination URL.
++  const cookies = auth.cookies.filter(
++    (c) =>
++      c.domain === "127.0.0.1" &&
++      (!c.expires || c.expires === -1 || c.expires * 1000 > Date.now()),
++  );
++  if (
++    !cookies.length ||
++    cookies.some((c) => /[\r\n;]/.test(c.name) || /[\r\n;]/.test(c.value))
++  )
++    throw Error("PRIVATE_LOCAL_AUTH_SESSION_REQUIRED");
++  async function api(path, body) {
++    const r = await localFetch(origin + path, {
++      method: body ? "POST" : "GET",
++      redirect: "error",
++      signal: AbortSignal.timeout(35000),
++      headers: {
++        Origin: origin,
++        Cookie: cookies.map((c) => `${c.name}=${c.value}`).join("; "),
++        "Content-Type": "application/json",
++      },
++      ...(body ? { body: JSON.stringify(body) } : {}),
++    });
++    if (!r.ok) throw Error("LOCAL_EXPERIMENT_API_REJECTED");
++    return r.json();
++  }
++  const cap = await api("/api/creative-capabilities");
++  if (!cap.enabled || cap.provider !== "openai")
++    throw Error("REAL_TRANSPORT_SERVER_NOT_AUTHORIZED");
++  const root = `/api/projects/${m.projectId}/creative`;
++  const command = {
++    generationId: m.generationId,
++    expectedVersion: m.expectedVersion,
++    postIndex: 0,
++    objective: "leistung_erklaeren",
++    ratio: "1:1",
++    creative: {
++      operation: "generate",
++      referenceIds: [],
++      style: "abstrakt",
++      outputFormat: "png",
++    },
++    idempotencyKey: m.idempotencyKey,
++    reviewedBriefHash: m.reviewedBriefHash,
++  };
++  const preview = await api(root + "/brief", command);
++  if (preview.briefHash !== m.reviewedBriefHash)
++    throw Error("HUMAN_REVIEWED_BRIEF_STALE");
++  const j = await api(root + "/jobs", command);
++  if (!uuid.test(j.id)) throw Error("LOCAL_EXPERIMENT_JOB_INVALID");
++  const result = await api(root + `/jobs/${j.id}/process`, {});
++  // Never automatically review, attach, export, retry or reconcile a charge.
++  return {
++    jobId: j.id,
++    state: result.state,
++    billing: "UNRESOLVED_RESERVATION_RETAINED",
++    automaticRetry: false,
++  };
++}
++if (
++  process.argv[1] &&
++  import.meta.url === pathToFileURL(process.argv[1]).href
++) {
++  try {
++    const [
++      mode = "preflight",
++      manifest = "docs/qa/marketing-saas/creative-04/live-experiment.proposed.json",
++      authFile,
++    ] = process.argv.slice(2);
++    const m = JSON.parse(await readFile(manifest, "utf8"));
++    const verdict = experimentPreflight(m);
++    console.log(JSON.stringify(verdict, null, 2));
++    if (mode === "preflight") {
++      if (verdict.blockers.length) process.exitCode = 2;
++    } else if (mode === "run") {
++      if (
++        verdict.blockers.length ||
++        !authFile ||
++        !authFile.startsWith("/private/tmp/") ||
++        (await stat(authFile)).mode & 0o077
++      )
++        throw Error("LIVE_EXPERIMENT_NOT_AUTHORIZED_OR_AUTH_FILE_NOT_PRIVATE");
++      console.log(
++        JSON.stringify(
++          await runExperiment(m, JSON.parse(await readFile(authFile, "utf8"))),
++        ),
++      );
++    } else throw Error("USE_PREFLIGHT_OR_RUN");
++  } catch {
++    console.error("EXPERIMENT_STOPPED_NO_AUTOMATIC_RETRY");
++    process.exitCode = 1;
++  }
++}

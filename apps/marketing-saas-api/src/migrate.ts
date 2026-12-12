@@ -16,6 +16,10 @@ try {
     "0001_saas.sql",
     "0002_packs.sql",
     "0003_reservation_metadata.sql",
+    ...(config.creative
+      ? ["0004_creative.sql", "0005_creative_privacy.sql"]
+      : []),
+    ...(config.workspace ? ["0006_workspace.sql"] : []),
   ]) {
     const sql = await readFile(
       new URL("../migrations/" + name, import.meta.url),

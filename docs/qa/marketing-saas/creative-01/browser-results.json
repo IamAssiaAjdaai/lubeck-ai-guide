@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "exportFiles": [
+    "DEMO-creative-009f3fd8-8cdc-4e03-8ed7-ee12b5fcca58.png",
+    "DEMO-creative-009f3fd8-8cdc-4e03-8ed7-ee12b5fcca58-nachweis.json"
+  ],
+  "reviewedBinding": {
+    "assets": [
+      {
+        "id": "4ee43f48-0994-4783-960e-ef31739bbc88",
+        "hash": "6e6fd04d0d420ce736bd07e07e757a922ef3f26cfb2cca79768fda41788a4bcb",
+        "revision": 3
+      }
+    ],
+    "version": 1,
+    "postHash": "5d771b9f9fe62df005e94f48e70cd5d21283498a62745ae2735b9a08fc9186a0",
+    "postIndex": 0,
+    "contextHash": "3a6aba9490baf3ac9c39ddae97a67ac4224ff074a9da63362cc995bea5e7024a",
+    "kitRevision": 1,
+    "generationId": "6b59a800-c969-44a9-9302-6ca76656b8f5",
+    "contextRevision": 2
+  },
+  "outputHash": "ce51f28926e25c7732d40e8a3bab35dc22978f3c7d7652f3e7fc6175173225e7",
+  "checks": [
+    "UI upload → metadata → independent rights/source acknowledgement → approval",
+    "no overflow brand-kit/media 1440",
+    "no overflow brand-kit/media 768",
+    "no overflow brand-kit/media 390",
+    "no overflow brand-kit/media 375",
+    "actual private mock image rendered with deterministic branding",
+    "manual export produces demo PNG and bound review metadata",
+    "export is honestly marked synthetic/demo/mock, never documentary evidence",
+    "exported pixel hash matches the exact reviewed output",
+    "no overflow creative workspace 1440",
+    "axe WCAG A/AA has no automated violations 1440",
+    "no overflow creative workspace 768",
+    "axe WCAG A/AA has no automated violations 768",
+    "no overflow creative workspace 390",
+    "axe WCAG A/AA has no automated violations 390",
+    "no overflow creative workspace 375",
+    "axe WCAG A/AA has no automated violations 375",
+    "real HTTP rejects PNG bytes spoofed as JPEG",
+    "HTTP bridge enforces 3 MiB upload cap",
+    "private media API requires a verified session",
+    "Vite refuses private QA media filesystem paths",
+    "unsaved Pack edits disable creative admission",
+    "new saved text version invalidates prior creative approval and export",
+    "existing text quota remains unchanged by image creation and export",
+    "unchanged green landing no overflow 1440",
+    "unchanged green landing no overflow 768",
+    "unchanged green landing no overflow 390",
+    "unchanged green landing no overflow 375",
+    "no external browser requests were attempted",
+    "no browser JavaScript errors"
+  ],
+  "axe": [
+    {
+      "width": 1440,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "provider": "mock",
+  "widths": [
+    1440,
+    768,
+    390,
+    375
+  ]
+}

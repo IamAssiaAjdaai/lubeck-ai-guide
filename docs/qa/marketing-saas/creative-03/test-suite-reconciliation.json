@@ -1,0 +1,265 @@
+{
+  "previousCreative02": {
+    "cases": 1824,
+    "statusDifferences": [],
+    "added": 38
+  },
+  "status": "PASS",
+  "current": {
+    "passed": 1645,
+    "skipped": 217,
+    "failed": 0,
+    "total": 1862,
+    "files": 267
+  },
+  "baselineCreative": {
+    "passed": 1625,
+    "skipped": 179,
+    "total": 1804
+  },
+  "historicalCreativeCasesRetained": 1804,
+  "missingHistoricalCases": [],
+  "historicalStatusDifferences": [],
+  "sharedWithHuman": {
+    "cases": 1776,
+    "files": 262,
+    "statusDifferences": [],
+    "differentSourceFiles": []
+  },
+  "newSinceOriginalInventory": [
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) prepares bounded text-to-image requests for 1:1 without deprecated response_format :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) prepares bounded text-to-image requests for 4:5 without deprecated response_format :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) prepares bounded text-to-image requests for 16:9 without deprecated response_format :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) prepares byte-bound multipart edits for the pinned alternate model; source data is never a URL :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) rejects unsupported model, empty edit references, generate-with-references, cancelled input and missing cost bounds :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) keeps live providers disabled with a synthetic inherited key and blocks non-mock dispatch :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) ingests a real decoded authored png fixture and strips image metadata :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) ingests a real decoded authored webp fixture and strips image metadata :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) rejects response URLs, multiple outputs, invalid base64, active content, wrong MIME and oversized responses :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure undefined as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 400 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 401 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 403 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 429 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) treats vendor failure 500 as an unknown charge with no automatic retry :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) wraps facts as data and prohibits documentary claims without pretending this guarantees semantic safety :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) uses distinct authored mock styles with deterministic pixels and mandatory mock provenance :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/contract.test.ts :: Creative-03 offline image contracts (authored fixtures, no live transport) bounds a stalled provider attempt, aborts it and keeps the charge unknown :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls previews without quota and binds the exact facts/kit/selected references before reservation :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls rejects foreign, unapproved and changed reference bytes before quota :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls completes the enhanced reference-mock journey with exact source and review binding :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls runs an authored generate wire fixture through the existing review, attachment and export workflow :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls runs an authored edit wire fixture through the existing review, attachment and export workflow :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls requires an owner and exact revision; erases historical metadata without altering v1 or cost usage :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls denies a same-tenant editor and viewer erasure rights :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls revokes immediately despite failed erasure unlink, then recovers with the original command :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls rolls back metadata erasure on database failure without deleting source files :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls purges expired private history at 30 days and settled records at 90 days while holding unknown costs :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls holds unknown cost on timeout and never automatically resubmits the ambiguous request :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls holds reservations after a mock response with unknown charge :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls holds reservations after a mock response with invalid image :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls preserves timeout reservations across full erasure and repeated recovery :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls enforces the dynamic kill switch before reservation and before queued execution :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls discards a late result after owner erasure without releasing its unresolved reservation :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls finishes pending erasure through recovery without replaying a private owner command :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls serializes global image attempts admission across tenants and keeps video limits independent :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls serializes global image concurrent admission across tenants and keeps video limits independent :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-provider/provider.integration.test.ts :: Creative-03 integration: privacy, provider and budget controls serializes global image budget admission across tenants and keeps video limits independent :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects missing source at preview, admission, approval and existing export without leaking paths :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects atomic replacement and in-place mutation; another tenant cannot mutate or preview the source :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions renders the validated captured bytes, not a path reopened after asynchronous provider work :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions rejects a source changed while rendering before publishing any completed output :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions keeps source pixels unchanged and exports only an allowlisted privacy manifest :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions requires regeneration of legacy disclosure without modifying approved historical bytes :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions denies preview, review, attachment and export at the exact expiry boundary before cleanup :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions persists failed source deletion before unlink and safely retries the original revision :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions persists failed source deletion after unlink and safely retries the original revision :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions retains failed expired-output deletion keys until a verified idempotent retry succeeds :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions recovers interrupted jobs without releasing unknown reservations, including late success callbacks :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions recovers interrupted jobs without releasing unknown reservations, including late failure callbacks :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions keeps video manifest mock-only and minimizes its downloaded bytes :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 new integrity and recovery regressions prunes only old orphans and pending files; preserves tenant references and waits for writers :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 atomic storage regressions retries failed orphan unlink without losing the file or following foreign paths :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts :: Creative-02 atomic storage regressions publishes complete immutable bytes; duplicate publication cannot overwrite and pending faults are recoverable :: 0",
+      "status": "passed"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit shares per-kind organization concurrency across projects while image and video limits remain independent :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit settles a known image mock failure without refunding attempts or retrying duplicates :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit denies expired output and clears attachment/review availability before cleanup :: 0",
+      "status": "skipped"
+    },
+    {
+      "key": "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts :: independent Creative acceptance audit rejects modified approved sources before preview, admission and export :: 0",
+      "status": "skipped"
+    }
+  ],
+  "humanOnlyCases": 53,
+  "humanScoresOrTimingsAdded": false
+}

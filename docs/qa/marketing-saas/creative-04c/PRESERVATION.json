@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "original454": {
+    "files": 454,
+    "matching": 454
+  },
+  "initial471": {
+    "files": 471,
+    "matching": 471,
+    "changed": []
+  },
+  "humanReview": {
+    "protected117": 117,
+    "matching": 117,
+    "dirtySnapshotFiles": 115,
+    "dirtySnapshotMatching": 115,
+    "privateProtectedManifestSha256": "81050a7c562f3f7e6467fad75b2f0f0409ed89e5a176f5d6ea44ea8851862992",
+    "privateDirtyManifestSha256": "ff4f5e93b177b5416685bec9e906d727a9f9939116ec84fcc65e37e20bc76054",
+    "copiedHumanContents": false
+  },
+  "privateBackup": {
+    "path": "/private/tmp/mkt-creative-04c-before.tar.gz",
+    "sha256": "3bae2b4019c31b92e1254ef762201914af092a31ec5573b95a113f0ee29d5479",
+    "mode": "0o600"
+  },
+  "newFilesOutside04C": [],
+  "stagedPaths": [],
+  "applicationEdits": 0,
+  "commits": 0,
+  "pushes": 0,
+  "deployments": 0,
+  "providerActivations": 0
+}

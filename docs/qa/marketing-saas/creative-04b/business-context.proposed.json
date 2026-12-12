@@ -1,0 +1,18 @@
+{
+  "status": "PROPOSED_NOT_OWNER_APPROVED",
+  "fictional": true,
+  "businessName": "Beispielklar Büroservice (fiktiv)",
+  "locale": "de-DE",
+  "ownerApproval": null,
+  "facts": [
+    {"id": "office-cleaning", "statement": "Beispielklar Büroservice ist ein fiktives Unternehmen, das Büroreinigung anbietet."},
+    {"id": "small-office-audience", "statement": "Das fiktive Angebot richtet sich an kleine Büroteams."}
+  ],
+  "excludedClaims": ["Standorte", "echte Mitarbeiter oder Räume", "Preise", "Garantien", "Zertifikate", "Kundenergebnisse"],
+  "postText": "Ein klarer Blick auf deinen Arbeitsalltag. Entdecke das fiktive Büroreinigungsangebot von Beispielklar. Schreib uns bei Fragen.",
+  "objective": "leistung_erklaeren",
+  "style": "abstrakt",
+  "referenceAssets": [],
+  "logo": null,
+  "ownerAction": "Fakten, Post und Bildbrief vor einem späteren Experiment ausdrücklich bestätigen; diese Datei ist keine menschliche Freigabe."
+}

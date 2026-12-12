@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 2,
+  "demo": true,
+  "synthetic": true,
+  "provider": "mock",
+  "generationMethod": "deterministic_mock",
+  "disclosure": "MOCK – OHNE KI GENERIERT",
+  "notDocumentaryEvidence": true,
+  "outputHash": "cbc6cef99c5d371d0f6ba0d2b2acbd92fa24ee8649cdfa9287daf2dfb425e44a",
+  "post": {
+    "index": 0,
+    "version": 1,
+    "text": "Ein klarer Blick auf dein nächstes Projekt.\n\nWir reinigen Büros in Düsseldorf.\n\nDu möchtest mehr erfahren? Schreib uns eine Nachricht."
+  },
+  "snapshot": {
+    "contextHash": "2f7273e18240056619e108c1e28d43a9c5346bb2840c5ead4917376806c30dad",
+    "contextRevision": 2,
+    "postHash": "5d771b9f9fe62df005e94f48e70cd5d21283498a62745ae2735b9a08fc9186a0",
+    "kitRevision": 1
+  },
+  "sourceHashes": [
+    "6e6fd04d0d420ce736bd07e07e757a922ef3f26cfb2cca79768fda41788a4bcb"
+  ],
+  "review": {
+    "approved": true,
+    "bindingHash": "d95dc799dec78b000b9c7b12c680ae843602037529f14a5859791f76681ba8a4",
+    "at": "2026-10-22T18:33:50.890Z"
+  },
+  "manualPublishingOnly": true,
+  "expiresAt": "2026-10-23T18:33:50.725Z"
+}

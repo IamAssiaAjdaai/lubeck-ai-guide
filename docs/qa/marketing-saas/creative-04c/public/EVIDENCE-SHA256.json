@@ -1,0 +1,12 @@
+{
+  "algorithm": "SHA-256",
+  "excludedSelf": "EVIDENCE-SHA256.json",
+  "files": {
+    "ACCEPTANCE-SUMMARY.json": "559fcd27592ee58c3fc02bd02d392e39d09bf21f5c24df66388196c87c32a787",
+    "README.md": "e5c01cf4b7a99049bf3f94018ff729d764800190b1b0051802e91168b6c8e6be",
+    "screenshots/creative-result-1440.png": "0b8f0b658e3c76a57002b1a8a56e0a3f019d0f60fef41d8a7e903aec94f8521a",
+    "screenshots/review-actions-375.png": "1da40c656f0632f98e8bfa577a5f4e329c770c3371cb3df36808fe9cb5b7207e",
+    "screenshots/review-actions-390.png": "b8cb1ed5f3aa65aca65ef4ab51e7da41ec239d82bf160ac2c0084b88426a9a71",
+    "screenshots/review-actions-768.png": "be455e31f022eb94c040f5cebd1fe55eaa5a11be73d2658a37190ca5ff128ece"
+  }
+}

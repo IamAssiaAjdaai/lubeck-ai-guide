@@ -1,0 +1,18 @@
+04B adds only these QA artifacts. All 454 pre-existing uncommitted files remain byte-identical.
+docs/qa/marketing-saas/creative-04b/ARTIFACT-SHA256.json
+docs/qa/marketing-saas/creative-04b/BASELINE-SHA256.json
+docs/qa/marketing-saas/creative-04b/CHANGED-FILES.txt
+docs/qa/marketing-saas/creative-04b/OWNER-AUTHORIZATION-AND-RUNBOOK.md
+docs/qa/marketing-saas/creative-04b/PREFLIGHT-REPORT.md
+docs/qa/marketing-saas/creative-04b/PRESERVATION-AND-COMMIT-PLAN.md
+docs/qa/marketing-saas/creative-04b/PRESERVATION-EVIDENCE.json
+docs/qa/marketing-saas/creative-04b/VERIFICATION.md
+docs/qa/marketing-saas/creative-04b/business-context.proposed.json
+docs/qa/marketing-saas/creative-04b/cost-evidence.json
+docs/qa/marketing-saas/creative-04b/reproduce-request.mts
+docs/qa/marketing-saas/creative-04b/request-evidence.json
+docs/qa/marketing-saas/creative-04b/request.proposed.json
+docs/qa/marketing-saas/creative-04b/test-evidence/existing-preflight-result.json
+docs/qa/marketing-saas/creative-04b/test-evidence/offline-contract-results.json
+docs/qa/marketing-saas/creative-04b/test-evidence/offline-contract.log
+docs/qa/marketing-saas/creative-04b/test-evidence/request-check.log

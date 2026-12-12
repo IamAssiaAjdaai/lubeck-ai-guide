@@ -1,0 +1,22 @@
+{
+  "algorithm": "SHA-256",
+  "excludedSelf": "docs/qa/marketing-saas/creative-04b/ARTIFACT-SHA256.json",
+  "files": {
+    "docs/qa/marketing-saas/creative-04b/BASELINE-SHA256.json": "57dafb8bc8c1a709e1f129e6d045280e32c1b333d3849d1e441974d22f685d73",
+    "docs/qa/marketing-saas/creative-04b/CHANGED-FILES.txt": "c9e56f9348d9c0cacb5b25fc02fecb11d978312235b0d33379242b0d77f4895c",
+    "docs/qa/marketing-saas/creative-04b/OWNER-AUTHORIZATION-AND-RUNBOOK.md": "02bb8cfe97f12a16a85cdb4675d93b3ad5c507b2b442fbe9fbca649996920bae",
+    "docs/qa/marketing-saas/creative-04b/PREFLIGHT-REPORT.md": "1547f37fb6af798e00905a6c3c6691f29268324b314a5c4815d534332d4dbb17",
+    "docs/qa/marketing-saas/creative-04b/PRESERVATION-AND-COMMIT-PLAN.md": "cfcd0cc97ae7050b341e8da20dd322a8319365da430b76c6254348c9a66f4ceb",
+    "docs/qa/marketing-saas/creative-04b/PRESERVATION-EVIDENCE.json": "a972c7306b4ac3b34afb2d30d8e6da370694a954ec6979b41c5f7bd7f52f3c86",
+    "docs/qa/marketing-saas/creative-04b/VERIFICATION.md": "7c583bbc5ce804cf8f9cbb02ebdbeca1b5b1c75651101683a13e9696479dfe55",
+    "docs/qa/marketing-saas/creative-04b/business-context.proposed.json": "6aad9fda758211f77f4046cbb3d9d3285f20bebfbfb56c616b56045f6b613f76",
+    "docs/qa/marketing-saas/creative-04b/cost-evidence.json": "8912dd0f2e7059e0768b58a09e3f7c611697c8e2603dea5698a30283441231ed",
+    "docs/qa/marketing-saas/creative-04b/reproduce-request.mts": "eb2c308cf860b5568a611505fcf19678e9502367efe45cab7824f471682d3d8a",
+    "docs/qa/marketing-saas/creative-04b/request-evidence.json": "f4cab74fe1961d8712d7c0b75f51fd85cc3758b6a0a7b1312f7e95e3fb7d2799",
+    "docs/qa/marketing-saas/creative-04b/request.proposed.json": "6e7e7574f3b936985520b781f17998765bdaad5076f88c804da7b80f2fca8d87",
+    "docs/qa/marketing-saas/creative-04b/test-evidence/existing-preflight-result.json": "bee51dbd12863f929331184949a995ed4278ce04669443b5dc3b3d12ca81ab02",
+    "docs/qa/marketing-saas/creative-04b/test-evidence/offline-contract-results.json": "df0bd6e74e4ff97656c35827d93c085b0b6a1b742d1bc95d598afeaafdaa4939",
+    "docs/qa/marketing-saas/creative-04b/test-evidence/offline-contract.log": "692c40ab454e440053b617e2ef094f8e9a27f4bea3c4b42b4738f640584ed77d",
+    "docs/qa/marketing-saas/creative-04b/test-evidence/request-check.log": "c814e9139d1f6c5ef45649f0f5058cac28163b1ffe3e811777cdedfec025f7f7"
+  }
+}

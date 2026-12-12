@@ -3,15 +3,19 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { brandContextSchema } from "@marketing/core";
 import { configuration } from "./config";
-const pool = new Pool({ connectionString: configuration().databaseUrl });
+const config = configuration();
+const pool = new Pool({ connectionString: config.databaseUrl });
 try {
   const journal = await pool.query(
     "SELECT name,sha256 FROM mkt_migrations ORDER BY name",
   );
-  if (journal.rows.length !== 4)
-    throw new Error("EXPECTED_FOUR_SAAS_MIGRATIONS");
+  if (
+    ![4, 5, 6, 7].includes(journal.rows.length) ||
+    (config.creative && journal.rows.length !== (config.workspace ? 7 : 6))
+  )
+    throw new Error("EXPECTED_SAAS_MIGRATIONS");
   for (const row of journal.rows) {
-    if (!/^000[0-3]_[a-z_]+\.sql$/.test(row.name))
+    if (!/^000[0-6]_[a-z_]+\.sql$/.test(row.name))
       throw new Error("UNKNOWN_MIGRATION");
     const digest = createHash("sha256")
       .update(
@@ -38,6 +42,29 @@ try {
     "SELECT id FROM mkt_generations g WHERE output_revision<>(SELECT COALESCE(max(v.version),0) FROM mkt_pack_versions v WHERE v.generation_id=g.id)",
   );
   if (outputs.rowCount) throw new Error("PACK_REVISION_MISMATCH");
+  if (journal.rows.some((r) => r.name === "0004_creative.sql")) {
+    const creative =
+      await pool.query(`SELECT p.project_id FROM mkt_creative_projects p
+      WHERE (p.state->'erasure' IS NULL AND p.revision <> (SELECT COALESCE(max(v.revision),0) FROM mkt_creative_versions v WHERE v.project_id=p.project_id))
+      OR EXISTS(SELECT 1 FROM jsonb_array_elements(p.state->'jobs') j
+        WHERE NOT EXISTS(SELECT 1 FROM mkt_creative_charges c WHERE c.id=(j->>'id')::uuid AND c.project_id=p.project_id AND c.organization_id=p.organization_id AND c.kind=j->>'kind'))`);
+    const orphanCharges =
+      await pool.query(`SELECT c.id FROM mkt_creative_charges c WHERE NOT EXISTS(
+      SELECT 1 FROM mkt_creative_projects p, jsonb_array_elements(p.state->'jobs') j
+      WHERE p.project_id=c.project_id AND (j->>'id')::uuid=c.id) ${journal.rows.some((r) => r.name === "0005_creative_privacy.sql") ? "AND c.metadata_erased_at IS NULL" : ""}`);
+    if (creative.rowCount || orphanCharges.rowCount)
+      throw new Error("CREATIVE_LEDGER_MISMATCH");
+    if (journal.rows.some((r) => r.name === "0005_creative_privacy.sql")) {
+      const invalid =
+        await pool.query(`SELECT p.project_id FROM mkt_creative_projects p WHERE p.state ? 'erasure' AND (
+        NOT EXISTS(SELECT 1 FROM mkt_creative_erasures e WHERE e.project_id=p.project_id AND e.organization_id=p.organization_id)
+        OR jsonb_array_length(p.state->'assets')<>0 OR jsonb_array_length(p.state->'jobs')<>0
+        OR EXISTS(SELECT 1 FROM mkt_creative_versions v WHERE v.project_id=p.project_id)
+        OR EXISTS(SELECT 1 FROM mkt_creative_charges c WHERE c.project_id=p.project_id AND c.metadata_erased_at IS NULL))`);
+      if (invalid.rowCount)
+        throw new Error("CREATIVE_ERASURE_INTEGRITY_MISMATCH");
+    }
+  }
   console.log(
     `MARKETING_SAAS_DB_VERIFY_OK migrations=${journal.rowCount} contexts=${contexts.rowCount}`,
   );

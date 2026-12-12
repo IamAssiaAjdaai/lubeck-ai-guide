@@ -102,7 +102,8 @@
     "vinext": "1.0.1",
     "@marketing/core": "file:packages/marketing-core",
     "ipaddr.js": "^2.5.0",
-    "parse5": "^8.0.1"
+    "parse5": "^8.0.1",
+    "sharp": "0.35.4"
   },
   "devDependencies": {
     "@google-cloud/text-to-speech": "^7.0.0",

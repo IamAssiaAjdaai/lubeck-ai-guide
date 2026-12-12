@@ -1,0 +1,45 @@
+{
+  "status": "PROPOSED_NOT_AUTHORIZED",
+  "derivedFromExistingRequestFactory": true,
+  "ownerFactsApproval": null,
+  "endpoint": "https://api.openai.com/v1/images/generations",
+  "method": "POST",
+  "encoding": "json",
+  "requestBodySha256": "6e7e7574f3b936985520b781f17998765bdaad5076f88c804da7b80f2fca8d87",
+  "promptUtf8Bytes": 957,
+  "promptCharacters": 949,
+  "maximumPromptUtf8Bytes": 8192,
+  "references": 0,
+  "stream": false,
+  "partialImages": "none: non-streaming request; partial_images omitted",
+  "maximumRequests": 1,
+  "retries": 0,
+  "placeholderBindingNotARealProject": true,
+  "customerOverrideRejections": [
+    {
+      "field": "provider",
+      "rejected": true
+    },
+    {
+      "field": "model",
+      "rejected": true
+    },
+    {
+      "field": "realImage",
+      "rejected": true
+    },
+    {
+      "field": "MARKETING_REAL_IMAGE_TRANSPORT_ENABLED",
+      "rejected": true
+    },
+    {
+      "field": "spendApproved",
+      "rejected": true
+    },
+    {
+      "field": "priceBoundVerified",
+      "rejected": true
+    }
+  ],
+  "networkCalls": 0
+}

@@ -1,0 +1,789 @@
+{
+  "task": "MKT-UX-IMPLEMENT-01",
+  "head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "fileCount": 130,
+  "files": [
+    {
+      "path": "apps/marketing-saas-api/migrations/0006_workspace.sql",
+      "kind": "new",
+      "sha256": "c7aee4911ca89351bea48a8a4cd420f5bf54084dd91b071ad57efaf0143926b1",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/config.ts",
+      "kind": "modified existing uncommitted source",
+      "sha256": "b85205bf178c9d3e00163f055703446a9b2920f4450fb9ef2ad87b8b9236d25e",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/creative/service.ts",
+      "kind": "modified existing uncommitted source",
+      "sha256": "27090a4e762570ee5bdad86e7e1840c3a623117b4d75705dadd5a58f8862920a",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/migrate.ts",
+      "kind": "modified existing uncommitted source",
+      "sha256": "8b9d89c43a7a244fa1c2599549f7f8487ce35a13a0c23e4f0383b2b12c0639db",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/server.ts",
+      "kind": "modified existing uncommitted source",
+      "sha256": "db41752368aaaedf97499a23e3df04c124ca6c877ad1f94b76c9db77c4bf8385",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/sufficiency.test.ts",
+      "kind": "new",
+      "sha256": "c7704acff01d32196eb513ac7ef14ab9820dbd155fd5cdb317f5504fb61b634b",
+      "category": "test harness"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/sufficiency.ts",
+      "kind": "new",
+      "sha256": "ec66e5f36dda9933d76f6b47772b0ac761562e9d4ce433b81811cb60b5d11d67",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/verify.ts",
+      "kind": "modified existing uncommitted source",
+      "sha256": "4a0ebce444c577b1b2348418218158c7a4e0e12ce7dc5a9f916f9fc6d09cc35a",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/workspace-packs.ts",
+      "kind": "new",
+      "sha256": "4d6ca7f8251072870d05d65b1dc6bdaf0505f79c9c8780bac2a8d15246c150de",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/workspace.integration.test.ts",
+      "kind": "new",
+      "sha256": "5c157ce6cb4a12d422cae5b806f3b0dc9e7471d8f5392157322bf1fcad55bc42",
+      "category": "test harness"
+    },
+    {
+      "path": "apps/marketing-saas-api/src/workspace.ts",
+      "kind": "new",
+      "sha256": "9d836603c63f72c84a902f92dbd04d1bde3660c7e93a69dcbeb5f57603c381a9",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas/src/CreativeStudio.tsx",
+      "kind": "modified existing uncommitted source",
+      "sha256": "eaf5275f047bcc30923400f90388ecf598c7c41a974cafee9539f50174f30223",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas/src/PackWorkspace.tsx",
+      "kind": "modified existing uncommitted source",
+      "sha256": "e4dbe83c05e4512be14b3463c34d1cc71af9d48aa5981b8711de6024514f3915",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas/src/PilotApp.tsx",
+      "kind": "modified previously clean tracked file",
+      "sha256": "df246ee57d62e63e9f5c36cdcd72ddba5e3080007623604820c49e4b54fbc6a9",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas/src/WorkspaceOverview.tsx",
+      "kind": "new",
+      "sha256": "1d0addcc4aa4bf73d483d6f080a84096eb77a0ebc7798f5cf0fc6cb2eb510289",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas/src/api.ts",
+      "kind": "modified existing uncommitted source",
+      "sha256": "bc566f10a700c97b58d9dcb0792e6658b2edf635cfe1550b11639c20b7888a1c",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas/src/customerArchive.test.ts",
+      "kind": "new",
+      "sha256": "d7d466375f975a67dedba3b5e61841c33c97cf300ef4ac52f9dcfd440eff21a9",
+      "category": "test harness"
+    },
+    {
+      "path": "apps/marketing-saas/src/customerArchive.ts",
+      "kind": "new",
+      "sha256": "227a0766bc8af5732390b80c3a95782c968fc9470c408977cd9f525c25be3c73",
+      "category": "application"
+    },
+    {
+      "path": "apps/marketing-saas/src/workspace.css",
+      "kind": "new",
+      "sha256": "5c33159786774e1aa3c246886a07a1ff6bacfe7b9b9ee1587111fb1d71586714",
+      "category": "application"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/ACCEPTANCE-REPORT.md",
+      "kind": "new",
+      "sha256": "ad4879eccf3d6159442654e63675ffc99e6997bb711c43ba127a479dbef00a31",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/BASELINE-DELTA.json",
+      "kind": "new",
+      "sha256": "c6b90521fe85e24bba24f81d9bf03fa5bdecc36a3adf66b956af5b9415cfa1d5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/BASELINE.md",
+      "kind": "new",
+      "sha256": "1ee2f3195c7e1566a8aa413a3df36292f3a528f694d31337ce2898cf240e7000",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/BROWSER-RESULTS.json",
+      "kind": "new",
+      "sha256": "6ff313173a73000f27a5efddb04d4946a5ae4a4b902dd5366af715437009509f",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/CHANGED-FILES.json",
+      "kind": "new",
+      "sha256": null,
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/CHANGED-FILES.md",
+      "kind": "new",
+      "sha256": null,
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/CREATIVE-CHARACTERIZATION.json",
+      "kind": "new",
+      "sha256": "14ad8dad71b22be1d3de147db0ae41abaa699c2868c0ed5161014c8a7f388c9c",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/LANDING-COMPARISON.json",
+      "kind": "new",
+      "sha256": "ee8e3d96f6048569b3d0d14d0c7f5b032dbb8bcee65c5dbc10e298b70866d144",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/OWNER-TEST.md",
+      "kind": "new",
+      "sha256": "216d6c4d6955732cbc8d25447aca7a687c82e0bde631e9dfc3e7a7988e240923",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/PRESERVATION-RESULTS.json",
+      "kind": "new",
+      "sha256": "7e55dd73646de8e8e850dcca99af19c96f8aeabbc1595f9fbbc5d2a075d0e235",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/TEST-RESULTS.json",
+      "kind": "new",
+      "sha256": "1ad18267b488280b7bef268c96ffe00c3c73c842cd442df439f4263fd0ba2e54",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/before/creative-result-1440.png",
+      "kind": "new",
+      "sha256": "0b8f0b658e3c76a57002b1a8a56e0a3f019d0f60fef41d8a7e903aec94f8521a",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/before/review-actions-375.png",
+      "kind": "new",
+      "sha256": "1da40c656f0632f98e8bfa577a5f4e329c770c3371cb3df36808fe9cb5b7207e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/brand-media-axe-1440.json",
+      "kind": "new",
+      "sha256": "a7ebf99e4685a2b94593ad7cd7367f9bdeb075873acaed1c7851c5233c140df1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/brand-media-axe-375.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/brand-media-axe-390.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/brand-media-axe-768.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/create-goal-axe-1440.json",
+      "kind": "new",
+      "sha256": "a7ebf99e4685a2b94593ad7cd7367f9bdeb075873acaed1c7851c5233c140df1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/create-goal-axe-375.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/create-goal-axe-390.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/create-goal-axe-768.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/diagnostics/approval-race-before-fix.png",
+      "kind": "new",
+      "sha256": "27d22192546b8fb9100b73749e3cc45e97c65de71185327fbd71fa2fc3ba4ce3",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/exports/campaign-with-mock.zip",
+      "kind": "new",
+      "sha256": "83a809d4d53e09a4a52d0c022ad01ff5623561c691fb78c25edd8d4c127c4386",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/exports/text-only.zip",
+      "kind": "new",
+      "sha256": "33fb4bbf24c0e1cee9ee9e18af2dc3dcf1515c8c44229d0303b71919c3ad2b13",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/insufficient-facts-axe-1440.json",
+      "kind": "new",
+      "sha256": "a7ebf99e4685a2b94593ad7cd7367f9bdeb075873acaed1c7851c5233c140df1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/insufficient-facts-axe-375.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/insufficient-facts-axe-390.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/insufficient-facts-axe-768.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/overview-new-axe-1440.json",
+      "kind": "new",
+      "sha256": "a60565a2241e9d95ada48c41564fc01e70a21a9c7347c3300cf3d604e10e3374",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/overview-new-axe-375.json",
+      "kind": "new",
+      "sha256": "cb477b2f6049b03d01b3d5a0806d68436cd5790ea553a5af768ec8a4fbca3d9e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/overview-new-axe-390.json",
+      "kind": "new",
+      "sha256": "cb477b2f6049b03d01b3d5a0806d68436cd5790ea553a5af768ec8a4fbca3d9e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/overview-new-axe-768.json",
+      "kind": "new",
+      "sha256": "cb477b2f6049b03d01b3d5a0806d68436cd5790ea553a5af768ec8a4fbca3d9e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/overview-returning-axe-1440.json",
+      "kind": "new",
+      "sha256": "a60565a2241e9d95ada48c41564fc01e70a21a9c7347c3300cf3d604e10e3374",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/overview-returning-axe-375.json",
+      "kind": "new",
+      "sha256": "cb477b2f6049b03d01b3d5a0806d68436cd5790ea553a5af768ec8a4fbca3d9e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/overview-returning-axe-390.json",
+      "kind": "new",
+      "sha256": "cb477b2f6049b03d01b3d5a0806d68436cd5790ea553a5af768ec8a4fbca3d9e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/overview-returning-axe-768.json",
+      "kind": "new",
+      "sha256": "cb477b2f6049b03d01b3d5a0806d68436cd5790ea553a5af768ec8a4fbca3d9e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/review-text-only-axe-1440.json",
+      "kind": "new",
+      "sha256": "a7ebf99e4685a2b94593ad7cd7367f9bdeb075873acaed1c7851c5233c140df1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/review-text-only-axe-375.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/review-text-only-axe-390.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/review-text-only-axe-768.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/review-with-image-axe-1440.json",
+      "kind": "new",
+      "sha256": "a7ebf99e4685a2b94593ad7cd7367f9bdeb075873acaed1c7851c5233c140df1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/review-with-image-axe-375.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/review-with-image-axe-390.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/review-with-image-axe-768.json",
+      "kind": "new",
+      "sha256": "c9062adb6dd8206f866ab7af94f0ca38524b7f2478f9d3d0ade0b62405b121a5",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/brand-media-1440.png",
+      "kind": "new",
+      "sha256": "966ea86794cb60f5140e6ffe350e7526bccbfb487655a2450ed3628e9942af72",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/brand-media-375.png",
+      "kind": "new",
+      "sha256": "42b85cbf851539ecabbe67b7e8299121adeb74defd6767b078d3d7cc85238434",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/brand-media-390.png",
+      "kind": "new",
+      "sha256": "7738ca39aa228694b626861991e2b6bcd258209a0ceb7ea7cb5a90f14a890425",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/brand-media-768.png",
+      "kind": "new",
+      "sha256": "cdcc812af4a6f4d47438c0a99dbed2cbc237d3add51745f6e487b31174211a6f",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/brand-media-viewport-1440.png",
+      "kind": "new",
+      "sha256": "e3886a7e17e5250b56d4e8747a2d9c38c03c0b5a81c680a5a9f6741ede06dda3",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/brand-media-viewport-375.png",
+      "kind": "new",
+      "sha256": "eacb2d4ffb8b88bdc0fd3e2fb702ed115c7bdba91f3f6c6c0e9de4ee11898011",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/brand-media-viewport-390.png",
+      "kind": "new",
+      "sha256": "ba3f41886c590c899cb5588d1398d1effccc971da35cc8b692b654f0df987c1b",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/brand-media-viewport-768.png",
+      "kind": "new",
+      "sha256": "70dd1d8c8b336df6b0f5e8b3e043c668d91cb46435652e66b117f4b726a065eb",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-goal-1440.png",
+      "kind": "new",
+      "sha256": "81bb9dc32ee27f014b8feb6ffb49c8e1b61532d51b3f0752db3391fecde8f901",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-goal-375.png",
+      "kind": "new",
+      "sha256": "e5097958f0bd262846694b99615ef26f93f52e9d4f6a7d905f226de3e00d0ef0",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-goal-390.png",
+      "kind": "new",
+      "sha256": "60f6363750572ec9afbbe37cb9b86bd1478ae8e052127bd841d0249e7a20b1c1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-goal-768.png",
+      "kind": "new",
+      "sha256": "b6684d24169fbac54f3c6002c7e3e93a2c15efc57772e603cbfbed85034595f1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-goal-viewport-1440.png",
+      "kind": "new",
+      "sha256": "463f5e608fc38cdd48df9939efa9677c3ca25610cef630af43a21fc8ac916549",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-goal-viewport-375.png",
+      "kind": "new",
+      "sha256": "a0495352aa9e27b41658c4a68ea24e31b10e5ca67f99e81d8633f16841d33d92",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-goal-viewport-390.png",
+      "kind": "new",
+      "sha256": "cd92fefd5640ce1c6bea8cc5835d7cc05787a685dad29f5e48cbe77ebd99ab7a",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-goal-viewport-768.png",
+      "kind": "new",
+      "sha256": "113299406f980fd1e78bf9a7d77a77a5cd6e8b9d6f94edcc38b63c64249d9147",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-ready-1440.png",
+      "kind": "new",
+      "sha256": "cd8b905f3d37935eedf58906969d475d90f921cb4ea22083b3c68d75e4b955b7",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-ready-375.png",
+      "kind": "new",
+      "sha256": "52f2681a22abd8147ebc12d4dd57453bc919768978c5ca6b003d5421409dc18c",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-ready-390.png",
+      "kind": "new",
+      "sha256": "914ce135e13e18f2cc38ee2617ec3e400ed5d68757b1bbf048ac359843028c15",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-ready-768.png",
+      "kind": "new",
+      "sha256": "6066c9f44fdaebdef57e6ad91130949f60235fed37d2548908aff563d67f4d4f",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-ready-viewport-1440.png",
+      "kind": "new",
+      "sha256": "897ea2b09072a60f73178934b4baaf6990afb29571fff32b60277864122fa341",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-ready-viewport-375.png",
+      "kind": "new",
+      "sha256": "6aa953508264d3f709b1acf6a26abbb467bf815e480d4c450730675fa7088636",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-ready-viewport-390.png",
+      "kind": "new",
+      "sha256": "a0a1b4b42570ec15a667840de832524b2bc8d17a5d70ec7a9ed404bffdc102c4",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/create-ready-viewport-768.png",
+      "kind": "new",
+      "sha256": "a55ee613789d35ab6a4a0bf4f615b722053f9b5e973d3686db0df88860143dec",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/insufficient-facts-1440.png",
+      "kind": "new",
+      "sha256": "b5ac4ab103b09bee9ce1ae5a6639a4f68f114e406b32c6ec86472817763c65a1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/insufficient-facts-375.png",
+      "kind": "new",
+      "sha256": "89332986a5e612713e2b8105f9d60d44495a3b94ac296d28bc0782aeb9a571d2",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/insufficient-facts-390.png",
+      "kind": "new",
+      "sha256": "0f6aacf467a28a70849e05aa198a7256abad4e7c22562f5c46f3fd3d7721cbce",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/insufficient-facts-768.png",
+      "kind": "new",
+      "sha256": "025da940f825d70c7e338f045fa2ce4afb378f5e6698e878e3324ac276534674",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/insufficient-facts-viewport-1440.png",
+      "kind": "new",
+      "sha256": "b5ac4ab103b09bee9ce1ae5a6639a4f68f114e406b32c6ec86472817763c65a1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/insufficient-facts-viewport-375.png",
+      "kind": "new",
+      "sha256": "4cf71a529c534b9cccfdbdd5db27b443aac8e378877ef88a2895a9adac471563",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/insufficient-facts-viewport-390.png",
+      "kind": "new",
+      "sha256": "7d07cafde9fa779440d3916e88474a538eca9ad6e7b2f266c519b39b957eafc0",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/insufficient-facts-viewport-768.png",
+      "kind": "new",
+      "sha256": "eb1c5fc418ff9329041cd7c1138b325ad596b8c4ce2421570cc25b118f36591e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/landing-after-1440.png",
+      "kind": "new",
+      "sha256": "3cbf5244851ffe4205d3759060e528a77167aa75c1d0ff3a365f6f2ad8a844e0",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-new-1440.png",
+      "kind": "new",
+      "sha256": "e72537a12399142568592c23d7e9fd4a97b850808bbf97fe0f2d69b01656f996",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-new-375.png",
+      "kind": "new",
+      "sha256": "b2acf5ddd5f2134daec99d7117fbea78ed7c0208a45374435c681946dc786cc7",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-new-390.png",
+      "kind": "new",
+      "sha256": "2293de4abfda730bd6ec6a168de922bb0dd5eb0bf6cf2b963d4b60f9e19ceae0",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-new-768.png",
+      "kind": "new",
+      "sha256": "85e2e2c5a22ec0561c0466f625e58ef1ec1b0111baee10fc1da726425b473cd3",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-new-viewport-1440.png",
+      "kind": "new",
+      "sha256": "e72537a12399142568592c23d7e9fd4a97b850808bbf97fe0f2d69b01656f996",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-new-viewport-375.png",
+      "kind": "new",
+      "sha256": "7dfa35924cc3fcb850695b82d9f29262cb108282f96cc122e4646cdf84fea3ff",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-new-viewport-390.png",
+      "kind": "new",
+      "sha256": "132b34e49b853eccd8f2b78adf1b96b83ac31023b81d8d175f4f09e8adfba83c",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-new-viewport-768.png",
+      "kind": "new",
+      "sha256": "85e2e2c5a22ec0561c0466f625e58ef1ec1b0111baee10fc1da726425b473cd3",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-returning-1440.png",
+      "kind": "new",
+      "sha256": "1751728e4d36f1d1db296df88e074a91f1698ff1522c2cb372e0d96dc987277a",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-returning-375.png",
+      "kind": "new",
+      "sha256": "262c37f0b49e7ec7a9e397359fc6ed849deca45a08ea85a1bd57adeef732da0a",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-returning-390.png",
+      "kind": "new",
+      "sha256": "d0f677b7090488104939925bfdcd773b008428631b2707116f7ee582fb456830",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-returning-768.png",
+      "kind": "new",
+      "sha256": "d14b771fafceef8bb99a9489346a11cea577025de06075d4b68e8843f60504a0",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-returning-viewport-1440.png",
+      "kind": "new",
+      "sha256": "516017931352cb54a726bfb4ed02a440201a81fb63b39aa3242e2af49dccb662",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-returning-viewport-375.png",
+      "kind": "new",
+      "sha256": "28d59bd9b854404b9bb309061307c248e7f67cf9a888b2421ab93f270e3c5a76",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-returning-viewport-390.png",
+      "kind": "new",
+      "sha256": "01d90db1502ab58b0fe9f74b947c788cd1c80ea1add6f88a5f916081a15db426",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/overview-returning-viewport-768.png",
+      "kind": "new",
+      "sha256": "5fd86a882885b90de9d2231b182897868088907b8863575f262b95263d2270a1",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-text-only-1440.png",
+      "kind": "new",
+      "sha256": "48fdbfc3cb31aa24e3f5abd66feea1499b2572c16b323ae41ce8bbc8bf2c329b",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-text-only-375.png",
+      "kind": "new",
+      "sha256": "8e6dcdf5670bf25d18510ed2eef773e9e7a1db98571239502ae20166285850db",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-text-only-390.png",
+      "kind": "new",
+      "sha256": "1afa4e774277ba77156459a22a98a8145a53b07854c961a55be9120a53598dee",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-text-only-768.png",
+      "kind": "new",
+      "sha256": "a475868f8e8c2f1d096031bac69837b339d09053e00b6639944ede8c2fab449d",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-text-only-viewport-1440.png",
+      "kind": "new",
+      "sha256": "972ca5477f283c45c8c24794b5931a9a5174f2251deca00d78ff7718194356bc",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-text-only-viewport-375.png",
+      "kind": "new",
+      "sha256": "47bad810d62afdba3d8dba1446f10f782c80bca1ca855f139a3461e318e890d7",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-text-only-viewport-390.png",
+      "kind": "new",
+      "sha256": "b0a0f7e2463f0639c7f7bcbb503de1193e6309fc90d393544ccf5952a2d3a658",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-text-only-viewport-768.png",
+      "kind": "new",
+      "sha256": "b02516bfa8a79e3c4ec08d2bc5ff77ac0504d7a6be366d23b3321e7463889a1b",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-with-image-1440.png",
+      "kind": "new",
+      "sha256": "58786a1e7ff759406d019e4a5be2dcf9c320747fc2612e20229f5129044e269c",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-with-image-375.png",
+      "kind": "new",
+      "sha256": "fcf5df652dcc9ede5a4e29d424c455d93c9b4c1ec95422aad5c563d7663f8506",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-with-image-390.png",
+      "kind": "new",
+      "sha256": "1764ab5c7b8789477e23c93f096016311eb4b02f1cbd5e7de537f1b517b3e98e",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-with-image-768.png",
+      "kind": "new",
+      "sha256": "44f802b781af02ce2535eab6c02b2f2cde12d5af819a55e3e261e66065a80b57",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-with-image-viewport-1440.png",
+      "kind": "new",
+      "sha256": "d8c8e8a5f7bccea06d015593f6034614d74a101a98106c7035750030e92f2d66",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-with-image-viewport-375.png",
+      "kind": "new",
+      "sha256": "b28d3908693340373cc53b91ca9e730688089f868bbc062be623d381c0d7184a",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-with-image-viewport-390.png",
+      "kind": "new",
+      "sha256": "98cab498fba0e11c6502ddaa56ce7369182fdd722631235b97c4cce231a52ab0",
+      "category": "QA evidence"
+    },
+    {
+      "path": "docs/qa/marketing-saas/ux-implement-01/screenshots/review-with-image-viewport-768.png",
+      "kind": "new",
+      "sha256": "bd1def6f1b9775cdb6e3690ddeb8196917b8010800fc83f7dd0bfa3dde83df6c",
+      "category": "QA evidence"
+    },
+    {
+      "path": "scripts/marketing-creative-local.mjs",
+      "kind": "modified existing uncommitted source",
+      "sha256": "ab7a1b562bb274584665045a255d7d941276888c7f2eb66e07e21cd0ae94bda9",
+      "category": "test harness"
+    },
+    {
+      "path": "scripts/marketing-workspace-ux-browser.mjs",
+      "kind": "new",
+      "sha256": "d570e716e21f4075b675361f4d49c652332cbb6998d7d3ccfb862185a8f2611c",
+      "category": "test harness"
+    }
+  ],
+  "selfManifestHash": "omitted to avoid recursive self-hash",
+  "noStaging": true
+}

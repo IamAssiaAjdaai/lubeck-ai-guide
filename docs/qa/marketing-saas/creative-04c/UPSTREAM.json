@@ -1,0 +1,20 @@
+{
+  "repository": "IamAssiaAjdaai/lubeck-ai-guide",
+  "pullRequest": 420,
+  "url": "https://github.com/IamAssiaAjdaai/lubeck-ai-guide/pull/420",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "headBranch": "codex/mkt-ai-02-offline-v2",
+  "headSha": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "prOwnBaseBranch": "codex/mkt-ai-qa-01-offline-acceptance",
+  "futureCreativePrBaseMustBe": "codex/mkt-ai-02-offline-v2",
+  "localBranch": "codex/mkt-creative-01-foundation",
+  "localHeadEqualsVerifiedPrHead": true,
+  "readOnlyGitHubVerification": true,
+  "originHost": "github.com",
+  "originRepository": "IamAssiaAjdaai/lubeck-ai-guide",
+  "originEmbeddedCredential": false,
+  "nonSampleDefaultHookFiles": [],
+  "externalAutoDeployConfigurationVerified": false
+}

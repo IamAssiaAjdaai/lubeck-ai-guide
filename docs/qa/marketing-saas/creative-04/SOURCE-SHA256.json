@@ -1,0 +1,21 @@
+{
+  "apps/marketing-saas-api/qa-creative-transport/experiment.test.mjs": "3f0ff1ee9e5a94f260e9454447f961b6d77d1195417b6176e8e39df81c9dddd4",
+  "apps/marketing-saas-api/qa-creative-transport/review-state.test.mjs": "77111c03ad5172dde8f6ee75404ff2016f2e1d141b386edf80fb613d56eaaf39",
+  "apps/marketing-saas-api/qa-creative-transport/transport.integration.test.ts": "e8bee84d5977e2b81182a65cef36a85ac1d22a4656c88e20b795c93c43be251a",
+  "apps/marketing-saas-api/qa-creative-transport/transport.test.ts": "a0fedd21753ad9ed1bd72ec8982e4401721757cfa9f1d20b0d1a921f5d92c64a",
+  "apps/marketing-saas-api/qa-creative-transport/tsconfig.json": "977f190edfdf75ae76022e8414f45770ed20ba96125a980bf958816dcaf1cba6",
+  "apps/marketing-saas-api/src/config.ts": "d46c6b8ddd24d5c664109a391275db33273b1eb6303fa93187abab246b6f0b57",
+  "apps/marketing-saas-api/src/creative/contract.ts": "6fe14542141221d602ad8fca06dc0c7159767908d311eb3bd5825ca49055e91b",
+  "apps/marketing-saas-api/src/creative/image-adapter.ts": "be6ef04027f479ca1a99038ff0e3bdcc8e2fab23b4655390015cf8ad7a366c7c",
+  "apps/marketing-saas-api/src/creative/openai-http.ts": "366154245aa1bb07071f1949736225236458260748c4bfadf9464252ed6e5625",
+  "apps/marketing-saas-api/src/creative/provider.ts": "5467e3ce2514193c8cebb850910f1b0c36cfbc895e6008bd2c9b4bf01f89e990",
+  "apps/marketing-saas-api/src/creative/routes.ts": "9f40503c107ec6f277c6a11299945f76ecbf9afc5364d6b345fe70f95ba70516",
+  "apps/marketing-saas-api/src/creative/service.ts": "4219757a7368b49d9585fafd65b3a11e71f63435a426483e5f27c7e89bbf9eac",
+  "apps/marketing-saas-api/src/server.ts": "7350593e822316577996e9b7cbb16425703674007d09f8907cc3579c126c0f84",
+  "apps/marketing-saas/src/CreativeStudio.tsx": "a49e652a3787b115d8576900903dca3d9daf57b940f3a53544e1e5a9c79c8c51",
+  "scripts/marketing-creative-04-browser.mjs": "87d3f6bd0bc57939aeffb70bce23ae732783c0d24d7c9936254f2f4dc337b0ae",
+  "scripts/marketing-creative-04-preserve.mjs": "4852190b7d1e1cb0bc675cdb72fde9452cb3c8a853b7d5d2e3aff9b8c5082c35",
+  "scripts/marketing-creative-04-reconcile.mjs": "7dccf8ff8d363d4698fc55d07a713f5860b5998b1b89e3570c819b81a604dbe7",
+  "scripts/marketing-creative-local.mjs": "b4f053cb0df17d845595eb59ebd4abce2a402174fa6b1a876aede49c8598555a",
+  "scripts/marketing-image-live-experiment.mjs": "fb6e2b00ea2254de6ef1785a83303d7134d51a4264d9e5e9d5278455b2323189"
+}

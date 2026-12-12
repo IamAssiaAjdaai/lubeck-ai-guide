@@ -1,0 +1,23 @@
+{
+  "head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "scope": "Creative-02 source delta only",
+  "files": {
+    "apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts": "0e8453a0036880ca9e70041ad336cff2d4f6028cc5a861ff1b78ea7198b9fd23",
+    "apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts": "4f3f395c08bbaccaf08901892e736d26a60f39cbb58373b03b82a6f62c32a45d",
+    "apps/marketing-saas-api/qa-creative-hardening/tsconfig.json": "977f190edfdf75ae76022e8414f45770ed20ba96125a980bf958816dcaf1cba6",
+    "apps/marketing-saas-api/src/creative/contract.ts": "165a8666b68f1f5476b4591efaf2c889aa23991baeafe8ce9efbe93ca4f60d04",
+    "apps/marketing-saas-api/src/creative/provider.ts": "a55b5703db31156983f643e738c18ce8b21f54fcbb8fa0d15c341f318ce734b5",
+    "apps/marketing-saas-api/src/creative/reconcile.ts": "d3de022b6822dcf8c8a72171dfe0b153d123be3765ca987960e0b981e8670b80",
+    "apps/marketing-saas-api/src/creative/service.ts": "19ed2db679a48894fe7d280c66af02fdea3192c4c3940e41820a68a4fbf4bc17",
+    "apps/marketing-saas-api/src/creative/storage.ts": "8e26f06c6d4a575e52a837bfb28085702e6435f891c50d2037728334fb01ff6f",
+    "apps/marketing-saas-api/src/creative/sweep.ts": "39c119ad1dc84f143b1262f0eb969e9422251a349e7341e5a117a5b91a89898c",
+    "apps/marketing-saas/src/CreativeStudio.tsx": "7fbe1d01b39db20f44c308516ac1ed8a724df083cec24c7fb8ad5a31dc137851",
+    "apps/marketing-saas/src/api.ts": "c42361cef5200ab1af33b2f19174f55139bcead07c14a44bfd74045d0da92022",
+    "apps/marketing-saas/src/creative.css": "9066966accb5f7be8078674f312c46085393410323b6bade9a19ff6f51799e99",
+    "scripts/marketing-creative-02-browser.mjs": "cf8987d65a289de19c27bcf7a12cc980a8b6d7ad90965483b11d228408ea59af",
+    "scripts/marketing-creative-02-ocr.swift": "e23dff3d73fbff2c5a624b0e3148ff579701b30567aef0aadd7becc880ce43d7",
+    "scripts/marketing-creative-02-pixels.mjs": "fffa0faea57b46ed382e26d81b1ac2a37b47dc5ab3909847a24bbc1d9c7dc09e",
+    "scripts/marketing-creative-02-preserve.mjs": "fdcafbf95dd63ad95e2052750b937e6c1e92cd1bc878ddaffeff74a5aa675a5d",
+    "scripts/marketing-creative-02-reconcile.mjs": "f5ae4aeab4e1f184a9b35751ffd06ea9fd73d9c20d412e4ae76bb2eddb2473ee"
+  }
+}

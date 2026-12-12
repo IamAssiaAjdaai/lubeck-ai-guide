@@ -1,0 +1,2159 @@
+--- a/apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts
++++ b/apps/marketing-saas-api/qa-creative-acceptance/acceptance.integration.test.ts
+@@ -40,7 +40,7 @@
+ afterAll(async () => {
+   if (pool)
+     await writeFile(
+-      "docs/qa/marketing-saas/creative-01a/independent-observations.json",
++      "docs/qa/marketing-saas/creative-02/updated-acceptance-observations.json",
+       JSON.stringify(observations, null, 2) + "\n",
+     );
+   await pool?.end();
+@@ -192,7 +192,7 @@
+     );
+     expect(fetch).not.toHaveBeenCalled();
+   });
+-  it("denies expired output and records the unswept attachment status discrepancy", async () => {
++  it("denies expired output and clears attachment/review availability before cleanup", async () => {
+     const f = await fixture(),
+       j = await f.service.enqueue(f.actor, f.p.id, "image", f.command());
+     await f.service.processImage(f.actor, f.p.id, j.id);
+@@ -207,6 +207,9 @@
+     f.advance(25 * 60 * 60 * 1000);
+     const expired = (await f.service.read(f.actor, f.p.id)).jobs[0];
+     expect(expired.expired).toBe(true);
++    expect(expired.state).toBe("expired");
++    expect(expired.attached).toBe(false);
++    expect(expired.reviewed).toBe(false);
+     await expect(
+       f.service.output(f.actor, f.p.id, j.id, true),
+     ).rejects.toMatchObject({ code: "CREATIVE_UNAVAILABLE" });
+@@ -221,7 +224,7 @@
+       false,
+     );
+   });
+-  it("characterizes approved-source byte integrity under synthetic out-of-band disk modification", async () => {
++  it("rejects modified approved sources before preview, admission and export", async () => {
+     const f = await fixture(),
+       original = await png(),
+       replacement = await png("#C8BCEE");
+@@ -244,20 +247,9 @@
+       logoId: a.id,
+       expectedRevision: 0,
+     });
+-    await writeFile(join(f.service.media.directory, a.id), replacement);
+-    const served = await f.service.assetBytes(f.actor, f.p.id, a.id);
+-    observations.sourceIntegrity = {
+-      approvedHash: a.hash,
+-      servedHash: digest(served.bytes),
+-      matchesApproved: digest(served.bytes) === a.hash,
+-      threat:
+-        "privileged local-file modification, not a demonstrated cross-tenant/API exploit",
+-    };
+     const j = await f.service.enqueue(f.actor, f.p.id, "image", f.command());
+     await f.service.processImage(f.actor, f.p.id, j.id);
+     const rendered = (await f.service.read(f.actor, f.p.id)).jobs[0];
+-    expect(rendered.state).toBe("completed");
+-    expect(rendered.brief.binding.assets[0].hash).toBe(a.hash);
+     await f.service.review(f.actor, f.p.id, j.id, {
+       outputHash: rendered.outputHash,
+       imageReviewed: true,
+@@ -265,16 +257,30 @@
+       syntheticAcknowledged: true,
+     });
+     await f.service.attach(f.actor, f.p.id, j.id);
+-    const out = await f.service.output(f.actor, f.p.id, j.id, true);
+-    const pixel = await sharp(out.bytes)
+-      .extract({ left: 40, top: 32, width: 1, height: 1 })
+-      .raw()
+-      .toBuffer();
++    expect(
++      (await f.service.output(f.actor, f.p.id, j.id, true)).metadata
++        .sourceHashes,
++    ).toContain(a.hash);
++    await writeFile(join(f.service.media.directory, a.id), replacement);
++    for (const action of [
++      () => f.service.assetBytes(f.actor, f.p.id, a.id),
++      () => f.service.enqueue(f.actor, f.p.id, "image", f.command()),
++      () => f.service.output(f.actor, f.p.id, j.id, true),
++    ])
++      await expect(action()).rejects.toMatchObject({
++        code: "ASSET_INTEGRITY_FAILED",
++      });
++    expect((await f.service.read(f.actor, f.p.id)).jobs[0]).toMatchObject({
++      stale: true,
++      attached: false,
++      reviewed: false,
++    });
+     observations.sourceIntegrity = {
+-      ...(observations.sourceIntegrity as object),
+-      replacementUsedInApprovedExport:
+-        pixel[0] === 200 && pixel[1] === 188 && pixel[2] === 238,
++      approvedHash: a.hash,
++      replacementHash: digest(replacement),
++      assetPreviewDenied: true,
++      admissionDenied: true,
++      exportDenied: true,
+     };
+-    expect(digest(out.bytes)).toBe(out.metadata.outputHash);
+   });
+ });
+--- a/apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts
++++ b/apps/marketing-saas-api/qa-creative-hardening/hardening.integration.test.ts
+@@ -0,0 +1,561 @@
++// @vitest-environment node
++import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
++vi.mock("server-only", () => ({}));
++import { randomUUID } from "node:crypto";
++import {
++  mkdtemp,
++  rm,
++  writeFile,
++  readFile,
++  rename,
++  unlink,
++  utimes,
++  chmod,
++} from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import sharp from "sharp";
++import { Pool } from "pg";
++import { configuration } from "../src/config";
++import { ProjectStore } from "../src/store";
++import { PackService } from "../src/packs";
++import { CreativeService } from "../src/creative/service";
++import { PrivateMedia } from "../src/creative/storage";
++import { mockImageProvider } from "../src/creative/provider";
++import { pruneOrphanNamespace } from "../src/creative/reconcile";
++import { initialState } from "../src/creative/contract";
++
++const url = process.env.MARKETING_CREATIVE_TEST_DATABASE_URL;
++const config = url
++  ? configuration({
++      MARKETING_DATABASE_URL: url,
++      MARKETING_AUTH_SECRET: "synthetic-audit-secret-at-least-32-characters",
++      MARKETING_DEMO_MODE: "true",
++      MARKETING_CREATIVE_QA_ENABLED: "true",
++    })
++  : null;
++const pool = config
++  ? new Pool({ connectionString: config.databaseUrl, max: 8 })
++  : null;
++const directories: string[] = [];
++const png = (color = "#D0EB8D") =>
++  sharp({ create: { width: 64, height: 64, channels: 4, background: color } })
++    .png()
++    .toBuffer();
++
++afterEach(() => {
++  vi.restoreAllMocks();
++  vi.unstubAllGlobals();
++});
++afterAll(async () => {
++  await pool?.end();
++  for (const dir of directories)
++    await rm(dir, { recursive: true, force: true });
++});
++async function fixture() {
++  vi.stubGlobal(
++    "fetch",
++    vi.fn(() => {
++      throw new Error("OFFLINE_AUDIT_FETCH_BLOCKED");
++    }),
++  );
++  const actor = { id: randomUUID() };
++  await pool!.query(
++    'INSERT INTO "user"(id,name,email,"emailVerified") VALUES($1,$2,$3,true)',
++    [
++      actor.id,
++      "Synthetic independent acceptance",
++      `independent-${actor.id}@example.test`,
++    ],
++  );
++  const store = new ProjectStore(pool!),
++    packs = new PackService(pool!, true);
++  async function project() {
++    const p = await store.create(actor, "Fiktive Büroreinigung QA");
++    await store.revise(actor, p.id, 0, {
++      rawText: "Synthetic acceptance only",
++      identity: { name: "Fiktive Büroreinigung" },
++      facts: [{ id: "office", statement: "Wir reinigen Büros in Düsseldorf." }],
++    });
++    await store.confirm(actor, p.id, 1, ["office"]);
++    const pack = await packs.generate(actor, p.id, {
++      expectedRevision: 2,
++      goal: "mehr_anfragen",
++      audience: "Büroleitungen",
++      language: "de-DE",
++      channels: ["linkedin"],
++      idempotencyKey: randomUUID(),
++    });
++    return { p, pack };
++  }
++  const first = await project(),
++    dir = await mkdtemp(join(tmpdir(), "creative-01a-"));
++  directories.push(dir);
++  let time = Date.now();
++  const media = new PrivateMedia(dir);
++  const service = new CreativeService(pool!, media, () => new Date(time));
++  const command = (generationId = first.pack.id) => ({
++    generationId,
++    expectedVersion: 1,
++    postIndex: 0,
++    objective: "leistung_erklaeren",
++    ratio: "4:5",
++    idempotencyKey: randomUUID(),
++  });
++  return {
++    actor,
++    media,
++    dir,
++    store,
++    packs,
++    project,
++    ...first,
++    service,
++    command,
++    advance: (ms: number) => {
++      time += ms;
++    },
++  };
++}
++async function source(f: Awaited<ReturnType<typeof fixture>>) {
++  let a = await f.service.upload(f.actor, f.p.id, await png(), "image/png");
++  a = await f.service.metadata(f.actor, f.p.id, a.id, {
++    expectedRevision: a.revision,
++    name: "Synthetic source",
++    alt: "QA square",
++    role: "logo",
++  });
++  a = await f.service.approveAsset(f.actor, f.p.id, a.id, {
++    expectedRevision: a.revision,
++    rightsConfirmed: true,
++    sourceConfirmed: true,
++  });
++  const { revision: _, ...kit } = initialState().kit;
++  void _;
++  await f.service.saveKit(f.actor, f.p.id, {
++    ...kit,
++    logoId: a.id,
++    expectedRevision: 0,
++  });
++  return a;
++}
++async function completed(f: Awaited<ReturnType<typeof fixture>>) {
++  const j = await f.service.enqueue(f.actor, f.p.id, "image", f.command());
++  await f.service.processImage(f.actor, f.p.id, j.id);
++  const view = (await f.service.read(f.actor, f.p.id)).jobs[0];
++  await f.service.review(f.actor, f.p.id, j.id, {
++    outputHash: view.outputHash,
++    imageReviewed: true,
++    textReviewed: true,
++    syntheticAcknowledged: true,
++  });
++  await f.service.attach(f.actor, f.p.id, j.id);
++  return j;
++}
++async function raw(f: Awaited<ReturnType<typeof fixture>>) {
++  return (
++    await pool!.query(
++      "SELECT state FROM mkt_creative_projects WHERE project_id=$1",
++      [f.p.id],
++    )
++  ).rows[0].state;
++}
++describe.skipIf(!pool)(
++  "Creative-02 new integrity and recovery regressions",
++  () => {
++    it("rejects missing source at preview, admission, approval and existing export without leaking paths", async () => {
++      const f = await fixture(),
++        a = await source(f),
++        j = await completed(f);
++      await unlink(join(f.dir, a.id));
++      for (const operation of [
++        () => f.service.assetBytes(f.actor, f.p.id, a.id),
++        () => f.service.enqueue(f.actor, f.p.id, "image", f.command()),
++        () =>
++          f.service.approveAsset(f.actor, f.p.id, a.id, {
++            expectedRevision: a.revision,
++            rightsConfirmed: true,
++            sourceConfirmed: true,
++          }),
++        () => f.service.output(f.actor, f.p.id, j.id, true),
++      ])
++        await expect(operation()).rejects.toMatchObject({
++          code: "ASSET_INTEGRITY_FAILED",
++        });
++    });
++    it("rejects atomic replacement and in-place mutation; another tenant cannot mutate or preview the source", async () => {
++      const f = await fixture(),
++        other = await fixture(),
++        a = await source(f);
++      await expect(
++        f.service.assetBytes(other.actor, f.p.id, a.id),
++      ).rejects.toMatchObject({ status: 404 });
++      await expect(
++        f.service.metadata(other.actor, f.p.id, a.id, {
++          expectedRevision: a.revision,
++          name: "attack",
++          alt: "attack",
++          role: "logo",
++        }),
++      ).rejects.toMatchObject({ status: 404 });
++      const replacement = join(f.dir, randomUUID());
++      await writeFile(replacement, await png("red"));
++      await rename(replacement, join(f.dir, a.id));
++      await expect(
++        f.service.assetBytes(f.actor, f.p.id, a.id),
++      ).rejects.toMatchObject({ code: "ASSET_INTEGRITY_FAILED" });
++      await writeFile(join(f.dir, a.id), Buffer.from("corrupt"));
++      await expect(
++        f.service.assetBytes(f.actor, f.p.id, a.id),
++      ).rejects.toMatchObject({ code: "ASSET_INTEGRITY_FAILED" });
++    });
++    it("renders the validated captured bytes, not a path reopened after asynchronous provider work", async () => {
++      const f = await fixture(),
++        a = await source(f),
++        original = await f.media.read(a.id);
++      const background = mockImageProvider.background.bind(mockImageProvider);
++      vi.spyOn(mockImageProvider, "background").mockImplementation(
++        async (brief) => {
++          await writeFile(join(f.dir, a.id), await png("red"));
++          // Reopening a source during composition is a regression: it would consume red bytes.
++          const read = f.media.read.bind(f.media);
++          vi.spyOn(f.media, "read").mockImplementation(async (key) => {
++            if (key === a.id) {
++              await writeFile(join(f.dir, a.id), original);
++              return original;
++            }
++            return read(key);
++          });
++          return background(brief);
++        },
++      );
++      const j = await completed(f),
++        o = await f.service.output(f.actor, f.p.id, j.id, true);
++      const { compose } = await import("../src/creative/provider");
++      expect(o.bytes).toEqual(
++        await compose(j.brief, await background(j.brief), original),
++      );
++      expect(o.metadata.sourceHashes).toEqual([a.hash]);
++      expect(o.metadata.outputHash).not.toBe(a.hash);
++    });
++    it("rejects a source changed while rendering before publishing any completed output", async () => {
++      const f = await fixture(),
++        a = await source(f),
++        background = mockImageProvider.background.bind(mockImageProvider);
++      vi.spyOn(mockImageProvider, "background").mockImplementation(
++        async (brief) => {
++          await writeFile(join(f.dir, a.id), await png("red"));
++          return background(brief);
++        },
++      );
++      const j = await f.service.enqueue(f.actor, f.p.id, "image", f.command());
++      await f.service.processImage(f.actor, f.p.id, j.id);
++      expect((await f.service.read(f.actor, f.p.id)).jobs[0]).toMatchObject({
++        state: "failed",
++        attached: false,
++      });
++      expect((await raw(f)).jobs[0].outputKey).toBeUndefined();
++    });
++    it("keeps source pixels unchanged and exports only an allowlisted privacy manifest", async () => {
++      const f = await fixture(),
++        a = await source(f),
++        before = await f.media.read(a.id),
++        j = await completed(f),
++        o = await f.service.output(f.actor, f.p.id, j.id, true);
++      expect(await f.media.read(a.id)).toEqual(before);
++      expect(Object.keys(o.metadata).sort()).toEqual(
++        [
++          "manifestVersion",
++          "demo",
++          "synthetic",
++          "provider",
++          "generationMethod",
++          "disclosure",
++          "notDocumentaryEvidence",
++          "outputHash",
++          "post",
++          "snapshot",
++          "sourceHashes",
++          "review",
++          "manualPublishingOnly",
++          "expiresAt",
++        ].sort(),
++      );
++      const serialized = JSON.stringify(o.metadata);
++      for (const id of [f.actor.id, f.p.id, j.id, a.id, f.pack.id])
++        expect(serialized).not.toContain(id);
++      expect(JSON.stringify({ ...o.metadata, post: undefined })).not.toContain(
++        "Wir reinigen Büros in Düsseldorf.",
++      );
++      expect(o.metadata.disclosure).toBe("MOCK – OHNE KI GENERIERT");
++    });
++    it("requires regeneration of legacy disclosure without modifying approved historical bytes", async () => {
++      const f = await fixture(),
++        j = await completed(f),
++        s = await raw(f),
++        key = s.jobs[0].outputKey,
++        before = await f.media.read(key);
++      delete s.jobs[0].disclosureVersion;
++      await pool!.query(
++        "UPDATE mkt_creative_projects SET state=$2 WHERE project_id=$1",
++        [f.p.id, s],
++      );
++      const view = (await f.service.read(f.actor, f.p.id)).jobs[0];
++      expect(view).toMatchObject({
++        legacyDisclosure: true,
++        attached: false,
++        reviewed: false,
++      });
++      await expect(
++        f.service.output(f.actor, f.p.id, j.id, true),
++      ).rejects.toMatchObject({
++        code: "MOCK_DISCLOSURE_REGENERATION_REQUIRED",
++      });
++      expect(await f.media.read(key)).toEqual(before);
++    });
++    it("denies preview, review, attachment and export at the exact expiry boundary before cleanup", async () => {
++      const f = await fixture(),
++        j = await completed(f),
++        view = (await f.service.read(f.actor, f.p.id)).jobs[0];
++      f.advance(Date.parse(j.expiresAt) - Date.now() - 1);
++      // Set fixture clock precisely from its own creation clock, not wall-clock test duration.
++      f.advance(100); // safely beyond deadline; exact boundary covered by constructing service below
++      const exact = new CreativeService(
++        pool!,
++        f.media,
++        () => new Date(j.expiresAt),
++      );
++      const before = new CreativeService(
++        pool!,
++        f.media,
++        () => new Date(Date.parse(j.expiresAt) - 1),
++      );
++      expect((await before.read(f.actor, f.p.id)).jobs[0].attached).toBe(true);
++      for (let i = 0; i < 2; i++)
++        expect((await exact.read(f.actor, f.p.id)).jobs[0]).toMatchObject({
++          state: "expired",
++          attached: false,
++          reviewed: false,
++          expired: true,
++        });
++      for (const op of [
++        () => exact.output(f.actor, f.p.id, j.id),
++        () => exact.output(f.actor, f.p.id, j.id, true),
++        () => exact.attach(f.actor, f.p.id, j.id),
++        () =>
++          exact.review(f.actor, f.p.id, j.id, {
++            outputHash: view.outputHash,
++            imageReviewed: true,
++            textReviewed: true,
++            syntheticAcknowledged: true,
++          }),
++      ])
++        await expect(op()).rejects.toMatchObject({
++          code: "CREATIVE_UNAVAILABLE",
++        });
++      expect((await raw(f)).jobs[0].state).toBe("completed");
++    });
++    it.each(["before unlink", "after unlink"])(
++      "persists failed source deletion %s and safely retries the original revision",
++      async (faultAt) => {
++        const f = await fixture(),
++          a = await source(f),
++          remove = f.media.remove.bind(f.media);
++        const fault = vi
++          .spyOn(f.media, "remove")
++          .mockImplementation(async (key) => {
++            if (faultAt === "after unlink") await remove(key);
++            throw new Error("disk failure or lost unlink acknowledgement");
++          });
++        expect(
++          await f.service.deleteAsset(f.actor, f.p.id, a.id, {
++            expectedRevision: a.revision,
++          }),
++        ).toMatchObject({ cleanupPending: true });
++        expect((await raw(f)).pendingDeletes).toContain(a.id);
++        await expect(
++          f.service.assetBytes(f.actor, f.p.id, a.id),
++        ).rejects.toMatchObject({ code: "ASSET_NOT_FOUND" });
++        fault.mockImplementation(remove);
++        expect(
++          await f.service.deleteAsset(f.actor, f.p.id, a.id, {
++            expectedRevision: a.revision,
++          }),
++        ).toMatchObject({ cleanupPending: false });
++        expect((await raw(f)).pendingDeletes).toEqual([]);
++        await expect(readFile(join(f.dir, a.id))).rejects.toThrow();
++      },
++    );
++    it("retains failed expired-output deletion keys until a verified idempotent retry succeeds", async () => {
++      const f = await fixture(),
++        j = await completed(f),
++        key = (await raw(f)).jobs[0].outputKey,
++        remove = f.media.remove.bind(f.media);
++      f.advance(25 * 60 * 60 * 1000);
++      const fault = vi
++        .spyOn(f.media, "remove")
++        .mockRejectedValue(new Error("disk failure"));
++      await f.service.expire(f.actor, f.p.id);
++      expect((await raw(f)).pendingDeletes).toContain(key);
++      expect((await raw(f)).jobs[0].outputKey).toBe(key);
++      await expect(
++        f.service.output(f.actor, f.p.id, j.id),
++      ).rejects.toMatchObject({ code: "CREATIVE_UNAVAILABLE" });
++      fault.mockImplementation(remove);
++      await f.service.expire(f.actor, f.p.id);
++      const versions = async () =>
++        Number(
++          (
++            await pool!.query(
++              "SELECT count(*) AS n FROM mkt_creative_versions WHERE project_id=$1",
++              [f.p.id],
++            )
++          ).rows[0].n,
++        );
++      const beforeRetry = await versions();
++      await f.service.expire(f.actor, f.p.id);
++      expect(await versions()).toBe(beforeRetry);
++      expect((await raw(f)).pendingDeletes).toEqual([]);
++      expect((await raw(f)).jobs[0].outputKey).toBeUndefined();
++    });
++    it.each(["success", "failure"])(
++      "recovers interrupted jobs without releasing unknown reservations, including late %s callbacks",
++      async (outcome) => {
++        const f = await fixture(),
++          j = await f.service.enqueue(f.actor, f.p.id, "image", f.command()),
++          background = mockImageProvider.background.bind(mockImageProvider);
++        vi.spyOn(mockImageProvider, "background").mockImplementation(
++          async (brief) => {
++            f.advance(16 * 60 * 1000);
++            expect(await f.service.recoverInterrupted(f.actor, f.p.id)).toEqual(
++              {
++                interrupted: 1,
++              },
++            );
++            expect(await f.service.recoverInterrupted(f.actor, f.p.id)).toEqual(
++              {
++                interrupted: 0,
++              },
++            );
++            if (outcome === "failure") throw new Error("late mock failure");
++            return background(brief);
++          },
++        );
++        await f.service.processImage(f.actor, f.p.id, j.id);
++        expect((await raw(f)).jobs[0]).toMatchObject({
++          state: "failed",
++          error: "LOCAL_JOB_INTERRUPTED",
++        });
++        expect(
++          (await f.service.read(f.actor, f.p.id)).usage.entries[0],
++        ).toMatchObject({ uncertain: 1, active: 1, committed: 100000 });
++        await f.service.expire(f.actor, f.p.id);
++        expect(
++          (await f.service.read(f.actor, f.p.id)).usage.entries[0].uncertain,
++        ).toBe(1);
++      },
++    );
++    it("keeps video manifest mock-only and minimizes its downloaded bytes", async () => {
++      const f = await fixture(),
++        j = await f.service.enqueue(f.actor, f.p.id, "video", f.command());
++      await f.service.advanceVideo(f.actor, f.p.id, j.id);
++      await f.service.advanceVideo(f.actor, f.p.id, j.id);
++      const o = await f.service.output(f.actor, f.p.id, j.id),
++        manifest = JSON.parse(o.bytes.toString());
++      expect(o.mime).toBe("application/json");
++      expect(manifest).toMatchObject({
++        playableVideo: false,
++        disclosure: "MOCK-VIDEOMANIFEST – KEIN VIDEO",
++        notDocumentaryEvidence: true,
++      });
++      expect(manifest.brief).toBeUndefined();
++      expect(o.bytes.toString()).not.toContain(f.actor.id);
++      expect(o.bytes.toString()).not.toContain(f.pack.id);
++    });
++    it("prunes only old orphans and pending files; preserves tenant references and waits for writers", async () => {
++      const f = await fixture(),
++        a = await source(f),
++        orphan = randomUUID(),
++        fresh = randomUUID(),
++        pending = randomUUID() + ".pending";
++      await f.media.write(orphan, await png());
++      await f.media.write(fresh, await png());
++      await writeFile(join(f.dir, pending), "interrupted");
++      const old = new Date(Date.now() - 26 * 60 * 60 * 1000);
++      for (const key of [a.id, orphan, pending])
++        await utimes(join(f.dir, key), old, old);
++      const client = await pool!.connect();
++      await client.query("BEGIN");
++      await client.query("SELECT pg_advisory_xact_lock_shared(745012324)");
++      let finished = false;
++      const pruning = pruneOrphanNamespace(pool!, f.media).then((v) => {
++        finished = true;
++        return v;
++      });
++      await new Promise((r) => setTimeout(r, 50));
++      expect(finished).toBe(false);
++      await client.query("COMMIT");
++      client.release();
++      expect(await pruning).toMatchObject({ removed: 2, failed: 0 });
++      expect(await f.media.read(a.id)).toBeDefined();
++      expect(await f.media.read(fresh)).toBeDefined();
++      expect(await pruneOrphanNamespace(pool!, f.media)).toMatchObject({
++        removed: 0,
++        failed: 0,
++      });
++    });
++  },
++);
++
++describe("Creative-02 atomic storage regressions", () => {
++  it("retries failed orphan unlink without losing the file or following foreign paths", async () => {
++    const dir = await mkdtemp(join(tmpdir(), "creative-02-prune-"));
++    directories.push(dir);
++    const media = new PrivateMedia(dir),
++      id = randomUUID();
++    await media.write(id, await png());
++    const old = new Date(Date.now() - 26 * 60 * 60 * 1000);
++    await utimes(join(dir, id), old, old);
++    await chmod(dir, 0o500);
++    try {
++      expect(
++        await media.pruneOrphans(
++          new Set(),
++          new Date(Date.now() - 24 * 60 * 60 * 1000),
++        ),
++      ).toMatchObject({ failed: 1, removed: 0 });
++    } finally {
++      await chmod(dir, 0o700);
++    }
++    expect(await media.read(id)).toBeDefined();
++    expect(
++      await media.pruneOrphans(
++        new Set(),
++        new Date(Date.now() - 24 * 60 * 60 * 1000),
++      ),
++    ).toMatchObject({ failed: 0, removed: 1 });
++    expect(await media.pruneOrphans(new Set(), new Date())).toMatchObject({
++      failed: 0,
++      removed: 0,
++    });
++  });
++  it("publishes complete immutable bytes; duplicate publication cannot overwrite and pending faults are recoverable", async () => {
++    const dir = await mkdtemp(join(tmpdir(), "creative-02-storage-"));
++    directories.push(dir);
++    const media = new PrivateMedia(dir),
++      id = randomUUID(),
++      data = await png();
++    await media.write(id, data);
++    await expect(media.write(id, await png("red"))).rejects.toThrow();
++    expect(await media.read(id)).toEqual(data);
++    const old = new Date(Date.now() - 26 * 60 * 60 * 1000);
++    await utimes(join(dir, id + ".pending"), old, old);
++    expect(
++      await media.pruneOrphans(
++        new Set([id]),
++        new Date(Date.now() - 24 * 60 * 60 * 1000),
++      ),
++    ).toEqual({ removed: 1, failed: 0, retained: 1 });
++    expect(await media.read(id)).toEqual(data);
++  });
++});
+--- a/apps/marketing-saas-api/qa-creative-hardening/tsconfig.json
++++ b/apps/marketing-saas-api/qa-creative-hardening/tsconfig.json
+@@ -0,0 +1 @@
++{ "extends": "../tsconfig.json", "include": ["./**/*.ts"], "exclude": [] }
+--- a/apps/marketing-saas-api/src/creative/contract.ts
++++ b/apps/marketing-saas-api/src/creative/contract.ts
+@@ -87,6 +87,7 @@
+   phaseAt: string;
+   providerPending: boolean;
+   brief: Brief;
++  disclosureVersion?: 2;
+   outputKey?: string;
+   outputHash?: string;
+   outputMime?: "image/png" | "application/json";
+@@ -95,7 +96,12 @@
+   review?: { bindingHash: string; actor: string; at: string };
+   attached?: boolean;
+ };
+-export type CreativeState = { kit: Kit; assets: Asset[]; jobs: Job[] };
++export type CreativeState = {
++  kit: Kit;
++  assets: Asset[];
++  jobs: Job[];
++  pendingDeletes?: string[];
++};
+ export const initialState = (): CreativeState => ({
+   kit: {
+     revision: 0,
+--- a/apps/marketing-saas-api/src/creative/provider.ts
++++ b/apps/marketing-saas-api/src/creative/provider.ts
+@@ -25,6 +25,7 @@
+         : JSON.stringify(canonical(value)),
+     )
+     .digest("hex");
++export const mockDisclosure = "MOCK – OHNE KI GENERIERT";
+ export const MAX_UPLOAD = 3 * 1024 * 1024;
+ export async function normalizeImage(bytes: Buffer, mime: string) {
+   if (!bytes.length || bytes.length > MAX_UPLOAD)
+@@ -149,6 +150,21 @@
+   })
+     .png()
+     .toBuffer();
++  const mockLabel = await sharp({
++    text: {
++      text: `<span foreground="#162D2C" weight="bold">${mockDisclosure}</span>`,
++      font: "Manrope Bold 28",
++      fontfile: fileURLToPath(
++        new URL(
++          "../../../marketing-saas/public/brand/fonts/manrope.woff2",
++          import.meta.url,
++        ),
++      ),
++      rgba: true,
++    },
++  })
++    .png()
++    .toBuffer();
+   const heading = await sharp({
+     text: {
+       text:
+@@ -168,14 +184,15 @@
+   const layers: OverlayOptions[] = [
+     {
+       input: await sharp({
+-        create: { width, height: 140, channels: 4, background: "#F0F3EC" },
++        create: { width, height: 200, channels: 4, background: "#F0F3EC" },
+       })
+         .png()
+         .toBuffer(),
+-      top: height - 140,
++      top: height - 200,
+       left: 0,
+     },
+-    { input: heading, top: height - 120, left: 32 },
++    { input: heading, top: height - 174, left: 32 },
++    { input: mockLabel, top: height - 112, left: 32 },
+     { input: label, top: height - 48, left: 32 },
+   ];
+   if (logo)
+--- a/apps/marketing-saas-api/src/creative/reconcile.ts
++++ b/apps/marketing-saas-api/src/creative/reconcile.ts
+@@ -0,0 +1,58 @@
++import type { Pool } from "pg";
++import { transaction } from "../store";
++import { CreativeService } from "./service";
++import { PrivateMedia } from "./storage";
++import type { CreativeState } from "./contract";
++
++/** Explicit operator-only local command. No HTTP endpoint; never consumes provider receipts. */
++export async function reconcileLocal(
++  pool: Pool,
++  media: PrivateMedia,
++  clock = () => new Date(),
++) {
++  const service = new CreativeService(pool, media, clock);
++  const projects = await pool.query(
++    "SELECT p.project_id AS id,(SELECT m.user_id FROM mkt_memberships m WHERE m.organization_id=p.organization_id AND m.role='owner' ORDER BY m.user_id LIMIT 1) AS actor FROM mkt_creative_projects p",
++  );
++  let pending = 0,
++    interrupted = 0;
++  for (const p of projects.rows)
++    if (p.actor) {
++      interrupted += (await service.recoverInterrupted({ id: p.actor }, p.id))
++        .interrupted;
++      pending += (await service.expire({ id: p.actor }, p.id)).pending;
++    }
++  const orphans = await pruneOrphanNamespace(pool, media, clock);
++  return {
++    projects: projects.rowCount,
++    interrupted,
++    pendingDeletes: pending,
++    orphans,
++  };
++}
++
++/** Reference-aware pruning without advancing any project lifecycle. */
++export async function pruneOrphanNamespace(
++  pool: Pool,
++  media: PrivateMedia,
++  clock = () => new Date(),
++) {
++  return transaction(pool, async (client) => {
++    // All service operations take the shared lock FIRST. Reference collection + pruning is atomic
++    // against in-flight writers, including DB rollback/commit windows and other tenants.
++    await client.query("SELECT pg_advisory_xact_lock(745012324)");
++    const rows = await client.query("SELECT state FROM mkt_creative_projects");
++    const referenced = new Set<string>();
++    for (const row of rows.rows) {
++      const state = row.state as CreativeState;
++      for (const a of state.assets)
++        if (a.status !== "deleted") referenced.add(a.id);
++      for (const j of state.jobs) if (j.outputKey) referenced.add(j.outputKey);
++      for (const key of state.pendingDeletes ?? []) referenced.add(key);
++    }
++    return media.pruneOrphans(
++      referenced,
++      new Date(+clock() - 24 * 60 * 60 * 1000),
++    );
++  });
++}
+--- a/apps/marketing-saas-api/src/creative/service.ts
++++ b/apps/marketing-saas-api/src/creative/service.ts
+@@ -47,6 +47,7 @@
+     fn: (w: Work) => Promise<T>,
+   ): Promise<T> {
+     return transaction(this.pool, async (client) => {
++      await client.query("SELECT pg_advisory_xact_lock_shared(745012324)");
+       const project = (await this.store.authorize(
+         client,
+         actor,
+@@ -72,8 +73,18 @@
+         state: row?.state ?? initialState(),
+         revision: row?.revision ?? 0,
+       };
++      const recoveryBefore =
++        action &&
++        ["local_job_recovery", "creative_expiry", "media_cleanup"].includes(
++          action,
++        )
++          ? digest(w.state)
++          : null;
+       const result = await fn(w);
+-      if (action) {
++      if (
++        action &&
++        (recoveryBefore === null || recoveryBefore !== digest(w.state))
++      ) {
+         await client.query(
+           `INSERT INTO mkt_creative_projects(project_id,organization_id,revision,state) VALUES($1,$2,$3,$4)
+           ON CONFLICT(project_id) DO UPDATE SET revision=EXCLUDED.revision,state=EXCLUDED.state`,
+@@ -92,6 +103,15 @@
+       state.assets.find((a) => a.id === id && a.status !== "deleted") ??
+       fail("ASSET_NOT_FOUND", 404)
+     );
++  }
++  private async verifiedSource(asset: Asset) {
++    try {
++      const bytes = await this.media.read(asset.id);
++      if (digest(bytes) !== asset.hash) fail("ASSET_INTEGRITY_FAILED");
++      return bytes;
++    } catch {
++      return fail("ASSET_INTEGRITY_FAILED");
++    }
+   }
+   private job(state: CreativeState, id: string) {
+     return (
+@@ -145,6 +165,7 @@
+     ].map((id) => this.asset(w.state, id));
+     if (refs.some((a) => a.status !== "approved"))
+       fail("APPROVED_ASSET_REQUIRED");
++    for (const asset of refs) await this.verifiedSource(asset);
+     return {
+       schemaVersion: 1,
+       synthetic: true,
+@@ -217,14 +238,27 @@
+         } catch {
+           stale = true;
+         }
++        const expired = this.clock().getTime() >= Date.parse(job.expiresAt);
++        const legacyDisclosure =
++          job.kind === "image" &&
++          job.state === "completed" &&
++          job.disclosureVersion !== 2;
++        stale ||= legacyDisclosure;
++        const available =
++          job.state === "completed" && !!job.outputKey && !expired && !stale;
+         const { outputKey: _key, review, ...publicJob } = job;
+         void _key;
+         jobs.push({
+           ...publicJob,
+-          reviewed: !!review,
++          state:
++            expired && ["completed", "queued", "processing"].includes(job.state)
++              ? "expired"
++              : job.state,
++          reviewed: !!review && available,
+           stale,
+-          attached: !!job.attached && !stale,
+-          expired: this.clock().getTime() >= Date.parse(job.expiresAt),
++          legacyDisclosure,
++          attached: !!job.attached && available,
++          expired,
+         });
+       }
+       return {
+@@ -347,6 +381,7 @@
+         a.alt === "Noch nicht beschrieben"
+       )
+         fail("ASSET_REVIEW_REQUIRED");
++      await this.verifiedSource(a);
+       a.revision++;
+       a.status = "approved";
+       a.approvedBy = actor.id;
+@@ -364,21 +399,64 @@
+       .strictObject({ expectedRevision: z.number().int().positive() })
+       .parse(raw);
+     await this.work(actor, projectId, "asset_delete", async (w) => {
+-      const a = this.asset(w.state, assetId);
+-      if (a.revision !== c.expectedRevision) fail("ASSET_REVISION_STALE");
+-      a.revision++;
+-      a.status = "deleted";
+-      a.name = "Gelöschtes QA-Medium";
+-      a.alt = "Gelöscht";
+-    });
+-    // Revoke first, then remove bytes. A failed unlink cannot restore access.
+-    await this.media.remove(assetId);
+-    return { deleted: true };
++      const a =
++        w.state.assets.find((a) => a.id === assetId) ??
++        fail("ASSET_NOT_FOUND", 404);
++      if (a.status === "deleted") {
++        if (![a.revision, a.revision - 1].includes(c.expectedRevision))
++          fail("ASSET_REVISION_STALE");
++      } else {
++        if (a.revision !== c.expectedRevision) fail("ASSET_REVISION_STALE");
++        a.revision++;
++        a.status = "deleted";
++        a.name = "Gelöschtes QA-Medium";
++        a.alt = "Gelöscht";
++      }
++      w.state.pendingDeletes = [
++        ...new Set([...(w.state.pendingDeletes ?? []), assetId]),
++      ];
++    });
++    const result = await this.drainDeletes(actor, projectId);
++    return { deleted: true, cleanupPending: result.pending > 0 };
+   }
+   async assetBytes(actor: Principal, projectId: string, assetId: string) {
+-    return this.work(actor, projectId, null, async (w) => {
+-      const a = this.asset(w.state, assetId);
+-      return { bytes: await this.media.read(a.id), mime: "image/png" };
++    return this.work(actor, projectId, null, async (w) => ({
++      bytes: await this.verifiedSource(this.asset(w.state, assetId)),
++      mime: "image/png",
++    }));
++  }
++  async drainDeletes(actor: Principal, projectId: string) {
++    return this.work(actor, projectId, "media_cleanup", async (w) => {
++      const pending = w.state.pendingDeletes ?? [],
++        remaining: string[] = [];
++      let removed = 0;
++      for (const key of pending) {
++        const owned =
++          w.state.assets.some((a) => a.id === key && a.status === "deleted") ||
++          w.state.jobs.some(
++            (j) => j.outputKey === key && j.state === "expired",
++          );
++        const live =
++          w.state.assets.some((a) => a.id === key && a.status !== "deleted") ||
++          w.state.jobs.some(
++            (j) => j.outputKey === key && j.state !== "expired",
++          );
++        if (!owned || live) {
++          remaining.push(key);
++          continue;
++        }
++        try {
++          await this.media.remove(key);
++          removed++;
++          for (const j of w.state.jobs)
++            if (j.outputKey === key && j.state === "expired")
++              delete j.outputKey;
++        } catch {
++          remaining.push(key);
++        }
++      }
++      w.state.pendingDeletes = remaining;
++      return { removed, pending: remaining.length };
+     });
+   }
+   async enqueue(
+@@ -489,23 +567,25 @@
+         }
+         j.state = "processing";
+         j.providerPending = true;
+-        return structuredClone(j);
++        const logo = j.brief.kit.logoId
++          ? await this.verifiedSource(this.asset(w.state, j.brief.kit.logoId))
++          : undefined;
++        j.phaseAt = this.clock().toISOString();
++        return { job: structuredClone(j), logo };
+       },
+     );
+     if (!claimed) return;
+     let output: Buffer;
+     try {
+-      const logo = claimed.brief.kit.logoId
+-        ? await this.media.read(claimed.brief.kit.logoId)
+-        : undefined;
+       output = await compose(
+-        claimed.brief,
+-        await mockImageProvider.background(claimed.brief),
+-        logo,
++        claimed.job.brief,
++        await mockImageProvider.background(claimed.job.brief),
++        claimed.logo,
+       );
+     } catch {
+       await this.work(actor, projectId, "image_failed", async (w) => {
+         const j = this.job(w.state, jobId);
++        if (j.error === "LOCAL_JOB_INTERRUPTED") return;
+         if (j.state !== "cancelled") j.state = "failed";
+         j.error = "MOCK_RENDER_FAILED";
+         await this.settle(w, j, true);
+@@ -514,6 +594,7 @@
+     }
+     await this.work(actor, projectId, "image_complete", async (w) => {
+       const j = this.job(w.state, jobId);
++      if (j.error === "LOCAL_JOB_INTERRUPTED") return; // recovery never silently finalizes an unknown hold
+       if (
+         j.state !== "processing" ||
+         this.clock().getTime() >= Date.parse(j.expiresAt)
+@@ -535,6 +616,7 @@
+       j.outputKey = key;
+       j.outputHash = digest(output);
+       j.outputMime = "image/png";
++      j.disclosureVersion = 2;
+       j.state = "completed";
+       await this.settle(w, j, true);
+     });
+@@ -573,6 +655,8 @@
+       this.clock().getTime() >= Date.parse(j.expiresAt)
+     )
+       fail("CREATIVE_UNAVAILABLE");
++    if (j.kind === "image" && j.disclosureVersion !== 2)
++      fail("MOCK_DISCLOSURE_REGENERATION_REQUIRED");
+     await this.bound(w, projectId, j);
+   }
+   private approved(j: Job) {
+@@ -615,19 +699,48 @@
+           this.approved(j);
+           if (!j.attached) fail("CREATIVE_ATTACHMENT_REQUIRED");
+         }
+-        const bytes = await this.media.read(j.outputKey!);
+-        if (digest(bytes) !== j.outputHash) fail("CREATIVE_HASH_MISMATCH");
++        let bytes: Buffer;
++        try {
++          bytes = await this.media.read(j.outputKey!);
++        } catch {
++          return fail("CREATIVE_OUTPUT_INTEGRITY_FAILED");
++        }
++        if (digest(bytes) !== j.outputHash)
++          fail("CREATIVE_OUTPUT_INTEGRITY_FAILED");
+         return {
+           bytes,
+           mime: j.outputMime!,
+           metadata: {
++            manifestVersion: 2,
+             demo: true,
+             synthetic: true,
+             provider: "mock",
++            generationMethod: "deterministic_mock",
++            disclosure:
++              j.kind === "image"
++                ? "MOCK – OHNE KI GENERIERT"
++                : "MOCK-VIDEOMANIFEST – KEIN VIDEO",
+             notDocumentaryEvidence: true,
+             outputHash: j.outputHash,
+-            brief: j.brief,
+-            review: j.review,
++            post: {
++              index: j.brief.binding.postIndex,
++              version: j.brief.binding.version,
++              text: j.brief.editorialText,
++            },
++            snapshot: {
++              contextHash: j.brief.binding.contextHash,
++              contextRevision: j.brief.binding.contextRevision,
++              postHash: j.brief.binding.postHash,
++              kitRevision: j.brief.binding.kitRevision,
++            },
++            sourceHashes: j.brief.binding.assets.map((a) => a.hash),
++            review: j.review
++              ? {
++                  approved: true,
++                  bindingHash: j.review.bindingHash,
++                  at: j.review.at,
++                }
++              : undefined,
+             manualPublishingOnly: true,
+             expiresAt: j.expiresAt,
+           },
+@@ -707,7 +820,12 @@
+           kind: "mock-video-manifest",
+           playableVideo: false,
+           durationSeconds: 5,
+-          brief: j.brief,
++          disclosure: "MOCK-VIDEOMANIFEST – KEIN VIDEO",
++          notDocumentaryEvidence: true,
++          postIndex: j.brief.binding.postIndex,
++          postVersion: j.brief.binding.version,
++          contextHash: j.brief.binding.contextHash,
++          postHash: j.brief.binding.postHash,
+         }),
+       );
+       j.outputKey = randomUUID();
+@@ -720,25 +838,36 @@
+     });
+   }
+   async expire(actor: Principal, projectId: string) {
+-    const keys = await this.work(
+-      actor,
+-      projectId,
+-      "creative_expiry",
+-      async (w) => {
+-        const remove: string[] = [];
+-        for (const j of w.state.jobs)
+-          if (this.clock().getTime() >= Date.parse(j.expiresAt)) {
+-            if (j.state === "queued") await this.settle(w, j, true);
+-            if (j.outputKey) {
+-              remove.push(j.outputKey);
+-              delete j.outputKey;
+-            }
+-            if (j.state !== "cancelled") j.state = "expired";
+-            j.attached = false;
+-          }
+-        return remove;
+-      },
+-    );
+-    for (const key of keys) await this.media.remove(key);
++    await this.work(actor, projectId, "creative_expiry", async (w) => {
++      for (const j of w.state.jobs)
++        if (this.clock().getTime() >= Date.parse(j.expiresAt)) {
++          if (j.state === "queued") await this.settle(w, j, true);
++          if (j.outputKey)
++            w.state.pendingDeletes = [
++              ...new Set([...(w.state.pendingDeletes ?? []), j.outputKey]),
++            ];
++          if (j.state !== "cancelled") j.state = "expired";
++          j.attached = false;
++        }
++    });
++    return this.drainDeletes(actor, projectId);
++  }
++  /** Explicit local recovery: interruption does NOT prove zero charge. */
++  async recoverInterrupted(actor: Principal, projectId: string) {
++    return this.work(actor, projectId, "local_job_recovery", async (w) => {
++      let interrupted = 0;
++      for (const j of w.state.jobs)
++        if (
++          j.state === "processing" &&
++          this.clock().getTime() - Date.parse(j.phaseAt) > 15 * 60 * 1000
++        ) {
++          j.state = "failed";
++          j.error = "LOCAL_JOB_INTERRUPTED";
++          j.attached = false;
++          await this.settle(w, j, false);
++          interrupted++;
++        }
++      return { interrupted };
++    });
+   }
+ }
+--- a/apps/marketing-saas-api/src/creative/storage.ts
++++ b/apps/marketing-saas-api/src/creative/storage.ts
+@@ -1,23 +1,28 @@
+ import { constants } from "node:fs";
+-import { mkdir, open, unlink, lstat } from "node:fs/promises";
++import { mkdir, open, unlink, lstat, link, readdir } from "node:fs/promises";
+ import { join } from "node:path";
+ import { z } from "zod";
+ 
+-/** Server-owned opaque keys only. No URLs, filenames or paths from a client. */
++/** Server-owned UUIDs only. Atomic no-replace publication; no user paths or public URLs. */
+ export class PrivateMedia {
+   constructor(readonly directory: string) {}
+   private path(key: string) {
+     return join(this.directory, z.uuid().parse(key));
+   }
+-  async write(key: string, data: Buffer) {
+-    if (data.length > 8 * 1024 * 1024)
+-      throw new Error("PRIVATE_ASSET_SIZE_LIMIT");
++  private async ensureDirectory() {
+     await mkdir(this.directory, { recursive: true, mode: 0o700 });
+     const stat = await lstat(this.directory);
+     if (!stat.isDirectory() || stat.isSymbolicLink() || stat.mode & 0o077)
+       throw new Error("PRIVATE_DIRECTORY_REQUIRED");
++  }
++  async write(key: string, data: Buffer) {
++    if (data.length > 8 * 1024 * 1024)
++      throw new Error("PRIVATE_ASSET_SIZE_LIMIT");
++    const final = this.path(key);
++    await this.ensureDirectory();
++    const temporary = final + ".pending";
+     const file = await open(
+-      this.path(key),
++      temporary,
+       constants.O_WRONLY |
+         constants.O_CREAT |
+         constants.O_EXCL |
+@@ -26,9 +31,13 @@
+     );
+     try {
+       await file.writeFile(data);
++      await file.sync();
+     } finally {
+       await file.close();
+     }
++    // link is atomic and cannot overwrite an existing key. A crash leaves a recoverable .pending file.
++    await link(temporary, final);
++    await unlink(temporary);
+   }
+   async read(key: string) {
+     const file = await open(
+@@ -51,4 +60,34 @@
+       if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+     }
+   }
++  /** Operator-only reconciliation; caller must hold the DB namespace's exclusive storage lock. */
++  async pruneOrphans(referenced: Set<string>, before: Date) {
++    await this.ensureDirectory();
++    let removed = 0,
++      failed = 0,
++      retained = 0;
++    for (const name of await readdir(this.directory)) {
++      const pending = name.endsWith(".pending"),
++        key = pending ? name.slice(0, -8) : name;
++      if (!z.uuid().safeParse(key).success) continue;
++      const path = join(this.directory, name);
++      try {
++        const stat = await lstat(path);
++        if (
++          !stat.isFile() ||
++          stat.isSymbolicLink() ||
++          stat.mtimeMs >= +before ||
++          (!pending && referenced.has(key))
++        ) {
++          retained++;
++          continue;
++        }
++        await unlink(path);
++        removed++;
++      } catch (e) {
++        if ((e as NodeJS.ErrnoException).code !== "ENOENT") failed++;
++      }
++    }
++    return { removed, failed, retained };
++  }
+ }
+--- a/apps/marketing-saas-api/src/creative/sweep.ts
++++ b/apps/marketing-saas-api/src/creative/sweep.ts
+@@ -1,22 +1,16 @@
+ import { Pool } from "pg";
+ import { configuration } from "../config";
+ import { PrivateMedia } from "./storage";
+-import { CreativeService } from "./service";
++import { reconcileLocal } from "./reconcile";
+ const config = configuration();
+ if (!config.creative || !config.demo) throw new Error("CREATIVE_QA_REQUIRED");
+ const pool = new Pool({ connectionString: config.databaseUrl });
+ try {
+-  const service = new CreativeService(
++  const result = await reconcileLocal(
+     pool,
+     new PrivateMedia(config.mediaDirectory),
+   );
+-  // Explicit operator command; preserve audit ownership rather than accepting actor IDs over HTTP.
+-  const projects = await pool.query(
+-    "SELECT p.project_id AS id,(SELECT m.user_id FROM mkt_memberships m WHERE m.organization_id=p.organization_id AND m.role='owner' ORDER BY m.user_id LIMIT 1) AS actor FROM mkt_creative_projects p",
+-  );
+-  for (const p of projects.rows)
+-    if (p.actor) await service.expire({ id: p.actor }, p.id);
+-  console.log(`CREATIVE_QA_EXPIRY_SWEEP_OK projects=${projects.rowCount}`);
++  console.log("CREATIVE_QA_RECONCILIATION_OK " + JSON.stringify(result));
+ } finally {
+   await pool.end();
+ }
+--- a/apps/marketing-saas/src/CreativeStudio.tsx
++++ b/apps/marketing-saas/src/CreativeStudio.tsx
+@@ -8,10 +8,19 @@
+ } from "../../marketing-saas-api/src/creative/contract";
+ import "./creative.css";
+ 
++// Imperative scheduling runs only inside the effect, never during render.
++function scheduleExpiry(expiresAt: string, update: () => void) {
++  return setTimeout(
++    update,
++    Math.max(0, Date.parse(expiresAt) - Date.now()) + 1,
++  );
++}
++
+ type ViewJob = Omit<Job, "outputKey" | "review"> & {
+   reviewed: boolean;
+   stale: boolean;
+   expired: boolean;
++  legacyDisclosure?: boolean;
+ };
+ type View = {
+   kit: Kit;
+@@ -145,8 +154,24 @@
+         j.kind === "image" && j.brief.binding.generationId === generationId,
+     ) ?? [];
+   const job = jobs.find((j) => j.id === selected) ?? jobs.at(-1);
+-  const unavailable = locked || !!job?.stale || !!job?.expired;
+-  const reviewKey = `${job?.id}:${job?.outputHash}:${version}:${locked}`;
++  const [clock, setClock] = useState(() => Date.now());
++  const expiresAt = job?.expiresAt;
++  useEffect(() => {
++    if (!expiresAt) return;
++    const update = () => setClock(Date.now());
++    const timer = scheduleExpiry(expiresAt, update);
++    window.addEventListener("focus", update);
++    document.addEventListener("visibilitychange", update);
++    return () => {
++      clearTimeout(timer);
++      window.removeEventListener("focus", update);
++      document.removeEventListener("visibilitychange", update);
++    };
++  }, [expiresAt]);
++  const expired =
++    !!job?.expired || (!!job && clock >= Date.parse(job.expiresAt));
++  const unavailable = locked || !!job?.stale || expired;
++  const reviewKey = `${job?.id}:${job?.outputHash}:${version}:${locked}:${expired}:${job?.stale}`;
+   const reviewed = reviewedFor === reviewKey;
+   return (
+     <section className="panel creative-studio" aria-labelledby="creative-title">
+@@ -456,12 +481,26 @@
+                     {jobs.map((j, i) => (
+                       <option value={j.id} key={j.id}>
+                         Entwurf {i + 1} · Post {j.brief.binding.postIndex + 1} ·{" "}
+-                        {stateLabels[j.state]}
++                        {
++                          stateLabels[
++                            j.expired || clock >= Date.parse(j.expiresAt)
++                              ? "expired"
++                              : j.state
++                          ]
++                        }
+                         {j.stale ? " · veraltet" : ""}
+                       </option>
+                     ))}
+                   </select>
+                 </label>
++              )}
++              {job && !unavailable && job.state === "completed" && (
++                <a
++                  className="creative-review-jump"
++                  href={`#creative-review-${job.id}`}
++                >
++                  Direkt zu Bildprüfung & Export ↓
++                </a>
+               )}
+               {job && (
+                 <div className="creative-result">
+@@ -469,19 +508,28 @@
+                     {job.state === "completed" && !unavailable ? (
+                       <img
+                         src={`${root}/jobs/${job.id}/output`}
+-                        alt="Synthetische geometrische Demo-Illustration; keine echte Unternehmensaufnahme"
++                        alt="Synthetische geometrische Mock-Illustration, ohne KI generiert; keine echte Unternehmensaufnahme"
+                       />
+                     ) : (
+                       <p>
+-                        {job.stale
+-                          ? "Grundlage geändert. Neuen Entwurf erstellen."
+-                          : stateLabels[job.state]}
+-                        {job.expired ? " · Ausgabe abgelaufen" : ""}
++                        {expired
++                          ? "Ausgabe abgelaufen. Bitte einen neuen Mock-Entwurf erstellen."
++                          : job.legacyDisclosure
++                            ? "Älterer Mock ohne aktuelle Kennzeichnung. Bitte neu erstellen."
++                            : job.stale
++                              ? "Grundlage geändert. Neuen Entwurf erstellen."
++                              : stateLabels[job.state]}
+                       </p>
+                     )}
+-                    <span>DEMO · Synthetische Illustration</span>
++                    <span>
++                      MOCK – OHNE KI GENERIERT · Synthetische Illustration
++                    </span>
+                   </div>
+-                  <div className="creative-review">
++                  <div
++                    className="creative-review"
++                    id={`creative-review-${job.id}`}
++                    tabIndex={-1}
++                  >
+                     <p className="eyebrow">
+                       Post {job.brief.binding.postIndex + 1} · Textversion{" "}
+                       {job.brief.binding.version}
+@@ -574,7 +622,7 @@
+                           })
+                         }
+                       >
+-                        {job.attached
++                        {job.attached && !expired
+                           ? "Am Post angehängt"
+                           : "Prüfen und am Post anhängen"}
+                       </button>
+--- a/apps/marketing-saas/src/api.ts
++++ b/apps/marketing-saas/src/api.ts
+@@ -1,4 +1,11 @@
+ export const messages: Record<string, string> = {
++  ASSET_INTEGRITY_FAILED:
++    "Diese Bildquelle fehlt oder wurde verändert. Sie ist gesperrt. Bitte unveränderte Originaldatei wiederherstellen oder eine neue Quelle hochladen und prüfen.",
++  CREATIVE_OUTPUT_INTEGRITY_FAILED:
++    "Der Bildentwurf fehlt oder wurde verändert. Bitte einen neuen Mock-Entwurf erstellen.",
++  MOCK_DISCLOSURE_REGENERATION_REQUIRED:
++    "Dieser ältere Mock hat nicht die aktuelle Kennzeichnung. Bitte einen neuen Entwurf erstellen und prüfen.",
++
+   CREATIVE_SNAPSHOT_STALE:
+     "Text, Fakten oder Brand Kit haben sich geändert. Bitte den aktuellen Stand neu laden und einen neuen Bildentwurf erstellen.",
+   CREATIVE_REVIEW_STALE:
+--- a/apps/marketing-saas/src/creative.css
++++ b/apps/marketing-saas/src/creative.css
+@@ -203,3 +203,22 @@
+ .panel.creative-studio :is(label, summary) {
+   font-size: 0.875rem;
+ }
++
++.creative-review-jump {
++  display: none;
++}
++.creative-review {
++  scroll-margin-top: 24px;
++}
++@media (max-width: 800px) {
++  .creative-review-jump {
++    display: inline-flex;
++    margin: 0.5rem 0 1rem;
++    padding: 0.75rem 1rem;
++    border: 1px solid #bac8bc;
++    border-radius: 0.75rem;
++    color: #162d2c;
++    font-weight: 700;
++    background: #f0f3ec;
++  }
++}
+--- a/scripts/marketing-creative-02-browser.mjs
++++ b/scripts/marketing-creative-02-browser.mjs
+@@ -0,0 +1,495 @@
++import { chromium } from "playwright";
++import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { createRequire } from "node:module";
++import { createHash, randomUUID } from "node:crypto";
++import sharp from "sharp";
++const require = createRequire(import.meta.url);
++const origin = "http://127.0.0.1:3168";
++const logoName = `Synthetisches QA-Logo ${Date.now()}`;
++const root = "docs/qa/marketing-saas/creative-02";
++await mkdir(root + "/screenshots", { recursive: true });
++await mkdir(root + "/exports", { recursive: true });
++const browser = await chromium.launch({ channel: "chrome", headless: true });
++const context = await browser.newContext({
++  storageState: "/private/tmp/marketing-creative-02-auth.json",
++  viewport: { width: 1440, height: 1000 },
++  acceptDownloads: true,
++});
++const external = [],
++  errors = [],
++  checks = [];
++await context.route("**/*", (route) => {
++  if (new URL(route.request().url()).origin === origin) return route.continue();
++  external.push(route.request().url());
++  return route.abort();
++});
++context.setDefaultTimeout(20000);
++const page = await context.newPage();
++page.on("pageerror", (e) => errors.push(e.message));
++const assert = (value, message) => {
++  if (!value) throw new Error(message);
++  checks.push(message);
++  console.log(`PASS ${message}`);
++};
++async function json(path, body) {
++  const r = await context.request.fetch(origin + path, {
++    method: body === undefined ? "GET" : "POST",
++    headers: body === undefined ? {} : { origin },
++    ...(body === undefined ? {} : { data: body }),
++  });
++  if (!r.ok()) throw new Error(`HTTP ${r.status()} ${path}: ${await r.text()}`);
++  return r.json();
++}
++try {
++  await page.goto(origin + "/auth");
++  await page
++    .getByRole("button", { name: "Marketing-Packs", exact: true })
++    .click();
++  await page
++    .getByRole("button", { name: /· Demo · Entwurf/ })
++    .first()
++    .click();
++  const studio = page.locator(".creative-studio");
++  await studio
++    .getByRole("heading", { name: "Dein Text. Ein passender Bildentwurf." })
++    .waitFor();
++  await studio
++    .locator("summary")
++    .filter({ hasText: "Private Mediathek" })
++    .click();
++  const logo = await sharp(
++    Buffer.from(
++      '<svg width="160" height="160" xmlns="http://www.w3.org/2000/svg"><rect width="160" height="160" rx="32" fill="#162D2C"/><circle cx="80" cy="80" r="40" fill="#D0EB8D"/><rect x="70" y="30" width="20" height="100" fill="#C8BCEE"/></svg>',
++    ),
++  )
++    .png()
++    .toBuffer();
++  const assetCount = await studio.locator(".creative-asset").count();
++  await studio.getByLabel("QA-Bild hochladen").setInputFiles({
++    name: "synthetisches-qa-logo.png",
++    mimeType: "image/png",
++    buffer: logo,
++  });
++  await studio.getByText(/Privat gespeichert/).waitFor();
++  await page.waitForFunction(
++    (n) => document.querySelectorAll(".creative-asset").length === n + 1,
++    assetCount,
++  );
++  const card = studio.locator(".creative-asset").last();
++  await card.getByLabel("Bildname").fill(logoName);
++  await card
++    .getByLabel("Bildbeschreibung")
++    .fill(
++      "Geometrisches Testzeichen in Forest, Lime und Lilac; keine finale Marke.",
++    );
++  await card.getByLabel("Verwendung").selectOption("logo");
++  await card.getByRole("button", { name: "Bildangaben speichern" }).click();
++  await card.getByText(/eigene QA-Datei · v2/).waitFor();
++  await card.getByRole("checkbox").check();
++  await card.getByRole("button", { name: "Quelle freigeben" }).click();
++  await card.getByText(/Freigegebene Quelle/).waitFor();
++  checks.push(
++    "UI upload → metadata → independent rights/source acknowledgement → approval",
++  );
++  await studio.locator("summary").filter({ hasText: "Brand Kit" }).click();
++  await studio
++    .getByLabel("Freigegebenes Logo")
++    .selectOption({ label: logoName });
++  await studio.getByRole("button", { name: "Brand Kit speichern" }).click();
++  await studio.getByText(/Brand Kit gespeichert/).waitFor();
++  for (const width of [1440, 768, 390, 375]) {
++    await page.setViewportSize({ width, height: 1000 });
++    await studio.screenshot({
++      path: `${root}/screenshots/brand-kit-media-${width}.png`,
++    });
++    assert(
++      !(await page.evaluate(
++        () => document.documentElement.scrollWidth > innerWidth,
++      )),
++      `no overflow brand-kit/media ${width}`,
++    );
++  }
++  await studio.locator("summary").filter({ hasText: "Brand Kit" }).click();
++  await studio
++    .locator("summary")
++    .filter({ hasText: "Private Mediathek" })
++    .click();
++  await studio
++    .getByRole("button", { name: "Mock-Bild erstellen", exact: true })
++    .click();
++  await studio.getByText(/Mock-Entwurf erstellt/).waitFor();
++  await page.waitForFunction(() => {
++    const img = document.querySelector(".creative-art img");
++    return img?.complete && img.naturalWidth === 800;
++  });
++  assert(
++    await studio
++      .locator(".creative-art img")
++      .evaluate((img) => img.complete && img.naturalWidth === 800),
++    "actual private mock image rendered with deterministic branding",
++  );
++  await studio
++    .getByRole("checkbox", { name: /Ich habe dieses Bild und diesen Text/ })
++    .check();
++  await studio
++    .getByRole("button", { name: "Prüfen und am Post anhängen" })
++    .click();
++  await studio.getByRole("button", { name: "Am Post angehängt" }).waitFor();
++  const downloads = [];
++  page.on("download", (d) => downloads.push(d));
++  await studio
++    .getByRole("button", { name: "Demo-Bild + Nachweis exportieren" })
++    .click();
++  await studio
++    .getByText(/Demo-Bild und Versionsnachweis heruntergeladen/)
++    .waitFor();
++  for (let n = 0; n < 30 && downloads.length < 2; n++)
++    await page.waitForTimeout(100);
++  assert(
++    downloads.length === 2,
++    "manual export produces demo PNG and bound review metadata",
++  );
++  for (const d of downloads)
++    await d.saveAs(`${root}/exports/${d.suggestedFilename()}`);
++  const files = downloads.map((d) => d.suggestedFilename()),
++    meta = JSON.parse(
++      await readFile(
++        `${root}/exports/${files.find((n) => n.endsWith(".json"))}`,
++        "utf8",
++      ),
++    );
++  const png = await readFile(
++    `${root}/exports/${files.find((n) => n.endsWith(".png"))}`,
++  );
++  assert(
++    meta.demo &&
++      meta.synthetic &&
++      meta.notDocumentaryEvidence &&
++      meta.provider === "mock",
++    "export is honestly marked synthetic/demo/mock, never documentary evidence",
++  );
++  assert(
++    createHash("sha256").update(png).digest("hex") === meta.outputHash,
++    "exported pixel hash matches the exact reviewed output",
++  );
++  assert(
++    meta.manifestVersion === 2 &&
++      meta.disclosure === "MOCK – OHNE KI GENERIERT",
++    "manifest v2 explicitly discloses mock origin",
++  );
++  assert(
++    !JSON.stringify(meta).includes('"actor"') &&
++      !meta.brief &&
++      !meta.facts &&
++      !meta.kit,
++    "external export omits review actor and full business context",
++  );
++  const axe = [];
++  for (const width of [1440, 768, 390, 375]) {
++    await page.setViewportSize({ width, height: 1000 });
++    await page.evaluate(() => document.fonts.ready);
++    await studio.screenshot({
++      path: `${root}/screenshots/creative-workspace-${width}.png`,
++    });
++    if (width <= 768) {
++      const jump = studio.getByRole("link", {
++        name: "Direkt zu Bildprüfung & Export ↓",
++      });
++      await jump.click();
++      const target = studio.locator(".creative-review");
++      assert(
++        await target.evaluate((el) => {
++          const r = el.getBoundingClientRect();
++          return r.top >= 0 && r.top < innerHeight;
++        }),
++        `review/export jump reaches controls ${width}`,
++      );
++      await page.screenshot({
++        path: `${root}/screenshots/review-actions-${width}.png`,
++      });
++    }
++    await studio.locator(".creative-result").scrollIntoViewIfNeeded();
++    await page.screenshot({
++      path: `${root}/screenshots/creative-result-${width}.png`,
++    });
++    assert(
++      !(await page.evaluate(
++        () => document.documentElement.scrollWidth > innerWidth,
++      )),
++      `no overflow creative workspace ${width}`,
++    );
++    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
++    const result = await page.evaluate(() =>
++      window.axe.run(document, {
++        runOnly: {
++          type: "tag",
++          values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
++        },
++      }),
++    );
++    axe.push({
++      width,
++      violations: result.violations,
++      incomplete: result.incomplete.map((v) => ({
++        id: v.id,
++        nodes: v.nodes.length,
++      })),
++    });
++    assert(
++      result.violations.length === 0,
++      `axe WCAG A/AA has no automated violations ${width}`,
++    );
++  }
++  const expiryPage = await context.newPage();
++  await expiryPage.clock.install();
++  await expiryPage.goto(page.url());
++  await expiryPage
++    .getByRole("button", { name: "Marketing-Packs", exact: true })
++    .click();
++  await expiryPage
++    .getByRole("button", { name: /· Demo · Entwurf/ })
++    .first()
++    .click();
++  const expiryStudio = expiryPage.locator(".creative-studio");
++  await expiryStudio
++    .getByRole("button", { name: "Am Post angehängt" })
++    .waitFor();
++  await expiryPage.clock.fastForward(25 * 60 * 60 * 1000);
++  await expiryStudio.getByText(/Ausgabe abgelaufen/).waitFor();
++  assert(
++    (
++      await expiryStudio
++        .getByLabel("Bildverlauf")
++        .locator("option:checked")
++        .innerText()
++    ).includes("Abgelaufen"),
++    "cached history label reflects expiry rather than ready",
++  );
++  assert(
++    await expiryStudio
++      .getByRole("button", { name: "Demo-Bild + Nachweis exportieren" })
++      .isDisabled(),
++    "cached UI denies expired export before server cleanup",
++  );
++  assert(
++    (await expiryStudio
++      .getByRole("button", { name: "Am Post angehängt" })
++      .count()) === 0,
++    "cached expired image no longer presented as attached",
++  );
++  await expiryPage.setViewportSize({ width: 375, height: 1000 });
++  await expiryStudio.screenshot({
++    path: root + "/screenshots/expired-before-cleanup-375.png",
++  });
++  await expiryPage.close();
++  const projects = await json("/api/projects"),
++    pid = projects[0].id,
++    base = `/api/projects/${pid}/creative`;
++  const upload = await context.request.post(origin + base + "/assets", {
++    headers: { origin, "content-type": "image/jpeg" },
++    data: logo,
++  });
++  assert(
++    upload.status() === 400,
++    "real HTTP rejects PNG bytes spoofed as JPEG",
++  );
++  const large = await context.request.post(origin + base + "/assets", {
++    headers: { origin, "content-type": "image/png" },
++    data: Buffer.alloc(3 * 1024 * 1024 + 1),
++  });
++  assert(large.status() === 413, "HTTP bridge enforces 3 MiB upload cap");
++  const unauthed = await browser.newContext();
++  const unauth = await unauthed.request.get(origin + base);
++  assert(
++    unauth.status() === 401,
++    "private media API requires a verified session",
++  );
++  await unauthed.close();
++  const asset = (await json(base)).assets.at(-1);
++  const storageProbe = await context.request.get(
++    origin +
++      "/@fs" +
++      tmpdir() +
++      "/marketing-creative-marketing_creative_02_qa/.qa-creative-media/" +
++      asset.id,
++  );
++  assert(
++    [403, 404].includes(storageProbe.status()),
++    "Vite refuses private QA media filesystem paths",
++  );
++  await page.getByRole("tab", { name: "3 Posts", exact: true }).click();
++  const editor = page.getByRole("textbox", { name: /^Beitrag 1/ });
++  await editor.fill(
++    (await editor.inputValue()) +
++      "\n\nSynthetische QA-Änderung für den Freigabetest.",
++  );
++  assert(
++    await studio
++      .getByRole("button", { name: "Mock-Bild erstellen", exact: true })
++      .isDisabled(),
++    "unsaved Pack edits disable creative admission",
++  );
++  await page
++    .getByRole("button", { name: "Änderungen speichern", exact: true })
++    .click();
++  await studio
++    .getByText("Grundlage geändert. Neuen Entwurf erstellen.")
++    .waitFor();
++  assert(
++    await studio
++      .getByRole("button", { name: "Demo-Bild + Nachweis exportieren" })
++      .isDisabled(),
++    "new saved text version invalidates prior creative approval and export",
++  );
++  await studio.screenshot({ path: root + "/screenshots/stale-review-375.png" });
++  await page.setViewportSize({ width: 1440, height: 1000 });
++  await page
++    .getByRole("button", { name: "Nutzung & Plan", exact: true })
++    .click();
++  await page.getByText(/2 von 4 Packs verfügbar/, { exact: true }).waitFor();
++  checks.push(
++    "existing text quota remains unchanged by image creation and export",
++  );
++  for (const width of [1440, 768, 390, 375]) {
++    await page.setViewportSize({ width, height: 1000 });
++    await page.goto(origin + "/");
++    await page.evaluate(() => document.fonts.ready);
++    await page.screenshot({
++      path: `${root}/screenshots/green-landing-${width}.png`,
++    });
++    assert(
++      !(await page.evaluate(
++        () => document.documentElement.scrollWidth > innerWidth,
++      )),
++      `unchanged green landing no overflow ${width}`,
++    );
++  }
++  // Independent audit: use a SECOND real Better Auth session, never a claimed identity header.
++  const other = await browser.newContext();
++  const email = `audit-tenant-${randomUUID()}@example.test`;
++  const password = "Synthetic-acceptance-only-2026!";
++  const signup = await other.request.post(origin + "/api/auth/sign-up/email", {
++    headers: { origin },
++    data: { name: "Synthetische zweite Organisation", email, password },
++  });
++  assert(
++    signup.ok(),
++    "second synthetic tenant signup uses local-only Better Auth",
++  );
++  let verify;
++  for (const file of await readdir(".qa-mail")) {
++    const m = JSON.parse(await readFile(".qa-mail/" + file, "utf8"));
++    if (m.to === email && m.kind === "verify") verify = m;
++  }
++  assert(
++    !!verify && new URL(verify.url).origin === origin,
++    "second tenant verification remains in the local file sink",
++  );
++  await other.request.get(verify.url);
++  const signin = await other.request.post(origin + "/api/auth/sign-in/email", {
++    headers: { origin },
++    data: { email, password },
++  });
++  assert(signin.ok(), "second tenant authenticates independently");
++  const created = await other.request.post(origin + "/api/projects", {
++    headers: { origin },
++    data: { name: "Zweite synthetische QA-Organisation" },
++  });
++  assert(created.ok(), "second tenant owns a separate project");
++  const secondProject = await created.json();
++  const current = await json(base),
++    assetId = current.assets.at(-1).id;
++  for (const target of [
++    base,
++    base + "/assets/" + assetId,
++    base +
++      "/jobs/" +
++      files.find((f) => f.endsWith(".png")).slice("DEMO-creative-".length, -4) +
++      "/output",
++  ]) {
++    const forbidden = await other.request.get(origin + target, {
++      headers: {
++        "x-user-id": "synthetic-forged-identity",
++        "x-organization-id": pid,
++      },
++    });
++    assert(
++      forbidden.status() === 404,
++      "cross-tenant direct route denied: " +
++        target
++          .replace(pid, "PROJECT")
++          .replace(assetId, "ASSET")
++          .replace("", "JOB"),
++    );
++  }
++  const borrowed = await other.request.get(
++    origin + `/api/projects/${secondProject.id}/creative/assets/${assetId}`,
++  );
++  assert(
++    borrowed.status() === 404,
++    "asset ID cannot be borrowed into another tenant's own project",
++  );
++  const mutate = await other.request.post(
++    origin + base + "/assets/" + assetId + "/delete",
++    {
++      headers: { origin },
++      data: { expectedRevision: current.assets.at(-1).revision },
++    },
++  );
++  assert(
++    mutate.status() === 404,
++    "cross-tenant deletion denied before mutation",
++  );
++  await other.close();
++  const beforeDelete = await context.request.get(
++    origin + base + "/assets/" + assetId,
++  );
++  assert(
++    beforeDelete.ok(),
++    "authorized owner can directly preview the source asset",
++  );
++  await json(base + "/assets/" + assetId + "/delete", {
++    expectedRevision: current.assets.at(-1).revision,
++  });
++  const afterDelete = await context.request.get(
++    origin + base + "/assets/" + assetId,
++  );
++  assert(
++    afterDelete.status() === 404,
++    "deleted asset cannot be fetched directly, even by its owner",
++  );
++  assert(external.length === 0, "no external browser requests were attempted");
++  assert(errors.length === 0, "no browser JavaScript errors");
++  await writeFile(
++    root + "/browser-results.json",
++    JSON.stringify(
++      {
++        status: "PASS",
++        exportFiles: files,
++        reviewedBinding: meta.snapshot,
++        outputHash: meta.outputHash,
++        checks,
++        axe,
++        errors,
++        external,
++        provider: "mock",
++        widths: [1440, 768, 390, 375],
++      },
++      null,
++      2,
++    ),
++  );
++  console.log(
++    `CREATIVE_BROWSER_PASS checks=${checks.length} widths=1440,768,390,375`,
++  );
++} catch (error) {
++  console.error(
++    "Visible errors",
++    await page.getByRole("alert").allTextContents(),
++  );
++  await page.screenshot({ path: root + "/browser-failure.png" });
++  throw error;
++} finally {
++  await browser.close();
++}
+--- a/scripts/marketing-creative-02-ocr.swift
++++ b/scripts/marketing-creative-02-ocr.swift
+@@ -0,0 +1,21 @@
++// Offline macOS Vision OCR: verifies decoded standalone PNG pixels, never provider output or metadata.
++import Foundation
++import Vision
++import ImageIO
++guard CommandLine.arguments.count > 1 else { fatalError("No PNG inputs") }
++var results: [[String: Any]] = []
++for path in CommandLine.arguments.dropFirst() {
++ let request = VNRecognizeTextRequest()
++ request.recognitionLevel = .accurate
++ request.recognitionLanguages = ["de-DE", "en-US"]
++ request.usesLanguageCorrection = false
++ let handler = VNImageRequestHandler(url: URL(fileURLWithPath:path))
++ try handler.perform([request])
++ let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
++ let text = lines.joined(separator:"\n")
++ let pass = text.contains("MOCK") && text.contains("OHNE KI GENERIERT") && text.contains("SYNTHETISCHE ILLUSTRATION")
++ results.append(["file":path,"pass":pass,"recognizedLines":lines])
++}
++let data = try JSONSerialization.data(withJSONObject:results,options:[.prettyPrinted,.sortedKeys])
++print(String(data:data,encoding:.utf8)!)
++if results.contains(where: { !($0["pass"] as! Bool) }) { exit(1) }
+--- a/scripts/marketing-creative-02-pixels.mjs
++++ b/scripts/marketing-creative-02-pixels.mjs
+@@ -0,0 +1,36 @@
++// Authored deterministic mocks only. Executes no provider requests.
++import { mkdir, writeFile } from "node:fs/promises";
++import {
++  compose,
++  mockImageProvider,
++} from "../apps/marketing-saas-api/src/creative/provider.ts";
++import { initialState } from "../apps/marketing-saas-api/src/creative/contract.ts";
++const root = "docs/qa/marketing-saas/creative-02/standalone-png";
++await mkdir(root, { recursive: true });
++for (const ratio of ["1:1", "4:5", "16:9"])
++  for (const typography of ["Manrope", "Fraunces"]) {
++    const brief = {
++      schemaVersion: 1,
++      synthetic: true,
++      objective: "leistung_erklaeren",
++      ratio,
++      facts: [{ id: "qa", statement: "Synthetische QA." }],
++      editorialText: "Nur QA",
++      constraints: [],
++      kit: { ...initialState().kit, typography },
++      binding: {
++        generationId: "00000000-0000-4000-8000-000000000001",
++        version: 1,
++        postIndex: 0,
++        postHash: "qa",
++        contextRevision: 2,
++        contextHash: "qa",
++        kitRevision: 0,
++        assets: [],
++      },
++    };
++    await writeFile(
++      `${root}/${ratio.replace(":", "x")}-${typography}.png`,
++      await compose(brief, await mockImageProvider.background(brief)),
++    );
++  }
+--- a/scripts/marketing-creative-02-preserve.mjs
++++ b/scripts/marketing-creative-02-preserve.mjs
+@@ -0,0 +1,68 @@
++import { readFile, writeFile } from "node:fs/promises";
++import { createHash } from "node:crypto";
++import { execFileSync } from "node:child_process";
++const [beforeFile, protectedFile, human] = process.argv.slice(2);
++if (!human)
++  throw Error(
++    "Usage: node script BEFORE_MANIFEST PROTECTED_MANIFEST HUMAN_WORKTREE",
++  );
++const hash = async (p) =>
++  createHash("sha256")
++    .update(await readFile(p))
++    .digest("hex");
++const before = JSON.parse(await readFile(beforeFile, "utf8")),
++  protectedFiles = JSON.parse(await readFile(protectedFile, "utf8"));
++const changes = [],
++  missing = [],
++  historical = [];
++for (const [file, expected] of Object.entries(before))
++  try {
++    if ((await hash(file)) !== expected) {
++      changes.push(file);
++      if (file.startsWith("docs/qa/")) historical.push(file);
++    }
++  } catch {
++    missing.push(file);
++  }
++const humanChanges = [];
++for (const [file, expected] of Object.entries(protectedFiles))
++  try {
++    if ((await hash(human + "/" + file)) !== expected) humanChanges.push(file);
++  } catch {
++    humanChanges.push(file);
++  }
++const tracked = execFileSync("git", ["diff", "--name-only"], {
++  encoding: "utf8",
++})
++  .trim()
++  .split("\n")
++  .filter(Boolean);
++const baselineTracked = tracked.filter((f) => !Object.hasOwn(before, f));
++const result = {
++  status:
++    missing.length ||
++    historical.length ||
++    humanChanges.length ||
++    baselineTracked.length
++      ? "FAIL"
++      : "PASS",
++  head: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
++  initialUncommittedFiles: Object.keys(before).length,
++  changedInitialFiles: changes,
++  missingInitialFiles: missing,
++  historicalEvidenceChanged: historical,
++  humanProtected: {
++    total: Object.keys(protectedFiles).length,
++    matching: Object.keys(protectedFiles).length - humanChanges.length,
++    changed: humanChanges.length,
++  },
++  unexpectedTrackedChanges: baselineTracked,
++  privateBackup:
++    "Private pre-sprint tar backup retained outside repository; not a public artifact.",
++};
++await writeFile(
++  "docs/qa/marketing-saas/creative-02/preservation-evidence.json",
++  JSON.stringify(result, null, 2) + "\n",
++);
++console.log(JSON.stringify(result));
++if (result.status !== "PASS") process.exitCode = 1;
+--- a/scripts/marketing-creative-02-reconcile.mjs
++++ b/scripts/marketing-creative-02-reconcile.mjs
+@@ -0,0 +1,92 @@
++import { readFile, writeFile } from "node:fs/promises";
++import { relative } from "node:path";
++import { createHash } from "node:crypto";
++const root = process.cwd(),
++  dir = "docs/qa/marketing-saas",
++  human =
++    "/Users/assia/.codex/worktrees/marketing-product-acceptance/lubeck-ai-guide";
++const read = async (p) => JSON.parse(await readFile(p, "utf8"));
++function inventory(r, base) {
++  const map = new Map();
++  for (const file of r.testResults) {
++    const seen = new Map();
++    for (const t of file.assertionResults) {
++      const n = seen.get(t.fullName) ?? 0;
++      seen.set(t.fullName, n + 1);
++      map.set(
++        `${relative(base, file.name)} :: ${t.fullName} :: ${n}`,
++        t.status,
++      );
++    }
++  }
++  if (map.size !== r.numTotalTests) throw Error("COUNT_MISMATCH");
++  return map;
++}
++const current = await read(
++    dir + "/creative-02/test-evidence/unit-results.json",
++  ),
++  old = await read(dir + "/creative-01a/test-evidence/creative-full.json"),
++  h = await read(dir + "/creative-01a/test-evidence/human-full.json");
++const c = inventory(current, root),
++  o = inventory(old, root),
++  b = inventory(h, human);
++const oldMissing = [...o.keys()].filter((k) => !c.has(k)),
++  changed = [...o.keys()].filter((k) => c.has(k) && c.get(k) !== o.get(k));
++const shared = [...b.keys()].filter((k) => o.has(k));
++const humanChanged = shared.filter((k) => c.get(k) !== b.get(k));
++const files = [...new Set(shared.map((k) => k.split(" :: ")[0]))];
++const digest = (x) => createHash("sha256").update(x).digest("hex");
++const different = [];
++for (const file of files)
++  if (
++    digest(await readFile(root + "/" + file)) !==
++    digest(await readFile(human + "/" + file))
++  )
++    different.push(file);
++const result = {
++  status:
++    oldMissing.length ||
++    changed.length ||
++    humanChanged.length ||
++    different.length ||
++    !current.success
++      ? "FAIL"
++      : "PASS",
++  current: {
++    passed: current.numPassedTests,
++    skipped: current.numPendingTests,
++    failed: current.numFailedTests,
++    total: current.numTotalTests,
++    files: current.testResults.length,
++  },
++  baselineCreative: {
++    passed: old.numPassedTests,
++    skipped: old.numPendingTests,
++    total: old.numTotalTests,
++  },
++  historicalCreativeCasesRetained: o.size,
++  missingHistoricalCases: oldMissing,
++  historicalStatusDifferences: changed,
++  sharedWithHuman: {
++    cases: shared.length,
++    files: files.length,
++    statusDifferences: humanChanged,
++    differentSourceFiles: different,
++  },
++  newSinceOriginalInventory: [...c.keys()]
++    .filter((k) => !o.has(k))
++    .map((key) => ({ key, status: c.get(key) })),
++  humanOnlyCases: [...b.keys()].filter((k) => !o.has(k)).length,
++  humanScoresOrTimingsAdded: false,
++};
++await writeFile(
++  dir + "/creative-02/test-suite-reconciliation.json",
++  JSON.stringify(result, null, 2) + "\n",
++);
++if (result.status !== "PASS") process.exitCode = 1;
++console.log(
++  JSON.stringify({
++    ...result,
++    newSinceOriginalInventory: result.newSinceOriginalInventory.length,
++  }),
++);

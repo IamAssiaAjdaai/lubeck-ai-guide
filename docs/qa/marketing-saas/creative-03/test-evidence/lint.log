@@ -1,0 +1,27 @@
+
+> lubeck-ai-guide@0.1.0 lint
+> eslint
+
+
+/Users/assia/.codex/worktrees/marketing-creative-01/lubeck-ai-guide/apps/marketing-saas/src/CreativeStudio.tsx
+  705:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  939:7   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/assia/.codex/worktrees/marketing-creative-01/lubeck-ai-guide/src/app/admin/(protected)/preview/places/[id]/page.test.tsx
+  7:19  warning  '_fill' is assigned a value but never used                                                                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  7:36  warning  '_priority' is assigned a value but never used                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  7:60  warning  '_unoptimized' is assigned a value but never used                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  8:12  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  8:12  warning  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                                                                jsx-a11y/alt-text
+
+/Users/assia/.codex/worktrees/marketing-creative-01/lubeck-ai-guide/src/cloudflare/entrypoint.ts
+  31:1  warning  Assign object to a variable before exporting as module default  import/no-anonymous-default-export
+
+/Users/assia/.codex/worktrees/marketing-creative-01/lubeck-ai-guide/src/components/admin/MarketingQaPanel.test.tsx
+  78:33  warning  '_placeId' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/assia/.codex/worktrees/marketing-creative-01/lubeck-ai-guide/src/components/marketing/MarketingLandingTracker.tsx
+  10:151  warning  The 'properties' object makes the dependencies of useEffect Hook (at line 11) change on every render. To fix this, wrap the initialization of 'properties' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+✖ 10 problems (0 errors, 10 warnings)
+

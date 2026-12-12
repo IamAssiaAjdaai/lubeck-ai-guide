@@ -1,0 +1,83 @@
+[
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/standalone-png\/16x9-Fraunces.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/standalone-png\/16x9-Manrope.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/standalone-png\/1x1-Fraunces.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/standalone-png\/1x1-Manrope.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/standalone-png\/4x5-Fraunces.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/standalone-png\/4x5-Manrope.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/exports\/DEMO-creative-57387928-8aaf-470a-94c5-facfd51c1758.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/exports\/DEMO-creative-cfb843ea-32cd-4d55-b4a8-558fcd2446ab.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  },
+  {
+    "file" : "docs\/qa\/marketing-saas\/creative-02\/exports\/DEMO-creative-e8d36393-9ede-4f42-9f18-6f134c903cc7.png",
+    "pass" : true,
+    "recognizedLines" : [
+      "Raum für deine Leistung.",
+      "MOCK - OHNE KI GENERIERT",
+      "DEMO • SYNTHETISCHE ILLUSTRATION"
+    ]
+  }
+]
