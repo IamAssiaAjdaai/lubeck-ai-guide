@@ -165,37 +165,6 @@ export async function deliverAccountDeletionVerificationEmail(
   });
 }
 
-// Fails before anything is stored when the email provider is not configured.
-export function assertStaffInvitationEmailConfigured() {
-  authEmailConfiguration();
-}
-
-export async function sendStaffInvitationEmail(
-  input: Readonly<{ email: string; token: string; role: string; expiresAt: Date }>,
-) {
-  authEmailConfiguration();
-  after(() => deliverStaffInvitationEmail(input));
-}
-
-export async function deliverStaffInvitationEmail(
-  input: Readonly<{ email: string; token: string; role: string; expiresAt: Date }>,
-) {
-  const { key, from, origin } = authEmailConfiguration();
-  const link = new URL("/admin/invite", origin);
-  // Fragment: the token never reaches request logs; the page posts it in a body.
-  link.hash = new URLSearchParams({ token: input.token }).toString();
-  const role = input.role === "reviewer_publisher" ? "reviewer and publisher" : "content editor";
-
-  await sendResendEmail({
-    key,
-    from,
-    to: input.email,
-    subject: "You're invited to the CITYWALK Control Center",
-    text: `You have been invited to join the CITYWALK Control Center as a ${role}.\n\nSet your name and password here before ${input.expiresAt.toUTCString()}:\n${link.toString()}\n\nThis creates a separate staff account. If you did not expect this invitation, you can ignore this email.`,
-    failureCode: "staff_invitation_email_delivery_failed",
-  });
-}
-
 export async function sendEmailVerificationEmail(
   input: VerificationEmailInput,
   request?: Request,
