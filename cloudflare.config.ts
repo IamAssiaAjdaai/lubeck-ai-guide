@@ -20,6 +20,7 @@ export default defineConfig({
       CITYWALK_LEGAL_OPERATOR_NAME: bindings.secret(),
       CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS: bindings.secret(),
       CITYWALK_LEGAL_OPERATOR_POSTAL_CITY: bindings.secret(),
+      CITYWALK_LEGAL_PHONE: bindings.secret(),
       HYPERDRIVE: bindings.hyperdrive({
         id: "390958927c2946be8571ec5282b35ce6",
       }),
