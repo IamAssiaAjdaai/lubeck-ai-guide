@@ -1,0 +1,20 @@
+{
+  "d1": {
+    "files": 51,
+    "mismatches": 0,
+    "missing": 0
+  },
+  "creative": {
+    "files": 713,
+    "mismatches": 0,
+    "missing": 0
+  },
+  "human": {
+    "files": 117,
+    "mismatches": 0,
+    "missing": 0
+  },
+  "head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "branch": "codex/mkt-landing-d-artistic-clarity",
+  "staged": []
+}

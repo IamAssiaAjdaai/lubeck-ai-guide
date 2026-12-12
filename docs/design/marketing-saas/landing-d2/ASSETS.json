@@ -1,0 +1,222 @@
+[
+  {
+    "id": "HERO-01",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-15ae3154-637b-4a44-9cf0-fecd0fdadada.png",
+    "prompt": "Use case: photorealistic-natural. Asset HERO-01 for an original premium German local-business SaaS landing. Create one high-resolution portrait-oriented editorial PHOTOGRAPH, not an illustration or a website screenshot. A wholly fictional female florist in her late thirties with detailed naturally curly dark-brown hair loosely tied back, subtle freckles, realistic skin texture, linen shirt and dark sage-green apron, holding a loose bouquet of pale pink cosmos, peach dahlias and eucalyptus at waist height. Three-quarter portrait from waist to head, looking thoughtfully toward the right, warm natural golden-hour window light, softly blurred intimate European flower shop behind her. Premium independent-magazine photography, tactile matte highlights, warm whites and deep forest greens, natural restrained colors, 85mm lens feeling, believable hands and anatomy. Center the person with breathing room around her hair and bouquet; image will be cropped into a rounded organic shape. No text, logos, watermarks, UI, ratings, other people, artificial neon or gradients. This is a fictional illustrative business scene, never documentary customer proof. Do not copy any existing portrait. Portrait aspect ratio about 4:5.",
+    "originalDimensions": {
+      "width": 1122,
+      "height": 1402
+    },
+    "originalSHA256": "4eafa2244ae953cb1ddfce654a2c60a7c69f530be527d3264d63db64709ec122",
+    "localPath": "apps/marketing-saas/public/landing-d2/HERO-01.webp",
+    "dimensions": {
+      "width": 1120,
+      "height": 1400
+    },
+    "bytes": 256694,
+    "sha256": "e0d916e8ee9ad9f6a23cc4b7a19e925e6a1f85d2ae4349e69af091659dfe55b1",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "HERO-02",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-b3794317-1beb-4c1b-84b1-c013ce0e43ad.png",
+    "prompt": "Original photorealistic editorial photograph for a premium German small-business landing, warm natural window light, matte realistic texture, restrained warm white and forest-green palette. Fictional illustrative scene, no actual customer claims. No text, logos, UI, watermark, neon or illustration. Landscape 3:2. A small sunlit European florist shop interior, pale wooden counter, peach and cream flowers in ceramic vases, large front windows, plants, shelves, warm afternoon shadows. Quiet sophisticated atmosphere, no people.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "6cf62fa4c2f04d3055bddc2162c20dbe76cb629766e9f90347e9cc95f24739b9",
+    "localPath": "apps/marketing-saas/public/landing-d2/HERO-02.webp",
+    "dimensions": {
+      "width": 800,
+      "height": 533
+    },
+    "bytes": 133484,
+    "sha256": "ba07686e77cc64ab59c524aaff43ce1680dc666752e3d6d7c486f029d1d7b6a8",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "FEAT-02",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-0fa54c9d-066e-4f2e-b9bf-bc17b6229a57.png",
+    "prompt": "Original photorealistic editorial photograph for a premium German small-business landing, warm natural window light, matte realistic texture, restrained warm white and forest-green palette. Fictional illustrative scene, no actual customer claims. No text, logos, UI, watermark, neon or illustration. Landscape 3:2. A beautifully composed close-up gallery of loose peach dahlias, pale pink cosmos and cream flowers with eucalyptus stems on a florist's oak worktable. Real natural floral textures, warm shop background, no people.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "496f69561076b9a47c1ae6f7973a6f6d3bdd5c4fe924692fb724c58d3f211aca",
+    "localPath": "apps/marketing-saas/public/landing-d2/FEAT-02.webp",
+    "dimensions": {
+      "width": 800,
+      "height": 533
+    },
+    "bytes": 121002,
+    "sha256": "588e5e54cccfa80b92ed6880e3346bd6ea2bc8046999147a3d3bf9ac803eeaf0",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "FEAT-04",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-f08389ad-de2e-439e-b98e-04e96e79aaf9.png",
+    "prompt": "Original photorealistic editorial photograph for a premium German small-business landing, warm natural window light, matte realistic texture, restrained warm white and forest-green palette. Fictional illustrative scene, no actual customer claims. No text, logos, UI, watermark, neon or illustration. Landscape 3:2. A fictional male independent café owner in his early forties wearing a dark sage apron, standing behind the counter of a warm intimate neighborhood café. Candid editorial still suitable as a static future-video poster, detailed realistic face, tasteful wood and ceramic cups, no text or play icon.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "4adabc295438a78786a99d9b88746c273a4e132b4ebe3bd538d180cc901c6b49",
+    "localPath": "apps/marketing-saas/public/landing-d2/FEAT-04.webp",
+    "dimensions": {
+      "width": 800,
+      "height": 533
+    },
+    "bytes": 91172,
+    "sha256": "91bb2724db35f1f4b902a477f56d0b9cf689f8859e3fc0bcb57262346e4bd494",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "CAT-01",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-0be1c558-ba59-4a15-83c4-5173e6dba53b.png",
+    "prompt": "Original photorealistic editorial photograph for a premium German small-business landing, warm natural window light, matte realistic texture, restrained warm white and forest-green palette. Fictional illustrative scene, no actual customer claims. No text, logos, UI, watermark, neon or illustration. Landscape 3:2. Spotless small modern office interior with glass partitions, a modest yellow cleaning bucket and mop neatly arranged in the foreground, gentle daylight. No people. Realistic cleaning service category photograph.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "bccde4c1691e46d2cd55b9c654c3bc8dda7ca347d275c6256c8ad5b5ef846129",
+    "localPath": "apps/marketing-saas/public/landing-d2/CAT-01.webp",
+    "dimensions": {
+      "width": 640,
+      "height": 427
+    },
+    "bytes": 59302,
+    "sha256": "75acd868e8380f64e1dc7f87112600c2c372e19bc8ade61263e7feed3526497e",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "CAT-02",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-827ae64d-9a9d-41cf-ab08-e03c3b1b37d2.png",
+    "prompt": "Use case photorealistic-natural. Original high-resolution editorial PHOTOGRAPH for a premium German local-business SaaS landing, fictional illustrative business scene. Natural warm window light, realistic textures, cream, oak, sage and deep forest tones, restrained matte photographic color, authentic small European business atmosphere. Landscape 3:2. No text, signage, logos, UI, watermarks, charts or artificial neon. No real customer proof. A fictional craftsperson in their thirties, side view carefully hand-planing a piece of oak at an established small woodworking bench, rolled sleeves and work apron, authentic tools and wood grain, warm daylight. Anatomically credible hands, discreet safety practices, no dangerous machinery.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "f1ac0f2ed6ad629a872c4c10d4d6e5422ca07e90c84069f520c2e96478e2be5a",
+    "localPath": "apps/marketing-saas/public/landing-d2/CAT-02.webp",
+    "dimensions": {
+      "width": 640,
+      "height": 427
+    },
+    "bytes": 62060,
+    "sha256": "b65938b348143600106c4cf1e0c6eebf3677e477360b6e2e6d41853148868c6c",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "CAT-03",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-003700d6-e38d-4283-833f-6b1b5719cc3f.png",
+    "prompt": "Use case photorealistic-natural. Original high-resolution editorial PHOTOGRAPH for a premium German local-business SaaS landing, fictional illustrative business scene. Natural warm window light, realistic textures, cream, oak, sage and deep forest tones, restrained matte photographic color, authentic small European business atmosphere. Landscape 3:2. No text, signage, logos, UI, watermarks, charts or artificial neon. No real customer proof. The interior of an independent neighborhood homewares and plant shop, thoughtful shelves of ceramics, natural linens and leafy plants, small oak counter, quiet afternoon window light, no people.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "cc77ef6deb8ef14547f364081565d620767c61c5a4407502cd6ca6e4f6162be5",
+    "localPath": "apps/marketing-saas/public/landing-d2/CAT-03.webp",
+    "dimensions": {
+      "width": 640,
+      "height": 427
+    },
+    "bytes": 91000,
+    "sha256": "c6d3efd2ae7abb8cbe5ae01856e42c472d3c4acf70bda8933543107e7cced259",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "CAT-04",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-819e1e55-b407-4546-8930-6871a611c790.png",
+    "prompt": "Use case photorealistic-natural. Original high-resolution editorial PHOTOGRAPH for a premium German local-business SaaS landing, fictional illustrative business scene. Natural warm window light, realistic textures, cream, oak, sage and deep forest tones, restrained matte photographic color, authentic small European business atmosphere. Landscape 3:2. No text, signage, logos, UI, watermarks, charts or artificial neon. No real customer proof. A small welcoming European neighborhood café interior with wooden tables, ceramic cups, softly sunlit windows and a warm counter in the background, greenery, no people.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "e1d7326b042f28745ac86d049b5fee45ef7c027e18d9e01c3fe0ebe2677ebf19",
+    "localPath": "apps/marketing-saas/public/landing-d2/CAT-04.webp",
+    "dimensions": {
+      "width": 640,
+      "height": 427
+    },
+    "bytes": 73494,
+    "sha256": "ac7d0cb231a3192c4e9b7930ceb9250b85b81c3f15303095e209e5e0387dc61c",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "CAT-05",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-9d81763b-842c-43d0-bdb8-6c069ff8070d.png",
+    "prompt": "Use case photorealistic-natural. Original high-resolution editorial PHOTOGRAPH for a premium German local-business SaaS landing, fictional illustrative business scene. Natural warm window light, realistic textures, cream, oak, sage and deep forest tones, restrained matte photographic color, authentic small European business atmosphere. Landscape 3:2. No text, signage, logos, UI, watermarks, charts or artificial neon. No real customer proof. A calm small beauty and wellness studio, neatly folded cream towels, ceramic bowl, natural skincare containers without labels, wooden treatment bed and sage foliage, realistic gentle light, no people and no medical procedure.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "86ba0dadca3fd379e29c3fcd1bfa3e8d961e1b44cdd5d648d0891e4a4bfc7e31",
+    "localPath": "apps/marketing-saas/public/landing-d2/CAT-05.webp",
+    "dimensions": {
+      "width": 640,
+      "height": 427
+    },
+    "bytes": 69072,
+    "sha256": "950027553bb759e37f126e953444eacc1615bc232daf32195c0f9acf54b198c1",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "CAT-06",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-f8a9d7f4-63ba-4815-95fa-54b6f5084f41.png",
+    "prompt": "Use case photorealistic-natural. Original high-resolution editorial PHOTOGRAPH for a premium German local-business SaaS landing, fictional illustrative business scene. Natural warm window light, realistic textures, cream, oak, sage and deep forest tones, restrained matte photographic color, authentic small European business atmosphere. Landscape 3:2. No text, signage, logos, UI, watermarks, charts or artificial neon. No real customer proof. A professional independent consultant's real-looking workspace, open laptop with a blank subtle screen, notebook, pencil and ceramic cup on a light oak desk next to a sunlit window, tailored jacket partly visible on a chair, no people and no readable screen content.",
+    "originalDimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "originalSHA256": "263fdb3af6edb3f1a2fa40d444b196422287b72c8c878a1cbed9d40d31be3f35",
+    "localPath": "apps/marketing-saas/public/landing-d2/CAT-06.webp",
+    "dimensions": {
+      "width": 640,
+      "height": 427
+    },
+    "bytes": 56726,
+    "sha256": "79b49bccdaddf88adc7d951a4cd79370983c63465c0cf9aaa161d1c29a2daa5b",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  },
+  {
+    "id": "CTA-01",
+    "source": "/Users/assia/.codex/generated_images/01a15d19-d658-7030-93ed-fa00510c02f1/exec-fcb46fc2-03d6-418e-820e-1b666f9d2e3a.png",
+    "prompt": "Use case photorealistic-natural. Original high-resolution editorial PHOTOGRAPH for a premium German local-business SaaS landing, fictional illustrative business scene. Natural warm window light, realistic textures, cream, oak, sage and deep forest tones, restrained matte photographic color, authentic small European business atmosphere. Landscape 3:2. No text, signage, logos, UI, watermarks, charts or artificial neon. No real customer proof. Wide close-up botanical photograph of dark eucalyptus and laurel leaves with subtle realistic shadows and depth, very dark forest-green palette, elegant low-key light, unobtrusive natural background intended behind white headline text. No flowers, no people. Wide 2.5:1 composition.",
+    "originalDimensions": {
+      "width": 1983,
+      "height": 793
+    },
+    "originalSHA256": "fe0f12024c58c5b16d20dbf61622117418e85967557901cc64d7f554c86193a0",
+    "localPath": "apps/marketing-saas/public/landing-d2/CTA-01.webp",
+    "dimensions": {
+      "width": 1600,
+      "height": 640
+    },
+    "bytes": 97750,
+    "sha256": "52efd3d3f5293ba4b30951d303bf4a6f1526897202bd2fa040ac9881faddc95c",
+    "origin": "Original synthetic design image, created with built-in image_gen; not API/CLI",
+    "approval": "Pending owner visual approval",
+    "usage": "Fictional illustrative landing imagery only; never customer evidence. No third-party stock license or release asserted. Owner must review publication rights and AI-image disclosure before public use."
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "default-off dedicated preview /design/landing-d2",
+    "default-off dedicated preview /landing-d2.html",
+    "default-off dedicated preview /design/landing-d2?MARKETING_LANDING_D2_PREVIEW=1",
+    "API unavailable with gate off",
+    "ordinary Vite server cannot activate Direction D2"
+  ]
+}

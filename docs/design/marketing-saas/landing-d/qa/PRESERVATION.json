@@ -1,0 +1,18 @@
+{
+  "creative": {
+    "inventoried_files": 713,
+    "mismatch_count": 0
+  },
+  "human": {
+    "inventoried_files": 117,
+    "mismatch_count": 0
+  },
+  "source_head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "new_branch": "codex/mkt-landing-d-artistic-clarity",
+  "new_head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "staged_files": [],
+  "original_landing_brand_files": {
+    "compared": 15,
+    "mismatch_count": 0
+  }
+}

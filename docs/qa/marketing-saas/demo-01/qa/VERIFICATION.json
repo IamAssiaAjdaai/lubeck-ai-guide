@@ -1,0 +1,45 @@
+{
+  "status": "LOCAL_IMPLEMENTATION_PASS",
+  "browser_checks": 276,
+  "widths": [
+    1440,
+    1024,
+    768,
+    390,
+    375
+  ],
+  "landing_final_pixels": "identical at all five widths",
+  "new_unit_tests_passed": 10,
+  "full_unit": {
+    "passed": 1625,
+    "skipped": 161,
+    "files_passed": 241,
+    "files_skipped": 22
+  },
+  "marketing_typecheck": "PASS",
+  "repository_typecheck": "PASS",
+  "changed_source_lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "repository_lint": {
+    "errors": 0,
+    "existing_warnings": 8
+  },
+  "D2_build": "PASS",
+  "original_marketing_build": "PASS",
+  "default_off_checks": 5,
+  "automated_axe": "zero violations in tested WCAG-tagged landing/edit/review/after-demo states",
+  "browser_errors": [],
+  "external_requests": [],
+  "application_api_requests": [],
+  "new_AI_or_image_generation_calls": 0,
+  "new_provider_spend_EUR": 0,
+  "human_first_time_participants": 0,
+  "five_second_comprehension": "UNMEASURED",
+  "conversion_lift": "UNMEASURED",
+  "production_theme_gate_and_v2": "NOT_VALIDATED_BY_THIS_DEMO",
+  "database_and_authenticated_journey": "NOT_RERUN: no API/schema/auth change",
+  "root_next_build": "NOT_RERUN: unrelated prior Google Fonts restriction",
+  "commit_push_deploy": "NOT_AUTHORIZED_NOT_PERFORMED"
+}

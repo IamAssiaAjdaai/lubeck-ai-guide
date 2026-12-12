@@ -1,0 +1,26 @@
+{
+  "landing": {
+    "baseline_files": 171,
+    "unchanged": 170,
+    "modified": [
+      "apps/marketing-saas/src/marketing/direction-d2/LandingD2.tsx"
+    ],
+    "missing": []
+  },
+  "creative": {
+    "baseline_files": 713,
+    "unchanged": 713,
+    "modified": [],
+    "missing": []
+  },
+  "human": {
+    "baseline_files": 117,
+    "unchanged": 117,
+    "modified": [],
+    "missing": []
+  },
+  "branch": "codex/mkt-landing-d-artistic-clarity",
+  "head": "4810ce7986bed93dc8b37ce83c299cb66650db2f",
+  "staged_files": [],
+  "tracked_source_changes_against_head": []
+}

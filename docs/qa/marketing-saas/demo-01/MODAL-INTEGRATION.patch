@@ -1,0 +1,19 @@
+--- before/apps/marketing-saas/src/marketing/direction-d2/LandingD2.tsx
++++ after/apps/marketing-saas/src/marketing/direction-d2/LandingD2.tsx
+@@ -2,7 +2,7 @@
+ import { useRef, useState } from 'react';
+ import { ArrowRight, ArrowUpRight, Play, FileText, Image as ImageIcon, CalendarDays, Video, ShieldCheck, Download, Sparkles, Camera, Building2, Brush, Wrench, Store, Coffee, Flower2, BriefcaseBusiness, Menu, X, Plus, Check } from 'lucide-react';
+ import { brandIdentity } from '../../brand/identity';
+-import InteractivePack from '../InteractivePack';
++import CuratedDemo from './CuratedDemo';
+ 
+ const nav = [['Funktionen','funktionen'],['So funktioniert’s','ablauf'],['Beispiele','beispiele'],['FAQ','faq']];
+ const categories = [
+@@ -66,6 +66,6 @@
+       <section className="d2-closing" data-section="closing"><img src="/landing-d2/CTA-01.webp" width="1600" height="700" loading="lazy" alt=""/><div className="d2-container"><div><p className="d2-eyebrow">Dein nächster Schritt</p><h2>Mach aus deinen Unternehmensinformationen<br/>hilfreiche Marketing-Inhalte.</h2><p>Probier die feste Text-Demo. Ohne Konto. Ohne Modellkosten.</p></div><DemoButton light onClick={openDemo}/></div></section>
+     </main>
+     <footer className="d2-container d2-footer" data-section="footer"><div><strong>{brandIdentity.name}</strong><p>Arbeitsname · Name in Prüfung</p></div><nav aria-label="Fußnavigation"><a href="/">Green B</a><a href="http://127.0.0.1:3188/design/landing-d">Direction D1</a><a href="/rechtliches">Impressum · Status</a><a href="/rechtliches">Datenschutz · Status</a></nav><p>Lokale Designvorschau · Pilot geschlossen · keine Anmeldung, Datenerfassung oder Buchung. Echte KI-Anbieter bleiben deaktiviert.</p></footer>
+-    <dialog ref={dialog} className="d2-demo-dialog" aria-labelledby="d2-demo-title"><button className="d2-demo-close" aria-label="Demo schließen" onClick={()=>dialog.current?.close()}><X/></button><div className="d2-demo-grid"><div><p className="d2-eyebrow">Fiktives Beispiel · keine Live-KI</p><h2 id="d2-demo-title">Dein Probepack.</h2><p>Glanz Büroservice ist erfunden. Bearbeite die feste Vorlage, prüfe deinen Entwurf und lade ihn als Markdown herunter.</p><ul><li>Büroreinigung in Düsseldorf</li><li>Regelmäßige Unterhaltsreinigung</li><li>Persönliches Erstgespräch</li></ul><p>Nur in diesem Browser. Änderungen bleiben bis zum Neuladen. Die redaktionelle Qualität wird nicht automatisch garantiert.</p></div><div className="marketing-page d2-demo"><InteractivePack prefix="direction-d2" context="product"/></div></div></dialog>
++    <dialog ref={dialog} className="d2-demo-dialog" aria-labelledby="d2-demo-title"><button className="d2-demo-close" aria-label="Demo schließen" onClick={()=>dialog.current?.close()}><X/></button><CuratedDemo/></dialog>
+   </div>;
+ }

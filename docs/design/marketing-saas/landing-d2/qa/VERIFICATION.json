@@ -1,0 +1,49 @@
+{
+  "status": "LOCAL_VISUAL_REVIEW_READY",
+  "owner_approval": "PENDING",
+  "browser": {
+    "assertions": 124,
+    "status": "PASS",
+    "widths": [
+      1440,
+      1024,
+      768,
+      390,
+      375
+    ],
+    "errors": 0,
+    "external_requests": 0,
+    "application_api_requests": 0
+  },
+  "default_off_assertions": 5,
+  "unit": {
+    "passed": 1615,
+    "skipped": 161,
+    "files_passed": 240,
+    "files_skipped": 22
+  },
+  "typecheck_marketing": "PASS",
+  "typecheck_repository": "PASS",
+  "lint_changed": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "lint_repository": {
+    "errors": 0,
+    "existing_warnings": 8
+  },
+  "marketing_build": "PASS",
+  "D2_build": "PASS",
+  "root_next_build": "NOT_RERUN: prior D1 attempt blocked by guarded Google Fonts fetch",
+  "database_and_authenticated_journey": "NOT_RUN: isolated frontend preview; no backend/schema change",
+  "automated_axe_page_and_dialog": "0 violations in tested WCAG-tagged states",
+  "design_assets": {
+    "built_in_image_tool_outputs": 11,
+    "original_generated_assets": true,
+    "application_provider_calls": 0,
+    "paid_api_cli_calls": 0,
+    "owner_asset_approval": "PENDING"
+  },
+  "device_screen_reader_human_scoring": "NOT_PERFORMED",
+  "commits_push_deploy": "NONE"
+}

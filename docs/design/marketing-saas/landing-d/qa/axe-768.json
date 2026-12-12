@@ -1,0 +1,90 @@
+{
+  "violations": [],
+  "incomplete": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "7.5pt (10px)",
+                "fontWeight": "normal",
+                "messageKey": "imgNode",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<img class=\"d-owner-art\" width=\"720\" height=\"750\" alt=\"Originalillustration: eine fiktive Inhaberin in einem botanischen Atelier.\" fetchpriority=\"high\" src=\"/direction-d/atelier.svg\" loading=\"eager\">",
+                  "target": [
+                    ".d-owner-art"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because element contains an image node"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<p class=\"d-hero-note\"><span aria-hidden=\"true\" class=\"d-dot\"></span>Lokale Designvorschau · feste Beispieldaten · keine Live-KI</p>",
+          "target": [
+            ".d-hero-note"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+        },
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "6.8pt (9px)",
+                "fontWeight": "normal",
+                "messageKey": "imgNode",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<img class=\"d-owner-art\" width=\"720\" height=\"750\" alt=\"Originalillustration: eine fiktive Inhaberin in einem botanischen Atelier.\" fetchpriority=\"high\" src=\"/direction-d/atelier.svg\" loading=\"eager\">",
+                  "target": [
+                    ".d-owner-art"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because element contains an image node"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<figcaption>Originalillustration · kein reales Unternehmen · keine KI-Aufnahme</figcaption>",
+          "target": [
+            ".d-hero-art > figcaption"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+        }
+      ]
+    }
+  ]
+}
