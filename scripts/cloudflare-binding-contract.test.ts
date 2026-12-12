@@ -92,7 +92,7 @@ describe("legal publication approval", () => {
     expect(baseline.reviewedAdditions).toHaveProperty("CITYWALK_LEGAL_PUBLICATION_APPROVED", { type: "text", value: "1" });
   });
   it("keeps the operator identity as runtime secrets, never as source text", () => {
-    for (const name of ["CITYWALK_LEGAL_OPERATOR_NAME", "CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS", "CITYWALK_LEGAL_OPERATOR_POSTAL_CITY"]) {
+    for (const name of ["CITYWALK_LEGAL_OPERATOR_NAME", "CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS", "CITYWALK_LEGAL_OPERATOR_POSTAL_CITY", "CITYWALK_LEGAL_PHONE"]) {
       expect(env[name]).toEqual({ type: "secret" });
     }
   });
