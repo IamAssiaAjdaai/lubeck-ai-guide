@@ -15,6 +15,11 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+const checklistMocks = vi.hoisted(() => ({
+  loadPlaceChecklist: vi.fn().mockResolvedValue({ items: [], blocking: [] }),
+  loadTourChecklist: vi.fn().mockResolvedValue({ items: [], blocking: [] }),
+}));
+vi.mock("@/lib/admin/content/checklist.server", () => checklistMocks);
 vi.mock("@/lib/admin/authorization.server", () => ({
   requireAdminCapability: mocks.requireAdminCapability,
   requireCityCapability: mocks.requireCityCapability,
@@ -133,6 +138,28 @@ describe("CMS content service authorization", () => {
       "in_review",
       "editor-1",
     );
+  });
+
+  it("refuses submit for review while the checklist blocks, after authorization", async () => {
+    mocks.getCmsPlace.mockResolvedValue({ id: 11, cityId: 7, publicationStatus: "draft", localizations: [] });
+    checklistMocks.loadPlaceChecklist.mockResolvedValueOnce({
+      items: [],
+      blocking: [{ id: "source", label: "A source for the factual text", ok: false, required: true, detail: "", anchor: "#sources" }],
+    });
+
+    await expect(changeAuthorizedPublicationStatus("place", 11, "in_review")).rejects.toThrow(
+      "Fix the publishing checklist first: A source for the factual text.",
+    );
+    expect(mocks.requireCityCapability).toHaveBeenCalledWith(7, "places:manage");
+    expect(checklistMocks.loadPlaceChecklist).toHaveBeenCalledWith(11);
+    expect(mocks.setCmsPublicationStatus).not.toHaveBeenCalled();
+  });
+
+  it("does not run the checklist for other transitions", async () => {
+    checklistMocks.loadPlaceChecklist.mockClear();
+    mocks.getCmsPlace.mockResolvedValue({ id: 11, cityId: 7, publicationStatus: "in_review", localizations: [] });
+    await changeAuthorizedPublicationStatus("place", 11, "draft").catch(() => undefined);
+    expect(checklistMocks.loadPlaceChecklist).not.toHaveBeenCalled();
   });
 
   it("lets a reviewer approve reviewed content", async () => {
