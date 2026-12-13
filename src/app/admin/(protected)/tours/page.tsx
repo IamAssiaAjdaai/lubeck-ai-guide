@@ -4,10 +4,11 @@ import Link from "next/link";
 import { AdminNotice } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
 import { listAuthorizedTours } from "@/lib/admin/content/service.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export default async function ToursPage({ searchParams }: { searchParams: Promise<{ error?: string; city?: string }> }) {
   const query = await searchParams;
-  const authorizedTours = await listAuthorizedTours();
+  const authorizedTours = await withAdminPageAccess(listAuthorizedTours());
   const tours = authorizedTours.filter((tour) => !query.city || tour.city?.slug === query.city);
   const selectedCity = query.city ? authorizedTours.find((tour) => tour.city?.slug === query.city)?.city : undefined;
   const cityName = selectedCity?.slug ?? query.city;

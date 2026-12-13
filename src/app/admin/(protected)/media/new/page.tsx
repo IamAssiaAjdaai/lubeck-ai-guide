@@ -7,9 +7,10 @@ import { isLocale, locales } from "@/lib/i18n";
 import { MEDIA_KINDS, type MediaKind } from "@/lib/media/types";
 import { getAdminCapabilityOutcome } from "@/lib/admin/authorization.server";
 import { redirect } from "next/navigation";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export default async function NewMediaPage({ searchParams }: Readonly<{ searchParams: Promise<{ error?: string; cityId?: string; placeId?: string; kind?: string; locale?: string }> }>) {
-  const [query, cities, access] = await Promise.all([searchParams, listAuthorizedCities(), getAdminCapabilityOutcome("media:manage")]);
+  const [query, cities, access] = await withAdminPageAccess(Promise.all([searchParams, listAuthorizedCities(), getAdminCapabilityOutcome("media:manage")]));
   if (access.kind !== "authorized") redirect("/admin/unauthorized?reason=capability");
   const options = cities.map((city) => ({ id: city.id, name: city.localizations[0]?.name ?? city.name }));
   const initialKind = MEDIA_KINDS.includes(query.kind as MediaKind)

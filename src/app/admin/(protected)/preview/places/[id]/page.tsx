@@ -6,6 +6,7 @@ import { Clock3, MapPin } from "lucide-react";
 
 import { getAuthorizedPlace } from "@/lib/admin/content/service.server";
 import { getAuthorizedPlacePreviewMedia } from "@/lib/media/service.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { isApplicationMediaPath } from "@/lib/media/imageDelivery";
 
 export const metadata: Metadata = {
@@ -26,12 +27,12 @@ export default async function AdminPlacePreviewPage({
   const id = Number(rawId);
   if (!Number.isInteger(id)) notFound();
 
-  const place = await getAuthorizedPlace(id);
+  const place = await withAdminPageAccess(getAuthorizedPlace(id));
   const localization =
     place.localizations.find(({ locale }) => locale === "en") ??
     place.localizations.find(({ locale }) => locale === "de") ??
     place.localizations[0];
-  const image = await getAuthorizedPlacePreviewMedia(id);
+  const image = await withAdminPageAccess(getAuthorizedPlacePreviewMedia(id));
 
   return (
     <main>

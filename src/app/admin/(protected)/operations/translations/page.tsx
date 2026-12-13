@@ -20,11 +20,12 @@ import {
 } from "@/lib/admin/operations/translationOperations";
 import { getAuthorizedContentOperations } from "@/lib/admin/operations/service.server";
 import { locales, type Locale } from "@/lib/i18n";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 type Query = { cityId?: string; languages?: string; view?: string; field?: string };
 
 export default async function TranslationOperationsPage({ searchParams }: Readonly<{ searchParams: Promise<Query> }>) {
-  const [query, data] = await Promise.all([searchParams, getAuthorizedContentOperations()]);
+  const [query, data] = await withAdminPageAccess(Promise.all([searchParams, getAuthorizedContentOperations()]));
   const cityId = selectCityId(query.cityId, data.cities.map(({ id }) => id));
   const city = data.cities.find(({ id }) => id === cityId);
   const selectedLocales: readonly Locale[] = query.languages === "all" ? locales : TRANSLATION_FOCUS_LOCALES;

@@ -9,15 +9,16 @@ import { hasCityCapability } from "@/lib/admin/permissions";
 import { isLocale } from "@/lib/i18n";
 import { listAuthorizedMediaAssets } from "@/lib/media/service.server";
 import type { MediaKind } from "@/lib/media/types";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export default async function MediaLibraryPage({ searchParams }: Readonly<{
   searchParams: Promise<{ error?: string; saved?: string; q?: string; kind?: string; status?: string; locale?: string; city?: string }>;
 }>) {
   const query = await searchParams;
-  const [authorizedAssets, admin] = await Promise.all([
+  const [authorizedAssets, admin] = await withAdminPageAccess(Promise.all([
     listAuthorizedMediaAssets(),
     requireStaff(),
-  ]);
+  ]));
   const assets = authorizedAssets.filter((asset) =>
     (!query.q || `${asset.originalFilename} ${asset.assetKey}`.toLowerCase().includes(query.q.toLowerCase())) &&
     (!query.kind || asset.kind === query.kind) &&

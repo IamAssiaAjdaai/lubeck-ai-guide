@@ -12,13 +12,14 @@ import { getAuthorizedPlace, listAuthorizedCities, listAuthorizedTags } from "@/
 import { isLocale } from "@/lib/i18n";
 import { listAuthorizedEntityMedia, listAuthorizedMediaAssets } from "@/lib/media/service.server";
 import { requireStaff } from "@/lib/admin/authorization.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { hasActiveStaffCapability, hasCityCapability } from "@/lib/admin/permissions";
 
 export default async function EditPlacePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string; locale?: string }> }) {
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
   if (!Number.isInteger(id)) notFound();
-  const [place, cities, tags, mediaAssets, mediaAttachments, admin] = await Promise.all([getAuthorizedPlace(id), listAuthorizedCities(), listAuthorizedTags(), listAuthorizedMediaAssets(), listAuthorizedEntityMedia("place", id), requireStaff()]);
+  const [place, cities, tags, mediaAssets, mediaAttachments, admin] = await withAdminPageAccess(Promise.all([getAuthorizedPlace(id), listAuthorizedCities(), listAuthorizedTags(), listAuthorizedMediaAssets(), listAuthorizedEntityMedia("place", id), requireStaff()]));
   const editingLocale = isLocale(query.locale) ? query.locale : "en";
   const city = cities.find((candidate) => candidate.id === place.cityId);
   const cityName = city?.localizations[0]?.name ?? city?.name ?? "City";

@@ -27,13 +27,26 @@ type AuthorizationDependencies = Readonly<{
   loadStaff: (userId: string) => Promise<StaffAccess | null>;
 }>;
 
+/**
+ * Why a 403 was raised. It only labels the refusal for presentation (which
+ * "not allowed" message to show); it never changes the authorization decision.
+ * - membership: no active staff membership with admin access
+ * - capability: the staff role lacks the capability
+ * - scope: the role has the capability, but not for that record's city
+ */
+export type AdminAuthorizationReason = "membership" | "capability" | "scope";
+
 export class AdminAuthorizationError extends Error {
+  readonly reason: AdminAuthorizationReason | undefined;
+
   constructor(
     readonly status: 401 | 403,
     readonly code: "UNAUTHENTICATED" | "FORBIDDEN",
+    reason?: AdminAuthorizationReason,
   ) {
     super(code);
     this.name = "AdminAuthorizationError";
+    this.reason = status === 403 ? (reason ?? "capability") : undefined;
   }
 }
 
@@ -115,7 +128,7 @@ export async function requireStaff(
   const staff = await dependencies.loadStaff(user.id);
 
   if (!staff?.active || !hasActiveStaffCapability(staff, "admin:view")) {
-    throw new AdminAuthorizationError(403, "FORBIDDEN");
+    throw new AdminAuthorizationError(403, "FORBIDDEN", "membership");
   }
 
   return { user, staff };
@@ -128,10 +141,28 @@ export async function requireAdminCapability(
   const context = await requireStaff(dependencies);
 
   if (!hasActiveStaffCapability(context.staff, capability)) {
-    throw new AdminAuthorizationError(403, "FORBIDDEN");
+    throw new AdminAuthorizationError(403, "FORBIDDEN", "capability");
   }
 
   return context;
+}
+
+/**
+ * Throws the same 403 as before when `staff` may not use `capability` in
+ * `cityId`, labelled "scope" when only the city assignment is missing.
+ */
+export function assertStaffCityCapability(
+  staff: StaffAccess,
+  cityId: number,
+  capability: AdminCapability,
+): void {
+  if (!hasCityCapability(staff, cityId, capability)) {
+    throw new AdminAuthorizationError(
+      403,
+      "FORBIDDEN",
+      hasActiveStaffCapability(staff, capability) ? "scope" : "capability",
+    );
+  }
 }
 
 export async function requireCityCapability(
@@ -140,11 +171,7 @@ export async function requireCityCapability(
   dependencies: AuthorizationDependencies = defaultDependencies,
 ): Promise<AdminContext> {
   const context = await requireStaff(dependencies);
-
-  if (!hasCityCapability(context.staff, cityId, capability)) {
-    throw new AdminAuthorizationError(403, "FORBIDDEN");
-  }
-
+  assertStaffCityCapability(context.staff, cityId, capability);
   return context;
 }
 

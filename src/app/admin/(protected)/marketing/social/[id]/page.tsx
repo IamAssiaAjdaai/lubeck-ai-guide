@@ -33,6 +33,7 @@ import {
   getMarketingSocialTrackingPreview,
   getMarketingWorkflowAccess,
 } from "@/lib/admin/marketing/workflow.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export const metadata = {
   title: "Social draft | CITYWALK Control Center",
@@ -51,18 +52,18 @@ export default async function MarketingSocialEditor({
 
   let item;
   try {
-    item = await getMarketingContentItem(id);
+    item = await withAdminPageAccess(getMarketingContentItem(id));
   } catch (error) {
     if (error instanceof MarketingNotFoundError) notFound();
     throw error;
   }
 
-  const [options, workflowAccess, trackingPath, media] = await Promise.all([
+  const [options, workflowAccess, trackingPath, media] = await withAdminPageAccess(Promise.all([
     getMarketingEditorOptions(),
     getMarketingWorkflowAccess(item.cityId),
     getMarketingSocialTrackingPreview(item.id),
     getMarketingContentMedia(item.id),
-  ]);
+  ]));
   const cityContext = resolveRecordCityContext(query.cityId, item.cityId);
   const cities = cityContext
     ? options.cities.filter((city) => city.id === cityContext)
