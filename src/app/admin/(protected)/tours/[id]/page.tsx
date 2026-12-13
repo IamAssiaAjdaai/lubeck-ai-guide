@@ -14,7 +14,7 @@ import { isLocale } from "@/lib/i18n";
 import { listAuthorizedEntityMedia, listAuthorizedMediaAssets } from "@/lib/media/service.server";
 import { requireStaff } from "@/lib/admin/authorization.server";
 import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
-import { hasActiveStaffCapability, hasCityCapability } from "@/lib/admin/permissions";
+import { hasCityCapability } from "@/lib/admin/permissions";
 
 export default async function EditTourPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string; locale?: string }> }) {
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
@@ -35,7 +35,7 @@ export default async function EditTourPage({ params, searchParams }: { params: P
 
   return <section>
     <Link className="text-sm font-bold text-primary" href={`/admin/tours?city=${city?.slug ?? ""}`}>← Back to {cityName} walks</Link>
-    <AdminPageHeader description="Build the walk step by step: explain the experience, choose the stops, arrange the route, add media, then review it before publishing." eyebrow={`${cityName} · Walk`} title={tour.localizations[0]?.title ?? tour.slug} />
+    <AdminPageHeader description="Build the walk step by step: explain the experience, choose the stops, arrange the route, add media, then review it before publishing." eyebrow={`${cityName} · Walk`} title={(tour.localizations.find(({ locale }) => locale === editingLocale) ?? tour.localizations.find(({ locale }) => locale === "en") ?? tour.localizations[0])?.title ?? tour.slug} />
 
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <StatusBadge status={tour.publicationStatus} />
@@ -60,13 +60,13 @@ export default async function EditTourPage({ params, searchParams }: { params: P
       <p className="mt-2 text-sm text-text-secondary">Give travelers a clear title, description and expected duration.</p>
       <LocaleNavigator authoredLocales={tour.localizations.map(({ locale }) => locale)} currentLocale={editingLocale} />
       <div id="stops">
-        <AdminFormShell action={updateTourAction.bind(null, id)} submitLabel="Save & continue"><TourFields cities={[...(city ? [city] : cities)]} editingLocale={editingLocale} initialCityId={tour.cityId} places={cityPlaces} tour={tour} /></AdminFormShell>
+        <AdminFormShell action={updateTourAction.bind(null, id)} readOnly={!hasCityCapability(admin.staff, tour.cityId, "tours:manage")} readOnlyReason="Your role reviews and publishes walks but does not edit them." submitLabel="Save & continue"><TourFields cities={[...(city ? [city] : cities)]} editingLocale={editingLocale} initialCityId={tour.cityId} places={cityPlaces} tour={tour} /></AdminFormShell>
       </div>
     </section>
 
     <section id="media" className="mt-10 scroll-mt-6">
       <div className="mb-4"><p className="eyebrow">4 · Media</p><h2 className="mt-1 text-xl font-extrabold">Show the walk</h2><p className="mt-2 text-sm text-text-secondary">Attach approved photos, audio or video from {cityName}.</p></div>
-      <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === tour.cityId)} attachments={mediaAttachments} entityId={id} entityType="tour" readOnly={!hasActiveStaffCapability(admin.staff, "media:manage")} />
+      <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === tour.cityId)} attachments={mediaAttachments} entityId={id} entityType="tour" readOnly={!hasCityCapability(admin.staff, tour.cityId, "media:manage")} />
     </section>
 
     {canRunQa ? (

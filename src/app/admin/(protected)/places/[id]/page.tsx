@@ -13,7 +13,7 @@ import { isLocale } from "@/lib/i18n";
 import { listAuthorizedEntityMedia, listAuthorizedMediaAssets } from "@/lib/media/service.server";
 import { requireStaff } from "@/lib/admin/authorization.server";
 import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
-import { hasActiveStaffCapability, hasCityCapability } from "@/lib/admin/permissions";
+import { hasCityCapability } from "@/lib/admin/permissions";
 
 export default async function EditPlacePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string; locale?: string }> }) {
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
@@ -28,7 +28,7 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       hasCityCapability(admin.staff, place.cityId, "publishing:review"));
   return <section>
     <Link className="text-sm font-bold text-primary" href={`/admin/places?city=${city?.slug ?? ""}`}>← Back to {cityName} places</Link>
-    <AdminPageHeader description="Build the traveler experience step by step. Save your content, add media and references, then review it before publishing." eyebrow={`${cityName} · Place`} title={place.localizations[0]?.name ?? place.slug} />
+    <AdminPageHeader description="Build the traveler experience step by step. Save your content, add media and references, then review it before publishing." eyebrow={`${cityName} · Place`} title={(place.localizations.find(({ locale }) => locale === editingLocale) ?? place.localizations.find(({ locale }) => locale === "en") ?? place.localizations[0])?.name ?? place.slug} />
 
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <StatusBadge status={place.publicationStatus} />
@@ -52,13 +52,13 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       <div className="mt-8"><p className="eyebrow">1 · Basics & story</p><h2 className="mt-1 text-xl font-extrabold">What should travelers know?</h2><p className="mt-2 text-sm text-text-secondary">Write the place name, story and essential details in the selected language.</p></div>
       <LocaleNavigator authoredLocales={place.localizations.map(({ locale }) => locale)} currentLocale={editingLocale} />
       <div id="visit">
-        <AdminFormShell action={updatePlaceAction.bind(null, id)} submitLabel="Save & continue"><PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} /></AdminFormShell>
+        <AdminFormShell action={updatePlaceAction.bind(null, id)} readOnly={!hasCityCapability(admin.staff, place.cityId, "places:manage")} readOnlyReason="Your role reviews and publishes places but does not edit them." submitLabel="Save & continue"><PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} /></AdminFormShell>
       </div>
     </section>
 
     <section id="media" className="mt-10 scroll-mt-6">
       <div className="mb-4"><p className="eyebrow">3 · Media</p><h2 className="mt-1 text-xl font-extrabold">Show the place</h2><p className="mt-2 text-sm text-text-secondary">Attach approved photos, audio or video from {cityName}.</p></div>
-      <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === place.cityId)} attachments={mediaAttachments} entityId={id} entityType="place" readOnly={!hasActiveStaffCapability(admin.staff, "media:manage")} />
+      <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === place.cityId)} attachments={mediaAttachments} entityId={id} entityType="place" readOnly={!hasCityCapability(admin.staff, place.cityId, "media:manage")} />
     </section>
 
     <section id="references" className="mt-10 scroll-mt-6">
