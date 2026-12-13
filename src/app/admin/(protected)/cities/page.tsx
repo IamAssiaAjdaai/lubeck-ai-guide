@@ -1,50 +1,47 @@
-import { ArrowRight, Building2, Plus } from "lucide-react";
-import Link from "next/link";
+import { Info } from "lucide-react";
 
 import { AdminNotice } from "@/components/admin/AdminContentForms";
-import { AdminPageHeader, EmptyContent, StatusBadge } from "@/components/admin/AdminContentUi";
-import { listAuthorizedCities } from "@/lib/admin/content/service.server";
+import { AdminPageHeader } from "@/components/admin/AdminContentUi";
+import { CityCard, NewCityCard } from "@/components/admin/AdminDashboardUi";
+import { formatRole } from "@/components/admin/AdminShell";
 import { requireStaff } from "@/lib/admin/authorization.server";
+import { getAuthorizedDashboardOverview } from "@/lib/admin/dashboard/overview.server";
 import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
-import { canCreateCity } from "@/lib/admin/permissions";
+import { canCreateCity, hasCapabilityInSomeCity } from "@/lib/admin/permissions";
 
 export default async function CitiesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const [cities, admin] = await withAdminPageAccess(Promise.all([listAuthorizedCities(), requireStaff()]));
+  const admin = await withAdminPageAccess(requireStaff());
+  const overview = await withAdminPageAccess(getAuthorizedDashboardOverview(admin.staff));
   const canCreate = canCreateCity(admin.staff);
+  const canEditPlaces = hasCapabilityInSomeCity(admin.staff, "places:manage");
+  const canPublish = hasCapabilityInSomeCity(admin.staff, "publishing:publish");
 
   return (
     <section>
       <AdminPageHeader
         actionHref={canCreate ? "/admin/cities/new" : "/admin/cities/request"}
         actionLabel={canCreate ? "Add city" : "Request a city"}
-        description="Choose a city first. Everything you manage in the CMS lives inside its city workspace."
-        eyebrow="CITYWALK CMS"
+        description="Open a city workspace to manage its places, walks, media, languages and marketing."
+        eyebrow="Your cities"
         title="Cities"
       />
       <AdminNotice error={error} />
 
-      {cities.length === 0 ? (
-        <EmptyContent>No cities are available in your staff scope.</EmptyContent>
-      ) : (
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {cities.map((city) => (
-            <Link className="surface-card group p-6 transition hover:border-primary/30 hover:shadow-md" href={`/admin/cities/${city.id}`} key={city.id}>
-              <div className="flex items-start justify-between gap-4">
-                <span className="rounded-2xl bg-primary/10 p-3 text-primary"><Building2 aria-hidden="true" size={22} /></span>
-                <StatusBadge status={city.publicationStatus} />
-              </div>
-              <h2 className="mt-5 text-xl font-extrabold">{city.localizations[0]?.name ?? city.name}</h2>
-              <p className="mt-1 text-sm text-text-secondary">{city.placeCount} places · {city.tourCount} walks · {city.localizations.length} languages</p>
-              <p className="mt-5 flex items-center gap-2 text-sm font-bold text-primary">Open workspace <ArrowRight aria-hidden="true" size={16} /></p>
-            </Link>
-          ))}
-          <Link className="surface-card border-dashed p-6 transition hover:border-primary/30" href={canCreate ? "/admin/cities/new" : "/admin/cities/request"}>
-            <Plus aria-hidden="true" className="text-primary" size={22} />
-            <h2 className="mt-5 text-lg font-extrabold">{canCreate ? "Add another city" : "Request a city"}</h2>
-            <p className="mt-1 text-sm text-text-secondary">{canCreate ? "Create a new city workspace." : "Ask a super admin to open a new city workspace."}</p>
-          </Link>
-        </div>
+      <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-5">
+        {overview.cities.map((city) => <CityCard city={city} key={city.id} />)}
+        <NewCityCard canCreate={canCreate} />
+      </div>
+
+      {canCreate ? null : (
+        <p className="mt-6 flex items-start gap-3 rounded-2xl border border-border bg-white px-5 py-4 text-sm leading-6 text-text-secondary">
+          <Info aria-hidden="true" className="mt-0.5 shrink-0 text-primary" size={18} />
+          <span>
+            You are signed in as <strong className="text-text-primary">{formatRole(admin.staff.role)}</strong>.{" "}
+            {canEditPlaces ? "You can add and edit places, walks and media in your cities." : "You can open your cities’ content."}{" "}
+            {canPublish ? "You can review and publish changes." : "Reviewers publish your changes."}
+          </span>
+        </p>
       )}
     </section>
   );
