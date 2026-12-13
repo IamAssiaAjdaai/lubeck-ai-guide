@@ -338,6 +338,10 @@ export function TourFields({
           id: place.id,
           cityId: place.cityId,
           name: preferredLocalization(place.localizations)?.name ?? place.slug,
+          lat: place.latitude,
+          lng: place.longitude,
+          visitMinutes: place.durationMinutes,
+          published: place.publicationStatus === "published",
         }))}
       />
     </>
