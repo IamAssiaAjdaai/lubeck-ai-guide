@@ -315,3 +315,23 @@ export type StaffMembershipRow = typeof staffMemberships.$inferSelect;
 export type StaffCityAccessRow = typeof staffCityAccess.$inferSelect;
 export type StaffInvitationRow = typeof staffInvitations.$inferSelect;
 export type StaffAuditEventRow = typeof staffAuditEvents.$inferSelect;
+
+// #517 "Report a problem" from the Admin shell; read by super admins only.
+// The page reference is sanitized before storage (path + allowlisted query).
+export const staffProblemReports = pgTable(
+  "staff_problem_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reporterUserId: text("reporter_user_id").references(() => user.id, { onDelete: "set null" }),
+    pagePath: text("page_path").notNull(),
+    message: text("message").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolvedByUserId: text("resolved_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  },
+  (table) => [
+    index("staff_problem_reports_open_idx").on(table.createdAt).where(sql`${table.resolvedAt} IS NULL`),
+    check("staff_problem_reports_page_path_shape", sql`${table.pagePath} ~ '^/admin(/|$)' AND char_length(${table.pagePath}) <= 500`),
+    check("staff_problem_reports_message_length", sql`char_length(${table.message}) BETWEEN 1 AND 2000`),
+  ],
+);

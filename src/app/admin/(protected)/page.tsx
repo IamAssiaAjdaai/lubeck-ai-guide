@@ -2,6 +2,7 @@ import { Plus, MessageSquarePlus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { HelpPanel } from "@/components/admin/HelpPanel";
 import { AttentionList, CityCard, NewCityCard, RecentActivity, StatCard } from "@/components/admin/AdminDashboardUi";
 import { getAuthorizedRecentActivity } from "@/lib/admin/activity/activity.server";
 import { getAdminAccessOutcome } from "@/lib/admin/authorization.server";
@@ -51,6 +52,9 @@ export default async function AdminDashboardPage() {
           value={overview.totals.inReview}
         />
       </div>
+
+      {/* Open by default while the workspace is still empty, so new staff see it first. */}
+      <HelpPanel defaultOpen={overview.totals.places === 0} />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]">
         <AttentionList items={overview.attention} total={overview.attentionTotal} />
