@@ -66,9 +66,17 @@ export function CityCard({ city }: Readonly<{ city: CityOverview }>) {
   const share = city.publishedShare;
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-white transition hover:shadow-lg hover:shadow-slate-200/70">
-      <div className="relative flex h-32 items-end bg-[linear-gradient(135deg,#0967C8,#082A5E)] p-5">
-        <Building2 aria-hidden="true" className="absolute right-5 top-5 text-white/25" size={56} />
-        <h2 className="text-2xl font-extrabold text-white">{city.name}</h2>
+      <div className="relative flex h-36 items-end overflow-hidden bg-[linear-gradient(135deg,#0967C8,#082A5E)] p-5">
+        {city.coverUrl ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed Admin preview URL */}
+            <img alt={`Cover image of ${city.name}`} className="absolute inset-0 size-full object-cover" loading="lazy" src={city.coverUrl} />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#082A5E]/90 via-[#082A5E]/30 to-transparent" />
+          </>
+        ) : (
+          <Building2 aria-hidden="true" className="absolute right-5 top-5 text-white/25" size={56} />
+        )}
+        <h2 className="relative text-2xl font-extrabold text-white drop-shadow-sm">{city.name}</h2>
       </div>
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3">

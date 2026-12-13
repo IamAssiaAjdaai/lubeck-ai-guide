@@ -9,6 +9,7 @@ import {
   listAuthorizedPlaces,
   listAuthorizedTours,
 } from "@/lib/admin/content/service.server";
+import { getAuthorizedCityCoverUrls } from "@/lib/admin/dashboard/cityCover.server";
 import { buildDashboardOverview } from "@/lib/admin/dashboard/overview";
 import { hasActiveStaffCapability, type StaffAccess } from "@/lib/admin/permissions";
 
@@ -27,10 +28,17 @@ export async function getAuthorizedDashboardOverview(staff: StaffAccess) {
       .selectDistinct({ placeId: placeMediaTable.placeId })
       .from(placeMediaTable)
       .where(inArray(placeMediaTable.placeId, placeIds));
-  return buildDashboardOverview({
+  const overview = buildDashboardOverview({
     cities,
     places,
     tours,
     placeIdsWithImage: new Set(withImage.map(({ placeId }) => placeId)),
   });
+  // A cover is decoration: a storage hiccup must never break the dashboard.
+  const covers = await getAuthorizedCityCoverUrls(staff, overview.cities.map(({ id }) => id))
+    .catch(() => new Map<number, string>());
+  return {
+    ...overview,
+    cities: overview.cities.map((city) => ({ ...city, coverUrl: covers.get(city.id) ?? null })),
+  };
 }

@@ -31,6 +31,8 @@ export type CityOverview = Readonly<{
   languageCount: number;
   /** Share of places already published, 0–100; null when the city has no places. */
   publishedShare: number | null;
+  /** Short-lived Admin preview URL of the city's cover image, when one qualifies. */
+  coverUrl?: string | null;
 }>;
 
 export type DashboardOverview = Readonly<{
