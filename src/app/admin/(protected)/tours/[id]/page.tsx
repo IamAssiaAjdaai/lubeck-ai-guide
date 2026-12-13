@@ -6,6 +6,8 @@ import { approveAndPublishAction, changePublicationAction, deleteDraftAction, up
 import { AdminFormShell, AdminNotice, LocaleNavigator, PublicationActions, TourFields } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
 import { MediaAttachmentPanel } from "@/components/admin/MediaAttachmentPanel";
+import { PublishChecklist } from "@/components/admin/PublishChecklist";
+import { loadTourChecklist } from "@/lib/admin/content/checklist.server";
 import { MarketingQaPanel } from "@/components/admin/MarketingQaPanel";
 import { runCmsContentQaAction } from "@/app/admin/(protected)/content-qa-actions";
 import { listMarketingVerifiedPlaces } from "@/lib/admin/marketing/qaEvidence.server";
@@ -21,6 +23,8 @@ export default async function EditTourPage({ params, searchParams }: { params: P
   const id = Number(rawId);
   if (!Number.isInteger(id)) notFound();
   const [tour, cities, places, mediaAssets, mediaAttachments, admin] = await withAdminPageAccess(Promise.all([getAuthorizedTour(id), listAuthorizedCities(), listAuthorizedPlaces(), listAuthorizedMediaAssets(), listAuthorizedEntityMedia("tour", id), requireStaff()]));
+  // Loaded only after getAuthorizedTour has authorized this record.
+  const checklist = await loadTourChecklist(id);
   const editingLocale = isLocale(query.locale) ? query.locale : "en";
   const city = cities.find((candidate) => candidate.id === tour.cityId);
   const cityName = city?.localizations[0]?.name ?? city?.name ?? "City";
@@ -82,7 +86,8 @@ export default async function EditTourPage({ params, searchParams }: { params: P
       <p className="eyebrow">5 · Review & publish</p>
       <h2 className="mt-1 text-xl font-extrabold">Ready for travelers?</h2>
       <p className="mt-2 text-sm text-text-secondary">Check the title, description, stop order and media. When the route feels right, move it through review and publishing.</p>
-      <PublicationActions action={changePublicationAction.bind(null, "tour", id)} approveAndPublishAction={approveAndPublishAction.bind(null, "tour", id)} cityId={tour.cityId} deleteAction={deleteDraftAction.bind(null, "tour", id)} entity="tour" id={id} staff={admin.staff} status={tour.publicationStatus} />
+      {tour.publicationStatus === "draft" ? <PublishChecklist checklist={checklist} entity="walk" /> : null}
+      <PublicationActions submitBlocked={checklist.blocking.length > 0} action={changePublicationAction.bind(null, "tour", id)} approveAndPublishAction={approveAndPublishAction.bind(null, "tour", id)} cityId={tour.cityId} deleteAction={deleteDraftAction.bind(null, "tour", id)} entity="tour" id={id} staff={admin.staff} status={tour.publicationStatus} />
     </section>
   </section>;
 }

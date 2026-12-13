@@ -317,6 +317,7 @@ export function PublicationActions({
   approveAndPublishAction,
   cityId,
   staff,
+  submitBlocked = false,
 }: Readonly<{
   entity: "city" | "place" | "tour";
   id: number;
@@ -326,6 +327,8 @@ export function PublicationActions({
   approveAndPublishAction?: () => Promise<void>;
   cityId: number;
   staff: StaffAccess;
+  /** #513: the publishing checklist has blocking items; the server refuses too. */
+  submitBlocked?: boolean;
 }>) {
   const canReview = hasCityCapability(staff, cityId, "publishing:review");
   const canPublish = hasCityCapability(staff, cityId, "publishing:publish");
@@ -346,7 +349,12 @@ export function PublicationActions({
       {transitions.map((transition) => (
         <form action={action} key={transition.to}>
           <input name="publicationStatus" type="hidden" value={transition.to} />
-          <button className="button-secondary min-h-11 px-4" type="submit">
+          <button
+            aria-describedby={submitBlocked && transition.action === "submitted_for_review" ? "publish-checklist-title" : undefined}
+            className="button-secondary min-h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={submitBlocked && transition.action === "submitted_for_review"}
+            type="submit"
+          >
             {transitionLabel(transition.from, transition.to)} {entity}
           </button>
         </form>
