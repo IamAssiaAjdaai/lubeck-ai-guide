@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PhonePreviewPanel } from "@/components/admin/PhonePreviewPanel";
 import { CheckCircle2, FileText, ImageIcon, Info, MapPin } from "lucide-react";
 
 import Link from "next/link";
@@ -84,6 +85,7 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       <h2 className="mt-1 text-xl font-extrabold">Ready for travelers?</h2>
       <p className="mt-2 text-sm text-text-secondary">Preview the place, check the story, visit information, media and references, then move it through review and publishing.</p>
       {place.publicationStatus === "draft" ? <PublishChecklist checklist={checklist} entity="place" /> : null}
+      <PhonePreviewPanel entity="place" id={id} />
       <PublicationActions submitBlocked={checklist.blocking.length > 0} action={changePublicationAction.bind(null, "place", id)} approveAndPublishAction={approveAndPublishAction.bind(null, "place", id)} cityId={place.cityId} deleteAction={deleteDraftAction.bind(null, "place", id)} entity="place" id={id} staff={admin.staff} status={place.publicationStatus} />
     </section>
 

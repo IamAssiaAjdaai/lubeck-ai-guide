@@ -1,4 +1,5 @@
 import { CheckCircle2, ImageIcon, ListOrdered, MapPinned, Route } from "lucide-react";
+import { PhonePreviewPanel } from "@/components/admin/PhonePreviewPanel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -87,6 +88,7 @@ export default async function EditTourPage({ params, searchParams }: { params: P
       <h2 className="mt-1 text-xl font-extrabold">Ready for travelers?</h2>
       <p className="mt-2 text-sm text-text-secondary">Check the title, description, stop order and media. When the route feels right, move it through review and publishing.</p>
       {tour.publicationStatus === "draft" ? <PublishChecklist checklist={checklist} entity="walk" /> : null}
+      <PhonePreviewPanel entity="tour" id={id} />
       <PublicationActions submitBlocked={checklist.blocking.length > 0} action={changePublicationAction.bind(null, "tour", id)} approveAndPublishAction={approveAndPublishAction.bind(null, "tour", id)} cityId={tour.cityId} deleteAction={deleteDraftAction.bind(null, "tour", id)} entity="tour" id={id} staff={admin.staff} status={tour.publicationStatus} />
     </section>
   </section>;

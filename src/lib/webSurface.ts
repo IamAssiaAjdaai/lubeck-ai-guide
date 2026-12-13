@@ -27,6 +27,8 @@ const PUBLIC_PATH_PATTERNS: readonly RegExp[] = [
   new RegExp(`^/${LOCALE_SEGMENT}/account$`),
   // Staff CMS; authorization is enforced by the admin layout and APIs.
   /^\/admin\/.+$/,
+  // Signed, expiring phone previews of drafts (#516); the token is verified by the page.
+  /^\/preview\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/,
   // App-link fallback (Android pathPrefix "/open/", iOS applinks).
   new RegExp(`^/open/${SLUG_SEGMENT}/${SLUG_SEGMENT}$`),
 ];
