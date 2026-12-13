@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { AdminLogoutButton } from "@/components/admin/AdminLogoutButton";
 import { AdminNavLinks, type NavGroup } from "@/components/admin/AdminNavLinks";
+import { AdminSearchForm } from "@/components/admin/AdminSearchForm";
 import { getVisibleAdminSections } from "@/lib/admin/navigation";
 import type { AdminContext } from "@/lib/admin/authorization.server";
 
@@ -79,6 +80,7 @@ export function AdminShell({
           </span>
         </summary>
         <div className="flex flex-col gap-4 border-t border-white/10 px-3 pb-4 pt-4">
+          <AdminSearchForm id="admin-search-mobile" tone="dark" />
           <AdminNavLinks groups={groups} reviewCount={reviewCount} />
           <Account context={context} />
         </div>
@@ -91,6 +93,11 @@ export function AdminShell({
       </aside>
 
       <main className="min-w-0 flex-1">
+        <div className="sticky top-0 z-20 hidden border-b border-border bg-white/90 backdrop-blur lg:block">
+          <div className="mx-auto flex w-full max-w-6xl items-center px-10 py-3">
+            <div className="w-full max-w-md"><AdminSearchForm id="admin-search" /></div>
+          </div>
+        </div>
         <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</div>
       </main>
     </div>
