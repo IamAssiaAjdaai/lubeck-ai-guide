@@ -46,9 +46,10 @@ function formatRole(role: string): string {
 export function AdminShell({
   children,
   context,
-}: Readonly<{ children: ReactNode; context: AdminContext }>) {
+  reviewCount = null,
+}: Readonly<{ children: ReactNode; context: AdminContext; reviewCount?: number | null }>) {
   const sections = getVisibleAdminSections(context.staff);
-  const primarySections = sections.filter(({ id }) => ["dashboard", "cities", "commerce", "staff"].includes(id));
+  const primarySections = sections.filter(({ id }) => ["dashboard", "cities", "publishing", "commerce", "staff"].includes(id));
 
   return (
     <div className="min-h-screen bg-[#f6f7fb] text-text-primary">
@@ -91,11 +92,17 @@ export function AdminShell({
                 >
                   <Icon aria-hidden="true" size={18} />
                   {section.label}
+                  {section.id === "publishing" && reviewCount ? (
+                    <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+                      {reviewCount > 99 ? "99+" : reviewCount}
+                      <span className="sr-only"> waiting for review</span>
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}
           </nav>
-          <p className="mt-4 border-t border-border px-3 pt-4 text-xs leading-5 text-text-secondary">Choose a city to manage places, walks, media, languages, marketing and publishing.</p>
+          <p className="mt-4 border-t border-border px-3 pt-4 text-xs leading-5 text-text-secondary">Choose a city to manage places, walks, media, languages and marketing. Publishing lists everything waiting for review.</p>
         </aside>
         <main className="min-w-0">{children}</main>
       </div>

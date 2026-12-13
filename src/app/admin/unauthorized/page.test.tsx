@@ -46,11 +46,12 @@ describe("admin not-allowed page", () => {
     expect(screen.getByRole("link", { name: "Back to Admin" })).toHaveAttribute("href", "/admin");
   });
 
-  it("keeps the role refusal message", async () => {
+  it("tells signed-in staff that their role, not their staff status, is the limit", async () => {
     mocks.outcome.mockResolvedValue(staffContext);
     render(await open("capability"));
-    expect(screen.getByRole("heading", { name: "Staff access required" })).toBeInTheDocument();
-    expect(screen.getByText("Your staff role does not permit access to that section.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your role can’t open this page" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Staff access required" })).not.toBeInTheDocument();
+    expect(screen.getByText("Your staff role does not include this section or action. Ask an administrator if you need it.")).toBeInTheDocument();
   });
 
   it("keeps sending staff without a refusal reason back to Admin", async () => {

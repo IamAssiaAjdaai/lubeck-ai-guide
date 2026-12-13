@@ -36,13 +36,13 @@ export default async function AdminUnauthorizedPage({
         </span>
         <p className="mt-5 text-sm font-bold text-red-700">403 Forbidden</p>
         <h1 className="mt-2 text-2xl font-extrabold">
-          {scopeRefusal ? "City access required" : "Staff access required"}
+          {scopeRefusal ? "City access required" : access.kind === "authorized" ? "Your role can’t open this page" : "Staff access required"}
         </h1>
         <p className="mt-3 text-sm leading-6 text-text-secondary">
           {scopeRefusal
             ? "That record belongs to a city outside the cities assigned to your staff account. Ask an administrator to add the city if you need to work on it."
             : access.kind === "authorized"
-              ? "Your staff role does not permit access to that section."
+              ? "Your staff role does not include this section or action. Ask an administrator if you need it."
               : "This signed-in account does not have an active CITYWALK staff membership."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">

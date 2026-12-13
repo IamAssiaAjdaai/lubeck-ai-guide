@@ -4,17 +4,20 @@ import Link from "next/link";
 import { AdminNotice } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, EmptyContent, StatusBadge } from "@/components/admin/AdminContentUi";
 import { listAuthorizedCities } from "@/lib/admin/content/service.server";
+import { requireStaff } from "@/lib/admin/authorization.server";
 import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
+import { canCreateCity } from "@/lib/admin/permissions";
 
 export default async function CitiesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const cities = await withAdminPageAccess(listAuthorizedCities());
+  const [cities, admin] = await withAdminPageAccess(Promise.all([listAuthorizedCities(), requireStaff()]));
+  const canCreate = canCreateCity(admin.staff);
 
   return (
     <section>
       <AdminPageHeader
-        actionHref="/admin/cities/new"
-        actionLabel="Add city"
+        actionHref={canCreate ? "/admin/cities/new" : "/admin/cities/request"}
+        actionLabel={canCreate ? "Add city" : "Request a city"}
         description="Choose a city first. Everything you manage in the CMS lives inside its city workspace."
         eyebrow="CITYWALK CMS"
         title="Cities"
@@ -36,10 +39,10 @@ export default async function CitiesPage({ searchParams }: { searchParams: Promi
               <p className="mt-5 flex items-center gap-2 text-sm font-bold text-primary">Open workspace <ArrowRight aria-hidden="true" size={16} /></p>
             </Link>
           ))}
-          <Link className="surface-card border-dashed p-6 transition hover:border-primary/30" href="/admin/cities/new">
+          <Link className="surface-card border-dashed p-6 transition hover:border-primary/30" href={canCreate ? "/admin/cities/new" : "/admin/cities/request"}>
             <Plus aria-hidden="true" className="text-primary" size={22} />
-            <h2 className="mt-5 text-lg font-extrabold">Add another city</h2>
-            <p className="mt-1 text-sm text-text-secondary">Create a new city workspace.</p>
+            <h2 className="mt-5 text-lg font-extrabold">{canCreate ? "Add another city" : "Request a city"}</h2>
+            <p className="mt-1 text-sm text-text-secondary">{canCreate ? "Create a new city workspace." : "Ask a super admin to open a new city workspace."}</p>
           </Link>
         </div>
       )}

@@ -20,6 +20,7 @@ import type {
 import { locales, type Locale } from "@/lib/i18n";
 import { TourStopEditor } from "@/components/admin/TourStopEditor";
 import { ConfirmSubmitButton } from "@/components/admin/ConfirmSubmitButton";
+import { AdminEditableForm } from "@/components/admin/AdminEditableForm";
 import { PlaceLocationLookup } from "@/components/admin/PlaceLocationLookup";
 import type { ContentSourceRow } from "@/db/schema";
 import type { PublicationStatus } from "@/lib/admin/content/validation";
@@ -57,19 +58,33 @@ export function AdminNotice({
 export function AdminFormShell({
   action,
   children,
+  readOnly = false,
+  readOnlyReason = "Your role can view this content but not change it.",
   submitLabel,
 }: Readonly<{
   action: FormAction;
   children: ReactNode;
+  readOnly?: boolean;
+  readOnlyReason?: string;
   submitLabel: string;
 }>) {
+  if (readOnly) {
+    // No form and no submit: a disabled fieldset keeps the content readable.
+    return (
+      <div className="surface-card mt-6 space-y-6 p-5 sm:p-7">
+        <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-text-secondary" role="note">
+          <span className="font-semibold text-text-primary">Read only.</span> {readOnlyReason}
+        </p>
+        <fieldset className="min-w-0 space-y-6" disabled>
+          {children}
+        </fieldset>
+      </div>
+    );
+  }
   return (
-    <form action={action} className="surface-card mt-6 space-y-6 p-5 sm:p-7">
+    <AdminEditableForm action={action} submitLabel={submitLabel}>
       {children}
-      <button className="button-primary min-h-11 px-5" type="submit">
-        {submitLabel}
-      </button>
-    </form>
+    </AdminEditableForm>
   );
 }
 

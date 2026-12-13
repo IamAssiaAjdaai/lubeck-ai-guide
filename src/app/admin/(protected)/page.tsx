@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAdminAccessOutcome } from "@/lib/admin/authorization.server";
 import { listAuthorizedCities } from "@/lib/admin/content/service.server";
+import { canCreateCity } from "@/lib/admin/permissions";
 
 export const metadata = { title: "CITYWALK CMS" };
 
@@ -13,6 +14,7 @@ export default async function AdminDashboardPage() {
   if (access.kind === "forbidden") redirect("/admin/unauthorized");
 
   const cities = await listAuthorizedCities();
+  const canCreate = canCreateCity(access.context.staff);
 
   return (
     <section>
@@ -38,10 +40,10 @@ export default async function AdminDashboardPage() {
           );
         })}
 
-        <Link className="surface-card border-dashed p-6 transition hover:border-primary/30" href="/admin/cities/new">
+        <Link className="surface-card border-dashed p-6 transition hover:border-primary/30" href={canCreate ? "/admin/cities/new" : "/admin/cities/request"}>
           <span className="rounded-2xl bg-surface-muted p-3 text-text-secondary inline-flex"><Plus aria-hidden="true" size={22} /></span>
-          <h2 className="mt-5 text-lg font-extrabold">Add a city</h2>
-          <p className="mt-1 text-sm leading-6 text-text-secondary">Start a new CITYWALK city workspace.</p>
+          <h2 className="mt-5 text-lg font-extrabold">{canCreate ? "Add a city" : "Request a city"}</h2>
+          <p className="mt-1 text-sm leading-6 text-text-secondary">{canCreate ? "Start a new CITYWALK city workspace." : "Ask a super admin to open a new city workspace."}</p>
         </Link>
       </div>
 
@@ -49,7 +51,7 @@ export default async function AdminDashboardPage() {
         <div className="surface-card mt-6 p-6">
           <MapPin aria-hidden="true" className="text-primary" size={22} />
           <h2 className="mt-4 text-lg font-bold">Your first city starts here</h2>
-          <p className="mt-2 text-sm text-text-secondary">Add a city, then fill it with places and walks before publishing.</p>
+          <p className="mt-2 text-sm text-text-secondary">{canCreate ? "Add a city, then fill it with places and walks before publishing." : "No city is assigned to you yet. Request one, or ask an administrator to add you to a city."}</p>
         </div>
       ) : null}
     </section>

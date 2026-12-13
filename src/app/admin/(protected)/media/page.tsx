@@ -5,7 +5,7 @@ import { AdminNotice } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
 import { MediaRowActions } from "@/components/admin/MediaRowActions";
 import Link from "next/link";
-import { hasCityCapability } from "@/lib/admin/permissions";
+import { hasCapabilityInSomeCity, hasCityCapability } from "@/lib/admin/permissions";
 import { isLocale } from "@/lib/i18n";
 import { listAuthorizedMediaAssets } from "@/lib/media/service.server";
 import type { MediaKind } from "@/lib/media/types";
@@ -28,9 +28,12 @@ export default async function MediaLibraryPage({ searchParams }: Readonly<{
   const cityScoped = Boolean(query.city);
   const uploadHref = cityScoped ? `/admin/media/new?cityId=${query.city}` : "/admin/media/new";
   const cityIds = [...new Set(authorizedAssets.map(({ cityId }) => cityId))].sort((a, b) => a - b);
+  const canUpload = cityScoped
+    ? hasCityCapability(admin.staff, Number(query.city), "media:manage")
+    : hasCapabilityInSomeCity(admin.staff, "media:manage");
   return <section>
     <AdminPageHeader
-      actionHref={uploadHref}
+      actionHref={canUpload ? uploadHref : undefined}
       actionLabel="Add media"
       description={cityScoped ? "Photos, audio and video for this city. Add media, review it, then reuse it across places and walks." : "Browse media across all cities. Open a city workspace for the simplest flow."}
       eyebrow={cityScoped ? "City workspace" : "All cities"}
@@ -52,7 +55,7 @@ export default async function MediaLibraryPage({ searchParams }: Readonly<{
         <FileImage aria-hidden="true" className="text-primary" size={24} />
         <h2 className="mt-4 text-lg font-extrabold">No media yet</h2>
         <p className="mt-2 text-sm text-text-secondary">Add the first photo, audio clip or video for this city.</p>
-        <Link className="button-primary mt-5 inline-flex min-h-11 items-center gap-2 px-4" href={uploadHref}><Plus size={16} /> Add media</Link>
+        {canUpload ? <Link className="button-primary mt-5 inline-flex min-h-11 items-center gap-2 px-4" href={uploadHref}><Plus size={16} /> Add media</Link> : null}
       </div>
     ) : (
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

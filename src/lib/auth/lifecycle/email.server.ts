@@ -196,6 +196,46 @@ export async function deliverStaffInvitationEmail(
   });
 }
 
+export type CityRequestEmailInput = Readonly<{
+  recipients: readonly string[];
+  requesterName: string;
+  requesterEmail: string;
+  cityName: string;
+  country: string;
+  note: string;
+}>;
+
+// Fails before the request is accepted when the email provider is not configured.
+export async function sendCityRequestEmail(input: CityRequestEmailInput) {
+  authEmailConfiguration();
+  after(() => deliverCityRequestEmail(input));
+}
+
+export async function deliverCityRequestEmail(input: CityRequestEmailInput) {
+  const { key, from, origin } = authEmailConfiguration();
+  const link = new URL("/admin/cities/new", origin);
+  const lines = [
+    `${input.requesterName} (${input.requesterEmail}) asked for a new city workspace in the CITYWALK Control Center.`,
+    "",
+    `City: ${input.cityName}`,
+    input.country ? `Country: ${input.country}` : null,
+    input.note ? `\nNote:\n${input.note}` : null,
+    "",
+    `If you approve, create the city here and add the requester to its staff scope:\n${link.toString()}`,
+  ].filter((line): line is string => line !== null);
+
+  for (const to of input.recipients) {
+    await sendResendEmail({
+      key,
+      from,
+      to,
+      subject: `City request: ${input.cityName}`,
+      text: lines.join("\n"),
+      failureCode: "city_request_email_delivery_failed",
+    });
+  }
+}
+
 export async function sendEmailVerificationEmail(
   input: VerificationEmailInput,
   request?: Request,
