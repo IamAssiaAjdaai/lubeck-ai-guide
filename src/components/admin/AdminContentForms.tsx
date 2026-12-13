@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatOpeningHours, PRACTICAL_KINDS } from "@/lib/content/practicalInfo";
 import Link from "next/link";
 
 import {
@@ -201,6 +202,41 @@ export function PlaceFields({
           <input className={inputClass} defaultValue={place?.visitNoteValidUntil ?? ""} name="visitNoteValidUntil" type="date" />
         </Field>
       </div>
+      <fieldset className="mt-2 grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-bold">Practical information (optional)</legend>
+        <Field label="Address">
+          <input autoComplete="off" className={inputClass} defaultValue={place?.practicalInfo?.address ?? ""} maxLength={300} name="address" />
+        </Field>
+        <Field label="Phone">
+          <input className={inputClass} defaultValue={place?.practicalInfo?.phone ?? ""} inputMode="tel" maxLength={30} name="phone" type="tel" />
+        </Field>
+        <Field label="Website">
+          <input className={inputClass} defaultValue={place?.practicalInfo?.website ?? ""} maxLength={500} name="website" placeholder="https://" type="url" />
+        </Field>
+        <Field label="Admission price">
+          <input className={inputClass} defaultValue={place?.practicalInfo?.admissionPrice ?? ""} maxLength={200} name="admissionPrice" placeholder="€8, reduced €5" />
+        </Field>
+        <Field label="Opening hours (one line per day or range)">
+          <textarea className={`${inputClass} min-h-24 font-mono text-sm`} defaultValue={formatOpeningHours(place?.practicalInfo?.openingHours)} name="openingHours" placeholder={"Mon-Fri 10:00-18:00\nSat 10:00-13:00, 14:00-17:00"} />
+        </Field>
+        <Field label="Opening hours note">
+          <textarea className={`${inputClass} min-h-24`} defaultValue={place?.practicalInfo?.openingHoursNote ?? ""} maxLength={500} name="openingHoursNote" placeholder="Closed on public holidays" />
+        </Field>
+        <Field label="Practical information checked on">
+          <input className={inputClass} defaultValue={place?.practicalInfoVerifiedAt ?? ""} name="practicalInfoVerifiedAt" type="date" />
+        </Field>
+        <Field label="Practical service">
+          <select className={inputClass} defaultValue={place?.practicalKind ?? ""} name="practicalKind">
+            <option value="">Not a practical service</option>
+            {PRACTICAL_KINDS.map((value) => <option key={value} value={value}>{value.replace("_", " ")}</option>)}
+          </select>
+        </Field>
+        <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
+          <input className="size-5" defaultChecked={place?.mustSee ?? false} name="mustSee" type="checkbox" />
+          Must-see place
+          <span className="font-normal text-text-secondary">Hidden gems use the hidden-gem tag; free entry uses Price level “free”.</span>
+        </label>
+      </fieldset>
       <Field label="Legacy image reference (optional)">
         <input className={inputClass} defaultValue={place?.image ?? ""} name="image" />
       </Field>
