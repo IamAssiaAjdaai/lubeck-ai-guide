@@ -1,3 +1,4 @@
+import type { PlacePracticalInfo, PracticalKind } from "@/lib/content/practicalInfo";
 import type { LandmarkContent } from "@/data/landmarkTranslations";
 import { getLandmarkAudioMap } from "@/data/landmarkAudio";
 import { landmarks as legacyLandmarks } from "@/data/landmarks";
@@ -52,6 +53,11 @@ export type Place = Readonly<{
   statusVerifiedAt?: string;
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
+  /** #514: published practical facts. */
+  practicalInfo?: PlacePracticalInfo;
+  practicalInfoVerifiedAt?: string;
+  mustSee?: boolean;
+  practicalKind?: PracticalKind;
   tags: readonly string[];
   audio?: Readonly<Partial<Record<Locale, string>>>;
   content: Readonly<Partial<Record<Locale, PlaceContent>>>;

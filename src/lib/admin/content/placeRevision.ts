@@ -1,3 +1,4 @@
+import type { PlacePracticalInfo, PracticalKind } from "@/lib/content/practicalInfo";
 import type {
   PlaceCategory,
   PlaceEnvironment,
@@ -29,6 +30,10 @@ export type PlaceRevisionSnapshot = Readonly<{
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
   image?: string;
+  practicalInfo?: PlacePracticalInfo;
+  practicalInfoVerifiedAt?: string;
+  mustSee?: boolean;
+  practicalKind?: PracticalKind;
   tagSlugs: readonly string[];
   localizations: readonly PlaceRevisionLocalization[];
 }>;

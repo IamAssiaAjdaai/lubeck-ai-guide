@@ -14,6 +14,7 @@ import {
   EDITORIAL_WORKFLOW_STATES,
   getEditorialTransition,
 } from "@/lib/admin/content/editorialWorkflow";
+import { PracticalInfoError, validatePracticalInfo, validatePracticalKind, type PlacePracticalInfo, type PracticalKind } from "@/lib/content/practicalInfo";
 
 export const PUBLICATION_STATUSES = EDITORIAL_WORKFLOW_STATES;
 
@@ -65,6 +66,10 @@ export type PlaceInput = Readonly<{
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
   image?: string;
+  practicalInfo?: PlacePracticalInfo;
+  practicalInfoVerifiedAt?: string;
+  mustSee?: boolean;
+  practicalKind?: PracticalKind;
   tagSlugs: readonly string[];
   publicationStatus: PublicationStatus;
   localizations: readonly PlaceLocalizationInput[];
@@ -235,6 +240,7 @@ export function validatePlaceInput(value: PlaceInput): PlaceInput {
       "visitNoteValidUntil",
     ),
     image: optionalText(value.image, "image", 2_000),
+    ...practicalFields(value),
     tagSlugs: validateTagSlugs(value.tagSlugs),
     publicationStatus: validatePublicationStatus(value.publicationStatus),
     localizations: validateUniqueLocalizations(
@@ -363,6 +369,20 @@ function requireText(value: unknown, field: string, maximum: number): string {
     ]);
   }
   return text;
+}
+
+function practicalFields(value: PlaceInput) {
+  try {
+    return {
+      practicalInfo: value.practicalInfo ? validatePracticalInfo(value.practicalInfo as Record<string, unknown>) : undefined,
+      practicalInfoVerifiedAt: optionalDate(value.practicalInfoVerifiedAt, "practicalInfoVerifiedAt"),
+      mustSee: value.mustSee === true,
+      practicalKind: validatePracticalKind(value.practicalKind),
+    };
+  } catch (error) {
+    if (error instanceof PracticalInfoError) throw new CmsValidationError([error.message]);
+    throw error;
+  }
 }
 
 function optionalText(

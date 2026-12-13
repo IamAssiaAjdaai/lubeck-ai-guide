@@ -52,6 +52,18 @@ export function placeInputFromFormData(formData: FormData): PlaceInput {
     visitNoteVerifiedAt: optionalField(formData, "visitNoteVerifiedAt"),
     visitNoteValidUntil: optionalField(formData, "visitNoteValidUntil"),
     image: optionalField(formData, "image"),
+    // Raw strings; validatePlaceInput parses and checks them.
+    practicalInfo: {
+      address: presentOptionalField(formData, "address"),
+      phone: presentOptionalField(formData, "phone"),
+      website: presentOptionalField(formData, "website"),
+      admissionPrice: presentOptionalField(formData, "admissionPrice"),
+      openingHours: presentOptionalField(formData, "openingHours"),
+      openingHoursNote: presentOptionalField(formData, "openingHoursNote"),
+    } as unknown as PlaceInput["practicalInfo"],
+    practicalInfoVerifiedAt: presentOptionalField(formData, "practicalInfoVerifiedAt"),
+    mustSee: formData.get("mustSee") === "on",
+    practicalKind: presentOptionalField(formData, "practicalKind") as PlaceInput["practicalKind"],
     tagSlugs: field(formData, "tagSlugs")
       .split(",")
       .map((value) => value.trim())
@@ -117,6 +129,12 @@ function field(formData: FormData, name: string): string {
 
 function optionalField(formData: FormData, name: string): string | undefined {
   return field(formData, name).trim() || undefined;
+}
+
+/** Optional fields a form may omit entirely (#514 practical information). */
+function presentOptionalField(formData: FormData, name: string): string | undefined {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim() || undefined : undefined;
 }
 
 function numberField(formData: FormData, name: string): number {
