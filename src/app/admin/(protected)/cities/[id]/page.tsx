@@ -130,7 +130,7 @@ export default async function EditCityPage({
         <p className="mt-4 text-sm leading-6 text-text-secondary">When the city content looks right, use the publishing action below. CITYWALK keeps review and publish permissions enforced in the background.</p>
       </div>
       <ContentSourcesPanel action={addCitySourceAction.bind(null, id)} canManage={hasCityCapability(admin.staff, city.id, "sources:manage")} sourceLinks={city.sourceLinks} subject="city" />
-      <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === city.id)} attachments={mediaAttachments} entityId={id} entityType="city" readOnly={!hasCityCapability(admin.staff, city.id, "media:manage")} />
+      <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === city.id)} attachments={mediaAttachments} entityId={id} canManageCover={hasCityCapability(admin.staff, city.id, "cities:manage")} entityType="city" readOnly={!hasCityCapability(admin.staff, city.id, "media:manage")} />
       <PublicationActions action={changePublicationAction.bind(null, "city", id)} approveAndPublishAction={approveAndPublishAction.bind(null, "city", id)} cityId={city.id} deleteAction={deleteDraftAction.bind(null, "city", id)} entity="city" id={id} staff={admin.staff} status={city.publicationStatus} />
     </section>
   );
