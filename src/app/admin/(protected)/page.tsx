@@ -2,7 +2,8 @@ import { Plus, MessageSquarePlus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { AttentionList, CityCard, NewCityCard, StatCard } from "@/components/admin/AdminDashboardUi";
+import { AttentionList, CityCard, NewCityCard, RecentActivity, StatCard } from "@/components/admin/AdminDashboardUi";
+import { getAuthorizedRecentActivity } from "@/lib/admin/activity/activity.server";
 import { getAdminAccessOutcome } from "@/lib/admin/authorization.server";
 import { getAuthorizedDashboardOverview } from "@/lib/admin/dashboard/overview.server";
 import { canCreateCity, hasActiveStaffCapability } from "@/lib/admin/permissions";
@@ -16,6 +17,10 @@ export default async function AdminDashboardPage() {
 
   const { staff, user } = access.context;
   const overview = await getAuthorizedDashboardOverview(staff);
+  // Activity is context, not core: a failing query must never break the dashboard.
+  const activity = await getAuthorizedRecentActivity(staff, new Map(overview.cities.map(({ id, name }) => [id, name])))
+    .catch(() => []);
+  const now = new Date();
   const canCreate = canCreateCity(staff);
   const canReview = hasActiveStaffCapability(staff, "publishing:review");
   const firstName = user.name.trim().split(/\s+/)[0] || "there";
@@ -52,6 +57,7 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-col gap-6">
           {overview.cities.slice(0, 2).map((city) => <CityCard city={city} key={city.id} />)}
           {overview.cities.length === 0 ? <NewCityCard canCreate={canCreate} /> : null}
+          <RecentActivity items={activity} now={now} />
           {overview.cities.length > 2 ? (
             <Link className="text-sm font-semibold text-primary hover:underline" href="/admin/cities">See all {overview.cities.length} cities →</Link>
           ) : null}

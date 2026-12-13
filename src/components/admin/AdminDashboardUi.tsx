@@ -2,6 +2,7 @@ import { ArrowRight, Building2, CheckCircle2, ImageOff, Languages, MessageSquare
 import Link from "next/link";
 
 import { StatusBadge } from "@/components/admin/AdminContentUi";
+import { relativeTime, type ActivityItem } from "@/lib/admin/activity/activity";
 import type { AttentionItem, AttentionKind, CityOverview } from "@/lib/admin/dashboard/overview";
 
 export function StatCard({ label, value, hint, tone = "default", href }: Readonly<{
@@ -123,5 +124,32 @@ export function NewCityCard({ canCreate }: Readonly<{ canCreate: boolean }>) {
         {canCreate ? "Open a new CITYWALK city workspace." : "Super admins open new city workspaces. Tell them which city you want to work on."}
       </span>
     </Link>
+  );
+}
+
+export function RecentActivity({ items, now }: Readonly<{ items: readonly ActivityItem[]; now: Date }>) {
+  return (
+    <section aria-labelledby="activity-title" className="rounded-2xl border border-border bg-white">
+      <h2 className="border-b border-border px-5 py-4 text-base font-bold" id="activity-title">Recent activity</h2>
+      {items.length === 0 ? (
+        <p className="px-5 py-6 text-sm text-text-secondary">No review or publishing activity yet.</p>
+      ) : (
+        <ol>
+          {items.map((item) => (
+            <li className="border-b border-border px-5 py-3 last:border-b-0" key={item.id}>
+              <p className="text-sm leading-6">
+                <span className="font-semibold">{item.actor}</span>{" "}
+                <span className="text-text-secondary">{item.verb}</span>{" "}
+                <Link className="font-semibold text-primary hover:underline" href={item.href}>{item.subject}</Link>
+                {item.suffix ? <span className="text-text-secondary"> {item.suffix}</span> : null}
+              </p>
+              <p className="text-xs text-text-secondary">
+                <time dateTime={item.createdAt.toISOString()}>{relativeTime(item.createdAt, now)}</time> · {item.cityName}
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
