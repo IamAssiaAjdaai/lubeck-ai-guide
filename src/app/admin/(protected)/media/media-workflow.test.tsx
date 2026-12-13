@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -35,6 +35,9 @@ vi.mock("@/lib/admin/authorization.server", () => ({
       cityIds: [],
     },
   }),
+}));
+vi.mock("@/lib/admin/content/service.server", () => ({
+  listAuthorizedCities: vi.fn().mockResolvedValue([]),
 }));
 vi.mock("@/lib/media/service.server", () => ({
   archiveAuthorizedMediaAsset: vi.fn(),
@@ -92,8 +95,9 @@ describe("admin media review workflow", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent("Changes saved.");
     expect(screen.getByLabelText("Status filter")).toHaveValue("approved");
-    expect(screen.getByText("approved.jpg")).toBeInTheDocument();
-    expect(screen.queryByText("rejected.jpg")).not.toBeInTheDocument();
+    const table = screen.getByRole("table", { name: "Media" });
+    expect(within(table).getByText("approved.jpg")).toBeInTheDocument();
+    expect(screen.queryAllByText("rejected.jpg")).toHaveLength(0);
   });
 
   it("returns a successfully retried upload to pending review", async () => {

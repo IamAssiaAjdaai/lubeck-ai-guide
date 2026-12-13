@@ -47,7 +47,9 @@ export function StatusBadge({ status }: Readonly<{ status: string }>) {
     ? "bg-emerald-50 text-emerald-700"
     : status === "in_review"
       ? "bg-blue-50 text-blue-700"
-      : status === "archived" || status === "closed" || status === "renovation"
+      : status === "archived" || status === "rejected"
+        ? "bg-rose-50 text-rose-800"
+        : status === "closed" || status === "renovation"
         ? "bg-amber-50 text-amber-800"
         : "bg-slate-100 text-slate-700";
   const label = status === "in_review"
