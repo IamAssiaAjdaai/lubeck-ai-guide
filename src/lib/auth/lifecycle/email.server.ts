@@ -165,6 +165,77 @@ export async function deliverAccountDeletionVerificationEmail(
   });
 }
 
+// Fails before anything is stored when the email provider is not configured.
+export function assertStaffInvitationEmailConfigured() {
+  authEmailConfiguration();
+}
+
+export async function sendStaffInvitationEmail(
+  input: Readonly<{ email: string; token: string; role: string; expiresAt: Date }>,
+) {
+  authEmailConfiguration();
+  after(() => deliverStaffInvitationEmail(input));
+}
+
+export async function deliverStaffInvitationEmail(
+  input: Readonly<{ email: string; token: string; role: string; expiresAt: Date }>,
+) {
+  const { key, from, origin } = authEmailConfiguration();
+  const link = new URL("/admin/invite", origin);
+  // Fragment: the token never reaches request logs; the page posts it in a body.
+  link.hash = new URLSearchParams({ token: input.token }).toString();
+  const role = input.role === "reviewer_publisher" ? "reviewer and publisher" : "content editor";
+
+  await sendResendEmail({
+    key,
+    from,
+    to: input.email,
+    subject: "You're invited to the CITYWALK Control Center",
+    text: `You have been invited to join the CITYWALK Control Center as a ${role}.\n\nSet your name and password here before ${input.expiresAt.toUTCString()}:\n${link.toString()}\n\nThis creates a separate staff account. If you did not expect this invitation, you can ignore this email.`,
+    failureCode: "staff_invitation_email_delivery_failed",
+  });
+}
+
+export type CityRequestEmailInput = Readonly<{
+  recipients: readonly string[];
+  requesterName: string;
+  requesterEmail: string;
+  cityName: string;
+  country: string;
+  note: string;
+}>;
+
+// Fails before the request is accepted when the email provider is not configured.
+export async function sendCityRequestEmail(input: CityRequestEmailInput) {
+  authEmailConfiguration();
+  after(() => deliverCityRequestEmail(input));
+}
+
+export async function deliverCityRequestEmail(input: CityRequestEmailInput) {
+  const { key, from, origin } = authEmailConfiguration();
+  const link = new URL("/admin/cities/new", origin);
+  const lines = [
+    `${input.requesterName} (${input.requesterEmail}) asked for a new city workspace in the CITYWALK Control Center.`,
+    "",
+    `City: ${input.cityName}`,
+    input.country ? `Country: ${input.country}` : null,
+    input.note ? `\nNote:\n${input.note}` : null,
+    "",
+    `If you approve, create the city here and add the requester to its staff scope:\n${link.toString()}`,
+  ].filter((line): line is string => line !== null);
+
+  for (const to of input.recipients) {
+    await sendResendEmail({
+      key,
+      from,
+      to,
+      subject: `City request: ${input.cityName}`,
+      text: lines.join("\n"),
+      failureCode: "city_request_email_delivery_failed",
+    });
+  }
+}
+
 export async function sendEmailVerificationEmail(
   input: VerificationEmailInput,
   request?: Request,

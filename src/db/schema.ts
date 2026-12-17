@@ -14,6 +14,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { PlacePracticalInfo, PracticalKind } from "@/lib/content/practicalInfo";
 
 import type { PlaceFact } from "@/data/places";
 import type { PlaceRevisionSnapshot } from "@/lib/admin/content/placeRevision";
@@ -228,8 +229,17 @@ export const placesTable = pgTable(
     visitNoteVerifiedAt: date("visit_note_verified_at"),
 
     visitNoteValidUntil: date("visit_note_valid_until"),
+    // City Chat migration 0029 (#496). Typed loosely here; the seasonal-window
+    // parser that gives it a shape is City Chat code not yet on develop.
+    season: jsonb("season").$type<Record<string, unknown>>(),
 
     image: text("image"),
+
+    // #514 practical facts; verified date follows the visit-info freshness rules.
+    practicalInfo: jsonb("practical_info").$type<PlacePracticalInfo>(),
+    practicalInfoVerifiedAt: date("practical_info_verified_at"),
+    mustSee: boolean("must_see").default(false).notNull(),
+    practicalKind: text("practical_kind").$type<PracticalKind>(),
 
     tags: text("tags").array().notNull(),
 
@@ -260,6 +270,7 @@ export const placeLocalizationsTable = pgTable(
     shortDescription: text("short_description").notNull(),
     description: text("description"),
     story: text("story"),
+    narrationScript: text("narration_script"),
     visitNotes: text("visit_notes"),
     facts: jsonb("facts").$type<PlaceFact[]>().default([]).notNull(),
     ...actorColumns(),

@@ -8,6 +8,7 @@ import {
 import { AdminPageHeader } from "@/components/admin/AdminContentUi";
 import { createMarketingContentAction } from "@/app/admin/(protected)/marketing/actions";
 import { getMarketingEditorOptions } from "@/lib/admin/marketing/service.server";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 export const metadata = {
   title: "New social draft | CITYWALK Control Center",
@@ -18,10 +19,10 @@ export default async function NewMarketingSocialPage({
 }: Readonly<{
   searchParams: Promise<{ error?: string; cityId?: string }>;
 }>) {
-  const [query, options] = await Promise.all([
+  const [query, options] = await withAdminPageAccess(Promise.all([
     searchParams,
     getMarketingEditorOptions(),
-  ]);
+  ]));
   const city = resolveCity(options.cities, query.cityId);
   const cities = city ? [city] : options.cities;
   const campaigns = city

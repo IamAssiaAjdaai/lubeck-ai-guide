@@ -19,11 +19,12 @@ import {
 import { getAuthorizedContentOperations } from "@/lib/admin/operations/service.server";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
 import { TRANSLATION_FOCUS_LOCALES } from "@/lib/admin/operations/translationOperations";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 type Query = { cityId?: string; languages?: string; view?: string; error?: string; saved?: string };
 
 export default async function AudioOperationsPage({ searchParams }: Readonly<{ searchParams: Promise<Query> }>) {
-  const [query, data] = await Promise.all([searchParams, getAuthorizedContentOperations()]);
+  const [query, data] = await withAdminPageAccess(Promise.all([searchParams, getAuthorizedContentOperations()]));
   const cityIds = data.cities.map(({ id }) => id);
   const requestedCity = Number(query.cityId);
   const cityId = cityIds.includes(requestedCity) ? requestedCity : (cityIds[0] ?? -1);

@@ -39,6 +39,8 @@ import {
   type TourInput,
 } from "@/lib/admin/content/validation";
 import type { AdminCapability } from "@/lib/admin/permissions";
+import { checklistErrorMessage } from "@/lib/admin/content/checklist";
+import { loadPlaceChecklist, loadTourChecklist } from "@/lib/admin/content/checklist.server";
 import {
   getEditorialTransition,
   normalizeCanonicalSourceUrl,
@@ -220,6 +222,11 @@ export async function changeAuthorizedPublicationStatus(
     getEntityCityId(entity, record),
     capability,
   );
+  // #513: the checklist the page shows is enforced here, after authorization.
+  if (transition.action === "submitted_for_review" && entity !== "city") {
+    const checklist = entity === "place" ? await loadPlaceChecklist(id) : await loadTourChecklist(id);
+    if (checklist.blocking.length > 0) throw new CmsContentIntegrityError(checklistErrorMessage(checklist));
+  }
   return setCmsPublicationStatus(entity, id, status, context.user.id);
 }
 

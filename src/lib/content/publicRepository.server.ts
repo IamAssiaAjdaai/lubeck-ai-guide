@@ -4,6 +4,7 @@ import "server-only";
 import { isCityLaunched } from "@/data/cityAvailability";
 import { PublicContentNotFoundError } from "./errors";
 import { assertPublishedTourGraph } from "./tourIntegrity";
+import type { PlacePracticalInfo, PracticalKind } from "@/lib/content/practicalInfo";
 
 import { and, asc, eq, inArray } from "drizzle-orm";
 
@@ -522,6 +523,9 @@ async function loadPublishedDatabaseSnapshot(
         : (revision?.snapshot.image ?? place.image)
           ? { image: revision?.snapshot.image ?? place.image! }
           : {}),
+      // #514: once a revision is live, only its published values are public;
+      // later unpublished edits on the place row never leak.
+      ...publishedPractical(revision ? revision.snapshot : place),
       tags: normalizedTags,
       ...(canonical?.audio || Object.keys(cmsAudio).length > 0
         ? { audio: { ...canonical?.audio, ...cmsAudio } }
@@ -810,4 +814,18 @@ function publicMediaForLocale(
       ...(item.externalVideo ? { externalVideo: item.externalVideo } : {}),
     } satisfies PublicMedia];
   });
+}
+
+function publishedPractical(source: Readonly<{
+  practicalInfo?: PlacePracticalInfo | null;
+  practicalInfoVerifiedAt?: string | null;
+  mustSee?: boolean | null;
+  practicalKind?: PracticalKind | null;
+}>) {
+  return {
+    ...(source.practicalInfo ? { practicalInfo: source.practicalInfo } : {}),
+    ...(source.practicalInfoVerifiedAt ? { practicalInfoVerifiedAt: source.practicalInfoVerifiedAt } : {}),
+    ...(source.mustSee ? { mustSee: true } : {}),
+    ...(source.practicalKind ? { practicalKind: source.practicalKind } : {}),
+  };
 }

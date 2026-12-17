@@ -1,5 +1,6 @@
 import { calculateDistanceMeters, estimateWalkingMinutes } from "./distance";
-import { buildPersonalizedTour, type TourBuilderPlace } from "./tourBuilder";
+import { orderSelectedPlaces } from "./selectedWalkOrder";
+import { buildPersonalizedTour, isEligibleTourPlace, type TourBuilderPlace } from "./tourBuilder";
 import type { TourPreferences } from "./tourPreferences";
 export type Point = { lat: number; lng: number };
 export const interestTags = {
@@ -118,6 +119,27 @@ export function* buildWalkSteps<T extends TourBuilderPlace>(
       interestScore(a, settings.interests),
   );
   yield "checking";
+  if (selectedSlugs) {
+    // The traveler fixed the set; only the order is ours. Search for the
+    // shortest order instead of rejecting a set that fits in another order.
+    if (!constrainedPlaces.every(isEligibleTourPlace))
+      throw new Error("Selected places do not fit the available walking time or eligibility");
+    yield "fitting";
+    const route = measureWalk(
+      orderSelectedPlaces(constrainedPlaces, settings.start, settings.finish),
+      settings.start,
+      settings.finish,
+    );
+    if (route.minutes > budget)
+      throw new Error("Selected places do not fit the available walking time or eligibility");
+    const walkingCap = settings.walking === "easy"
+      ? Math.min(35, budget / 3)
+      : settings.walking === "balanced" ? budget / 2 : Infinity;
+    if (route.walkingMinutes > walkingCap)
+      throw new Error("Selected places exceed walking preference limits");
+    yield "choosing";
+    return route;
+  }
   const result = buildPersonalizedTour({
     places: ordered,
     preferences: {
@@ -138,10 +160,6 @@ export function* buildWalkSteps<T extends TourBuilderPlace>(
   });
   yield "fitting";
   let selected = result.stops.map((stop) => stop.place);
-  if (selectedSlugs && (
-    selected.length !== selectedSlugs.length ||
-    selected.some(place => !selectedSlugs.includes(place.slug))
-  )) throw new Error("Selected places do not fit the available walking time or eligibility");
   if (settings.walking === "easy") {
     // A shorter walking cap is a real preference, not just a visual toggle.
     while (
@@ -157,9 +175,6 @@ export function* buildWalkSteps<T extends TourBuilderPlace>(
         budget / 2
     )
       selected = selected.slice(0, -1);
-  }
-  if (selectedSlugs && selected.length !== selectedSlugs.length) {
-    throw new Error("Selected places exceed walking preference limits");
   }
   yield "choosing";
   return measureWalk(selected, settings.start, settings.finish);

@@ -1,6 +1,8 @@
 import {
   boolean,
+  check,
   index,
+  jsonb,
   integer,
   pgEnum,
   pgTable,
@@ -9,7 +11,9 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 import { citiesTable } from "@/db/schema";
 
@@ -178,6 +182,8 @@ export const staffMemberships = pgTable(
     createdByUserId: text("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
+    // Written on each new session of a staff identity (#485 staff list).
+    lastSignInAt: timestamp("last_sign_in_at", { withTimezone: true }),
     ...createTimestamps(),
   },
   (table) => [
@@ -205,8 +211,127 @@ export const staffCityAccess = pgTable(
   ],
 );
 
+// Staff invitations (#485). Only a SHA-256 hash of the emailed token is stored.
+// Accepting creates a new, verified staff identity; it never converts an
+// existing (traveler or staff) account.
+export const staffInvitations = pgTable(
+  "staff_invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    role: staffRoleEnum("role").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    invitedByUserId: text("invited_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    acceptedUserId: text("accepted_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedByUserId: text("revoked_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("staff_invitations_token_hash_unique").on(table.tokenHash),
+    uniqueIndex("staff_invitations_pending_email_unique")
+      .on(table.email)
+      .where(sql`${table.acceptedAt} IS NULL AND ${table.revokedAt} IS NULL`),
+    index("staff_invitations_created_at_idx").on(table.createdAt),
+    check(
+      "staff_invitations_invitable_role",
+      sql`${table.role} IN ('content_editor', 'reviewer_publisher')`,
+    ),
+    check("staff_invitations_email_normalized", sql`${table.email} = lower(btrim(${table.email}))`),
+    check("staff_invitations_token_hash_shape", sql`${table.tokenHash} ~ '^[a-f0-9]{64}$'`),
+    check(
+      "staff_invitations_single_outcome",
+      sql`NOT (${table.acceptedAt} IS NOT NULL AND ${table.revokedAt} IS NOT NULL)`,
+    ),
+  ],
+);
+
+export const staffInvitationCityAccess = pgTable(
+  "staff_invitation_city_access",
+  {
+    invitationId: uuid("invitation_id")
+      .notNull()
+      .references(() => staffInvitations.id, { onDelete: "cascade" }),
+    cityId: integer("city_id")
+      .notNull()
+      .references(() => citiesTable.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.invitationId, table.cityId] }),
+    index("staff_invitation_city_access_city_id_idx").on(table.cityId),
+  ],
+);
+
+export const staffAuditEventEnum = pgEnum("staff_audit_event", [
+  "invitation_created",
+  "invitation_revoked",
+  "invitation_accepted",
+  "role_changed",
+  "scope_changed",
+  "access_revoked",
+]);
+
+// Append-only staff audit trail. Details never hold tokens, passwords or hashes.
+export const staffAuditEvents = pgTable(
+  "staff_audit_events",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    event: staffAuditEventEnum("event").notNull(),
+    actorUserId: text("actor_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    targetUserId: text("target_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    invitationId: uuid("invitation_id").references(() => staffInvitations.id, {
+      onDelete: "set null",
+    }),
+    details: jsonb("details").$type<Record<string, unknown>>().default({}).notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("staff_audit_events_occurred_at_idx").on(table.occurredAt),
+    index("staff_audit_events_target_user_idx").on(table.targetUserId),
+    check("staff_audit_events_details_object", sql`jsonb_typeof(${table.details}) = 'object'`),
+  ],
+);
+
 export type PasskeyRow = typeof passkey.$inferSelect;
 export type TwoFactorRow = typeof twoFactor.$inferSelect;
 export type AuthUserRow = typeof user.$inferSelect;
 export type StaffMembershipRow = typeof staffMemberships.$inferSelect;
 export type StaffCityAccessRow = typeof staffCityAccess.$inferSelect;
+export type StaffInvitationRow = typeof staffInvitations.$inferSelect;
+export type StaffAuditEventRow = typeof staffAuditEvents.$inferSelect;
+
+// #517 "Report a problem" from the Admin shell; read by super admins only.
+// The page reference is sanitized before storage (path + allowlisted query).
+export const staffProblemReports = pgTable(
+  "staff_problem_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reporterUserId: text("reporter_user_id").references(() => user.id, { onDelete: "set null" }),
+    pagePath: text("page_path").notNull(),
+    message: text("message").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolvedByUserId: text("resolved_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  },
+  (table) => [
+    index("staff_problem_reports_open_idx").on(table.createdAt).where(sql`${table.resolvedAt} IS NULL`),
+    check("staff_problem_reports_page_path_shape", sql`${table.pagePath} ~ '^/admin(/|$)' AND char_length(${table.pagePath}) <= 500`),
+    check("staff_problem_reports_message_length", sql`char_length(${table.message}) BETWEEN 1 AND 2000`),
+  ],
+);

@@ -111,6 +111,22 @@ describe("server admin authorization", () => {
     ).resolves.toBeDefined();
   });
 
+  it("labels why a staff member was refused without changing the decision", async () => {
+    await expect(requireStaff(dependencies(null))).rejects.toMatchObject({
+      status: 403,
+      reason: "membership",
+    });
+    await expect(
+      requireAdminCapability("staff:manage", dependencies(membership())),
+    ).rejects.toMatchObject({ status: 403, reason: "capability" });
+    await expect(
+      requireCityCapability(8, "places:view", dependencies(membership())),
+    ).rejects.toMatchObject({ status: 403, reason: "scope" });
+    await expect(
+      requireCityCapability(7, "staff:manage", dependencies(membership())),
+    ).rejects.toMatchObject({ status: 403, reason: "capability" });
+  });
+
   it("provides finite route decisions for admin pages", async () => {
     await expect(
       getAdminAccessOutcome(dependencies(null, false)),

@@ -14,6 +14,7 @@ import {
 import { getMarketingWorkspace } from "@/lib/admin/marketing/service.server";
 import { getMarketingPerformance } from "@/lib/admin/marketing/performance.server";
 import { createLubeckStarterCampaignAction } from "./actions";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 function MetricCard({
   label,
@@ -49,10 +50,10 @@ export default async function MarketingPage({
 }: Readonly<{
   searchParams: Promise<{ cityId?: string }>;
 }>) {
-  const [query, allWorkspace] = await Promise.all([
+  const [query, allWorkspace] = await withAdminPageAccess(Promise.all([
     searchParams,
     getMarketingWorkspace(),
-  ]);
+  ]));
   const selectedCity = resolveCity(allWorkspace.cities, query.cityId);
   const workspace = selectedCity
     ? scopeWorkspace(allWorkspace, selectedCity.id)

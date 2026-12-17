@@ -87,6 +87,8 @@ const PAGE_CLASSIFICATION: Readonly<Record<string, { sample: string; public: boo
   "/imprint": { sample: "/imprint", public: true },
   "/support": { sample: "/support", public: true },
   "/account-deletion": { sample: "/account-deletion", public: true },
+  // Signed draft preview (#516): reachable, the page verifies the token itself.
+  "/preview/[token]": { sample: "/preview/eyJ2IjoxfQ.c2lnbmF0dXJl", public: true },
   "/account/reset-password": { sample: "/account/reset-password", public: true },
   "/[locale]/account": { sample: "/en/account", public: true },
   "/open/[citySlug]/[marketingSlug]": { sample: "/open/lubeck/winter", public: true },
@@ -142,5 +144,11 @@ describe("page route classification", () => {
   it.each(Object.entries(PAGE_CLASSIFICATION))("%s matches its classification", (route, { sample, public: isPublic }) => {
     expect(pageRoutes).toContain(route);
     expect(isPublicWebPath(sample)).toBe(isPublic);
+  });
+});
+
+describe("draft preview path (#516)", () => {
+  it.each(["/preview", "/preview/", "/preview/no-dot", "/preview/a.b/c", "/preview/a.b.c"])("redirects %s", (path) => {
+    expect(isPublicWebPath(path)).toBe(false);
   });
 });

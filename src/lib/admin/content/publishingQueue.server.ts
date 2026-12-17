@@ -6,7 +6,7 @@ import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { getDb } from "@/db/client";
 import { citiesTable, placesTable, toursTable } from "@/db/schema";
 import { requireAdminCapability } from "@/lib/admin/authorization.server";
-import { hasActiveStaffCapability, hasCityCapability } from "@/lib/admin/permissions";
+import { hasActiveStaffCapability, hasCityCapability, type StaffAccess } from "@/lib/admin/permissions";
 
 export type PublishingEntity = "city" | "place" | "tour";
 export type PublishingQueueItem = {
@@ -69,4 +69,29 @@ export async function listAuthorizedPublishingQueue() {
   const authorized = rows.filter(row => entities.includes(row.entity) &&
     hasCityCapability(staff, row.cityId, capabilities[row.entity]));
   return { items: authorized.slice(0, PUBLISHING_QUEUE_LIMIT), hasMore: authorized.length > PUBLISHING_QUEUE_LIMIT };
+}
+
+/**
+ * How many records wait for review (`in_review`) in `staff`'s cities, for the
+ * Publishing nav badge. Null when the role cannot review. Caller passes staff
+ * already resolved on the server.
+ */
+export async function countAwaitingReview(staff: StaffAccess): Promise<number | null> {
+  if (!hasActiveStaffCapability(staff, "publishing:review")) return null;
+  const entities = (Object.keys(capabilities) as PublishingEntity[])
+    .filter(entity => hasActiveStaffCapability(staff, capabilities[entity]));
+  const cityIds = staff.role === "super_admin" || staff.globalAccess ? null : staff.cityIds;
+  if (entities.length === 0 || cityIds?.length === 0) return 0;
+  const scoped = (entity: PublishingEntity, cityColumn: AnyPgColumn, statusColumn: AnyPgColumn): SQL =>
+    !entities.includes(entity)
+      ? sql`false`
+      : and(sql`${statusColumn} = 'in_review'`, cityIds === null ? undefined : inArray(cityColumn, [...cityIds]))!;
+  const result = await getDb().execute<{ count: string | number }>(sql`
+    select
+      (select count(*) from ${citiesTable} where ${scoped("city", citiesTable.id, citiesTable.publicationStatus)})
+      + (select count(*) from ${placesTable} where ${scoped("place", placesTable.cityId, placesTable.publicationStatus)})
+      + (select count(*) from ${toursTable} where ${scoped("tour", toursTable.cityId, toursTable.publicationStatus)})
+      as count
+  `);
+  return Number(result.rows[0]?.count ?? 0);
 }

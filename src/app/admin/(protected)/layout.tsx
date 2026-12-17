@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { AdminShell } from "@/components/admin/AdminShell";
 import { getAdminAccessOutcome } from "@/lib/admin/authorization.server";
+import { countAwaitingReview } from "@/lib/admin/content/publishingQueue.server";
 
 export default async function ProtectedAdminLayout({
   children,
@@ -17,5 +18,8 @@ export default async function ProtectedAdminLayout({
     redirect("/admin/unauthorized");
   }
 
-  return <AdminShell context={access.context}>{children}</AdminShell>;
+  // A badge is a hint only: never let the count break the Admin shell.
+  const reviewCount = await countAwaitingReview(access.context.staff).catch(() => null);
+
+  return <AdminShell context={access.context} reviewCount={reviewCount}>{children}</AdminShell>;
 }

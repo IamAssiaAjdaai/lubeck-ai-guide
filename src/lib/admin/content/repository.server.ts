@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql, type AnyColumn } from "drizzle-orm";
 
 import { getDb } from "@/db/client";
 import {
@@ -42,6 +42,14 @@ import type {
   PlaceRevisionLocalization,
   PlaceRevisionSnapshot,
 } from "@/lib/admin/content/placeRevision";
+
+// Optimistic-concurrency version check. The form round-trips updated_at as a
+// JavaScript Date (millisecond precision), while rows stamped by the database's
+// now() (seed, imports) carry microseconds; compare at millisecond precision so
+// those rows stay editable.
+function sameVersion(column: AnyColumn, expectedUpdatedAt: string) {
+  return sql`date_trunc('milliseconds', ${column}) = ${new Date(expectedUpdatedAt).toISOString()}::timestamptz`;
+}
 
 export class CmsContentNotFoundError extends Error {
   constructor(entity: string) {
@@ -223,7 +231,7 @@ export async function updateCmsCity(
       .where(
         and(
           eq(citiesTable.id, id),
-          eq(citiesTable.updatedAt, new Date(expectedUpdatedAt)),
+          sameVersion(citiesTable.updatedAt, expectedUpdatedAt),
         ),
       )
       .returning();
@@ -428,6 +436,10 @@ export async function createCmsPlace(input: PlaceInput, actorId: string) {
         visitNoteVerifiedAt: input.visitNoteVerifiedAt,
         visitNoteValidUntil: input.visitNoteValidUntil,
         image: input.image,
+        practicalInfo: input.practicalInfo ?? null,
+        practicalInfoVerifiedAt: input.practicalInfoVerifiedAt ?? null,
+        mustSee: input.mustSee ?? false,
+        practicalKind: input.practicalKind ?? null,
         tags: [...input.tagSlugs],
         publicationStatus: input.publicationStatus,
         createdByUserId: actorId,
@@ -479,6 +491,10 @@ export async function updateCmsPlace(
         visitNoteVerifiedAt: input.visitNoteVerifiedAt,
         visitNoteValidUntil: input.visitNoteValidUntil,
         image: input.image,
+        practicalInfo: input.practicalInfo ?? null,
+        practicalInfoVerifiedAt: input.practicalInfoVerifiedAt ?? null,
+        mustSee: input.mustSee ?? false,
+        practicalKind: input.practicalKind ?? null,
         tags: [...input.tagSlugs],
         publicationStatus,
         updatedByUserId: actorId,
@@ -487,7 +503,7 @@ export async function updateCmsPlace(
       .where(
         and(
           eq(placesTable.id, id),
-          eq(placesTable.updatedAt, new Date(expectedUpdatedAt)),
+          sameVersion(placesTable.updatedAt, expectedUpdatedAt),
         ),
       )
       .returning();
@@ -613,7 +629,7 @@ export async function updateCmsTour(
       .where(
         and(
           eq(toursTable.id, id),
-          eq(toursTable.updatedAt, new Date(expectedUpdatedAt)),
+          sameVersion(toursTable.updatedAt, expectedUpdatedAt),
         ),
       )
       .returning();
@@ -1073,6 +1089,10 @@ async function publishPlaceRevision(
     ...(place.visitNoteVerifiedAt ? { visitNoteVerifiedAt: place.visitNoteVerifiedAt } : {}),
     ...(place.visitNoteValidUntil ? { visitNoteValidUntil: place.visitNoteValidUntil } : {}),
     ...(place.image ? { image: place.image } : {}),
+    ...(place.practicalInfo ? { practicalInfo: place.practicalInfo } : {}),
+    ...(place.practicalInfoVerifiedAt ? { practicalInfoVerifiedAt: place.practicalInfoVerifiedAt } : {}),
+    ...(place.mustSee ? { mustSee: true } : {}),
+    ...(place.practicalKind ? { practicalKind: place.practicalKind } : {}),
     tagSlugs: place.tags,
     localizations: revisionLocalizations,
   };

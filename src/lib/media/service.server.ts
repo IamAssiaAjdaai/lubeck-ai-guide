@@ -45,6 +45,7 @@ import {
   setMediaLifecycle,
 } from "@/lib/media/repository.server";
 import { getMediaObjectStore } from "@/lib/media/storage/storage.server";
+import { isCityCoverSlot } from "@/lib/admin/dashboard/cityCover";
 import type { MediaObjectStore } from "@/lib/media/storage/types";
 import {
   MediaIntegrityError,
@@ -369,6 +370,9 @@ export async function attachAuthorizedMedia(input: MediaAttachmentInput) {
     throw new MediaIntegrityError("Media and content must belong to the same city.");
   }
   const context = await requireCityCapability(targetCityId, "media:manage");
+  if (isCityCoverSlot(input.entityType, purpose)) {
+    await requireCityCapability(targetCityId, "cities:manage");
+  }
   return attachMedia(
     { ...input, purpose },
     context.user.id,
@@ -390,6 +394,9 @@ export async function detachAuthorizedMedia(
         : (attachment as { tourId: number }).tourId;
   const cityId = await getTargetCityId(entityType, entityId);
   const context = await requireCityCapability(cityId, "media:manage");
+  if (isCityCoverSlot(entityType, attachment.purpose)) {
+    await requireCityCapability(cityId, "cities:manage");
+  }
   return detachMedia(
     entityType,
     attachmentId,

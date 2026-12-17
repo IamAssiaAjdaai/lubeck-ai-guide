@@ -133,6 +133,26 @@ export function hasCityCapability(
   return staff?.cityIds.includes(cityId) ?? false;
 }
 
+/**
+ * Mirrors the server rule for creating a city: `cities:manage` plus global
+ * access. UI only; `createAuthorizedCity` stays authoritative.
+ */
+export function canCreateCity(staff: StaffAccess | null | undefined): boolean {
+  return (
+    hasActiveStaffCapability(staff, "cities:manage") &&
+    (staff?.role === "super_admin" || Boolean(staff?.globalAccess))
+  );
+}
+
+/** Whether `staff` may use `capability` in at least one city it can reach. */
+export function hasCapabilityInSomeCity(
+  staff: StaffAccess | null | undefined,
+  capability: AdminCapability,
+): boolean {
+  if (!hasActiveStaffCapability(staff, capability)) return false;
+  return staff?.role === "super_admin" || Boolean(staff?.globalAccess) || (staff?.cityIds.length ?? 0) > 0;
+}
+
 export function canManageStaffRole(
   actorRole: string,
   targetRole: string,
