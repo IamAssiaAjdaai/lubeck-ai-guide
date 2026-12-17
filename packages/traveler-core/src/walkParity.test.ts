@@ -190,6 +190,29 @@ describe("shared V2 cross-platform rules", () => {
     expect(deadlineForToday("١٣:٠٠", now)).toBe(now.getTime() + 3600000);
     expect(deadlineForToday("13:00", now)).toBe(now.getTime() + 3600000);
   });
+  it("rejects tomorrow's clock time today and accepts it after actual rollover", () => {
+    const today = new Date(2026, 10, 30, 23, 50);
+    expect(deadlineForToday("23:59", today)).toBe(new Date(2026, 10, 30, 23, 59).getTime());
+    expect(deadlineForToday("00:15", today)).toBeUndefined();
+    expect(deadlineForToday("00:15", new Date(2026, 11, 1, 0, 5))).toBe(
+      new Date(2026, 11, 1, 0, 15).getTime(),
+    );
+  });
+  it("rejects DST gaps and uses the earlier occurrence of repeated local time", () => {
+    const previousZone = process.env.TZ;
+    try {
+      process.env.TZ = "Europe/Berlin";
+      const spring = new Date(2026, 2, 29, 1, 30);
+      expect(deadlineForToday("02:30", spring)).toBeUndefined();
+      expect(deadlineForToday("03:30", spring)).toBe(spring.getTime() + 60 * 60000);
+      const autumn = new Date(2026, 9, 25, 1, 30);
+      expect(deadlineForToday("02:30", autumn)).toBe(Date.parse("2026-10-25T00:30:00Z"));
+      expect(deadlineForToday("02:30", new Date("2026-10-25T01:15:00Z"))).toBeUndefined();
+    } finally {
+      if (previousZone === undefined) delete process.env.TZ;
+      else process.env.TZ = previousZone;
+    }
+  });
   it("shares complete translated keys and launch statuses", () => {
     for (const locale of ["de", "ar"])
       expect(Object.keys(walkCopy(locale)).sort()).toEqual(
@@ -199,8 +222,15 @@ describe("shared V2 cross-platform rules", () => {
     expect(walkCategoryLabel("waterfront", "de")).toBe("Am Wasser");
     expect(walkCategoryLabel("waterfront", "ar")).toBe("الواجهة المائية");
     expect(walkCategoryLabel("new-city-tag", "en")).toBe("new city tag");
-    expect(isCityLaunched("hamburg")).toBe(false);
-    expect(cityLaunches.hamburg.status).toBe("coming_soon");
+    expect(isCityLaunched("lubeck")).toBe(true);
+    for (const slug of ["hamburg", "duesseldorf"]) {
+      expect(cityLaunches[slug].status).toBe("unpublished");
+      expect(isCityLaunched(slug)).toBe(false);
+    }
+    for (const slug of ["regensburg", "heidelberg", "nuernberg", "bremen"]) {
+      expect(cityLaunches[slug].status).toBe("coming_soon");
+      expect(isCityLaunched(slug)).toBe(false);
+    }
   });
 });
 

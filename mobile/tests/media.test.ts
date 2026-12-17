@@ -55,6 +55,22 @@ describe("native public media selection", () => {
     expect(selectExactLocaleAudio(media, "ar")).toBeUndefined();
   });
 
+  it("rejects aliases, traversal, query strings, and non-audio media", () => {
+    const asset = {
+      assetKey: "guide-key", kind: "audio", purpose: "audio", locale: "en",
+      url: "/api/media/guide-key", mimeType: "audio/mpeg",
+    } as const;
+
+    expect(selectExactLocaleAudio([asset], "en")).toBe(asset);
+    for (const unsafe of [
+      { ...asset, url: "/api/media/other-key" },
+      { ...asset, url: "/api/media/guide-key?download=1" },
+      { ...asset, url: "/api/media/%2e%2e/session" },
+      { ...asset, url: "/audio/guide-key.mp3" },
+      { ...asset, mimeType: "text/html" },
+    ]) expect(selectExactLocaleAudio([unsafe], "en")).toBeUndefined();
+  });
+
   it("retains only public-safe attribution fields on selected imagery", () => {
     const media = [{
       assetKey: "hero", kind: "image", purpose: "hero", url: "/api/media/hero",

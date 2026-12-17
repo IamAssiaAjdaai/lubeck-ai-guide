@@ -32,35 +32,22 @@ vi.mock("../src/lib/walkStorage", () => ({ saveWalkFeedback: state.feedback }));
 vi.mock("../src/localization/LocaleProvider", () => ({
   useNativeLocale: () => ({ locale: state.locale }),
 }));
-vi.mock("../src/components/WalkControls", () => ({
-  WalkChoices: ({
-    label,
-    options,
-    selected,
-    onSelect,
-  }: {
-    label: string;
-    options: { value: string; label: string }[];
-    selected: string[];
-    onSelect(value: string): void;
-  }) => (
-    <fieldset>
-      {label ? <legend>{label}</legend> : null}
-      {options.map((option) => (
-        <button
-          key={option.value}
-          aria-pressed={selected.includes(option.value)}
-          onClick={() => onSelect(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </fieldset>
-  ),
-}));
 vi.mock("../src/components/ui", () => ({
   Card: ({ children }: React.PropsWithChildren) => <section>{children}</section>,
   AppText: ({ children }: React.PropsWithChildren) => <p>{children}</p>,
+  PressableSurface: ({
+    children, accessibilityRole, accessibilityLabel, accessibilityState, onPress,
+  }: React.PropsWithChildren<{
+    accessibilityRole: "radio" | "checkbox";
+    accessibilityLabel: string;
+    accessibilityState: { checked: boolean };
+    onPress(): void;
+  }>) => (
+    <button role={accessibilityRole} aria-label={accessibilityLabel}
+      aria-checked={accessibilityState.checked} onClick={onPress}>
+      {children}
+    </button>
+  ),
   PrimaryButton: ({
     label,
     onPress,
@@ -132,12 +119,12 @@ describe("public review Finish presentation", () => {
   it("persists a star rating and compact completion tags on the finished walk", async () => {
     render(<PublicStoreReview journey={journey} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "5 ★" }));
+    fireEvent.click(screen.getByRole("radio", { name: "5 ★" }));
     await waitFor(() =>
       expect(state.feedback).toHaveBeenCalledWith("finished", "rating", "5"),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: t("en", "planner.yourRoute") }));
+    fireEvent.click(screen.getByRole("checkbox", { name: t("en", "planner.yourRoute") }));
     await waitFor(() =>
       expect(state.feedback).toHaveBeenCalledWith(
         "finished",
@@ -145,6 +132,8 @@ describe("public review Finish presentation", () => {
         JSON.stringify(["route"]),
       ),
     );
+    expect(screen.getByRole("radio", { name: "5 ★" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("checkbox", { name: t("en", "planner.yourRoute") }).getAttribute("aria-checked")).toBe("true");
     // The save promise and its React state update settle asynchronously.
     expect(await screen.findByText(t("en", "walk.thanks"))).toBeTruthy();
   });

@@ -136,3 +136,16 @@ describe("optional legal phone", () => {
     expect(legalPhoneHref("+49 451 0000000")).toBe("tel:+494510000000");
   });
 });
+
+it("rejects draft identity placeholders even when the approval flag is set", () => {
+  const operator = getLegalOperator({
+    CITYWALK_LEGAL_ENTITY_TYPE: "individual",
+    CITYWALK_LEGAL_OPERATOR_NAME: "[FULL LEGAL NAME OF THE PROPRIETOR]",
+    CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS: "[BUSINESS STREET ADDRESS]",
+    CITYWALK_LEGAL_OPERATOR_POSTAL_CITY: "[POSTAL CODE AND CITY]",
+    CITYWALK_LEGAL_OPERATOR_COUNTRY: "Germany",
+    CITYWALK_LEGAL_PUBLICATION_APPROVED: "1",
+  });
+  expect(operator.isConfigured).toBe(false);
+  expect(operator.missingRequiredFields).toEqual(["operator name", "street address", "postal code and city"]);
+});

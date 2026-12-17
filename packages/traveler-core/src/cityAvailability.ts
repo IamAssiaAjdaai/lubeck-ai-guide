@@ -21,7 +21,7 @@ export const cityLaunches: Readonly<
     heroImage: "/landmarks/holstentor.jpg",
   },
   hamburg: {
-    status: "coming_soon",
+    status: "unpublished",
     name: "Hamburg",
     heroImage: "/images/city-hamburg.webp",
     credit: {
@@ -32,7 +32,7 @@ export const cityLaunches: Readonly<
     coordinates: { lat: 53.55, lng: 9.99 },
   },
   duesseldorf: {
-    status: "coming_soon",
+    status: "unpublished",
     name: "Düsseldorf",
     heroImage: "/images/city-duesseldorf.webp",
     credit: {
@@ -41,6 +41,30 @@ export const cityLaunches: Readonly<
       license: "https://creativecommons.org/publicdomain/zero/1.0/",
     },
     coordinates: { lat: 51.2277, lng: 6.7735 },
+  },
+
+  regensburg: {
+    status: "coming_soon",
+    name: "Regensburg",
+    coordinates: { lat: 49.0134, lng: 12.1016 },
+  },
+
+  heidelberg: {
+    status: "coming_soon",
+    name: "Heidelberg",
+    coordinates: { lat: 49.3988, lng: 8.6724 },
+  },
+
+  nuernberg: {
+    status: "coming_soon",
+    name: "Nürnberg",
+    coordinates: { lat: 49.4521, lng: 11.0767 },
+  },
+
+  bremen: {
+    status: "coming_soon",
+    name: "Bremen",
+    coordinates: { lat: 53.0793, lng: 8.8017 },
   },
 };
 export function isCityLaunched(slug: string) {

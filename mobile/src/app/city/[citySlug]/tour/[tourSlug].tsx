@@ -1,3 +1,5 @@
+import { exteriorOnlyLabel } from "../../../../components/SeasonalCityLinks";
+import { PlacePhotoCredit } from "../../../../components/PlacePhotoCredit";
 import { useState } from "react";
 import { Link, Stack, useLocalSearchParams } from "expo-router";
 import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -90,11 +92,11 @@ function RoutePreview({ data, tour }: { data: PublicCitySummaryResponse; tour: P
     <AppText accessibilityRole="header" style={styles.sectionTitle}>{copy.stops}</AppText>
     <View style={styles.stopList}>{stops.map(({stop, place}, index) => <Link key={`${stop.position}-${place.slug}`}
       href={{ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug, placeSlug: place.slug } }} asChild>
-      <PressableSurface accessibilityRole="link" accessibilityLabel={`${copy.stop} ${index+1}: ${nativePlaceName(citySlug, place.slug, place.content.name, locale)}${stop.visitDurationMinutes ? ` · ${stop.visitDurationMinutes} ${messages.visitMinutes}` : ""}`}
+      <PressableSurface accessibilityRole="link" accessibilityLabel={`${copy.stop} ${index+1}: ${nativePlaceName(citySlug, place.slug, place.content.name, locale)}${place.status === "renovation" ? ` · ${exteriorOnlyLabel(locale)}` : stop.visitDurationMinutes ? ` · ${stop.visitDurationMinutes} ${messages.visitMinutes}` : ""}`}
         style={StyleSheet.flatten([styles.stopCard, {direction}, largeText && styles.largeStop, selected === place.slug && styles.selectedStop])}>
         <View style={styles.number}><AppText allowFontScaling={false} style={styles.numberText}>{index+1}</AppText></View>
         <View style={styles.stopCopy}><AppText style={[styles.stopName, fontScale > 2.5 && styles.largestStopName, nativeContentTextStyle(locale, place.resolvedLocale)]}>{nativePlaceName(citySlug, place.slug, place.content.name, locale)}</AppText>
-          {stop.visitDurationMinutes ? <AppText variant="caption" style={styles.muted}>{stop.visitDurationMinutes} {messages.visitMinutes}</AppText> : null}
+          {place.status === "renovation" ? <AppText variant="caption" style={styles.muted}>{exteriorOnlyLabel(locale)}</AppText> : stop.visitDurationMinutes ? <AppText variant="caption" style={styles.muted}>{stop.visitDurationMinutes} {messages.visitMinutes}</AppText> : null}
         </View><NativeIcon ios={direction === "rtl" ? "chevron.left" : "chevron.right"} android={direction === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={16} />
       </PressableSurface>
     </Link>)}</View>
@@ -114,12 +116,12 @@ function StopPhoto({ citySlug, place }: { citySlug: string; place: PublicPlaceCa
   const { locale } = useNativeLocale();
   const photo = explorePhotography(citySlug, place);
   if (!photo) return null;
-  const central = photo.credit ? photoCreditEntries.find(entry => entry.source === photo.credit?.source) : undefined;
+  const central = photoCreditEntries.find(entry => photo.creditId ? entry.id === photo.creditId : photo.credit && entry.source === photo.credit.source);
   return <View style={styles.photoItem}>
     <Link href={{ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug, placeSlug: place.slug } }} asChild><PressableSurface accessibilityRole="link" accessibilityLabel={nativePlaceName(citySlug, place.slug, place.content.name, locale)} style={styles.photoLink}>
-      <NativeContentImage source={photo.uri ? {uri:citywalkApi.resolveUrl(photo.uri)} : photo.source} style={styles.photo} contentFit="cover" cachePolicy="memory-disk" accessibilityLabel={nativePlaceName(citySlug, place.slug, place.content.name, locale)} />
+      <NativeContentImage source={photo.uri ? {uri:citywalkApi.resolveUrl(photo.uri)} : photo.source} style={styles.photo} contentFit="cover" contentPosition={photo.contentPosition} cachePolicy="memory-disk" accessible={!photo.illustration} accessibilityLabel={photo.illustration ? undefined : nativePlaceName(citySlug, place.slug, place.content.name, locale)} />
     </PressableSurface></Link>
-    {central ? <Link href={{ pathname: "/photo-credits", params: { image: central.id } }} asChild><PressableSurface accessibilityRole="link" style={styles.credit}><AppText style={styles.creditText}>{photoCreditsCopy(locale).title}</AppText></PressableSurface></Link> : <MediaAttribution attribution={photo.attribution} />}
+    {photo.illustration ? <PlacePhotoCredit illustration /> : central ? <Link href={{ pathname: "/photo-credits", params: { image: central.id } }} asChild><PressableSurface accessibilityRole="link" style={styles.credit}><AppText style={styles.creditText}>{photoCreditsCopy(locale).title}</AppText></PressableSurface></Link> : <MediaAttribution attribution={photo.attribution} />}
   </View>;
 }
 const styles = StyleSheet.create({

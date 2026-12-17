@@ -14,6 +14,9 @@ vi.mock("expo-router", () => ({
   useNavigation: () => ({ isFocused: () => true, setParams: vi.fn(), getState: () => undefined, dispatch: vi.fn() }),
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ citySlug: "lubeck", placeSlug: "holstentor" }),
+  // Store-build (#496) screens read the router and path for their city-scoped chrome.
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), navigate: vi.fn(), dismissTo: vi.fn(), back: vi.fn(), canGoBack: () => false }),
+  usePathname: () => "/city/lubeck/explore",
   useFocusEffect: (callback: React.EffectCallback) => React.useEffect(callback, [callback]),
   Link: ({ children, asChild }: React.PropsWithChildren<{ asChild?: boolean }>) => {
     if (asChild && Array.isArray((children as React.ReactElement<{ style?: unknown }>).props.style)) throw new Error("Slot array");
@@ -64,6 +67,8 @@ vi.mock("../src/hooks/usePremiumAccess", () => ({ usePremiumAccess: () => ({ sta
 vi.mock("../src/lib/api/instance", () => ({ citywalkApi: { resolveUrl: (value: string) => value } }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: state.locale, direction: state.locale === "ar" ? "rtl" : "ltr", messages: getNativeMessages(state.locale) }) }));
 vi.mock("../src/hooks/usePublicContent", () => ({
+  // Store build (#496): seasonal places re-evaluate opening on a clock.
+  useSeasonClock: () => new Date("2026-07-01T10:00:00Z"),
   usePublicCity: () => ({ status: "available", data: { city, places: [place], tours: [] } }),
   usePublicPlace: () => ({
     status: "available",

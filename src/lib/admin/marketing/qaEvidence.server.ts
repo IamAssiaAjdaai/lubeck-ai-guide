@@ -2,9 +2,13 @@ import "server-only";
 
 import { and, asc, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
 
+import { alias } from "drizzle-orm/pg-core";
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
 import { getDb } from "@/db/client";
 import {
+  citiesTable,
   contentSourcesTable,
+  placeLocalizationsTable,
   placesTable,
   placeSourcesTable,
   verifiedKnowledgeChunksTable,
@@ -22,6 +26,7 @@ import {
 export type MarketingVerifiedPlaceOption = Readonly<{
   id: number;
   slug: string;
+  name: string;
 }>;
 
 function trustedSourceConditions(cityId: number, today: string) {
@@ -77,12 +82,20 @@ export async function listMarketingVerifiedPlaces(
 ): Promise<readonly MarketingVerifiedPlaceOption[]> {
   if (!Number.isSafeInteger(cityId) || cityId <= 0) return [];
   const today = new Date().toISOString().slice(0, 10);
+  const german = alias(placeLocalizationsTable, "qa_place_german");
+  const english = alias(placeLocalizationsTable, "qa_place_english");
   const rows = await getDb()
     .selectDistinct({
       id: placesTable.id,
       slug: placesTable.slug,
+      citySlug: citiesTable.slug,
+      german: german.name,
+      english: english.name,
     })
     .from(placesTable)
+    .innerJoin(citiesTable, eq(placesTable.cityId, citiesTable.id))
+    .leftJoin(german, and(eq(german.placeId, placesTable.id), eq(german.locale, "de")))
+    .leftJoin(english, and(eq(english.placeId, placesTable.id), eq(english.locale, "en")))
     .innerJoin(
       verifiedKnowledgeChunksTable,
       eq(verifiedKnowledgeChunksTable.placeId, placesTable.id),
@@ -101,7 +114,12 @@ export async function listMarketingVerifiedPlaces(
     .where(trustedSourceConditions(cityId, today))
     .orderBy(asc(placesTable.slug))
     .limit(50);
-  return rows;
+  return rows.map(({ id, slug, citySlug, german, english }) => ({
+    id, slug,
+    name: adminPlaceName({ slug, localizations: [
+      { locale: "de", name: german }, { locale: "en", name: english },
+    ] }, citySlug),
+  }));
 }
 
 export async function loadMarketingVerifiedPlaceEvidence(

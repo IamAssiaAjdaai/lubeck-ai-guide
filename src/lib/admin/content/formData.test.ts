@@ -71,6 +71,16 @@ describe("CMS form payload parsing", () => {
     expect(input.cityId).toBe(7);
   });
 
+  it("distinguishes an omitted narration field from clearing it", () => {
+    const formData = validPlaceFormData();
+    expect(placeInputFromFormData(formData).localizations[0]?.narrationScript).toBeUndefined();
+    formData.set("narrationScript", "  ");
+    expect(placeInputFromFormData(formData).localizations[0]?.narrationScript).toBeNull();
+    formData.set("narrationScript", "Open with the gate.\n\nPause at the arch.");
+    expect(placeInputFromFormData(formData).localizations[0]?.narrationScript)
+      .toBe("Open with the gate.\n\nPause at the arch.");
+  });
+
   it("keeps fact content structured for server validation", () => {
     expect(placeInputFromFormData(validPlaceFormData()).localizations[0]?.facts)
       .toEqual([{ label: "Period ", value: " Medieval" }]);

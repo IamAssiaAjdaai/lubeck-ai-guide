@@ -8,14 +8,14 @@ const mocks = vi.hoisted(() => ({
   params: {} as Record<string, string>,
   locale: "en", session: null as null | { user: { id: string; name: string; email: string } },
   deleteAccount: vi.fn(), listAccounts: vi.fn(), updateUser: vi.fn(), changePassword: vi.fn(), requestPasswordReset: vi.fn(), sendVerificationEmail: vi.fn(), deleteUser: vi.fn(),
-  signIn: vi.fn(), socialSignIn: vi.fn(), linkSocial: vi.fn(), signUp: vi.fn(), signOut: vi.fn(), back: vi.fn(), replace: vi.fn(),
+  signIn: vi.fn(), socialSignIn: vi.fn(), linkSocial: vi.fn(), signUp: vi.fn(), signOut: vi.fn(), back: vi.fn(), replace: vi.fn(), resetRoot: vi.fn(),
   readCityUnlock: vi.fn(), getCities: vi.fn(), accountWalks: [] as Array<{ id: string; citySlug: string }>,
   savedWalks: [] as Array<{ id: string; citySlug: string }>, localTrips: [] as Array<{ id: string; citySlug: string }>, savedPlaces: [] as Array<{ citySlug: string; slug: string; name: string }>,
   data: new Map<string, string>(), write: vi.fn(), remove: vi.fn(), clear: vi.fn(),
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: {
   getItem: async (key: string) => mocks.data.get(key) ?? null,
-  setItem: mocks.write, removeItem: mocks.remove, clear: mocks.clear,
+  setItem: async (key: string, value: string) => { mocks.write(key, value); }, removeItem: mocks.remove, clear: mocks.clear,
 } }));
 vi.mock("expo-constants", () => ({ default: {
   nativeAppVersion: "1.0.0", nativeBuildVersion: "7", expoConfig: { version: "1.0.0" },
@@ -44,6 +44,7 @@ vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: {
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: mocks.locale, direction: mocks.locale === "ar" ? "rtl" : "ltr", messages: nativeCopy(mocks.locale) }) }));
 vi.mock("../src/lib/haptics", () => ({ triggerCitywalkHaptic: async () => {} }));
 vi.mock("expo-router", () => ({ Stack: { Screen: () => null }, useLocalSearchParams: () => mocks.params,
+  useNavigation: () => ({ reset: mocks.resetRoot }),
   router: { back: mocks.back, canGoBack: () => true, replace: mocks.replace },
   Link: ({ children, href }: React.PropsWithChildren<{ href: string }>) => <a href={href}>{children}</a>,
 }));
@@ -411,7 +412,7 @@ describe("optional onboarding account presentation", () => {
     await waitFor(() => expect(mocks.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "traveler@example.test", callbackURL: "citywalk://account", fetchOptions: { headers: { "X-Citywalk-Locale": "en" } } })));
     await waitFor(() => expect(screen.getByText(t("en", "profile.verificationSent"))).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));
-    expect(mocks.replace).toHaveBeenCalledWith({ pathname: "/", params: { section: "cities" } });
+    await waitFor(() => expect(mocks.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
     expect(mocks.clear).not.toHaveBeenCalled();
   });
   it("preserves German copy and does not advertise unconfigured providers", () => {
@@ -443,7 +444,7 @@ describe("optional onboarding account presentation", () => {
     await waitFor(() => expect(mocks.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "traveler@example.test", callbackURL: "citywalk://account", fetchOptions: { headers: { "X-Citywalk-Locale": "en" } } })));
     await waitFor(() => expect(screen.getByText(t("en", "profile.verificationSent"))).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));
-    expect(mocks.replace).toHaveBeenCalledWith({ pathname: "/", params: { section: "cities" } });
+    await waitFor(() => expect(mocks.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
     expect(mocks.clear).not.toHaveBeenCalled();
   });
   it("preserves German recovery and hides unconfigured providers", () => {
@@ -474,13 +475,13 @@ describe("onboarding account boundaries", () => {
     expect(screen.getByRole("status")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Explore Cities" })).toBeTruthy();
   });
-  it("offers existing account access when a traveler is already signed in", () => {
+  it("offers existing account access when a traveler is already signed in", async () => {
     mocks.params = { onboarding: "1" };
     mocks.session = { user: { id: "traveler-test", name: "Traveler", email: "traveler@example.test" } };
     render(<AccountScreen />);
     expect(screen.queryByRole("button", { name: "Sign up with email" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t("en", "profile.nativeAccountTitle") }));
-    expect(mocks.replace).toHaveBeenCalledWith("/account");
+    await waitFor(() => expect(mocks.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 1, routes: [{ name: "index" }, { name: "account/index" }] }));
   });
   it("retains onboarding context after a provider error", async () => {
     mocks.params = { onboarding: "1", error: "access_denied" };

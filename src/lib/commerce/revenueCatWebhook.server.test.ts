@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
@@ -8,6 +8,7 @@ import {
   PRODUCT_SLUG_BY_REVENUECAT_PRODUCT,
   RevenueCatWebhookError,
   revenueCatEventPolicy,
+  handleRevenueCatWebhookRequest,
   verifyRevenueCatWebhook,
 } from "@/lib/commerce/revenueCatWebhook.server";
 
@@ -113,6 +114,28 @@ describe("RevenueCat webhook verification", () => {
       authorizationSecret: AUTHORIZATION,
       signingSecret: SIGNING_SECRET,
     })).toThrowError(new RevenueCatWebhookError("INVALID_PAYLOAD"));
+  });
+});
+
+describe("RevenueCat delivery environment", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    { target: "production", delivery: "SANDBOX" },
+    { target: "production", delivery: undefined },
+    { target: "preview", delivery: "PRODUCTION" },
+  ])("ignores $delivery deliveries addressed to $target before database access", async ({ target, delivery }) => {
+    vi.spyOn(Date, "now").mockReturnValue(NOW_MS);
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", target);
+    vi.stubEnv("CITYWALK_NATIVE_BILLING_MODE", "sandbox");
+    vi.stubEnv("COMMERCE_REVENUECAT_WEBHOOK_AUTHORIZATION", AUTHORIZATION);
+    vi.stubEnv("COMMERCE_REVENUECAT_WEBHOOK_SIGNING_SECRET", SIGNING_SECRET);
+    const rawBody = payload({ environment: delivery });
+    await expect(handleRevenueCatWebhookRequest({ headers: headers(rawBody), rawBody })).resolves.toBe("ignored");
   });
 });
 

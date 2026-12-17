@@ -22,6 +22,7 @@ export async function GET(
       request,
       toLocalizedPublicCityResponse(snapshot, requestedLocale),
       performance.now() - startedAt,
+      Boolean(snapshot.seasonalExperiences?.length),
     );
   } catch (error) {
     if (!(error instanceof PublicContentNotFoundError)) {

@@ -1,14 +1,16 @@
+import { isCityLaunched } from "@citywalk/traveler-core/cityAvailability";
 import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from "react";
-import { useLocalSearchParams, useNavigation, useRoute, type NativeStackNavigationProp } from "expo-router";
+import { useLocalSearchParams, useNavigation, usePathname, useRoute, type NativeStackNavigationProp } from "expo-router";
 
 export type NativeTab = "home" | "explore" | "trips" | "saved" | "profile";
 export function activeNativeTab(path: string, params: { section?: string; view?: string }): NativeTab {
-  if (path === "/") return params.section === "cities" ? "explore" : "home";
+  if (path === "/" || /^\/city\/[^/]+$/.test(path)) return "home";
   if (path === "/saved") return params.view === "trips" ? "trips" : "saved";
   if (path === "/profile" || path.startsWith("/account")) return "profile";
   return path.endsWith("/walk") || path.includes("/tour/") ? "trips" : "explore";
 }
 export function tabRootKey(path: string, params: { section?: string; view?: string }): string | undefined {
+  if (path === "/" && params.section === "cities") return "/:cities";
   if (path === "/" || path === "/saved") return `${path}:${activeNativeTab(path, params)}`;
   if (
     path === "/profile" ||
@@ -32,10 +34,20 @@ export function createTabScrollCoordinator() {
     },
   };
 }
+const SelectedCityContext = createContext("lubeck");
+export function useSelectedCity() { return useContext(SelectedCityContext); }
+
 const TabScrollContext = createContext<ReturnType<typeof createTabScrollCoordinator> | null>(null);
 export function NativeTabScrollProvider({ children }: PropsWithChildren) {
   const [coordinator] = useState(createTabScrollCoordinator);
-  return <TabScrollContext.Provider value={coordinator}>{children}</TabScrollContext.Provider>;
+  const path = usePathname();
+  const routeCity = /^\/city\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/|$)/.exec(path)?.[1];
+  const availableCity = routeCity && isCityLaunched(routeCity) ? routeCity : undefined;
+  const [selectedCity, setSelectedCity] = useState("lubeck");
+  if (availableCity && availableCity !== selectedCity) setSelectedCity(availableCity);
+  return <SelectedCityContext.Provider value={availableCity ?? selectedCity}>
+    <TabScrollContext.Provider value={coordinator}>{children}</TabScrollContext.Provider>
+  </SelectedCityContext.Provider>;
 }
 export function useTabScrollCoordinator() { return useContext(TabScrollContext); }
 export function useRootTabScroll(scrollToTop: (animated?: boolean) => void) {

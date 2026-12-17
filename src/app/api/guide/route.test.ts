@@ -103,6 +103,40 @@ describe("POST /api/guide", () => {
     });
   });
 
+  it.each([429, 500, undefined])("releases a reservation and maps provider status %s to service failure", async status => {
+    const release = vi.fn().mockResolvedValue(undefined);
+    enforceAllowance.mockResolvedValue({
+      success: true, limit: 3, remaining: 2, reset: 1_800_000_000_000, tier: "free", release,
+    });
+    createCompletion.mockRejectedValue(Object.assign(new Error("private provider detail"), { status }));
+
+    const response = await POST(new Request("http://localhost/api/guide", {
+      method: "POST",
+      body: JSON.stringify({ question: "Why was it built?", citySlug: "lubeck", placeSlug: "holstentor", locale: "en" }),
+    }));
+
+    // Provider failures map to a gateway/service status (see classifyGuideFailure);
+    // the reservation is released and no provider detail reaches the client.
+    expect(response.status).toBeGreaterThanOrEqual(500);
+    expect(await response.json()).toEqual({ error: "AI Guide is temporarily unavailable." });
+    expect(release).toHaveBeenCalledOnce();
+  });
+
+  it("returns a previously completed answer without calling Groq again", async () => {
+    enforceAllowance.mockResolvedValue({
+      success: false, tier: "free", limit: 3, remaining: 1, reset: 1_800_000_000_000,
+      replay: { answer: "A previous verified answer.", sources: [] },
+    });
+    const response = await POST(new Request("http://localhost/api/guide", {
+      method: "POST",
+      body: JSON.stringify({ question: "Why was it built?", citySlug: "lubeck", placeSlug: "holstentor", locale: "en",
+        requestId: "123e4567-e89b-42d3-a456-426614174000" }),
+    }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ answer: "A previous verified answer.", allowance: { remaining: 1 } });
+    expect(createCompletion).not.toHaveBeenCalled();
+  });
+
   it("returns authoritative daily allowance metadata separately from abuse limits", async () => {
     const response = await POST(new Request("http://localhost/api/guide", {
       method: "POST",

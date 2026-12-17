@@ -32,6 +32,13 @@ export function LegalPage({
                 ? "This legal notice will be available after publication approval. Contact support for assistance."
                 : "This legal notice is not yet ready for publication. Contact support for assistance."}
             </span>
+            {!operator.isConfigured ? (
+              <p className="mt-2">
+                Draft provider: CITYWALK (Einzelunternehmen).
+                Required before publication: [FULL LEGAL NAME OF THE PROPRIETOR] and
+                [BUSINESS STREET ADDRESS, POSTAL CODE AND CITY, GERMANY].
+              </p>
+            ) : null}
             <a className="mt-2 block underline underline-offset-4" href={`mailto:${operator.supportEmail}`}>{operator.supportEmail}</a>
           </aside>
         ) : null}

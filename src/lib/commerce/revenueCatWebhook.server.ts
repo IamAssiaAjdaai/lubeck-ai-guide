@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { CITYWALK_CITY_PASS_72H } from "@citywalk/traveler-core";
 import { and, eq, sql } from "drizzle-orm";
 
 import { user } from "@/db/authSchema";
@@ -280,6 +281,8 @@ export async function processRevenueCatWebhookEvent(
         id: commerceSubscriptions.id,
         userId: commerceSubscriptions.userId,
         providerEventAt: commerceSubscriptions.providerEventAt,
+        status: commerceSubscriptions.status,
+        currentPeriodEndsAt: commerceSubscriptions.currentPeriodEndsAt,
       })
       .from(commerceSubscriptions)
       .where(
@@ -297,6 +300,24 @@ export async function processRevenueCatWebhookEvent(
       return "ignored" as const;
     }
 
+    const updatesBillingStatusOnly = policy.status === "billing_issue" ||
+      policy.status === "paused" || policy.status === "canceled";
+    if (updatesBillingStatusOnly &&
+      (!existing || existing.status === "expired" || existing.status === "revoked")) {
+      return "ignored" as const;
+    }
+
+    const cityPass = CITYWALK_CITY_PASS_72H.lubeck;
+    const isCityPass = providerProductId === cityPass.productIdentifier;
+    let passExpiresAt: Date | undefined;
+    if (isCityPass && !policy.revokeImmediately && !updatesBillingStatusOnly) {
+      // The pass is non-renewing. Refund reversal restores the original window.
+      if (event.type !== "NON_RENEWING_PURCHASE" && event.type !== "REFUND_REVERSED") return "ignored";
+      const purchasedAt = toDate(event.purchased_at_ms);
+      if (!purchasedAt || purchasedAt > eventAt) return "ignored";
+      passExpiresAt = new Date(purchasedAt.getTime() + cityPass.durationHours * 60 * 60 * 1000);
+    }
+
     const grants = await tx
       .select({
         scopeType: commerceProductGrants.scopeType,
@@ -305,13 +326,16 @@ export async function processRevenueCatWebhookEvent(
       })
       .from(commerceProductGrants)
       .where(eq(commerceProductGrants.productId, product.id));
-    if (grants.length === 0) return "ignored" as const;
+    if (grants.length === 0 || (passExpiresAt && (
+      grants.length !== 1 || grants[0].scopeType !== cityPass.scopeType ||
+      grants[0].scopeKey !== cityPass.scopeKey || grants[0].durationDays !== cityPass.durationHours / 24
+    ))) return "ignored" as const;
 
     const expiryCandidates = grants
       .map((grant) => subscriptionExpiry(event, grant.durationDays))
       .filter((value): value is Date => Boolean(value));
-    const currentPeriodEndsAt = toDate(event.expiration_at_ms)
-      ?? expiryCandidates.reduce<Date | undefined>(
+    const currentPeriodEndsAt = updatesBillingStatusOnly ? existing?.currentPeriodEndsAt :
+      passExpiresAt ?? toDate(event.expiration_at_ms) ?? expiryCandidates.reduce<Date | undefined>(
         (latest, value) => !latest || value > latest ? value : latest,
         undefined,
       );
@@ -335,7 +359,7 @@ export async function processRevenueCatWebhookEvent(
       originalTransactionId: event.original_transaction_id ?? null,
       status: policy.status,
       currentPeriodEndsAt: currentPeriodEndsAt ?? null,
-      willRenew: policy.willRenew,
+      willRenew: !isCityPass && policy.willRenew,
       providerEventAt: eventAt,
       updatedAt: new Date(),
     } as const;
@@ -362,9 +386,9 @@ export async function processRevenueCatWebhookEvent(
           updatedAt: new Date(),
         })
         .where(eq(commerceEntitlements.sourceSubscriptionId, subscriptionId));
-    } else {
+    } else if (!updatesBillingStatusOnly) {
       for (const grant of grants) {
-        const expiresAt = subscriptionExpiry(event, grant.durationDays) ?? currentPeriodEndsAt;
+        const expiresAt = passExpiresAt ?? subscriptionExpiry(event, grant.durationDays) ?? currentPeriodEndsAt;
         if (!expiresAt) continue;
         const [existingEntitlement] = await tx
           .select({ id: commerceEntitlements.id })
@@ -418,6 +442,12 @@ export async function handleRevenueCatWebhookRequest(input: Readonly<{
   rawBody: string;
 }>): Promise<RevenueCatWebhookResult> {
   const event = verifyRevenueCatWebhook(input);
+  const sandbox = process.env.CITYWALK_NATIVE_BILLING_MODE === "sandbox" &&
+    process.env.VERCEL_ENV !== "production" &&
+    (process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview");
+  if (normalizedEnvironment(event.event.environment) !== (sandbox ? "sandbox" : "production")) {
+    return "ignored";
+  }
   return processRevenueCatWebhookEvent(event);
 }
 

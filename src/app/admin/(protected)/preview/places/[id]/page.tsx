@@ -1,3 +1,4 @@
+import { isLocale } from "@/lib/i18n";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { connection } from "next/server";
@@ -21,6 +22,7 @@ const CATEGORY_LABELS = {
 
 export default async function AdminPlacePreviewPage({
   params,
+  searchParams,
 }: PageProps<"/admin/preview/places/[id]">) {
   await connection();
   const { id: rawId } = await params;
@@ -28,7 +30,10 @@ export default async function AdminPlacePreviewPage({
   if (!Number.isInteger(id)) notFound();
 
   const place = await withAdminPageAccess(getAuthorizedPlace(id));
+  const query = await searchParams;
+  const locale = isLocale(query.locale) ? query.locale : "en";
   const localization =
+    place.localizations.find((item) => item.locale === locale) ??
     place.localizations.find(({ locale }) => locale === "en") ??
     place.localizations.find(({ locale }) => locale === "de") ??
     place.localizations[0];
@@ -83,7 +88,7 @@ export default async function AdminPlacePreviewPage({
                 </span>
               </div>
 
-              <div lang={localization.locale}>
+              <div lang={localization.locale} dir={localization.locale === "ar" ? "rtl" : "ltr"}>
                 <h1 className="mt-2 text-[2rem] font-bold leading-tight tracking-[-0.03em]">
                   {localization.name}
                 </h1>

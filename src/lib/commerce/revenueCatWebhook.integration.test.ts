@@ -254,6 +254,82 @@ describe.skipIf(!runIntegration)("RevenueCat PostgreSQL reconciliation", () => {
     expect(entitlement?.revocationReason).toContain("CUSTOMER_SUPPORT");
   });
 
+  it("records billing issues without creating or reviving paid access", async () => {
+    const eventAt = Date.parse("2031-01-01T00:00:00Z");
+    const originalTransactionId = suffix + "-failed-payment";
+    const paymentIssue = (id: string, time: number) => envelope({
+      id, type: "BILLING_ISSUE", eventAt: time, originalTransactionId,
+    });
+    await expect(processRevenueCatWebhookEvent(paymentIssue("no-purchase", eventAt))).resolves.toBe("ignored");
+
+    await expect(processRevenueCatWebhookEvent(envelope({
+      id: "paid-before-issue", type: "INITIAL_PURCHASE", eventAt, originalTransactionId,
+    }))).resolves.toBe("processed");
+    await expect(processRevenueCatWebhookEvent(paymentIssue("issue-while-paid", eventAt + DAY))).resolves.toBe("processed");
+    const [subscription] = await getDb().select().from(commerceSubscriptions)
+      .where(eq(commerceSubscriptions.providerSubscriptionId, originalTransactionId));
+    expect(subscription?.status).toBe("billing_issue");
+    const access = async () => {
+      const [entitlement] = await getDb().select().from(commerceEntitlements)
+        .where(eq(commerceEntitlements.sourceSubscriptionId, subscription!.id));
+      return entitlement;
+    };
+    expect(await access()).toMatchObject({ status: "active", expiresAt: new Date(eventAt + 30 * DAY) });
+
+    await expect(processRevenueCatWebhookEvent(envelope({
+      id: "paid-then-refunded", type: "CANCELLATION", eventAt: eventAt + 2 * DAY,
+      originalTransactionId, cancelReason: "CUSTOMER_SUPPORT",
+    }))).resolves.toBe("processed");
+    await expect(processRevenueCatWebhookEvent(paymentIssue("issue-after-refund", eventAt + 3 * DAY)))
+      .resolves.toBe("ignored");
+    expect(await access()).toMatchObject({ status: "revoked" });
+  });
+
+  it("limits the repeatable City Pass to 72 hours and ignores renewal or redelivery", async () => {
+    const db = getDb();
+    const [pass] = await db.insert(commerceProducts).values({
+      slug: "lubeck-digital-guide-pass-72h", kind: "city_pass", name: "Synthetic Lübeck City Pass", active: false,
+    }).returning({ id: commerceProducts.id });
+    await db.insert(commerceProductGrants).values({
+      productId: pass.id, scopeType: "city", scopeKey: "lubeck", durationDays: 3,
+    });
+    try {
+      const purchasedAt = Date.parse("2032-01-01T10:00:00Z");
+      const purchase = envelope({
+        id: "pass-purchase", type: "NON_RENEWING_PURCHASE", eventAt: purchasedAt,
+        productId: "com.citywalk.lubeck.pass72h", originalTransactionId: suffix + "-pass",
+        expirationAt: purchasedAt + 30 * DAY,
+      });
+      await expect(processRevenueCatWebhookEvent(purchase)).resolves.toBe("processed");
+      await expect(processRevenueCatWebhookEvent(purchase)).resolves.toBe("duplicate");
+      await expect(processRevenueCatWebhookEvent({ ...purchase, event: {
+        ...purchase.event, id: suffix + "-pass-renewal", type: "RENEWAL",
+        event_timestamp_ms: purchasedAt + DAY,
+      } })).resolves.toBe("ignored");
+      await expect(processRevenueCatWebhookEvent({ ...purchase, event: {
+        ...purchase.event, id: suffix + "-pass-refund", type: "CANCELLATION",
+        cancel_reason: "CUSTOMER_SUPPORT", event_timestamp_ms: purchasedAt + DAY,
+      } })).resolves.toBe("processed");
+      await expect(processRevenueCatWebhookEvent({ ...purchase, event: {
+        ...purchase.event, id: suffix + "-pass-refund-reversed", type: "REFUND_REVERSED",
+        event_timestamp_ms: purchasedAt + 2 * DAY,
+      } })).resolves.toBe("processed");
+      const [subscription] = await db.select().from(commerceSubscriptions)
+        .where(eq(commerceSubscriptions.productId, pass.id));
+      expect(subscription).toMatchObject({ willRenew: false, currentPeriodEndsAt: new Date(purchasedAt + 3 * DAY) });
+      const [entitlement] = await db.select().from(commerceEntitlements)
+        .where(eq(commerceEntitlements.productId, pass.id));
+      expect(entitlement).toMatchObject({
+        userId, scopeType: "city", scopeKey: "lubeck", status: "active", expiresAt: new Date(purchasedAt + 3 * DAY),
+      });
+    } finally {
+      await db.delete(commerceEntitlements).where(eq(commerceEntitlements.productId, pass.id));
+      await db.delete(commerceSubscriptions).where(eq(commerceSubscriptions.productId, pass.id));
+      await db.delete(commerceProductGrants).where(eq(commerceProductGrants.productId, pass.id));
+      await db.delete(commerceProducts).where(eq(commerceProducts.id, pass.id));
+    }
+  });
+
   it("fails closed for unknown products and unknown users", async () => {
     const eventAt = Date.parse("2032-01-01T00:00:00Z");
     await expect(processRevenueCatWebhookEvent(envelope({

@@ -125,8 +125,10 @@ describe("Explore available cities", () => {
     expect(screen.getByRole("button", { name: "Use my location" })).not.toBeNull();
     expect(screen.getByRole("searchbox", { name: "Search city" })).not.toBeNull();
     expect(screen.getByRole("heading", { name: "Available cities" })).not.toBeNull();
-    expect(screen.getByRole("heading", { name: "Hamburg" }).closest("a")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Düsseldorf" }).closest("a")).toBeNull();
+    // Upcoming cities follow the shared rollout list shipped in the store build (#496).
+    expect(screen.getByRole("heading", { name: "Regensburg" }).closest("a")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Bremen" }).closest("a")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Hamburg" })).toBeNull();
   });
 
   it("links the cityless Explore tab to the available cities section of the Explore page", async () => {

@@ -1,8 +1,10 @@
+import { t as translate } from "@citywalk/i18n";
 import { ContentRecovery } from "../../../../components/ContentRecovery";
 import { uxCopy } from "../../../../design/uxCopy";
 import { nativePlaceName } from "../../../../lib/displayNames";
 import { NativeBrand } from "../../../../components/NativeChrome";
 import { buildWalkGuideContext } from "@citywalk/traveler-core/walkGuideContext";
+import { revenueCatCityPassEnabled } from "../../../../lib/cityUnlock";
 import { remainingWalkBudget } from "@citywalk/traveler-core/walkJourney";
 import { loadActiveWalk } from "../../../../lib/walkStorage";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -24,7 +26,8 @@ import { AppText, EmptyState, InlineLoadingDots, MotionView, Screen, StatusMessa
 import { colors, radius, spacing, typography } from "../../../../design/tokens";
 import { useGuideEligibility, usePublicPlace } from "../../../../hooks/usePublicContent";
 import type { GuideAllowance, GuideSource } from "../../../../lib/api/contracts";
-import { CitywalkApiError } from "../../../../lib/api/client";
+import { createNativeId } from "../../../../lib/visitorIdentity";
+import { CitywalkApiError, type GuideQuestionInput } from "../../../../lib/api/client";
 import { citywalkApi } from "../../../../lib/api/instance";
 import {
   appendGuideAnswer,
@@ -44,13 +47,8 @@ export default function GuideScreen() {
     citySlug?: string | string[];
     placeSlug?: string | string[];
   }>();
-  const router = useRouter();
   const identity = parsePlaceRouteIdentity(params.citySlug, params.placeSlug);
-  const identityCitySlug = identity?.citySlug;
-  const identityPlaceSlug = identity?.placeSlug;
-  const conversationKey = identityCitySlug && identityPlaceSlug
-    ? `${identityCitySlug}:${identityPlaceSlug}` : "";
-  const { direction, locale, messages } = useNativeLocale();
+  const { locale, messages } = useNativeLocale();
   const placeState = usePublicPlace(
     identity?.citySlug ?? "invalid",
     identity?.placeSlug ?? "invalid",
@@ -60,36 +58,6 @@ export default function GuideScreen() {
     identity?.citySlug ?? "invalid",
     identity?.placeSlug ?? "invalid",
   );
-  const [question, setQuestion] = useState("");
-  const [conversation, setConversation] = useState<readonly GuideConversationMessage[]>(() => [
-    createGuideWelcome(messages.guideWelcome),
-  ]);
-  const [allowance, setAllowance] = useState<GuideAllowance>();
-  const [failure, setFailure] = useState<GuideFailure>();
-  const [hydratedKey, setHydratedKey] = useState("");
-  const hydrated = Boolean(conversationKey && hydratedKey === conversationKey);
-  const [busy, setBusy] = useState(false);
-  const messageSequence = useRef(0);
-  const scrollRef = useRef<ScrollView>(null);
-
-  useEffect(() => {
-    let active = true;
-    if (!identityCitySlug || !identityPlaceSlug) return () => { active = false; };
-    void guideConversationStore.load(identityCitySlug, identityPlaceSlug).then((stored) => {
-      if (!active) return;
-      setAllowance(undefined);
-      setFailure(undefined);
-      setQuestion("");
-      setConversation([createGuideWelcome(messages.guideWelcome), ...stored]);
-      setHydratedKey(`${identityCitySlug}:${identityPlaceSlug}`);
-    });
-    return () => { active = false; };
-  }, [identityCitySlug, identityPlaceSlug, messages.guideWelcome]);
-
-  useEffect(() => {
-    scrollRef.current?.scrollToEnd({ animated: conversation.length > 1 });
-  }, [busy, conversation]);
-
   if (!identity) return <Screen navigation={false}><StatusMessage>{messages.unavailable}</StatusMessage></Screen>;
   if (placeState.status === "loading" || guideState.status === "loading") {
     return <Screen navigation={false}><AppText variant="screenTitle">{messages.askGuideTitle}</AppText><AppText accessibilityLiveRegion="polite">{uxCopy(locale).assistant}</AppText><InlineLoadingDots /></Screen>;
@@ -114,7 +82,63 @@ export default function GuideScreen() {
       </Screen>
     );
   }
-  const { citySlug, placeSlug } = identity;
+  return <GuideConversationScreen
+    key={`${identity.citySlug}:${identity.placeSlug}`}
+    citySlug={identity.citySlug} placeSlug={identity.placeSlug}
+    title={nativePlaceName(placeState.data.city.slug, place.slug, place.content.name, locale)}
+  />;
+}
+
+export function GuideConversationScreen({ citySlug, placeSlug, title }: {
+  citySlug: string; placeSlug?: string; title: string;
+}) {
+  const router = useRouter();
+  const { direction, locale, messages } = useNativeLocale();
+  const welcome = placeSlug ? messages.guideWelcome : translate(locale, "assistant.cityGuideWelcome", { city: title });
+  const identityCitySlug = citySlug;
+  const identityPlaceSlug = placeSlug ?? "__city_context__";
+  const conversationKey = `${identityCitySlug}:${identityPlaceSlug}`;
+  const pendingRequest = useRef<GuideQuestionInput | undefined>(undefined);
+  const [question, setQuestion] = useState("");
+  const [conversation, setConversation] = useState<readonly GuideConversationMessage[]>(() => [
+    createGuideWelcome(welcome),
+  ]);
+  const [allowance, setAllowance] = useState<GuideAllowance>();
+  const [failure, setFailure] = useState<GuideFailure>();
+  const [hydratedKey, setHydratedKey] = useState("");
+  const hydrated = Boolean(conversationKey && hydratedKey === conversationKey);
+  const [busy, setBusy] = useState(false);
+  const messageSequence = useRef(0);
+  const requestInFlight = useRef(false);
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!identityCitySlug || !identityPlaceSlug) return () => { active = false; };
+    void guideConversationStore.load(identityCitySlug, identityPlaceSlug).then((stored) => {
+      if (!active) return;
+      setAllowance(undefined);
+      setFailure(undefined);
+      setQuestion("");
+      setConversation([createGuideWelcome(welcome), ...stored]);
+      setHydratedKey(`${identityCitySlug}:${identityPlaceSlug}`);
+    });
+    return () => { active = false; };
+  }, [identityCitySlug, identityPlaceSlug, welcome]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollToEnd({ animated: conversation.length > 1 });
+  }, [busy, conversation]);
+
+  useEffect(() => {
+    if (!allowance) return;
+    const untilReset = Math.max(0, allowance.resetAt - Date.now());
+    const timer = setTimeout(() => {
+      setAllowance(current => current === allowance ? undefined : current);
+      setFailure(current => current === "daily_allowance" ? undefined : current);
+    }, untilReset);
+    return () => clearTimeout(timer);
+  }, [allowance]);
 
   if (!hydrated) return <Screen navigation={false}><AppText variant="screenTitle">{messages.askGuideTitle}</AppText><AppText accessibilityLiveRegion="polite">{uxCopy(locale).assistant}</AppText><InlineLoadingDots /></Screen>;
 
@@ -139,7 +163,7 @@ export default function GuideScreen() {
       failure,
       question: submittedQuestion,
     });
-    if (!canSubmit) return;
+    if (!canSubmit || requestInFlight.current) return;
     const turn = startGuideTurn(
       conversation,
       submittedQuestion,
@@ -147,26 +171,30 @@ export default function GuideScreen() {
     );
     if (!turn) return;
 
+    requestInFlight.current = true;
     setConversation(turn.messages);
     setQuestion("");
     setFailure(undefined);
     setBusy(true);
     void triggerCitywalkHaptic("light");
     try {
-      const active = await loadActiveWalk(citySlug).catch(() => undefined);
-      const walkContext = active?.remaining[0] === placeSlug ? buildWalkGuideContext({
+      const active = placeSlug ? await loadActiveWalk(citySlug).catch(() => undefined) : undefined;
+      const walkContext = active && active.remaining[0] === placeSlug ? buildWalkGuideContext({
         visited: active.visited.map(slug => ({ slug })), remaining: active.remaining.map(slug => ({ slug })),
         settings: active.settings, finish: active.finish,
         minutesRemaining: remainingWalkBudget(active.settings, active.startedAt),
       }) : undefined;
-      const result = await citywalkApi.askGuide({
-        citySlug,
-        placeSlug,
-        locale,
-        question: turn.question,
-        history: turn.history,
-        walkContext,
-      });
+      const retry = pendingRequest.current;
+      const date = !placeSlug ? /\b\d{4}-\d{2}-\d{2}\b/.exec(turn.question)?.[0] : undefined;
+      const input: GuideQuestionInput = retry && retry.question === turn.question && retry.locale === locale
+        ? retry : {
+          citySlug, locale, question: turn.question, history: turn.history,
+          requestId: createNativeId(),
+          ...(placeSlug ? { placeSlug, walkContext } : { scope: "city" as const, ...(date ? { date } : {}) }),
+        };
+      pendingRequest.current = input;
+      const result = await citywalkApi.askGuide(input);
+      pendingRequest.current = undefined;
       setAllowance(result.allowance);
       const completed = appendGuideAnswer(turn.messages, {
         id: nextMessageId("assistant"),
@@ -174,7 +202,7 @@ export default function GuideScreen() {
         sources: result.sources,
       });
       setConversation(completed);
-      void guideConversationStore.save(citySlug, placeSlug, completed);
+      void guideConversationStore.save(citySlug, identityPlaceSlug, completed);
     } catch (requestError) {
       const apiError = requestError instanceof CitywalkApiError ? requestError : undefined;
       if (apiError?.allowance) setAllowance(apiError.allowance);
@@ -183,12 +211,13 @@ export default function GuideScreen() {
       setFailure(classifyGuideFailure(requestError));
       void triggerCitywalkHaptic("error");
     } finally {
+      requestInFlight.current = false;
       setBusy(false);
     }
   }
 
   const limitReached = isGuideAllowanceExhausted(allowance) || failure === "daily_allowance";
-  const showPremiumUpgrade = limitReached && allowance?.tier === "free";
+  const showPremiumUpgrade = limitReached && allowance?.tier === "free" && revenueCatCityPassEnabled();
   const sendDisabled = !canSend;
   const hasTravelerMessage = conversation.some((message) => message.role === "user");
   const suggestions = [
@@ -218,7 +247,7 @@ export default function GuideScreen() {
               </View>
               <View style={styles.guideHeading}>
                 <AppText variant="heading">{messages.askGuideTitle}</AppText>
-                <AppText variant="caption" style={styles.placeName}>{nativePlaceName(placeState.data.city.slug, place.slug, place.content.name, locale)}</AppText>
+                <AppText variant="caption" style={styles.placeName}>{title}</AppText>
               </View>
             </View>
             {allowance?.tier === "free" ? (
@@ -262,7 +291,9 @@ export default function GuideScreen() {
                 key={message.id}
                 message={message}
                 sourcesLabel={messages.sources}
-                sourcesCountLabel={messages.sourceCount.replace("{count}", String(message.sources?.length ?? 0))}
+                sourcesCountLabel={message.sources?.length === 1
+                  ? translate(locale, "assistant.sourceCountOne")
+                  : messages.sourceCount.replace("{count}", String(message.sources?.length ?? 0))}
               />
             ))}
             {busy ? (
@@ -284,7 +315,7 @@ export default function GuideScreen() {
                 <AppText style={styles.limitDescription}>
                   {allowance?.tier === "premium"
                     ? messages.guidePremiumLimitBody.replace("{count}", String(allowance.limit))
-                    : allowance
+                    : allowance && showPremiumUpgrade
                       ? messages.guideFreeLimitBody.replace("{count}", String(allowance.limit))
                       : messages.guideRateLimited}
                 </AppText>
@@ -316,6 +347,7 @@ export default function GuideScreen() {
             accessibilityLabel={messages.questionPlaceholder}
             editable={!busy && hydrated && !limitReached}
             multiline
+            maxLength={500}
             onChangeText={setQuestion}
             onSubmitEditing={() => void submitQuestion()}
             placeholder={messages.questionPlaceholder}
@@ -512,12 +544,12 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     color: colors.text,
     flex: 1,
-    maxHeight: 112,
-    minHeight: 48,
+    maxHeight: 160,
+    minHeight: 56,
     paddingHorizontal: spacing.md,
-    paddingVertical: 11,
-    textAlignVertical: "center",
-    ...typography.body,
+    paddingVertical: spacing.sm,
+    textAlignVertical: "top",
+    fontSize: typography.body.fontSize,
   },
   sendButton: {
     alignItems: "center", backgroundColor: colors.primary, borderRadius: radius.pill,

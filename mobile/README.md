@@ -129,7 +129,7 @@ These Expo CLI release builds are for local validation. They are not the store-s
 
 For an actual signed iOS archive or Android App Bundle, generate the native projects locally and use the native IDE signing flow:
 
-1. Set the intended CITYWALK environment and approved API origin.
+1. Make `EXPO_PUBLIC_CITYWALK_ENV=production` and `EXPO_PUBLIC_CITYWALK_API_ORIGIN=https://getcitywalk.com` available to both prebuild and the native Archive/App Bundle bundling process. Both EAS store profiles supply these values.
 2. Run `npm run prebuild`.
 3. iOS: open the generated Xcode workspace, select the approved signing team/profile, then Archive.
 4. Android: open the generated Android project in Android Studio and generate a signed App Bundle using the approved upload key.
