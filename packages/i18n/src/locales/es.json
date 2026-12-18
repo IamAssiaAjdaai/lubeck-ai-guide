@@ -788,5 +788,11 @@
     "place": "Lugar",
     "tour": "Paseo",
     "city": "Ciudad"
+  },
+  "listen": {
+    "fullTour": "Recorrido completo en la app CITYWALK",
+    "moreInApp": "Más en la app CITYWALK",
+    "noAudio": "Todavía no hay audio para este lugar.",
+    "audioLanguage": "Idioma del audio"
   }
 }

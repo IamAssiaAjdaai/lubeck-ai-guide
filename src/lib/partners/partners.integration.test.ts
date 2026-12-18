@@ -5,12 +5,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import { GET as listenPage } from "@/app/listen/[citySlug]/[placeSlug]/route";
 import { closeDb, getDb } from "@/db/client";
 import {
   citiesTable,
   contentWorkflowEventsTable,
   mediaAssetRightsTable,
   mediaAssetsTable,
+  partnerListenCountsTable,
   partnersTable,
   placeMediaTable,
   placesTable,
@@ -22,6 +24,7 @@ import {
   toLocalizedPublicCitySummaryResponse,
   toLocalizedPublicPlaceResponse,
 } from "@/lib/content/publicRepository.server";
+import { countListenEvent, findPartnerStop } from "@/lib/listen/partnerStop.server";
 import { getPublicMediaDeliveryAsset } from "@/lib/media/publicMedia.server";
 import { listMediaUsages, setMediaLifecycle } from "@/lib/media/repository.server";
 import {
@@ -271,6 +274,51 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integ
       await rename("partner-it-walk-three");
     } finally {
       await db.delete(toursTable).where(eq(toursTable.id, walk.id));
+    }
+  });
+
+  it("opens the listening page for published stops of active partners only, with anonymous totals (#493)", async () => {
+    const db = getDb();
+    const partner = await createPartner(input({ slug: "partner-it-listen" }), actor);
+    await attachPartnerContent(partner.id, "place", placeId, actor);
+    vi.stubEnv("CITYWALK_CONTENT_SOURCE", "database");
+    const listen = async (query = "") => listenPage(new Request(`https://example.test/listen/lubeck/holstentor${query}`), {
+      params: Promise.resolve({ citySlug: "lubeck", placeSlug: "holstentor" }),
+    });
+    const set = (values: Partial<typeof placesTable.$inferInsert>) => db.update(placesTable).set(values).where(eq(placesTable.id, placeId));
+    const [before] = await db.select().from(placesTable).where(eq(placesTable.id, placeId));
+    try {
+      // The partner itself is not approved yet.
+      expect(await findPartnerStop("lubeck", "holstentor")).toBeUndefined();
+      expect((await listen()).status).toBe(404);
+
+      await db.update(partnersTable).set({ publishedProfile: { type: "museum", name: "Listen Museum" } }).where(eq(partnersTable.id, partner.id));
+      const stop = await findPartnerStop("lubeck", "holstentor");
+      expect(stop).toEqual({ placeId, partnerId: partner.id });
+      const response = await listen("?lang=de");
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      expect(html).toContain("Listen Museum");
+      expect(html).toContain('<html lang="de"');
+
+      const month = new Date("2026-12-31T23:59:59Z");
+      await Promise.all([1, 2, 3].map(() => countListenEvent(stop!, "scan", "en", month)));
+      await countListenEvent(stop!, "play", "en", month);
+      const rows = await db.select().from(partnerListenCountsTable).where(eq(partnerListenCountsTable.partnerId, partner.id));
+      expect(rows.map(({ event, count }) => [event, count]).sort()).toEqual([["play", 1], ["scan", 3]]);
+      expect(Object.keys(rows[0]!).sort()).toEqual(["count", "event", "locale", "month", "partnerId", "placeId"]);
+      expect(rows[0]!.month).toBe("2026-12-01");
+
+      await set({ publicationStatus: "archived" });
+      expect(await findPartnerStop("lubeck", "holstentor")).toBeUndefined();
+      await set({ publicationStatus: before!.publicationStatus });
+      await setPartnershipEnded(partner.id, true, actor);
+      expect(await findPartnerStop("lubeck", "holstentor")).toBeUndefined();
+      expect((await listen()).status).toBe(404);
+    } finally {
+      vi.unstubAllEnvs();
+      await set({ publicationStatus: before!.publicationStatus });
+      await detachPartnerContent(partner.id, "place", placeId, actor);
     }
   });
 

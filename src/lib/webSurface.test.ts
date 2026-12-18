@@ -151,6 +151,15 @@ describe("page route classification", () => {
   });
 });
 
+describe("listening page path (#493)", () => {
+  it("is public for one stop only", () => {
+    expect(isPublicWebPath("/listen/lubeck/holstentor")).toBe(true);
+    for (const path of ["/listen", "/listen/lubeck", "/listen/lubeck/a/b", "/listen/lubeck/A"]) {
+      expect(isPublicWebPath(path), path).toBe(false);
+    }
+  });
+});
+
 describe("draft preview path (#516)", () => {
   it.each(["/preview", "/preview/", "/preview/no-dot", "/preview/a.b/c", "/preview/a.b.c"])("redirects %s", (path) => {
     expect(isPublicWebPath(path)).toBe(false);

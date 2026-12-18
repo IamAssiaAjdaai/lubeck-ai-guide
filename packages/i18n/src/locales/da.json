@@ -788,5 +788,11 @@
     "place": "Sted",
     "tour": "Gåtur",
     "city": "By"
+  },
+  "listen": {
+    "fullTour": "Hele turen i CITYWALK-appen",
+    "moreInApp": "Mere i CITYWALK-appen",
+    "noAudio": "Der er endnu ingen lyd til dette sted.",
+    "audioLanguage": "Lydsprog"
   }
 }
