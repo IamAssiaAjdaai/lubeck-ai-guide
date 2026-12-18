@@ -25,4 +25,6 @@ export type CitywalkAccessLevel = (typeof CITYWALK_ACCESS_LEVELS)[number];
 export const CITYWALK_GUIDE_DAILY_LIMITS = Object.freeze({
   free: 3,
   paid: 20,
+  /** Content of active partners, per traveler (#499). */
+  partner: 20,
 });

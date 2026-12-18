@@ -381,6 +381,8 @@ vi.mock("../src/components/WalkMembershipControl", () => ({ WalkMembershipContro
 import WalkScreen from "../src/app/city/[citySlug]/walk";
 import { discoveryCopy } from "../src/design/discoveryCopy";
 import { NativeWalkFlow } from "../src/components/NativeWalkFlow";
+import { usePremiumAccess } from "../src/hooks/usePremiumAccess";
+import { syncLiveWalkSession } from "../src/lib/liveWalkStorage";
 import type { PublicPlaceCard } from "../src/lib/api/contracts";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 const places: PublicPlaceCard[] = Array.from({ length: 6 }, (_, i) => ({
@@ -400,7 +402,7 @@ function testPlannerPort() {
     isFocused: () => true, setOptions: vi.fn(), addListener: () => () => {},
   } as unknown as import("expo-router").NativeStackNavigationProp<Record<string, object | undefined>> };
 }
-function setup(authorizeStart?: () => Promise<boolean>) {
+function setup(authorizeStart?: () => Promise<boolean>, walkPlaces = places) {
   mocks.load.mockResolvedValue(undefined);
   mocks.persist.mockResolvedValue(undefined);
   mocks.save.mockResolvedValue(undefined);
@@ -408,7 +410,7 @@ function setup(authorizeStart?: () => Promise<boolean>) {
   mocks.share.mockResolvedValue({});
   mocks.location.mockResolvedValue({ status: "denied" });
   mocks.loadTravelerStyle.mockImplementation(async () => mocks.travelerStyle);
-  render(<NativeWalkFlow citySlug="city" cityName="City" places={places} authorizeStart={authorizeStart} />);
+  render(<NativeWalkFlow citySlug="city" cityName="City" places={walkPlaces} authorizeStart={authorizeStart} />);
 }
 // Each case must also work as the first/only selected test, without relying on
 // setup() or the preceding case's afterEach to establish async mock defaults.
@@ -513,6 +515,28 @@ describe("traveler Profile defaults in the native planner", () => {
 });
 
 describe("rendered native V2 flow (native bridges mocked, not device acceptance)", () => {
+  it.each([true, false])("opens Live Walk to a guest only for partner content (partner: %s) (#499)", async (partner) => {
+    const entitled = vi.mocked(usePremiumAccess).getMockImplementation()!;
+    vi.mocked(usePremiumAccess).mockImplementation(() => ({ status: "guest", active: false }));
+    vi.mocked(syncLiveWalkSession).mockClear();
+    const authorize = vi.fn(async () => true);
+    try {
+      setup(authorize, partner ? places.map((place) => ({ ...place, freeAccess: true as const })) : places);
+      await preview();
+      const live = translate("en", "liveWalk.turnOn");
+      if (!partner) {
+        expect(screen.queryByRole("button", { name: live })).toBeNull();
+        return;
+      }
+      fireEvent.click(screen.getByRole("button", { name: live }));
+      // The background task learns that this walk is free, and there is no purchase step.
+      await waitFor(() => expect(syncLiveWalkSession).toHaveBeenCalledWith(expect.objectContaining({ partnerFree: true })));
+      expect(authorize).not.toHaveBeenCalled();
+      expect(mocks.current?.phase).toBe("active");
+    } finally {
+      vi.mocked(usePremiumAccess).mockImplementation(entitled);
+    }
+  });
   it("revalidates the plan when its last stop disappears during Start authorization", async () => {
     let allow!: (value: boolean) => void;
     const authorize = vi.fn(() => new Promise<boolean>(resolve => { allow = resolve; }));

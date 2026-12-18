@@ -50,6 +50,7 @@ import {
 import { citywalkApi } from "../../../../lib/api/instance";
 import { localEditorialPreview } from "../../../../lib/api/editorialPreview";
 import { usePremiumAccess } from "../../../../hooks/usePremiumAccess";
+import { premiumEnabled } from "../../../../lib/revenueCatPremiumCore";
 import {
   selectExactLocaleAudio,
 } from "../../../../lib/releasePhotography";
@@ -225,8 +226,9 @@ function PlaceContent() {
     item.url.startsWith(preview.path + encodeURIComponent(place.slug) + "?"),
   ) : selectExactLocaleAudio(place.media, locale);
   // The public API only lists approved public media. Lübeck V1 place audio
-  // is a guest feature; other destinations still require Premium.
-  const canPlayPlaceAudio = identity.citySlug === "lubeck" || premium.active;
+  // is a guest feature, partner content is free (#499), and other
+  // destinations still require Premium.
+  const canPlayPlaceAudio = identity.citySlug === "lubeck" || premium.active || place.freeAccess === true;
   const overview = place.content.description?.trim() || place.content.shortDescription.trim();
   const story = placeStoryAfterOverview(overview, place.content.story);
   const hasStory = Boolean(story);
@@ -482,7 +484,7 @@ function PlaceContent() {
                   size={16}
                 />
               </View>
-              {premium.status !== "loading" ? (
+              {premium.status !== "loading" && premiumEnabled() ? (
                 <Link href="/premium" asChild>
                   <PrimaryButton
                     compact

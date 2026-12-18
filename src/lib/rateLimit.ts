@@ -15,7 +15,7 @@ export const aiGuideRateLimit = {
 };
 
 export function getAiGuideDailyRateLimit(
-  tier: "free" | "premium",
+  tier: "free" | "premium" | "partner",
   maxRequests: number,
 ) {
   if (!Number.isSafeInteger(maxRequests) || maxRequests <= 0) {

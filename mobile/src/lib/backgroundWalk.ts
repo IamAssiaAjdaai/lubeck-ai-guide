@@ -49,7 +49,11 @@ function activityKitSupported(): boolean {
 
 type PremiumLiveWalkAccessStatus = "active" | "inactive" | "unavailable";
 
-async function premiumLiveWalkAccessStatus(): Promise<PremiumLiveWalkAccessStatus> {
+async function premiumLiveWalkAccessStatus(
+  walk: LiveWalkSession,
+): Promise<PremiumLiveWalkAccessStatus> {
+  // Partner walks are free without an account (#499).
+  if (walk.partnerFree) return "active";
   try {
     const session = await nativeAuthClient.getSession();
     if (session.error) return "unavailable";
@@ -61,8 +65,8 @@ async function premiumLiveWalkAccessStatus(): Promise<PremiumLiveWalkAccessStatu
   }
 }
 
-async function authorizePremiumLiveWalkUpdate(): Promise<boolean> {
-  const status = await premiumLiveWalkAccessStatus();
+async function authorizePremiumLiveWalkUpdate(walk: LiveWalkSession): Promise<boolean> {
+  const status = await premiumLiveWalkAccessStatus(walk);
   if (status === "active") return true;
   if (status === "inactive") {
     await disableCitywalkLiveWalk();
@@ -72,12 +76,11 @@ async function authorizePremiumLiveWalkUpdate(): Promise<boolean> {
 
 export async function enableCitywalkLiveWalk(): Promise<LiveWalkEnableResult> {
   if (!activityKitSupported()) return "unavailable";
-  if (await premiumLiveWalkAccessStatus() !== "active") return "unavailable";
-
   const session = await loadLiveWalkSession();
   if (!session || !(session.takeBack ? session.finish : session.stops[0])) {
     return "unavailable";
   }
+  if (await premiumLiveWalkAccessStatus(session) !== "active") return "unavailable";
 
   try {
     if (!await TaskManager.isAvailableAsync()) return "unavailable";
@@ -172,7 +175,7 @@ export async function publishForegroundLiveWalkLocation(
 
   const session = await loadLiveWalkSession();
   if (!session?.enabled) return;
-  if (!await authorizePremiumLiveWalkUpdate()) return;
+  if (!await authorizePremiumLiveWalkUpdate(session)) return;
   await publishPoint(session, point, timestamp, input.force ?? false);
 }
 
@@ -181,7 +184,7 @@ export async function refreshCitywalkLiveActivity(
 ): Promise<boolean> {
   const session = await loadLiveWalkSession();
   if (!session?.enabled) return false;
-  if (!await authorizePremiumLiveWalkUpdate()) return false;
+  if (!await authorizePremiumLiveWalkUpdate(session)) return false;
   const point = session.lastPublished?.point ?? fallbackPoint;
   if (!point) return false;
   const presentation = buildLiveWalkPresentation(session, point);
@@ -233,7 +236,7 @@ async function publishLocationObject(
 
   const session = await loadLiveWalkSession();
   if (!session?.enabled) return;
-  if (!await authorizePremiumLiveWalkUpdate()) return;
+  if (!await authorizePremiumLiveWalkUpdate(session)) return;
   await publishPoint(
     session,
     { lat: location.coords.latitude, lng: location.coords.longitude },

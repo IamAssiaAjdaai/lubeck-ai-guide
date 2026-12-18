@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 
 import {
   getPublicCitySnapshot,
+  isFreePlace,
   resolvePublicLocalization,
 } from "@/lib/content/publicRepository.server";
 import { getContentSource } from "@/lib/content/source";
@@ -187,6 +188,7 @@ export async function POST(request: Request) {
       citySlug,
       visitorId: body.visitorId,
       fallbackIdentity: ip,
+      ...(place && isFreePlace(snapshot, place.slug) ? { partnerFree: true } : {}),
       ...(requestId ? { requestKey: {
         id: requestId.toLowerCase(),
         digest: createHash("sha256").update(JSON.stringify([

@@ -86,11 +86,12 @@ export default function GuideScreen() {
     key={`${identity.citySlug}:${identity.placeSlug}`}
     citySlug={identity.citySlug} placeSlug={identity.placeSlug}
     title={nativePlaceName(placeState.data.city.slug, place.slug, place.content.name, locale)}
+    partnerFree={place.freeAccess === true}
   />;
 }
 
-export function GuideConversationScreen({ citySlug, placeSlug, title }: {
-  citySlug: string; placeSlug?: string; title: string;
+export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFree = false }: {
+  citySlug: string; placeSlug?: string; title: string; partnerFree?: boolean;
 }) {
   const router = useRouter();
   const { direction, locale, messages } = useNativeLocale();
@@ -217,7 +218,8 @@ export function GuideConversationScreen({ citySlug, placeSlug, title }: {
   }
 
   const limitReached = isGuideAllowanceExhausted(allowance) || failure === "daily_allowance";
-  const showPremiumUpgrade = limitReached && allowance?.tier === "free" && revenueCatCityPassEnabled();
+  // Premium has the same daily limit as partner content, so it is not offered there.
+  const showPremiumUpgrade = limitReached && allowance?.tier === "free" && revenueCatCityPassEnabled() && !partnerFree;
   const sendDisabled = !canSend;
   const hasTravelerMessage = conversation.some((message) => message.role === "user");
   const suggestions = [

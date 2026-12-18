@@ -40,6 +40,7 @@ vi.mock("@/lib/verifiedKnowledge.server", () => ({
 }));
 
 import { POST } from "@/app/api/guide/route";
+import { enforceGuideDailyAllowance } from "@/lib/guideAllowance.server";
 import type { KnowledgeChunk } from "@/lib/knowledge";
 import { InvalidTourContextError } from "@/lib/tourContext.server";
 
@@ -117,6 +118,22 @@ describe("POST /api/guide generic CMS place", () => {
     });
     expect(mocks.createCompletion.mock.calls[0][0].messages[0].content)
       .toContain("sample-city");
+  });
+
+  it("takes partner access from published content, never from the request (#499)", async () => {
+    const ask = async (freePlaces: readonly string[]) => {
+      mocks.getPublicCitySnapshot.mockResolvedValue({ ...publicSnapshot(), partners: { places: {}, tours: {}, freePlaces } });
+      await POST(new Request("http://localhost/api/guide", {
+        method: "POST",
+        body: JSON.stringify({
+          citySlug: "sample-city", placeSlug: "sample-place", locale: "en", question: "When was it built?",
+          partnerFree: true, freeAccess: true,
+        }),
+      }));
+      return vi.mocked(enforceGuideDailyAllowance).mock.lastCall?.[0].partnerFree;
+    };
+    expect(await ask(["sample-place"])).toBe(true);
+    expect(await ask([])).toBeUndefined();
   });
 
   it.each(["de", "en", "da", "es", "nl", "sv"])("uses a published city catalog and locale %s without requiring a current place", async locale => {

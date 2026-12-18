@@ -15,16 +15,18 @@ export function NativeLiveWalkCard({
   continueLabel,
   onContinue,
   continueDisabled = false,
+  partnerFree = false,
 }: Readonly<{
   presentation: LiveWalkPresentation;
   continueLabel?: string;
   onContinue?: () => void;
   continueDisabled?: boolean;
+  partnerFree?: boolean;
 }>) {
   const premium = usePremiumAccess();
   const { locale } = useNativeLocale();
 
-  if (!premium.active && !premiumEnabled()) {
+  if (!partnerFree && !premium.active && !premiumEnabled()) {
     return onContinue ? (
       <PrimaryButton
         label={continueLabel ?? t(locale, "premium.continueBasicRoute")}
@@ -35,7 +37,7 @@ export function NativeLiveWalkCard({
     ) : null;
   }
 
-  if (!premium.active) {
+  if (!partnerFree && !premium.active) {
     return (
       <Card style={styles.premiumGate}>
         <View style={styles.premiumHeader}>

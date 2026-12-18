@@ -204,6 +204,15 @@ describe("public content contracts", () => {
     expect(() => parseCityResponse(payload)).toThrow("tour stop position");
   });
 
+  it("reads free access only from an explicit true (#499)", () => {
+    const read = (value: unknown) => {
+      const payload = cityPayload();
+      Object.assign(payload.places[0]!, { freeAccess: value });
+      return parseCitySummaryResponse(payload).places[0]!.freeAccess;
+    };
+    expect([true, false, "true", 1, undefined].map(read)).toEqual([true, undefined, undefined, undefined, undefined]);
+  });
+
   it("reads partner branding, and drops bad branding without losing the place or walk", () => {
     const partner = { slug: "museum", type: "museum", name: "Museum", logo: { url: "/api/media/logo" } };
     const tour = { slug: "walk", content: { title: "Walk" }, stops: [], media: [], requestedLocale: "en", resolvedLocale: "en", didFallback: false };
