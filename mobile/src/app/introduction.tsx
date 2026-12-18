@@ -7,7 +7,7 @@ import { Linking, Modal, Platform, ScrollView, StyleSheet, View, useWindowDimens
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import skyWash from "../../assets/images/introduction-sky-wash.svg";
-import prague from "../../assets/images/welcome-prague.webp";
+import duesseldorf from "../../assets/images/home-duesseldorf.webp";
 import hamburg from "../../assets/images/home-hamburg.webp";
 import lubeck from "../../assets/images/introduction-holstentor.jpg";
 import { LocaleSelector } from "../components/LocaleSelector";
@@ -26,7 +26,8 @@ const features = [
   { ios: "sparkles", android: "auto_awesome" },
   { ios: "bubble.left.and.bubble.right", android: "chat_bubble_outline" },
 ] as const;
-const photos = [welcomePhotos[0], welcomePhotos[1], welcomePhotos[3]];
+// Collage order: Lübeck (main), Hamburg (top), Düsseldorf (front) (#501).
+const photos = welcomePhotos;
 
 // Optional value story. Account creation remains optional with a guest discovery exit.
 export default function IntroductionScreen() {
@@ -52,7 +53,7 @@ export default function IntroductionScreen() {
 
   return (
     <View style={styles.root}>
-      <Image source={prague} contentFit="cover" contentPosition="top" style={styles.skyPhoto} accessible={false} pointerEvents="none" />
+      <Image source={lubeck} contentFit="cover" contentPosition="top" style={styles.skyPhoto} accessible={false} pointerEvents="none" />
       <Image source={skyWash} contentFit="fill" style={styles.skyWash} accessible={false} pointerEvents="none" />
       <SafeAreaView style={styles.safeArea}>
       <Stack.Screen options={{ headerShown: false, animation: reducedMotion ? "none" : "fade" }} />
@@ -65,9 +66,9 @@ export default function IntroductionScreen() {
           <LocaleSelector welcome />
         </View>
         <View style={[styles.collage, { height: collageHeight }]}>
-          <NativeContentImage source={prague} contentFit="cover" contentPosition={{ top: "43%", left: "50%" }} transition={reducedMotion ? 0 : motion.component} accessible={false} style={[styles.photo, styles.mainPhoto]} />
+          <NativeContentImage source={lubeck} contentFit="cover" contentPosition={{ top: "55%", left: "50%" }} transition={reducedMotion ? 0 : motion.component} accessible={false} style={[styles.photo, styles.mainPhoto]} />
           <NativeContentImage source={hamburg} contentFit="cover" contentPosition={{ top: "24%", left: "50%" }} transition={reducedMotion ? 0 : motion.component} accessible={false} style={[styles.photo, styles.topPhoto]} />
-          <NativeContentImage source={lubeck} contentFit="cover" contentPosition={{ top: "55%", left: "50%" }} transition={reducedMotion ? 0 : motion.component} accessible={false} style={[styles.photo, styles.frontPhoto]} />
+          <NativeContentImage source={duesseldorf} contentFit="cover" contentPosition={{ top: "50%", left: "50%" }} transition={reducedMotion ? 0 : motion.component} accessible={false} style={[styles.photo, styles.frontPhoto]} />
           <PressableSurface accessibilityRole="button" accessibilityLabel={common.photoCredits} onPress={() => { setCreditError(false); setCreditsOpen(true); }} style={styles.creditControl}>
             <NativeIcon ios="info.circle" android="info_outline" color={colors.primary} size={20} />
           </PressableSurface>

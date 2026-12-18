@@ -6,11 +6,10 @@ import { useState } from "react";
 import { Linking, Modal, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import prague from "../../assets/images/welcome-prague.webp";
 import hamburg from "../../assets/images/welcome-hamburg.webp";
 import duesseldorf from "../../assets/images/welcome-duesseldorf.webp";
 import lubeck from "../../assets/images/welcome-holstentor.webp";
-import skyline from "../../assets/images/welcome-skyline.svg";
+import brandMark from "../../assets/images/citywalk-mark.svg";
 import overlay from "../../assets/images/welcome-overlay.svg";
 import alternateOverlay from "../../assets/images/welcome-overlay-alternate.svg";
 import headlineWash from "../../assets/images/welcome-headline-wash.svg";
@@ -23,7 +22,8 @@ import { useReducedMotion } from "../lib/motion";
 import { welcomeCopy, welcomePhotos } from "../lib/welcomeCopy";
 import { useNativeLocale } from "../localization/LocaleProvider";
 
-const photoSources = [prague, hamburg, duesseldorf, lubeck];
+// Lübeck, the city CITYWALK launches with, opens the app (#501).
+const photoSources = [lubeck, hamburg, duesseldorf];
 
 // Get Started opens the optional value story; Explore Cities keeps the direct guest exit.
 export default function WelcomeScreen() {
@@ -51,7 +51,7 @@ export default function WelcomeScreen() {
       <StatusBar style="light" />
       <NativeContentImage
         source={photoSources[photoIndex]}
-        fallbackSource={prague}
+        fallbackSource={lubeck}
         onError={() => setPhotoIndex(0)}
         contentFit="cover"
         contentPosition="center"
@@ -64,7 +64,7 @@ export default function WelcomeScreen() {
         <ScrollView key={fontScale} alwaysBounceVertical={false} contentContainerStyle={[styles.content, { minHeight: height - insets.top - insets.bottom }]}>
           <View style={[styles.header, { direction }]}>
             <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel="CITYWALK">
-              <Image source={skyline} contentFit="contain" style={styles.skyline} accessible={false} />
+              <Image source={brandMark} contentFit="contain" style={styles.mark} accessible={false} />
               <AppText allowFontScaling={false} style={styles.wordmark}>CITYWALK</AppText>
             </View>
             <LocaleSelector welcome />
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, width: "100%", maxWidth: 600, alignSelf: "center", paddingHorizontal: spacing.lg },
   header: { height: 136, flexDirection: "row", alignItems: "flex-start", justifyContent: "flex-end" },
   brand: { position: "absolute", top: 4, left: 44, right: 44, alignItems: "center", gap: 12 },
-  skyline: { width: 72, height: 80 },
+  mark: { width: 58, height: 80 },
   wordmark: { fontFamily: Platform.select({ ios: "AvenirNextCondensed-DemiBold", android: "sans-serif-condensed" }), fontSize: 44, lineHeight: 52, fontWeight: "700", letterSpacing: 0.2, color: colors.text, textAlign: "center", writingDirection: "ltr" },
   headlineArea: { marginTop: 40 },
   headlineWash: { position: "absolute", top: -40, bottom: -40, left: -spacing.lg, right: -spacing.lg },

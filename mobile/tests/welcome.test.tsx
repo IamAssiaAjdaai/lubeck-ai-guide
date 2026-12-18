@@ -54,7 +54,7 @@ describe("reference Global Welcome (native bridges mocked)", () => {
     expect(screen.getByRole("heading").textContent).toBe(copy.title);
     expect(screen.getByRole("button", { name: copy.explore })).toBeTruthy();
   });
-  it("cycles four actual editorial photographs without navigating or activating a city", () => {
+  it("cycles three actual editorial photographs, opening on Lübeck, without navigating or activating a city", () => {
     render(<WelcomeScreen />);
     const firstSource = screen.getByTestId("hero").getAttribute("data-source");
     const sources = new Set<string | null>();
@@ -63,7 +63,8 @@ describe("reference Global Welcome (native bridges mocked)", () => {
       fireEvent.click(screen.getByRole("slider", { name: `Show photo: ${welcomePhotos[i].city}` }));
       expect(screen.getByRole("slider", { name: `Show photo: ${welcomePhotos[(i + 1) % welcomePhotos.length].city}` })).toBeTruthy();
     }
-    expect(sources.size).toBe(4);
+    expect(sources.size).toBe(3);
+    expect(welcomePhotos[0].city).toBe("Lübeck");
     expect(screen.getByTestId("hero").getAttribute("data-source")).toBe(firstSource);
     expect(state.replace).not.toHaveBeenCalled();
   });
@@ -146,7 +147,7 @@ describe("optional Screen 02 value story (native bridges mocked)", () => {
   it("exposes the source/license links of every collage photograph", () => {
     render(<IntroductionScreen />);
     fireEvent.click(screen.getByRole("button", { name: "Photo credits" }));
-    for (const photo of [welcomePhotos[0], welcomePhotos[1], welcomePhotos[3]]) {
+    for (const photo of welcomePhotos) {
       expect(screen.getByText(photo.credit)).toBeTruthy();
       fireEvent.click(screen.getByRole("link", { name: `View source photo: ${photo.city}` }));
       expect(state.openURL).toHaveBeenCalledWith(photo.source);
@@ -160,7 +161,7 @@ describe("optional Screen 02 value story (native bridges mocked)", () => {
     state.openURL.mockRejectedValueOnce(new Error("offline"));
     render(<IntroductionScreen />);
     fireEvent.click(screen.getByRole("button", { name: "Photo credits" }));
-    fireEvent.click(screen.getByRole("link", { name: "View license: Prague" }));
+    fireEvent.click(screen.getByRole("link", { name: "View license: Lübeck" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("could not be opened"));
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));

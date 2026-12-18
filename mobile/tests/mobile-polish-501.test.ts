@@ -1,0 +1,107 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import appJson from "../app.json";
+import deLocale from "../locales/de.json";
+import enLocale from "../locales/en.json";
+import { formatLiveWalkDistance, formatLiveWalkDuration } from "../src/lib/liveWalk";
+import { formatCount, formatKilometers, formatWalkDistance, formatWalkDuration } from "../src/lib/units";
+import { welcomePhotos } from "../src/lib/welcomeCopy";
+
+const root = join(__dirname, "..");
+const read = (path: string) => readFileSync(join(root, path), "utf8");
+const sourceFiles = (dir: string): string[] => readdirSync(join(root, dir), { withFileTypes: true }).flatMap(entry => {
+  const path = `${dir}/${entry.name}`;
+  return entry.isDirectory() ? sourceFiles(path) : /\.(ts|tsx)$/.test(entry.name) ? [path] : [];
+});
+// Intl may use a narrow no-break space between number and unit.
+const plain = (value: string) => value.replace(/[\u00a0\u202f]/g, " ");
+
+describe("#501 localized units and decimals", () => {
+  it("uses a decimal comma and German unit names in German", () => {
+    expect(plain(formatKilometers(2400, "de"))).toBe("2,4 km");
+    expect(plain(formatWalkDistance(1250, "de"))).toBe("1,3 km");
+    expect(plain(formatWalkDistance(620, "de"))).toBe("620 m");
+    expect(plain(formatWalkDuration(45, "de"))).toBe("45 Min.");
+    expect(plain(formatWalkDuration(90, "de"))).toBe("1 Std. 30 Min.");
+    expect(formatCount(1500, "de")).toBe("1.500");
+  });
+
+  it("keeps the English decimal point and units", () => {
+    expect(plain(formatKilometers(2400, "en"))).toBe("2.4 km");
+    expect(plain(formatWalkDistance(1000, "en"))).toBe("1 km");
+    expect(plain(formatWalkDuration(45, "en"))).toBe("45 min");
+    expect(plain(formatWalkDuration(120, "en"))).toBe("2 hr");
+  });
+
+  it("does not show Latin min/h in Arabic", () => {
+    expect(formatWalkDuration(45, "ar")).not.toMatch(/min/);
+    expect(formatWalkDistance(2200, "ar")).not.toMatch(/km/);
+  });
+
+  it("guards bad input and keeps metres in every locale", () => {
+    expect(plain(formatWalkDistance(Number.NaN, "de"))).toBe("0 m");
+    expect(plain(formatWalkDuration(-5, "en"))).toBe("0 min");
+    expect(plain(formatKilometers(1609, "en"))).toBe("1.6 km");
+  });
+
+  it("passes the walk locale through the live-walk card", () => {
+    expect(plain(formatLiveWalkDistance(2200, "de"))).toBe("2,2 km");
+    expect(plain(formatLiveWalkDuration(75, "de"))).toBe("1 Std. 15 Min.");
+  });
+
+  it("leaves no hand-built kilometre strings in the app", () => {
+    for (const file of sourceFiles("src")) {
+      if (file === "src/lib/units.ts") continue;
+      expect(read(file), file).not.toMatch(/toFixed\(\d\)\}?\s*km|\+ " km"|\+ " min"|\+ " h"/);
+    }
+  });
+});
+
+describe("#501 one logo and no unused city imagery", () => {
+  const removed = ["welcome-prague.webp", "welcome-skyline.svg", "home-holstentor.jpg", "home-multicity-approved.webp", "city-hub-lubeck-approved.webp", "citywalk-hero.png"];
+
+  it.each(removed)("removed %s from the bundle and the code", file => {
+    expect(existsSync(join(root, "assets/images", file))).toBe(false);
+    for (const source of sourceFiles("src")) expect(read(source), source).not.toContain(file);
+  });
+
+  it("uses the pin-and-route mark on the welcome screen", () => {
+    expect(read("src/app/welcome.tsx")).toContain("citywalk-mark.svg");
+  });
+
+  it("shows only CITYWALK launch-region photographs, opening on Lübeck", () => {
+    expect(welcomePhotos.map(photo => photo.city)).toEqual(["Lübeck", "Hamburg", "Düsseldorf"]);
+    for (const source of sourceFiles("src")) expect(read(source), source).not.toMatch(/prague/i);
+  });
+
+  it("uses one header logo size on every screen", () => {
+    const chrome = read("src/components/NativeChrome.tsx");
+    expect(chrome).not.toMatch(/hubMark|compactMark/);
+    expect(chrome).toContain("mark: BRAND_MARK_SIZE");
+    expect(read("src/app/index.tsx")).toContain("brandMark: BRAND_MARK_SIZE");
+  });
+});
+
+describe("#501 localized iOS permission texts", () => {
+  const keys = ["NSLocationWhenInUseUsageDescription", "NSLocationAlwaysAndWhenInUseUsageDescription", "NSLocationAlwaysUsageDescription", "NSMotionUsageDescription", "NSFaceIDUsageDescription"] as const;
+
+  it("declares English and German InfoPlist strings", () => {
+    expect(appJson.expo.locales).toEqual({ en: "./locales/en.json", de: "./locales/de.json" });
+  });
+
+  it.each(keys)("has a real CITYWALK text for %s in both languages", key => {
+    expect(enLocale[key]).toContain("CITYWALK");
+    expect(deLocale[key]).toContain("CITYWALK");
+    expect(deLocale[key]).not.toBe(enLocale[key]);
+    expect(enLocale[key]).not.toContain("$(PRODUCT_NAME)");
+    expect(appJson.expo.ios.infoPlist[key]).toBe(enLocale[key]);
+  });
+
+  it("keeps the location plugin texts in step with the English strings", () => {
+    const location = appJson.expo.plugins.find(plugin => Array.isArray(plugin) && plugin[0] === "expo-location") as [string, Record<string, string>];
+    expect(location[1].locationWhenInUsePermission).toBe(enLocale.NSLocationWhenInUseUsageDescription);
+    expect(location[1].locationAlwaysAndWhenInUsePermission).toBe(enLocale.NSLocationAlwaysAndWhenInUseUsageDescription);
+  });
+});

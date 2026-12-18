@@ -8,13 +8,6 @@ import type { NativeLocale } from "./api/contracts";
 // Individually reviewed bundled images only. CMS attribution is never silently
 // moved based on a recognizable license name or a photographer-name substring.
 const details = {
-  prague: {
-    title: "Historic Prague Skyline with Tyn Church",
-    creator: "Jean Paul Montanaro",
-    assets: "welcome-prague.webp",
-    en: "Welcome and Product Value Story. Resized and cropped from 1954 × 3474 to 1200 × 2600; converted to WebP; responsive cover framing.",
-    de: "Willkommen und Produktvorstellung. Von 1954 × 3474 auf 1200 × 2600 skaliert und zugeschnitten; in WebP umgewandelt; responsiver Bildausschnitt.",
-  },
   hamburg: {
     title: "Hamburg - Elbphilharmonie - 2016-2.jpg",
     creator: "Avda",
@@ -26,8 +19,8 @@ const details = {
     title: "Rheinturm, Duesseldorf.jpg",
     creator: "Turmfalke",
     assets: "home-duesseldorf.webp, welcome-duesseldorf.webp; /images/city-duesseldorf.webp",
-    en: "Welcome and city previews. Resized WebP derivatives; Welcome portrait crop: 1200 × 2600. Responsive cover framing. Originally published on Pixabay as CC0; source record links to that publication.",
-    de: "Willkommen und Städtevorschauen. Skalierte WebP-Fassungen; Hochformat-Zuschnitt für Willkommen: 1200 × 2600. Responsiver Bildausschnitt. Ursprünglich auf Pixabay unter CC0 veröffentlicht; der Quellnachweis verlinkt diese Veröffentlichung.",
+    en: "Welcome, Product Value Story and city previews. Resized WebP derivatives; Welcome portrait crop: 1200 × 2600. Responsive cover framing. Originally published on Pixabay as CC0; source record links to that publication.",
+    de: "Willkommen, Produktvorstellung und Städtevorschauen. Skalierte WebP-Fassungen; Hochformat-Zuschnitt für Willkommen: 1200 × 2600. Responsiver Bildausschnitt. Ursprünglich auf Pixabay unter CC0 veröffentlicht; der Quellnachweis verlinkt diese Veröffentlichung.",
   },
   lubeck: {
     title: "Holstentor in Lübeck Frontseite.jpg",
