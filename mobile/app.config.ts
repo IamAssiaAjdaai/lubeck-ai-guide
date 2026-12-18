@@ -173,7 +173,7 @@ export function createCitywalkExpoConfig(
           "android.permission.WRITE_EXTERNAL_STORAGE",
         ])),
       } : {}),
-      ...(appLinksEnabled ? { intentFilters: [...(config.android?.intentFilters ?? []), { action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: CITYWALK_APP_LINK_HOST, pathPrefix: "/open/" }], category: ["BROWSABLE", "DEFAULT"] }] } : {}),
+      ...(appLinksEnabled ? { intentFilters: [...(config.android?.intentFilters ?? []), { action: "VIEW", autoVerify: true, data: ["/open/", "/preview/"].map(pathPrefix => ({ scheme: "https", host: CITYWALK_APP_LINK_HOST, pathPrefix })), category: ["BROWSABLE", "DEFAULT"] }] } : {}),
     },
   };
 

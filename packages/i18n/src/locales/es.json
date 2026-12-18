@@ -778,5 +778,15 @@
     "purchaseUnavailable": "La compra de Premium no está disponible temporalmente.",
     "noVerifiedSubscription": "Aún no hay una suscripción Premium activa verificada para esta cuenta.",
     "restoreUnavailable": "La restauración no está disponible temporalmente."
+  },
+  "draftPreview": {
+    "banner": "Vista previa del borrador",
+    "bannerDetail": "Solo para el equipo de CITYWALK. Los viajeros solo ven el contenido publicado.",
+    "expiredTitle": "Este enlace de vista previa ha caducado",
+    "expiredDescription": "Los enlaces de vista previa funcionan durante 15 minutos. Abre la ficha en CITYWALK Admin y escanea un código nuevo.",
+    "unavailableDescription": "Comprueba tu conexión y vuelve a escanear el código.",
+    "place": "Lugar",
+    "tour": "Paseo",
+    "city": "Ciudad"
   }
 }

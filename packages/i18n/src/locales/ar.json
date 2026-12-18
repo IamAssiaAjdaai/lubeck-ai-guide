@@ -778,5 +778,15 @@
     "purchaseUnavailable": "شراء Premium غير متاح مؤقتًا.",
     "noVerifiedSubscription": "لا يوجد اشتراك Premium نشط وموثّق لهذا الحساب بعد.",
     "restoreUnavailable": "الاستعادة غير متاحة مؤقتًا."
+  },
+  "draftPreview": {
+    "banner": "معاينة مسودة",
+    "bannerDetail": "لفريق CITYWALK فقط. لا يرى المسافرون إلا المحتوى المنشور.",
+    "expiredTitle": "انتهت صلاحية رابط المعاينة",
+    "expiredDescription": "تعمل روابط المعاينة لمدة 15 دقيقة. افتح السجل في CITYWALK Admin وامسح رمزًا جديدًا.",
+    "unavailableDescription": "تحقق من اتصالك ثم امسح الرمز مرة أخرى.",
+    "place": "مكان",
+    "tour": "جولة",
+    "city": "مدينة"
   }
 }

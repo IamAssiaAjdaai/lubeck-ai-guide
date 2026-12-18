@@ -778,5 +778,15 @@
     "purchaseUnavailable": "Der Premium-Kauf ist vorübergehend nicht verfügbar.",
     "noVerifiedSubscription": "Für dieses Konto ist derzeit kein verifiziertes Premium-Abo aktiv.",
     "restoreUnavailable": "Die Wiederherstellung ist vorübergehend nicht verfügbar."
+  },
+  "draftPreview": {
+    "banner": "Entwurfsvorschau",
+    "bannerDetail": "Nur für das CITYWALK-Team. Reisende sehen nur veröffentlichte Inhalte.",
+    "expiredTitle": "Dieser Vorschaulink ist abgelaufen",
+    "expiredDescription": "Vorschaulinks gelten 15 Minuten. Öffne den Eintrag in CITYWALK Admin und scanne einen neuen Code.",
+    "unavailableDescription": "Prüfe deine Verbindung und scanne den Code noch einmal.",
+    "place": "Ort",
+    "tour": "Spaziergang",
+    "city": "Stadt"
   }
 }

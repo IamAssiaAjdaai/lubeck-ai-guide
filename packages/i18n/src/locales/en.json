@@ -778,5 +778,15 @@
     "purchaseUnavailable": "Premium purchase is temporarily unavailable.",
     "noVerifiedSubscription": "No verified Premium subscription is active for this account yet.",
     "restoreUnavailable": "Restore is temporarily unavailable."
+  },
+  "draftPreview": {
+    "banner": "Draft preview",
+    "bannerDetail": "For the CITYWALK team only. Travelers see only published content.",
+    "expiredTitle": "This preview link has expired",
+    "expiredDescription": "Preview links work for 15 minutes. Open the record in CITYWALK Admin and scan a new code.",
+    "unavailableDescription": "Check your connection, then scan the code again.",
+    "place": "Place",
+    "tour": "Walk",
+    "city": "City"
   }
 }
