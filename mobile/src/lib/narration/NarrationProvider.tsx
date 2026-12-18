@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useNativeLocale } from "../../localization/LocaleProvider";
 import { registerAudioDiagnosticPlayer } from "../audioDiagnostics";
 import { loadAudioResumePosition, saveAudioResumePosition } from "../audioResume";
+import { onHeadphonesUnplugged } from "../headphoneUnplug";
 import { countPartnerListen, type PartnerStop } from "../partnerListenCounts";
 import { narrationAudioSessionState, prepareNarrationAudio } from "../narrationAudioSession";
 
@@ -83,6 +84,12 @@ export function NarrationProvider({ children }: PropsWithChildren) {
     source: track.source, requestedLocale: locale, assetLocale: track.assetLocale,
     sample: () => ({ ...player.currentStatus, muted: player.muted, volume: player.volume, sessionSetup: narrationAudioSessionState() }),
   }) : undefined, [player, track, locale]);
+
+  // The narration must not continue on the speaker when headphones are unplugged.
+  const hasTrack = Boolean(track);
+  useEffect(() => hasTrack ? onHeadphonesUnplugged(() => {
+    try { player.pause(); } catch { /* already stopped */ }
+  }) : undefined, [player, hasTrack]);
 
   // Once per started narration, however often it is paused, repeated or retried.
   useEffect(() => {
