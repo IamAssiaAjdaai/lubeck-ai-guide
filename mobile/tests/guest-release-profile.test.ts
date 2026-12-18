@@ -58,7 +58,7 @@ describe("guest-first Christmas candidate build boundaries", () => {
   });
   it("offers a non-store APK profile without incrementing remote version counters", () => {
     expect(profiles["christmas-qa"]).toEqual({
-      extends: "production", distribution: "internal", autoIncrement: false, android: { buildType: "apk" },
+      channel: "christmas-qa", extends: "production", distribution: "internal", autoIncrement: false, android: { buildType: "apk" },
     });
     expect(profiles.production.autoIncrement).toBe(true);
   });
