@@ -30,7 +30,8 @@ export function buildAppleAppSiteAssociation(teamId = resolveAppleAppLinkTeamId(
       details: [
         {
           appID: appId,
-          paths: ["/open/*/*"],
+          // `/preview/*` opens signed draft previews (#535); no other web path is claimed.
+          paths: ["/open/*/*", "/preview/*"],
         },
       ],
     },

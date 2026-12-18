@@ -778,5 +778,15 @@
     "purchaseUnavailable": "Premium-köp är tillfälligt otillgängligt.",
     "noVerifiedSubscription": "Det finns ännu ingen verifierad aktiv Premium-prenumeration för det här kontot.",
     "restoreUnavailable": "Återställning är tillfälligt otillgänglig."
+  },
+  "draftPreview": {
+    "banner": "Förhandsvisning av utkast",
+    "bannerDetail": "Endast för CITYWALK-teamet. Resenärer ser bara publicerat innehåll.",
+    "expiredTitle": "Länken till förhandsvisningen har gått ut",
+    "expiredDescription": "Länkar till förhandsvisning fungerar i 15 minuter. Öppna posten i CITYWALK Admin och skanna en ny kod.",
+    "unavailableDescription": "Kontrollera anslutningen och skanna koden igen.",
+    "place": "Plats",
+    "tour": "Promenad",
+    "city": "Stad"
   }
 }

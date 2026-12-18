@@ -778,5 +778,15 @@
     "purchaseUnavailable": "Premium-køb er midlertidigt utilgængeligt.",
     "noVerifiedSubscription": "Der er endnu ikke et verificeret aktivt Premium-abonnement for denne konto.",
     "restoreUnavailable": "Gendannelse er midlertidigt utilgængelig."
+  },
+  "draftPreview": {
+    "banner": "Forhåndsvisning af kladde",
+    "bannerDetail": "Kun for CITYWALK-teamet. Rejsende ser kun udgivet indhold.",
+    "expiredTitle": "Linket til forhåndsvisning er udløbet",
+    "expiredDescription": "Links til forhåndsvisning virker i 15 minutter. Åbn posten i CITYWALK Admin, og scan en ny kode.",
+    "unavailableDescription": "Tjek din forbindelse, og scan koden igen.",
+    "place": "Sted",
+    "tour": "Gåtur",
+    "city": "By"
   }
 }

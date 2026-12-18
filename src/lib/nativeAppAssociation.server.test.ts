@@ -13,14 +13,14 @@ const FINGERPRINT_A = Array.from({ length: 32 }, (_, i) => (i * 7 % 256).toStrin
 const FINGERPRINT_B = Array.from({ length: 32 }, (_, i) => (255 - i).toString(16).padStart(2, "0").toUpperCase()).join(":");
 
 describe("native app association files", () => {
-  it("builds the iOS association for only the two-segment CITYWALK handoff path", () => {
+  it("builds the iOS association for only the handoff and draft preview paths", () => {
     expect(buildAppleAppSiteAssociation("TEAM123456")).toEqual({
       applinks: {
         apps: [],
         details: [
           {
             appID: "TEAM123456.com.citywalk.app",
-            paths: ["/open/*/*"],
+            paths: ["/open/*/*", "/preview/*"],
           },
         ],
       },

@@ -778,5 +778,15 @@
     "purchaseUnavailable": "Premium kopen is tijdelijk niet beschikbaar.",
     "noVerifiedSubscription": "Er is nog geen geverifieerd actief Premium-abonnement voor dit account.",
     "restoreUnavailable": "Herstellen is tijdelijk niet beschikbaar."
+  },
+  "draftPreview": {
+    "banner": "Conceptvoorbeeld",
+    "bannerDetail": "Alleen voor het CITYWALK-team. Reizigers zien alleen gepubliceerde inhoud.",
+    "expiredTitle": "Deze voorbeeldlink is verlopen",
+    "expiredDescription": "Voorbeeldlinks werken 15 minuten. Open het item in CITYWALK Admin en scan een nieuwe code.",
+    "unavailableDescription": "Controleer je verbinding en scan de code opnieuw.",
+    "place": "Plek",
+    "tour": "Wandeling",
+    "city": "Stad"
   }
 }
