@@ -6,7 +6,7 @@ import { vi } from "vitest";
 // Those controls are Premium-only in CITYWALK V2, so make that entitlement
 // explicit here instead of weakening production gating for the tests.
 vi.mock("../src/hooks/usePremiumAccess", () => ({
-  usePremiumAccess: () => ({ status: "premium" as const, active: true as const }),
+  usePremiumAccess: vi.fn(() => ({ status: "premium" as const, active: true as const })),
 }));
 
 // Completion feedback now has dedicated presentation coverage. Keep this legacy

@@ -2,6 +2,8 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import { CITYWALK_GUIDE_DAILY_LIMITS } from "@citywalk/traveler-core";
+
 import { getPublicSession } from "@/lib/auth/publicSession.server";
 import { canUsePaidCityFeature } from "@/lib/commerce/premiumAccess.server";
 import { getCityGuideAllowancePolicy } from "@/lib/commerce/cityPassConfig";
@@ -21,8 +23,9 @@ export type GuideAllowanceDependencies = Readonly<{
     feature: string;
   }) => Promise<boolean>;
   limitDaily: (input: {
-    citySlug: string;
-    tier: "free" | "premium";
+    /** Absent for partner content: one daily allowance across all partners. */
+    citySlug?: string;
+    tier: "free" | "premium" | "partner";
     key: string;
     maxRequests: number;
     requestKey?: GuideRequestKey;
@@ -36,7 +39,7 @@ const defaultDependencies: GuideAllowanceDependencies = {
   },
   hasPremiumAccess: canUsePaidCityFeature,
   limitDaily: ({ citySlug, tier, key, maxRequests, requestKey }) =>
-    getAiGuideDailyRateLimit(tier, maxRequests).limit(`${citySlug}:${key}`, requestKey),
+    getAiGuideDailyRateLimit(tier, maxRequests).limit(citySlug ? `${citySlug}:${key}` : key, requestKey),
 };
 
 export type GuideAllowanceResult = LimitResult &
@@ -49,6 +52,8 @@ export async function enforceGuideDailyAllowance(
     visitorId?: unknown;
     fallbackIdentity: string;
     requestKey?: GuideRequestKey;
+    /** #499: the server found the place to be content of an active partner. */
+    partnerFree?: boolean;
   }>,
   dependencies: GuideAllowanceDependencies = defaultDependencies,
 ): Promise<GuideAllowanceResult> {
@@ -81,6 +86,19 @@ export async function enforceGuideDailyAllowance(
   const visitorId = isVisitorId(input.visitorId)
     ? input.visitorId
     : `fallback:${input.fallbackIdentity}`;
+  if (input.partnerFree) {
+    // Its own counter: partner questions never use up the ordinary free ones.
+    // Reported as "free" because released apps know only "free" and "premium".
+    return {
+      ...(await dependencies.limitDaily({
+        tier: "partner",
+        key: `visitor:${pseudonymousKey(visitorId)}`,
+        maxRequests: CITYWALK_GUIDE_DAILY_LIMITS.partner,
+        ...(requestKey ? { requestKey } : {}),
+      })),
+      tier: "free",
+    };
+  }
   return {
     ...(await dependencies.limitDaily({
       citySlug: input.citySlug,

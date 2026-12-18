@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   getPublicCitySnapshot: vi.fn(),
   listVerifiedChunks: vi.fn(),
   rateLimit: vi.fn(),
+  partnerRateLimit: vi.fn(),
 }));
 
 vi.mock("groq-sdk", () => ({
@@ -16,6 +17,7 @@ vi.mock("groq-sdk", () => ({
 }));
 vi.mock("@/lib/rateLimit", () => ({
   aiGuideRateLimit: { limit: mocks.rateLimit },
+  partnerGuideRateLimit: { limit: mocks.partnerRateLimit },
 }));
 vi.mock("@/lib/guideAllowance.server", () => ({
   enforceGuideDailyAllowance: vi.fn().mockResolvedValue({
@@ -40,6 +42,7 @@ vi.mock("@/lib/verifiedKnowledge.server", () => ({
 }));
 
 import { POST } from "@/app/api/guide/route";
+import { enforceGuideDailyAllowance } from "@/lib/guideAllowance.server";
 import type { KnowledgeChunk } from "@/lib/knowledge";
 import { InvalidTourContextError } from "@/lib/tourContext.server";
 
@@ -117,6 +120,28 @@ describe("POST /api/guide generic CMS place", () => {
     });
     expect(mocks.createCompletion.mock.calls[0][0].messages[0].content)
       .toContain("sample-city");
+  });
+
+  it("takes partner access from published content, never from the request (#499)", async () => {
+    mocks.partnerRateLimit.mockResolvedValue({ success: true, limit: 60, remaining: 59, reset: Date.now() + 60_000 });
+    const ask = async (freePlaces: readonly string[]) => {
+      mocks.getPublicCitySnapshot.mockResolvedValue({ ...publicSnapshot(), partners: { places: {}, tours: {}, freePlaces } });
+      await POST(new Request("http://localhost/api/guide", {
+        method: "POST",
+        body: JSON.stringify({
+          citySlug: "sample-city", placeSlug: "sample-place", locale: "en", question: "When was it built?",
+          partnerFree: true, freeAccess: true,
+        }),
+      }));
+      return vi.mocked(enforceGuideDailyAllowance).mock.lastCall?.[0].partnerFree;
+    };
+    expect(await ask(["sample-place"])).toBe(true);
+    // Visitors on one museum network get the larger shared limit.
+    expect(mocks.partnerRateLimit).toHaveBeenCalledOnce();
+    expect(mocks.rateLimit).not.toHaveBeenCalled();
+    expect(await ask([])).toBeUndefined();
+    expect(mocks.partnerRateLimit).toHaveBeenCalledOnce();
+    expect(mocks.rateLimit).toHaveBeenCalledOnce();
   });
 
   it.each(["de", "en", "da", "es", "nl", "sv"])("uses a published city catalog and locale %s without requiring a current place", async locale => {

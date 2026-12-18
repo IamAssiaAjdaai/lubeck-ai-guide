@@ -14,8 +14,20 @@ export const aiGuideRateLimit = {
   },
 };
 
+/** Partner places (#499): visitors of one museum or hotel share its Wi-Fi address. */
+export const partnerGuideRateLimit = {
+  limit(identifier: string) {
+    return consumeDatabaseRateLimit({
+      scope: "citywalk-ai-guide-abuse-partner",
+      identifier,
+      maxRequests: 60,
+      windowMs: 10 * MINUTE_MS,
+    });
+  },
+};
+
 export function getAiGuideDailyRateLimit(
-  tier: "free" | "premium",
+  tier: "free" | "premium" | "partner",
   maxRequests: number,
 ) {
   if (!Number.isSafeInteger(maxRequests) || maxRequests <= 0) {

@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 
 import {
   getPublicCitySnapshot,
+  isFreePlace,
   resolvePublicLocalization,
 } from "@/lib/content/publicRepository.server";
 import { getContentSource } from "@/lib/content/source";
@@ -22,7 +23,7 @@ import {
 import { buildGuideSystemPrompt } from "@/lib/guidePrompt.server";
 import { hasUnsupportedYear } from "@/lib/guideGroundingGuard.server";
 import { getTranslations, isLocale } from "@/lib/i18n";
-import { aiGuideRateLimit } from "@/lib/rateLimit";
+import { aiGuideRateLimit, partnerGuideRateLimit } from "@/lib/rateLimit";
 import { enforceGuideDailyAllowance } from "@/lib/guideAllowance.server";
 import { InvalidTourContextError, resolveTourContext } from "@/lib/tourContext.server";
 import { getVerifiedKnowledgeProvider } from "@/lib/verifiedKnowledge.server";
@@ -165,7 +166,8 @@ export async function POST(request: Request) {
 
     const forwardedFor = request.headers.get("x-forwarded-for");
     const ip = forwardedFor?.split(",")[0]?.trim() ?? "unknown";
-    const rateLimit = await aiGuideRateLimit.limit(ip);
+    const partnerFree = place !== undefined && isFreePlace(snapshot, place.slug);
+    const rateLimit = await (partnerFree ? partnerGuideRateLimit : aiGuideRateLimit).limit(ip);
     if (!rateLimit.success) {
       return NextResponse.json(
         {
@@ -187,6 +189,7 @@ export async function POST(request: Request) {
       citySlug,
       visitorId: body.visitorId,
       fallbackIdentity: ip,
+      ...(partnerFree ? { partnerFree } : {}),
       ...(requestId ? { requestKey: {
         id: requestId.toLowerCase(),
         digest: createHash("sha256").update(JSON.stringify([

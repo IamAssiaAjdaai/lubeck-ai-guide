@@ -47,6 +47,35 @@ describe("verified AI daily allowance", () => {
     });
   });
 
+  it("gives partner content 20 answers a day to a guest, counted on their own (#499)", async () => {
+    const deps = dependencies();
+    const ask = (citySlug: string, partnerFree: boolean) => enforceGuideDailyAllowance({
+      request: new Request("https://citywalk.example/api/guide"),
+      citySlug, partnerFree,
+      visitorId: "123e4567-e89b-42d3-a456-426614174000",
+      fallbackIdentity: "127.0.0.1",
+    }, deps);
+    expect(await ask("lubeck", true)).toMatchObject({ tier: "free", limit: 20 });
+    expect(await ask("hamburg", true)).toMatchObject({ tier: "free", limit: 20 });
+    expect(await ask("lubeck", false)).toMatchObject({ tier: "free", limit: 3 });
+    const [first, second, ordinary] = vi.mocked(deps.limitDaily).mock.calls.map(([input]) => input);
+    // Same counter in every city, so 20 is the limit per traveler.
+    expect(first).toEqual({ tier: "partner", key: expect.stringMatching(/^visitor:[a-f0-9]{64}$/), maxRequests: 20 });
+    expect(second).toEqual(first);
+    expect(ordinary).toMatchObject({ citySlug: "lubeck", tier: "free" });
+  });
+
+  it("keeps a paying traveler on their own allowance for partner content", async () => {
+    const deps = dependencies({
+      getAuthenticatedUserId: vi.fn().mockResolvedValue("user"),
+      hasPremiumAccess: vi.fn().mockResolvedValue(true),
+    });
+    expect(await enforceGuideDailyAllowance({
+      request: new Request("https://citywalk.example/api/guide"),
+      citySlug: "lubeck", partnerFree: true, fallbackIdentity: "127.0.0.1",
+    }, deps)).toMatchObject({ tier: "premium" });
+  });
+
   it("allows the first three free answers and rejects the fourth", async () => {
     const counts = new Map<string, number>();
     const deps = dependencies({

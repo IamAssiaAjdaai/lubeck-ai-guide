@@ -2,6 +2,7 @@ import { useAccountWalks } from "../hooks/useAccountWalks";
 import { formatCount, formatKilometers } from "../lib/units";
 import { premiumEnabled } from "../lib/revenueCatPremiumCore";
 import { usePremiumAccess } from "../hooks/usePremiumAccess";
+import { isPartnerFreeWalk } from "../lib/partnerAccess";
 import { accountWalkState, saveAccountWalk, loadAccountWalkForOpen } from "../lib/accountWalks";
 import { SaveAccountGate } from "./SaveAccountGate";
 import { PublicStoreReview } from "./PublicStoreReview";
@@ -157,7 +158,7 @@ export function NativeWalkFlow({
     "hydrate" | "plan" | "building" | "preview" | "active" | "finished"
   >("hydrate");
   const account = useAccountWalks();
-  const premium = usePremiumAccess();
+  const premiumAccess = usePremiumAccess();
   const canOfferPremium = premiumEnabled();
   const savedMessage = translate(locale, "saved.accountDone");
   const [saveGate, setSaveGate] = useState(false);
@@ -189,6 +190,9 @@ export function NativeWalkFlow({
   const [liveInspect, setLiveInspect] = useState("");
   const [journey, setJourney] = useState<WalkJourney>(),
     [proposed, setProposed] = useState<WalkRoute<PublicPlaceCard>>();
+  // Partner walks unlock the same controls as Premium, without an account.
+  const partnerFree = isPartnerFreeWalk(journey, places);
+  const premium = { active: premiumAccess.active || partnerFree };
   const activeMode: ActiveWalkMode =
     stage === "active" &&
     journey &&
@@ -343,6 +347,7 @@ export function NativeWalkFlow({
         ? { finish: { name: finishName, point: walk.finish } }
         : {}),
       takeBack: walk.takeBack === true,
+      ...(isPartnerFreeWalk(walk, places) ? { partnerFree: true as const } : {}),
     });
     const nextSession = routeUpdated
       ? await markLiveWalkRouteUpdated() ?? session
@@ -375,6 +380,16 @@ export function NativeWalkFlow({
     // Sync only execution identity/route changes; raw GPS publishes separately.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, activeMode, premium.active, liveSyncKey]);
+  useEffect(() => {
+    // The partnership ended or a stop changed: the stored session must stop
+    // claiming free access. Premium is checked again on the next update.
+    if (
+      stage !== "active" || !journey || contentStatus !== "available" ||
+      partnerFree || !liveSession?.partnerFree || liveSession.journeyId !== journey.id
+    ) return;
+    void syncLiveCompanion(journey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, contentStatus, partnerFree, liveSession?.partnerFree, liveSyncKey]);
   const dynamicTags = [
     ...new Set(eligible.flatMap((p) => p.tags ?? [])),
   ].filter(
@@ -387,6 +402,10 @@ export function NativeWalkFlow({
     value: p.slug,
     label: nativePlaceName(citySlug, p.slug, p.content.name, locale),
   }));
+  const addOptions = options.filter(({ value }) =>
+    ![...(journey?.visited ?? []), ...(journey?.remaining ?? [])].includes(value) &&
+    // Without Premium, another stop would end the free access of a partner walk.
+    (premiumAccess.active || places.some((place) => place.slug === value && place.freeAccess)));
   const clock = (time: number) =>
     new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
@@ -800,7 +819,7 @@ export function NativeWalkFlow({
     updateLock.current = true; setUpdating(true);
     try {
       if (walkStartStatus(journey, places, contentStatus === "available") !== "ready") return;
-      if (authorizeStart && !await authorizeStart()) return;
+      if (!partnerFree && authorizeStart && !await authorizeStart()) return;
       const next = await startCurrentWalk(citySlug, journey.id, places, contentStatus === "available");
       setActiveMode(mode);
       setJourney(next.journey);
@@ -1698,7 +1717,7 @@ export function NativeWalkFlow({
           ) : (
             <>
               {livePresentation ? (
-                <NativeLiveWalkCard presentation={livePresentation} />
+                <NativeLiveWalkCard presentation={livePresentation} partnerFree={partnerFree} />
               ) : null}
               {!isLiveActive && !premium.active && canOfferPremium ? (
                 <PressableSurface
@@ -2145,9 +2164,9 @@ export function NativeWalkFlow({
           </> : undefined}>
           {panel === "add" && journey ? <>
             <WalkChoices label={t.add} variant="radio"
-              options={options.filter(p => ![...journey.visited, ...journey.remaining].includes(p.value))}
+              options={addOptions}
               selected={[]} onSelect={add} />
-            {!options.some(p => ![...journey.visited, ...journey.remaining].includes(p.value)) ?
+            {!addOptions.length ?
               <StatusMessage>{t.noEligible}</StatusMessage> : null}
           </> : panel === "back" && journey ? <>
             <SectionTitle>{t.takeBack}</SectionTitle>

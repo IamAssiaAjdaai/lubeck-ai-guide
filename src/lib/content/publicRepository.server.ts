@@ -83,6 +83,8 @@ export type PublicCitySnapshot = Readonly<{
   partners?: Readonly<{
     places: Readonly<Record<string, PublicPartner>>;
     tours: Readonly<Record<string, PublicPartner>>;
+    /** #499: places free for travelers: partner places and stops of partner walks. */
+    freePlaces: readonly string[];
   }>;
 }>;
 
@@ -108,6 +110,7 @@ export type PublicPlaceCard = Readonly<{
   mustSee?: true;
   practicalKind?: PracticalKind;
   partner?: PublicPartner;
+  freeAccess?: true;
   tags: readonly string[];
   image?: string;
   imageVariants?: ReturnType<typeof publicLegacyImageVariants>;
@@ -260,6 +263,7 @@ export function toLocalizedPublicCityResponse(
         visitNoteValidUntil: place.visitNoteValidUntil,
         ...publishedPractical(place),
         ...partnerBranding(snapshot.partners?.places, place.slug),
+        ...(isFreePlace(snapshot, place.slug) ? { freeAccess: true as const } : {}),
         image: place.image,
         ...(place.image ? { imageVariants: publicLegacyImageVariants(place.image) } : {}),
         tags: place.tags,
@@ -308,6 +312,7 @@ export function toLocalizedPublicCitySummaryResponse(
       ...(place.mustSee ? { mustSee: true as const } : {}),
       ...(place.practicalKind ? { practicalKind: place.practicalKind } : {}),
       ...(place.partner ? { partner: place.partner } : {}),
+      ...(place.freeAccess ? { freeAccess: true as const } : {}),
       tags: place.tags,
       ...(place.image ? { image: place.image } : {}),
       ...(place.imageVariants ? { imageVariants: place.imageVariants } : {}),
@@ -490,14 +495,24 @@ async function loadPublishedDatabaseSnapshot(
   const publishedTourRows = tourRows.filter(
     ({ publicationStatus }) => publicationStatus === "published",
   );
-  const [mediaSnapshot, partners] = await Promise.all([
-    getPublicMediaSnapshot(
-      city.id,
-      publishedPlaces.map(({ id }) => id),
-      publishedTourRows.map(({ id }) => id),
-    ),
-    loadPublicPartners(city.id, [...publishedPlaces, ...publishedTourRows].map(({ partnerId }) => partnerId)),
+  const partners = await loadPublicPartners(
+    city.id,
+    [...publishedPlaces, ...publishedTourRows].map(({ partnerId }) => partnerId),
+  );
+  // #499, same rule as freeAccess.server.ts: `partners` holds active partners only.
+  const ownedByPartner = ({ partnerId }: Readonly<{ partnerId: number | null }>) =>
+    partnerId !== null && partners.has(partnerId);
+  const freeTourIds = new Set(publishedTourRows.filter(ownedByPartner).map(({ id }) => id));
+  const freePlaceIds = new Set([
+    ...publishedPlaces.filter(ownedByPartner).map(({ id }) => id),
+    ...stopRows.filter(({ tourId }) => freeTourIds.has(tourId)).map(({ placeId }) => placeId),
   ]);
+  const mediaSnapshot = await getPublicMediaSnapshot(
+    city.id,
+    publishedPlaces.map(({ id }) => id),
+    publishedTourRows.map(({ id }) => id),
+    { placeIds: freePlaceIds, tourIds: freeTourIds },
+  );
   const partnersBySlug = (rows: readonly Readonly<{ slug: string; partnerId: number | null }>[]) =>
     Object.fromEntries(rows.flatMap(({ slug, partnerId }) => {
       const partner = partnerId === null ? undefined : partners.get(partnerId);
@@ -669,7 +684,11 @@ async function loadPublishedDatabaseSnapshot(
       ),
     },
     ...(partners.size > 0
-      ? { partners: { places: partnersBySlug(publishedPlaces), tours: partnersBySlug(publishedTourRows) } }
+      ? { partners: {
+          places: partnersBySlug(publishedPlaces),
+          tours: partnersBySlug(publishedTourRows),
+          freePlaces: publishedPlaces.filter(({ id }) => freePlaceIds.has(id)).map(({ slug }) => slug),
+        } }
       : {}),
   };
 }
@@ -886,6 +905,11 @@ function publicMediaForLocale(
       ...(item.externalVideo ? { externalVideo: item.externalVideo } : {}),
     } satisfies PublicMedia];
   });
+}
+
+/** #499: no sign-in, purchase or Premium needed for this place. */
+export function isFreePlace(snapshot: PublicCitySnapshot, slug: string): boolean {
+  return snapshot.partners?.freePlaces.includes(slug) ?? false;
 }
 
 function partnerBranding(partners: Readonly<Record<string, PublicPartner>> | undefined, slug: string) {

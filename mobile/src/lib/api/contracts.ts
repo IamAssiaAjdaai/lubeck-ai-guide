@@ -69,6 +69,8 @@ export type PublicPlace = LocalizedContent<Readonly<{
   mustSee?: boolean;
   practicalKind?: PracticalKind;
   partner?: PublicPartner;
+  /** #499: content of an active partner, free without sign-in or purchase. */
+  freeAccess?: true;
   status?: "open" | "closed" | "renovation" | "seasonal" | "unknown";
   tags?: readonly string[];
   image?: string;
@@ -323,6 +325,7 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
     ...(object.mustSee === true ? { mustSee: true } : {}),
     ...(practicalKind ? { practicalKind } : {}),
     ...(partner ? { partner } : {}),
+    ...(object.freeAccess === true ? { freeAccess: true as const } : {}),
     ...(isPlaceStatus(object.status) ? { status: object.status } : {}),
     tags: Array.isArray(object.tags)
       ? object.tags.flatMap((tag) => typeof tag === "string" && tag.trim() ? [tag] : [])

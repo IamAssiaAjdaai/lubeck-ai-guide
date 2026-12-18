@@ -12,7 +12,9 @@ import {
   mediaAssetRightsTable,
   mediaAssetsTable,
   partnersTable,
+  placeMediaTable,
   placesTable,
+  tourStopsTable,
   toursTable,
 } from "@/db/schema";
 import {
@@ -164,6 +166,57 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integ
     await detachPartnerContent(partner.id, "place", placeId, actor);
     expect((await read()).card.partner).toBeUndefined();
     expect((await read()).tour.partner).toBeDefined();
+  });
+
+  it("opens premium audio of a partner's places and walk stops, and locks it again at the end (#499)", async () => {
+    const db = getDb();
+    // Earlier cases leave the tour with their own partner.
+    await db.update(toursTable).set({ partnerId: null, updatedAt: sql`updated_at` }).where(eq(toursTable.id, tourId));
+    const stops = await db.select({ id: placesTable.id, slug: placesTable.slug }).from(tourStopsTable)
+      .innerJoin(placesTable, eq(tourStopsTable.placeId, placesTable.id)).where(eq(tourStopsTable.tourId, tourId));
+    const stop = stops.find(({ id }) => id !== placeId)!;
+    const audioKey = "11111111-4870-4487-8487-000000000003";
+    const [audio] = await db.insert(mediaAssetsTable).values({
+      assetKey: audioKey, cityId, kind: "audio", sourceType: "upload", objectKey: "partner-it/stop.mp3",
+      originalFilename: "stop.mp3", mimeType: "audio/mpeg", sizeBytes: 100, locale: "sv",
+      approvalStatus: "approved", accessLevel: "premium", storageProvider: "r2",
+    }).returning();
+    await db.insert(placeMediaTable).values({ placeId: stop.id, mediaAssetId: audio!.id, purpose: "audio", position: 0, locale: "sv", createdByUserId: actor });
+    const state = async () => {
+      const snapshot = await getPublicCitySnapshot("lubeck", "database");
+      const { place } = toLocalizedPublicPlaceResponse(snapshot, stop.slug, "sv");
+      return {
+        free: place.freeAccess === true,
+        listed: place.media.some(({ assetKey }) => assetKey === audioKey),
+        file: await getPublicMediaDeliveryAsset(audioKey),
+        freePlaces: snapshot.partners?.freePlaces.length ?? 0,
+      };
+    };
+    const locked = { free: false, listed: false, file: undefined, freePlaces: 0 };
+    try {
+      let partner = await createPartner(input({ slug: "partner-it-free" }), actor);
+      await attachPartnerContent(partner.id, "tour", tourId, actor);
+      // Not approved yet: still locked.
+      expect(await state()).toEqual(locked);
+      partner = await submitPartner(partner.id, actor);
+      await publishPartner(partner.id, actor, partner.updatedAt.toISOString());
+      const open = { free: true, listed: true, file: expect.objectContaining({ kind: "audio", partnerFree: true }) };
+      expect(await state()).toEqual({ ...open, freePlaces: stops.length });
+
+      await setPartnershipEnded(partner.id, true, actor);
+      expect(await state()).toEqual(locked);
+      await setPartnershipEnded(partner.id, false, actor);
+
+      // The same holds for a place the partner owns directly, and only that place.
+      await detachPartnerContent(partner.id, "tour", tourId, actor);
+      expect(await state()).toEqual(locked);
+      await attachPartnerContent(partner.id, "place", stop.id, actor);
+      expect(await state()).toEqual({ ...open, freePlaces: 1 });
+      await setPartnershipEnded(partner.id, true, actor);
+      expect(await state()).toEqual(locked);
+    } finally {
+      await db.delete(placeMediaTable).where(eq(placeMediaTable.mediaAssetId, audio!.id));
+    }
   });
 
   it("refuses content and logos of another city, and content that already has a partner", async () => {

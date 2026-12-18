@@ -47,6 +47,18 @@ describe("public media delivery", () => {
     expect(publicResponse).not.toContain("bucket");
   });
 
+  it("never lets a shared cache keep partner audio past the end of the partnership (#499)", async () => {
+    getPublicMediaDeliveryAsset.mockResolvedValue({
+      objectKey: "private/partner.mp3", mimeType: "audio/mpeg", sizeBytes: 3, partnerFree: true,
+    });
+    getMediaObjectStore.mockReturnValue({
+      readObject: vi.fn().mockResolvedValue({ body: byteStream([1, 2, 3]), contentLength: 3 }),
+    });
+    const response = await GET(new Request("https://citywalk.test/api/media/key"), { params });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
   it("returns the same not-found response for every ineligible lifecycle or attachment state", async () => {
     getPublicMediaDeliveryAsset.mockResolvedValue(undefined);
     const response = await GET(new Request("https://citywalk.test/api/media/key"), { params });
