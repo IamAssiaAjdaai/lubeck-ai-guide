@@ -242,6 +242,27 @@ export const partnersTable = pgTable(
   ],
 );
 
+/**
+ * Anonymous totals per partner stop, month, language and event (#493). There is
+ * no visitor, device, IP or exact time, so a row can never describe one person.
+ */
+export const partnerListenCountsTable = pgTable(
+  "partner_listen_counts",
+  {
+    partnerId: integer("partner_id").notNull().references(() => partnersTable.id, { onDelete: "cascade" }),
+    placeId: integer("place_id").notNull().references(() => placesTable.id, { onDelete: "cascade" }),
+    /** First day of the UTC month. */
+    month: date("month").notNull(),
+    locale: text("locale").notNull(),
+    event: text("event").notNull(),
+    count: integer("count").default(1).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.partnerId, table.placeId, table.month, table.locale, table.event] }),
+    index("partner_listen_counts_place_id_idx").on(table.placeId),
+  ],
+);
+
 export const placesTable = pgTable(
   "places",
   {

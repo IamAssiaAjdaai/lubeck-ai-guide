@@ -126,7 +126,7 @@ function PartnerContent({ canAttach, canManage, items, kind, partnerId, qrCodes,
         {canManage ? <form action={detachPartnerContentAction.bind(null, partnerId, kind, item.id)} className="ml-auto">
           <button aria-label={`Remove ${item.label} from partner`} className="button-secondary min-h-11 px-4" type="submit">Remove</button>
         </form> : null}
-        <QrCodeDetails code={qrCodes.get(item.id)} name={item.label} />
+        <QrCodeDetails code={qrCodes.get(item.id)} kind={kind} name={item.label} />
       </li>)}
     </ul>}
     {canAttach && free.length > 0 ? <form action={attachPartnerContentAction.bind(null, partnerId, kind)} className="mt-4 flex flex-wrap items-end gap-3">

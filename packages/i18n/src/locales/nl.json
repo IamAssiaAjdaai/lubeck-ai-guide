@@ -788,5 +788,11 @@
     "place": "Plek",
     "tour": "Wandeling",
     "city": "Stad"
+  },
+  "listen": {
+    "fullTour": "Volledige tour in de CITYWALK-app",
+    "moreInApp": "Meer in de CITYWALK-app",
+    "noAudio": "Er is nog geen audio voor deze plek.",
+    "audioLanguage": "Audiotaal"
   }
 }

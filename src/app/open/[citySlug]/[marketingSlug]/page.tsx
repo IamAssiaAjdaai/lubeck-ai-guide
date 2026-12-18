@@ -1,9 +1,10 @@
 import { readAppLinkIntent } from "@citywalk/traveler-core";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { CitywalkLogo } from "@/components/brand/CitywalkLogo";
 import { NativeAppFallback } from "@/components/marketing/NativeAppFallback";
+import { findPartnerStop } from "@/lib/listen/partnerStop.server";
 import { readMarketingAttribution } from "@/lib/marketingAttribution";
 import {
   approvedStoreUrl,
@@ -33,6 +34,12 @@ export default async function OpenAppPage({ params, searchParams }: OpenAppPageP
   const query = (await searchParams) ?? {};
   const attribution = readMarketingAttribution(query);
   const intent = readAppLinkIntent(query.intent) ?? "build_walk";
+  // Without the app, the QR code of a partner place plays its audio (#493).
+  // `app=1` is the button on that page, which leads back here.
+  if (intent === "place" && query.app === undefined) {
+    const stop = await findPartnerStop(citySlug, marketingSlug).catch(() => undefined);
+    if (stop) redirect(`/listen/${citySlug}/${marketingSlug}${attribution.source === "qr" ? "?scan=1" : ""}`);
+  }
   const schemeHref = buildCitywalkSchemeUrl({
     citySlug,
     marketingSlug,

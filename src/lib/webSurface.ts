@@ -32,6 +32,8 @@ const PUBLIC_PATH_PATTERNS: readonly RegExp[] = [
   /^\/partner\/places\/(?:new|\d+)$/,
   // Signed, expiring phone previews of drafts (#516); the token is verified by the page.
   /^\/preview\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/,
+  // QR listening page for partner stops (#493); published content only.
+  new RegExp(`^/listen/${SLUG_SEGMENT}/${SLUG_SEGMENT}$`),
   // App-link fallback (Android pathPrefix "/open/", iOS applinks).
   new RegExp(`^/open/${SLUG_SEGMENT}/${SLUG_SEGMENT}$`),
 ];

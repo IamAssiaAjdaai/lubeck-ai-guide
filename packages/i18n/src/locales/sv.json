@@ -788,5 +788,11 @@
     "place": "Plats",
     "tour": "Promenad",
     "city": "Stad"
+  },
+  "listen": {
+    "fullTour": "Hela turen i CITYWALK-appen",
+    "moreInApp": "Mer i CITYWALK-appen",
+    "noAudio": "Det finns inget ljud för den här platsen ännu.",
+    "audioLanguage": "Ljudspråk"
   }
 }
