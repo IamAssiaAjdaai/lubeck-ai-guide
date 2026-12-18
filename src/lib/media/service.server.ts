@@ -8,6 +8,7 @@ import {
   requireCityCapability,
   type AdminContext,
 } from "@/lib/admin/authorization.server";
+import type { MediaAssetRow } from "@/db/schema";
 import { hasCityCapability } from "@/lib/admin/permissions";
 import {
   getCmsCity,
@@ -75,6 +76,16 @@ export async function createAuthorizedUploadIntent(
 ) {
   const validated = validateUploadIntent(input);
   const context = await requireCityCapability(validated.cityId, "media:manage");
+  return createUploadIntentAs(context.user.id, validated, store);
+}
+
+/** Callers must already have authorized `actorId` for the city. */
+export async function createUploadIntentAs(
+  actorId: string,
+  input: UploadIntentInput,
+  store: MediaObjectStore = getMediaObjectStore(),
+) {
+  const validated = validateUploadIntent(input);
   const assetKey = randomUUID();
   const objectKey = `media/${assetKey}/original${extname(validated.originalFilename).toLowerCase()}`;
   const uploadExpiresAt = new Date(Date.now() + UPLOAD_URL_SECONDS * 1000);
@@ -86,7 +97,7 @@ export async function createAuthorizedUploadIntent(
       storageProvider: store.providerId,
       uploadExpiresAt,
     },
-    context.user.id,
+    actorId,
   );
   const uploadUrl = await store.createUploadUrl({
     objectKey,
@@ -103,6 +114,16 @@ export async function finalizeAuthorizedUpload(
 ) {
   const asset = await getRequiredMediaAsset(assetId);
   const context = await requireCityCapability(asset.cityId, "media:manage");
+  return finalizeUploadAs(context.user.id, asset, store, extractDuration);
+}
+
+/** Callers must already have authorized `actorId` for this asset. */
+export async function finalizeUploadAs(
+  actorId: string,
+  asset: MediaAssetRow,
+  store: MediaObjectStore = getMediaObjectStore(),
+  extractDuration: AudioDurationExtractor = extractAudioDurationSeconds,
+) {
   if (asset.approvalStatus !== "uploading") {
     return { assetId: asset.id, status: asset.approvalStatus };
   }
@@ -141,7 +162,7 @@ export async function finalizeAuthorizedUpload(
       checksumSha256: metadata.checksumSha256,
       ...(durationSeconds !== undefined ? { durationSeconds } : {}),
     },
-    context.user.id,
+    actorId,
   );
   return { assetId: updated.id, status: updated.approvalStatus };
 }

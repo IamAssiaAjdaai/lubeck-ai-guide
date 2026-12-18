@@ -46,6 +46,7 @@ export async function inviteStaffAction(formData: FormData) {
       email: formData.get("email"),
       role: formData.get("role"),
       cityIds: formData.getAll("cityIds"),
+      partnerId: formData.get("partnerId"),
     });
     await email.sendStaffInvitationEmail(invitation);
     return "invited";

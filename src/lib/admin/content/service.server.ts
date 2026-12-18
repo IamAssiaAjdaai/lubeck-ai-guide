@@ -227,7 +227,18 @@ export async function changeAuthorizedPublicationStatus(
     const checklist = entity === "place" ? await loadPlaceChecklist(id) : await loadTourChecklist(id);
     if (checklist.blocking.length > 0) throw new CmsContentIntegrityError(checklistErrorMessage(checklist));
   }
+  if (transition.action === "approved") await assertPartnerPlaceComplete(entity, record);
   return setCmsPublicationStatus(entity, id, status, context.user.id);
+}
+
+/**
+ * Partners submit text without sources or approved photos (#488), so the full
+ * #513 checklist is enforced when CITYWALK approves their place.
+ */
+async function assertPartnerPlaceComplete(entity: CmsEntity, record: Awaited<ReturnType<typeof loadEntity>>) {
+  if (entity !== "place" || !("partnerId" in record) || record.partnerId === null) return;
+  const checklist = await loadPlaceChecklist(record.id);
+  if (checklist.blocking.length > 0) throw new CmsContentIntegrityError(checklistErrorMessage(checklist));
 }
 
 export async function approveAndPublishAuthorizedContent(
@@ -239,6 +250,7 @@ export async function approveAndPublishAuthorizedContent(
   const cityId = getEntityCityId(entity, record);
   const reviewContext = await requireCityCapability(cityId, "publishing:review");
   await requireCityCapability(cityId, "publishing:publish");
+  await assertPartnerPlaceComplete(entity, record);
   return approveAndPublishCmsContent(entity, id, reviewContext.user.id);
 }
 

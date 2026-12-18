@@ -177,6 +177,12 @@ export async function sendStaffInvitationEmail(
   after(() => deliverStaffInvitationEmail(input));
 }
 
+const INVITED_AS: Readonly<Record<string, string>> = {
+  reviewer_publisher: "reviewer and publisher",
+  partner_editor: "partner editor",
+  partner_viewer: "partner viewer",
+};
+
 export async function deliverStaffInvitationEmail(
   input: Readonly<{ email: string; token: string; role: string; expiresAt: Date }>,
 ) {
@@ -184,7 +190,7 @@ export async function deliverStaffInvitationEmail(
   const link = new URL("/admin/invite", origin);
   // Fragment: the token never reaches request logs; the page posts it in a body.
   link.hash = new URLSearchParams({ token: input.token }).toString();
-  const role = input.role === "reviewer_publisher" ? "reviewer and publisher" : "content editor";
+  const role = INVITED_AS[input.role] ?? "content editor";
 
   await sendResendEmail({
     key,

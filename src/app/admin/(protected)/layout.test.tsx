@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   getAdminAccessOutcome: vi.fn(),
   countAwaitingReview: vi.fn(),
+  isPartnerSession: vi.fn(),
   redirect: vi.fn(() => {
     throw new Error("NEXT_REDIRECT");
   }),
@@ -19,6 +20,8 @@ vi.mock("@/components/admin/AdminShell", () => ({
   AdminShell: ({ children }: { children: React.ReactNode }) => children,
 }));
 
+vi.mock("@/lib/partners/access.server", () => ({ isPartnerSession: mocks.isPartnerSession }));
+
 import ProtectedAdminLayout from "./layout";
 
 describe("protected admin routes", () => {
@@ -29,6 +32,16 @@ describe("protected admin routes", () => {
       ProtectedAdminLayout({ children: <p>Unpublished preview</p> }),
     ).rejects.toThrow("NEXT_REDIRECT");
     expect(mocks.redirect).toHaveBeenCalledWith("/admin/login");
+  });
+
+  it("sends partner accounts to their own page and everyone else to the refusal (#488)", async () => {
+    mocks.getAdminAccessOutcome.mockResolvedValue({ kind: "forbidden" });
+    mocks.isPartnerSession.mockResolvedValueOnce(true);
+    await expect(ProtectedAdminLayout({ children: <p>Admin</p> })).rejects.toThrow("NEXT_REDIRECT");
+    expect(mocks.redirect).toHaveBeenLastCalledWith("/partner");
+    mocks.isPartnerSession.mockResolvedValueOnce(false);
+    await expect(ProtectedAdminLayout({ children: <p>Admin</p> })).rejects.toThrow("NEXT_REDIRECT");
+    expect(mocks.redirect).toHaveBeenLastCalledWith("/admin/unauthorized");
   });
 
   it("passes the review count to the shell", async () => {

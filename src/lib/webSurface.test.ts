@@ -87,6 +87,10 @@ const PAGE_CLASSIFICATION: Readonly<Record<string, { sample: string; public: boo
   "/imprint": { sample: "/imprint", public: true },
   "/support": { sample: "/support", public: true },
   "/account-deletion": { sample: "/account-deletion", public: true },
+  // Partner portal (#488): reachable, every page checks the partner membership.
+  "/partner": { sample: "/partner", public: true },
+  "/partner/places/new": { sample: "/partner/places/new", public: true },
+  "/partner/places/[id]": { sample: "/partner/places/42", public: true },
   // Signed draft preview (#516): reachable, the page verifies the token itself.
   "/preview/[token]": { sample: "/preview/eyJ2IjoxfQ.c2lnbmF0dXJl", public: true },
   "/account/reset-password": { sample: "/account/reset-password", public: true },

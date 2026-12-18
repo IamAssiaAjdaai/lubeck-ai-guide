@@ -6,6 +6,7 @@ import {
   hasAdminCapability,
   hasCityCapability,
   canManageStaffRole,
+  PARTNER_ROLES,
   ROLE_CAPABILITIES,
   STAFF_ROLES,
   type StaffAccess,
@@ -80,6 +81,16 @@ describe("CITYWALK admin permissions", () => {
     expect(
       hasAdminCapability("reviewer_publisher", "staff:manage"),
     ).toBe(false);
+  });
+
+  it("gives partner roles no Admin capability at all (#488)", () => {
+    for (const role of PARTNER_ROLES) {
+      for (const capability of ADMIN_CAPABILITIES) {
+        expect(hasAdminCapability(role, capability)).toBe(false);
+        const staff = { membershipId: 1, userId: "p", role, active: true, globalAccess: true, cityIds: [1] };
+        expect(hasCityCapability(staff, 1, capability)).toBe(false);
+      }
+    }
   });
 
   it("denies unknown roles, inactive staff, and missing memberships", () => {
