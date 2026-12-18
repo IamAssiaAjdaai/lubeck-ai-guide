@@ -1108,6 +1108,8 @@ describe("rendered saved route state", () => {
     cleanup(); mocks.current = undefined;
     render(<NativeWalkFlow citySlug="city" cityName="City" places={places} savedId={record.id} accountSaved />);
     expect((await screen.findByRole("button", { name: translate("en", "saved.walkSaved") }) as HTMLButtonElement).disabled).toBe(true);
+    // The button paints before the screen subscribes; an earlier change would be lost.
+    await waitFor(() => expect(mocks.changed).toBeTypeOf("function"));
     act(() => { mocks.current = { ...mocks.current!, journey: { ...mocks.current!.journey, remaining: mocks.current!.journey.remaining.slice(0, 1) } }; mocks.changed?.(mocks.current); });
     const update = await screen.findByRole("button", { name: translate("en", "saved.updateWalk") });
     fireEvent.click(update);
