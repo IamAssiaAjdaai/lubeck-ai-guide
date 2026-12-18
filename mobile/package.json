@@ -31,6 +31,7 @@
     "expo-symbols": "~57.0.3",
     "expo-system-ui": "~57.0.4",
     "expo-task-manager": "~57.0.24",
+    "expo-updates": "~57.0.29",
     "expo-web-browser": "~57.0.3",
     "expo-widgets": "~57.0.28",
     "react": "19.2.3",
@@ -66,7 +67,8 @@
     "typecheck": "tsc --noEmit",
     "config:validate": "expo config --type public",
     "i18n:check": "node ../packages/i18n/scripts/check.mjs",
-    "local:check": "node scripts/check-local-build-readiness.mjs"
+    "local:check": "node scripts/check-local-build-readiness.mjs",
+    "update:publish": "node scripts/publish-update.mjs"
   },
   "private": true
 }
