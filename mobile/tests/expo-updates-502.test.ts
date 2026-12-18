@@ -61,3 +61,10 @@ describe("#502 publish-update script", () => {
     expect(() => parseArgs(["production", "--force"])).toThrow(/Unknown argument/);
   });
 });
+
+describe("#503 release 1.0.1", () => {
+  it("ships as 1.0.1, so OTA updates for 1.0.1 never reach the 1.0.0 binary", () => {
+    expect(app.version).toBe("1.0.1");
+    expect(pkg.version).toBe(app.version);
+  });
+});
