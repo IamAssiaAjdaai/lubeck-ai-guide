@@ -63,7 +63,7 @@ describe("CITYWALK native app configuration", () => {
       .toThrow("Unsupported CITYWALK mobile environment");
   });
 
-  it("configures expo-audio for playback without recording or background permissions", () => {
+  it("configures expo-audio for background narration playback without recording", () => {
     const plugin = appJson.expo.plugins.find((entry) =>
       Array.isArray(entry) && entry[0] === "expo-audio",
     );
@@ -72,7 +72,7 @@ describe("CITYWALK native app configuration", () => {
       microphonePermission: false,
       recordAudioAndroid: false,
       enableBackgroundRecording: false,
-      enableBackgroundPlayback: false,
+      enableBackgroundPlayback: true,
     }]);
   });
 

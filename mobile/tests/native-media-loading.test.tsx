@@ -31,7 +31,7 @@ vi.mock("../src/components/ui", () => ({
   StatusMessage: ({ children }: React.PropsWithChildren) => <div role="alert">{children}</div>,
   PrimaryButton: ({ label, busy, onPress }: { label: string; busy?: boolean; onPress: () => void }) => <button disabled={busy} onClick={onPress}>{label}</button>,
 }));
-vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: "en", messages: { useLocation: "Use location", retry: "Retry", audioUnavailable: "Audio unavailable", loadingAudio: "Preparing audio", playAudio: "Play", audioGuide: "Audio guide" } }) }));
+vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: "en", messages: { useLocation: "Use location", retry: "Retry", audioUnavailable: "Audio unavailable", loadingAudio: "Preparing audio", playAudio: "Play", audioGuide: "Audio guide", skipBackAudio: "Back 15 seconds", skipForwardAudio: "Forward 15 seconds", audioSpeed: "Playback speed {speed}", audioPosition: "Audio position" } }) }));
 vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
 vi.mock("../src/lib/location.expo", () => ({ expoForegroundLocationAdapter: {} }));
 vi.mock("../src/lib/haptics", () => ({ triggerCitywalkHaptic: vi.fn() }));
