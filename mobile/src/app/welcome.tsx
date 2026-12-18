@@ -1,6 +1,6 @@
 import { useEnterMainApp } from "../lib/onboardingLifecycle";
 import { Image } from "expo-image";
-import { Stack, useRouter } from "expo-router";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Linking, Modal, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -25,11 +25,10 @@ import { useNativeLocale } from "../localization/LocaleProvider";
 // Lübeck, the city CITYWALK launches with, opens the app (#501).
 const photoSources = [lubeck, hamburg, duesseldorf];
 
-// Get Started opens the optional value story; Explore Cities keeps the direct guest exit.
+// Get Started enters the app directly as a guest; the separate value-story screen was removed (#501).
 export default function WelcomeScreen() {
   const { locale, direction } = useNativeLocale();
   const copy = welcomeCopy[locale];
-  const router = useRouter();
   const reducedMotion = useReducedMotion();
   const { height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -79,10 +78,7 @@ export default function WelcomeScreen() {
                 <NativeIcon ios="info.circle" android="info_outline" color="#FFFFFF" size={19} />
               </PressableSurface>
             </View>
-            <PrimaryButton label={copy.start} accessibilityLabel={copy.start} accessibilityHint={copy.guestHint} onPress={() => router.push("/introduction")} haptic="light" style={styles.start} labelStyle={styles.startLabel} trailingIcon={<NativeIcon ios={direction === "rtl" ? "arrow.left" : "arrow.right"} android={direction === "rtl" ? "arrow_back" : "arrow_forward"} color="#FFFFFF" size={22} />} />
-            <PressableSurface accessibilityRole="button" accessibilityLabel={copy.explore} accessibilityHint={copy.guestHint} onPress={discover} style={styles.explore}>
-              <AppText variant="label" style={styles.exploreLabel}>{copy.explore}</AppText>
-            </PressableSurface>
+            <PrimaryButton label={copy.start} accessibilityLabel={copy.start} accessibilityHint={copy.guestHint} onPress={discover} haptic="light" style={styles.start} labelStyle={styles.startLabel} trailingIcon={<NativeIcon ios={direction === "rtl" ? "arrow.left" : "arrow.right"} android={direction === "rtl" ? "arrow_back" : "arrow_forward"} color="#FFFFFF" size={22} />} />
             <View style={styles.photoControls}>
               <PressableSurface
                 accessibilityRole="adjustable"
@@ -139,8 +135,6 @@ const styles = StyleSheet.create({
   creditRow: { flexDirection: "row", justifyContent: "flex-end", paddingBottom: 4 },
   creditControl: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: "rgba(9,35,77,0.55)" },
   startLabel: { fontSize: 24, lineHeight: 30, fontWeight: "600" },
-  explore: { minHeight: 48, maxWidth: "100%", alignSelf: "center", alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, marginTop: spacing.sm, borderRadius: radius.pill, backgroundColor: "rgba(9,35,77,0.82)" },
-  exploreLabel: { color: "#FFFFFF", fontSize: 16, lineHeight: 24, textAlign: "center" },
   photoControls: { flexDirection: "row", direction: "ltr", justifyContent: "center", gap: 0, paddingTop: 2 },
   photoControl: { width: 104, height: 44, justifyContent: "center", alignItems: "center" },
   dots: { flexDirection: "row", alignItems: "center", gap: 8 },

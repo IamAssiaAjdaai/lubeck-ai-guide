@@ -68,6 +68,12 @@ describe("#501 one logo and no unused city imagery", () => {
     for (const source of sourceFiles("src")) expect(read(source), source).not.toContain(file);
   });
 
+  it("goes from Welcome straight into the app, without the removed value-story screen", () => {
+    expect(existsSync(join(root, "src/app/introduction.tsx"))).toBe(false);
+    expect(existsSync(join(root, "assets/images/introduction-sky-wash.svg"))).toBe(false);
+    for (const source of sourceFiles("src")) expect(read(source), source).not.toContain('"/introduction"');
+  });
+
   it("uses the pin-and-route mark on the welcome screen", () => {
     expect(read("src/app/welcome.tsx")).toContain("citywalk-mark.svg");
   });

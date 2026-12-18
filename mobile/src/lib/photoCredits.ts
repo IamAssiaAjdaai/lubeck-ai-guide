@@ -12,22 +12,22 @@ const details = {
     title: "Hamburg - Elbphilharmonie - 2016-2.jpg",
     creator: "Avda",
     assets: "home-hamburg.webp, welcome-hamburg.webp; /images/city-hamburg.webp",
-    en: "Welcome, Product Value Story and city previews. Home/city preview: resized WebP derivative. Welcome: resized and portrait-cropped to 1200 × 2600. Responsive cover framing; derivatives retain CC BY-SA 3.0.",
-    de: "Willkommen, Produktvorstellung und Städtevorschauen. Startseite/Städtevorschau: skalierte WebP-Fassung. Willkommen: skaliert und auf 1200 × 2600 im Hochformat zugeschnitten. Responsiver Bildausschnitt; Bearbeitungen behalten CC BY-SA 3.0 bei.",
+    en: "Welcome and city previews. Home/city preview: resized WebP derivative. Welcome: resized and portrait-cropped to 1200 × 2600. Responsive cover framing; derivatives retain CC BY-SA 3.0.",
+    de: "Willkommen und Städtevorschauen. Startseite/Städtevorschau: skalierte WebP-Fassung. Willkommen: skaliert und auf 1200 × 2600 im Hochformat zugeschnitten. Responsiver Bildausschnitt; Bearbeitungen behalten CC BY-SA 3.0 bei.",
   },
   duesseldorf: {
     title: "Rheinturm, Duesseldorf.jpg",
     creator: "Turmfalke",
     assets: "home-duesseldorf.webp, welcome-duesseldorf.webp; /images/city-duesseldorf.webp",
-    en: "Welcome, Product Value Story and city previews. Resized WebP derivatives; Welcome portrait crop: 1200 × 2600. Responsive cover framing. Originally published on Pixabay as CC0; source record links to that publication.",
-    de: "Willkommen, Produktvorstellung und Städtevorschauen. Skalierte WebP-Fassungen; Hochformat-Zuschnitt für Willkommen: 1200 × 2600. Responsiver Bildausschnitt. Ursprünglich auf Pixabay unter CC0 veröffentlicht; der Quellnachweis verlinkt diese Veröffentlichung.",
+    en: "Welcome and city previews. Resized WebP derivatives; Welcome portrait crop: 1200 × 2600. Responsive cover framing. Originally published on Pixabay as CC0; source record links to that publication.",
+    de: "Willkommen und Städtevorschauen. Skalierte WebP-Fassungen; Hochformat-Zuschnitt für Willkommen: 1200 × 2600. Responsiver Bildausschnitt. Ursprünglich auf Pixabay unter CC0 veröffentlicht; der Quellnachweis verlinkt diese Veröffentlichung.",
   },
   lubeck: {
     title: "Holstentor in Lübeck Frontseite.jpg",
     creator: "Christian Wolf (www.c-w-design.de)",
     assets: "introduction-holstentor.jpg, welcome-holstentor.webp",
-    en: "Holstentor, Lübeck — Welcome, Product Value Story, city selection/entry, City Hub, suggested walks using this photo, Explore and Place Detail. Original introduction JPEG pixels unchanged; native display resizes/crops it. Welcome: 3840 × 3226 thumbnail resized and portrait-cropped to 1200 × 2600, converted to WebP. Photo derivatives retain CC BY-SA 3.0 DE.",
-    de: "Holstentor, Lübeck — Willkommen, Produktvorstellung, Stadtauswahl/-einstieg, Stadtübersicht, Spaziergangsvorschläge mit diesem Foto, Entdecken und Ortsdetails. Pixel der ursprünglichen Introduction-JPEG unverändert; für die Anzeige skaliert/zugeschnitten. Willkommen: 3840 × 3226 auf 1200 × 2600 skaliert und im Hochformat zugeschnitten, in WebP umgewandelt. Fotobearbeitungen behalten CC BY-SA 3.0 DE bei.",
+    en: "Holstentor, Lübeck — Welcome, city selection/entry, City Hub, suggested walks using this photo, Explore and Place Detail. Original introduction JPEG pixels unchanged; native display resizes/crops it. Welcome: 3840 × 3226 thumbnail resized and portrait-cropped to 1200 × 2600, converted to WebP. Photo derivatives retain CC BY-SA 3.0 DE.",
+    de: "Holstentor, Lübeck — Willkommen, Stadtauswahl/-einstieg, Stadtübersicht, Spaziergangsvorschläge mit diesem Foto, Entdecken und Ortsdetails. Pixel der ursprünglichen Introduction-JPEG unverändert; für die Anzeige skaliert/zugeschnitten. Willkommen: 3840 × 3226 auf 1200 × 2600 skaliert und im Hochformat zugeschnitten, in WebP umgewandelt. Fotobearbeitungen behalten CC BY-SA 3.0 DE bei.",
   },
 } as const;
 
