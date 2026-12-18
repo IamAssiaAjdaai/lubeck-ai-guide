@@ -38,6 +38,8 @@ import {
   publicMediaImageVariants,
 } from "@/lib/media/imageVariants";
 import type { PublicMedia } from "@/lib/media/types";
+import { loadPublicPartners } from "@/lib/partners/public.server";
+import type { PublicPartner } from "@/lib/partners/types";
 
 export type PublicCityLocalization = Readonly<{
   name: string;
@@ -77,6 +79,11 @@ export type PublicCitySnapshot = Readonly<{
     places: Readonly<Record<string, readonly PublicMedia[]>>;
     tours: Readonly<Record<string, readonly PublicMedia[]>>;
   }>;
+  /** #487: branding of active, approved partners by place and tour slug. */
+  partners?: Readonly<{
+    places: Readonly<Record<string, PublicPartner>>;
+    tours: Readonly<Record<string, PublicPartner>>;
+  }>;
 }>;
 
 export type PublicCitySummary = Readonly<{
@@ -100,6 +107,7 @@ export type PublicPlaceCard = Readonly<{
   season?: Place["season"];
   mustSee?: true;
   practicalKind?: PracticalKind;
+  partner?: PublicPartner;
   tags: readonly string[];
   image?: string;
   imageVariants?: ReturnType<typeof publicLegacyImageVariants>;
@@ -251,6 +259,7 @@ export function toLocalizedPublicCityResponse(
         visitNoteVerifiedAt: place.visitNoteVerifiedAt,
         visitNoteValidUntil: place.visitNoteValidUntil,
         ...publishedPractical(place),
+        ...partnerBranding(snapshot.partners?.places, place.slug),
         image: place.image,
         ...(place.image ? { imageVariants: publicLegacyImageVariants(place.image) } : {}),
         tags: place.tags,
@@ -268,6 +277,7 @@ export function toLocalizedPublicCityResponse(
         slug: tour.slug,
         estimatedDurationMinutes: tour.estimatedDurationMinutes,
         stops: tour.stops,
+        ...partnerBranding(snapshot.partners?.tours, tour.slug),
         media: publicMediaForLocale(
           snapshot.media?.tours[tour.slug] ?? [],
           requestedLocale,
@@ -297,6 +307,7 @@ export function toLocalizedPublicCitySummaryResponse(
       ...(place.season ? { season: place.season } : {}),
       ...(place.mustSee ? { mustSee: true as const } : {}),
       ...(place.practicalKind ? { practicalKind: place.practicalKind } : {}),
+      ...(place.partner ? { partner: place.partner } : {}),
       tags: place.tags,
       ...(place.image ? { image: place.image } : {}),
       ...(place.imageVariants ? { imageVariants: place.imageVariants } : {}),
@@ -479,11 +490,19 @@ async function loadPublishedDatabaseSnapshot(
   const publishedTourRows = tourRows.filter(
     ({ publicationStatus }) => publicationStatus === "published",
   );
-  const mediaSnapshot = await getPublicMediaSnapshot(
-    city.id,
-    publishedPlaces.map(({ id }) => id),
-    publishedTourRows.map(({ id }) => id),
-  );
+  const [mediaSnapshot, partners] = await Promise.all([
+    getPublicMediaSnapshot(
+      city.id,
+      publishedPlaces.map(({ id }) => id),
+      publishedTourRows.map(({ id }) => id),
+    ),
+    loadPublicPartners(city.id, [...publishedPlaces, ...publishedTourRows].map(({ partnerId }) => partnerId)),
+  ]);
+  const partnersBySlug = (rows: readonly Readonly<{ slug: string; partnerId: number | null }>[]) =>
+    Object.fromEntries(rows.flatMap(({ slug, partnerId }) => {
+      const partner = partnerId === null ? undefined : partners.get(partnerId);
+      return partner ? [[slug, partner] as const] : [];
+    }));
   if (
     publishedTourRows.some((tour) =>
       stopRows.some(
@@ -649,6 +668,9 @@ async function loadPublishedDatabaseSnapshot(
         ]),
       ),
     },
+    ...(partners.size > 0
+      ? { partners: { places: partnersBySlug(publishedPlaces), tours: partnersBySlug(publishedTourRows) } }
+      : {}),
   };
 }
 
@@ -864,6 +886,11 @@ function publicMediaForLocale(
       ...(item.externalVideo ? { externalVideo: item.externalVideo } : {}),
     } satisfies PublicMedia];
   });
+}
+
+function partnerBranding(partners: Readonly<Record<string, PublicPartner>> | undefined, slug: string) {
+  const partner = partners && Object.hasOwn(partners, slug) ? partners[slug] : undefined;
+  return partner ? { partner } : {};
 }
 
 function publishedPractical(source: Readonly<{

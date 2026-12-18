@@ -2,7 +2,7 @@
  * Recent content activity for the Admin dashboard. Pure: scope filtering,
  * actor-name redaction and labels. Never exposes emails, ids or roles.
  */
-export type ActivityEntity = "city" | "place" | "tour";
+export type ActivityEntity = "city" | "place" | "tour" | "partner";
 export type RawActivityEvent = Readonly<{
   id: number;
   entityType: ActivityEntity;
@@ -38,9 +38,11 @@ const VERBS: Record<string, string | readonly [string, string]> = {
   published: "published",
   archived: "archived",
   published_revision_withdrawn: "withdrew the live version of",
+  partnership_ended: "ended the partnership with",
+  partnership_resumed: "resumed the partnership with",
 };
-const NOUN: Record<ActivityEntity, string> = { city: "city", place: "place", tour: "walk" };
-const HREF: Record<ActivityEntity, string> = { city: "/admin/cities", place: "/admin/places", tour: "/admin/tours" };
+const NOUN: Record<ActivityEntity, string> = { city: "city", place: "place", tour: "walk", partner: "partner" };
+const HREF: Record<ActivityEntity, string> = { city: "/admin/cities", place: "/admin/places", tour: "/admin/tours", partner: "/admin/partners" };
 
 export function actorLabel(viewer: Viewer, actorUserId: string, eventCityId: number, actor: ActorInfo | undefined): string {
   if (!actor) return ANONYMOUS_ACTOR;

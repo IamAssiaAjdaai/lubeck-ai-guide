@@ -3,6 +3,7 @@ import {
   boolean,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -12,10 +13,12 @@ import {
   serial,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import type { PlacePracticalInfo, PracticalKind } from "@/lib/content/practicalInfo";
+import { PARTNER_TYPES, type PartnerContact, type PartnerPublishedProfile } from "../lib/partners/types";
 
 import type { PlaceFact } from "@/data/places";
 import type { PlaceRevisionSnapshot } from "@/lib/admin/content/placeRevision";
@@ -199,6 +202,46 @@ export const cityLocalizationsTable = pgTable(
   ],
 );
 
+export const partnerTypeEnum = pgEnum("partner_type", PARTNER_TYPES);
+
+/**
+ * Museums, hotels and attractions (#487). The columns are the editable draft;
+ * `published_profile` is the last version CITYWALK approved and the only one
+ * travelers can see. Ending a partnership hides the branding, never content.
+ */
+export const partnersTable = pgTable(
+  "partners",
+  {
+    id: serial("id").primaryKey(),
+    cityId: integer("city_id")
+      .notNull()
+      .references(() => citiesTable.id, { onDelete: "restrict" }),
+    slug: text("slug").notNull().unique(),
+    type: partnerTypeEnum("type").notNull(),
+    name: text("name").notNull(),
+    logoMediaAssetId: integer("logo_media_asset_id"),
+    contact: jsonb("contact").$type<PartnerContact>(),
+    publicationStatus: publicationStatusEnum("publication_status")
+      .default("draft")
+      .notNull(),
+    publishedProfile: jsonb("published_profile").$type<PartnerPublishedProfile>(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    ...actorColumns(),
+    ...contentTimestamps(),
+  },
+  (table) => [
+    // Target of the same-city foreign keys on places and tours.
+    unique("partners_id_city_unique").on(table.id, table.cityId),
+    index("partners_city_id_idx").on(table.cityId),
+    foreignKey({
+      name: "partners_logo_same_city_fk",
+      columns: [table.logoMediaAssetId, table.cityId],
+      foreignColumns: [mediaAssetsTable.id, mediaAssetsTable.cityId],
+    }).onDelete("restrict"),
+  ],
+);
+
 export const placesTable = pgTable(
   "places",
   {
@@ -240,6 +283,9 @@ export const placesTable = pgTable(
     mustSee: boolean("must_see").default(false).notNull(),
     practicalKind: text("practical_kind").$type<PracticalKind>(),
 
+    // #487: set only through the partner pages, never by the place form.
+    partnerId: integer("partner_id"),
+
     tags: text("tags").array().notNull(),
 
     publicationStatus: publicationStatusEnum("publication_status")
@@ -254,6 +300,12 @@ export const placesTable = pgTable(
       table.cityId,
       table.slug,
     ),
+    index("places_partner_id_idx").on(table.partnerId),
+    foreignKey({
+      name: "places_partner_same_city_fk",
+      columns: [table.partnerId, table.cityId],
+      foreignColumns: [partnersTable.id, partnersTable.cityId],
+    }).onDelete("restrict"),
   ],
 );
 
@@ -320,11 +372,18 @@ export const toursTable = pgTable(
       .default("draft")
       .notNull(),
     estimatedDurationMinutes: integer("estimated_duration_minutes"),
+    partnerId: integer("partner_id"),
     ...actorColumns(),
     ...contentTimestamps(),
   },
   (table) => [
     uniqueIndex("tours_city_slug_unique").on(table.cityId, table.slug),
+    index("tours_partner_id_idx").on(table.partnerId),
+    foreignKey({
+      name: "tours_partner_same_city_fk",
+      columns: [table.partnerId, table.cityId],
+      foreignColumns: [partnersTable.id, partnersTable.cityId],
+    }).onDelete("restrict"),
   ],
 );
 
@@ -676,6 +735,7 @@ export type NewCityRow = typeof citiesTable.$inferInsert;
 export type CityLaunchReadinessRow =
   typeof cityLaunchReadinessTable.$inferSelect;
 
+export type PartnerRow = typeof partnersTable.$inferSelect;
 export type PlaceRow = typeof placesTable.$inferSelect;
 export type NewPlaceRow = typeof placesTable.$inferInsert;
 export type CityLocalizationRow = typeof cityLocalizationsTable.$inferSelect;

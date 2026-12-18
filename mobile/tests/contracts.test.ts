@@ -204,6 +204,20 @@ describe("public content contracts", () => {
     expect(() => parseCityResponse(payload)).toThrow("tour stop position");
   });
 
+  it("reads partner branding, and drops bad branding without losing the place or walk", () => {
+    const partner = { slug: "museum", type: "museum", name: "Museum", logo: { url: "/api/media/logo" } };
+    const tour = { slug: "walk", content: { title: "Walk" }, stops: [], media: [], requestedLocale: "en", resolvedLocale: "en", didFallback: false };
+    const read = (value: unknown) => {
+      const payload = cityPayload();
+      Object.assign(payload.places[0]!, { partner: value });
+      Object.assign(payload, { tours: [{ ...tour, partner: value }] });
+      const { places, tours } = parseCitySummaryResponse(payload);
+      return [places, tours].map((items) => items.map((item) => item.partner));
+    };
+    expect(read(partner)).toEqual([[partner], [partner]]);
+    expect(read({ ...partner, type: "spaceport" })).toEqual([[undefined], [undefined]]);
+  });
+
   it("parses guide eligibility and source-safe answers", () => {
     expect(parseGuideEligibilityResponse({ eligible: true })).toEqual({ eligible: true });
     const guideAnswer = parseGuideAnswerResponse({

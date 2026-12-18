@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   getAuthorizedTour: vi.fn(),
   getAuthorizedCity: vi.fn(),
   getAuthorizedMediaAsset: vi.fn(),
+  getAuthorizedPartner: vi.fn(),
   getAuthorizedPlacePreviewMedia: vi.fn(),
   getMarketingCampaign: vi.fn(),
   getMarketingPage: vi.fn(),
@@ -40,6 +41,8 @@ vi.mock("@/lib/admin/content/service.server", () => ({
   listAuthorizedTours: vi.fn(async () => []),
   listAuthorizedTags: vi.fn(async () => []),
 }));
+vi.mock("@/app/admin/(protected)/partners/actions", () => ({}));
+vi.mock("@/lib/partners/service.server", () => ({ getAuthorizedPartner: mocks.getAuthorizedPartner }));
 vi.mock("@/lib/media/service.server", () => ({
   getAuthorizedMediaAsset: mocks.getAuthorizedMediaAsset,
   getAuthorizedPlacePreviewMedia: mocks.getAuthorizedPlacePreviewMedia,
@@ -89,6 +92,7 @@ const detailPages: ReadonlyArray<
   ["/admin/tours/26", "getAuthorizedTour", () => import("./tours/[id]/page")],
   ["/admin/cities/26", "getAuthorizedCity", () => import("./cities/[id]/page")],
   ["/admin/media/26", "getAuthorizedMediaAsset", () => import("./media/[id]/page")],
+  ["/admin/partners/26", "getAuthorizedPartner", () => import("./partners/[id]/page")],
   ["/admin/preview/places/26", "getAuthorizedPlace", () => import("./preview/places/[id]/page")],
   ["/admin/marketing/campaigns/26", "getMarketingCampaign", () => import("./marketing/campaigns/[id]/page")],
   ["/admin/marketing/pages/26", "getMarketingPage", () => import("./marketing/pages/[id]/page")],

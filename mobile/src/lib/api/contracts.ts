@@ -1,4 +1,5 @@
 import { parseSeasonalWindow, type SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
+import { readPublicPartner, type PublicPartner } from "../../../../packages/traveler-core/src/partner";
 import { readPracticalInfo, readPracticalKind, type PlacePracticalInfo, type PracticalKind } from "../../../../packages/traveler-core/src/practicalInfo";
 import { reportContentFallback } from "@citywalk/i18n/content";
 export type { SharedLocale as NativeLocale } from "@citywalk/i18n";
@@ -67,6 +68,7 @@ export type PublicPlace = LocalizedContent<Readonly<{
   practicalInfoVerifiedAt?: string;
   mustSee?: boolean;
   practicalKind?: PracticalKind;
+  partner?: PublicPartner;
   status?: "open" | "closed" | "renovation" | "seasonal" | "unknown";
   tags?: readonly string[];
   image?: string;
@@ -98,6 +100,7 @@ export type PublicTour = LocalizedContent<Readonly<{
   slug: string;
   estimatedDurationMinutes?: number;
   stops: readonly PublicTourStop[];
+  partner?: PublicPartner;
   media: readonly PublicMedia[];
 }>;
 
@@ -302,6 +305,7 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
   const category = asString(object.category, "place category");
   const season = parseSeasonalWindow(object.season);
   const practicalKind = readPracticalKind(object.practicalKind);
+  const partner = readPublicPartner(object.partner);
   if (category !== "see" && category !== "eat" && category !== "fun") {
     throw new Error("Invalid place category.");
   }
@@ -318,6 +322,7 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
     ...(season ? { season } : {}),
     ...(object.mustSee === true ? { mustSee: true } : {}),
     ...(practicalKind ? { practicalKind } : {}),
+    ...(partner ? { partner } : {}),
     ...(isPlaceStatus(object.status) ? { status: object.status } : {}),
     tags: Array.isArray(object.tags)
       ? object.tags.flatMap((tag) => typeof tag === "string" && tag.trim() ? [tag] : [])
@@ -340,6 +345,7 @@ function parseTour(value: unknown): PublicTour {
   const localized = parseLocalizedContent(object);
   const content = asObject(localized.content, "tour content");
   if (!Array.isArray(object.stops)) throw new Error("Invalid tour stops.");
+  const partner = readPublicPartner(object.partner);
   return {
     slug: asString(object.slug, "tour slug"),
     ...(object.estimatedDurationMinutes === undefined
@@ -351,6 +357,7 @@ function parseTour(value: unknown): PublicTour {
           ),
         }),
     stops: object.stops.map(parseTourStop),
+    ...(partner ? { partner } : {}),
     media: parseMediaArray(object.media),
     ...localized,
     content: {

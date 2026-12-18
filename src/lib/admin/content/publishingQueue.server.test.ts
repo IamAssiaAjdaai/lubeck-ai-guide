@@ -27,7 +27,7 @@ describe("publishing queue authorization and SQL boundaries", () => {
   it("pushes city scope and unpublished lifecycle states into SQL", async () => {
     expect((await listAuthorizedPublishingQueue()).items).toEqual([row]);
     const query = dialect.sqlToQuery(mocks.execute.mock.calls[0][0]);
-    expect(query.params.filter((v: unknown) => v === 7)).toHaveLength(3);
+    expect(query.params.filter((v: unknown) => v === 7)).toHaveLength(4);
     expect(query.params).toContain("in_review");
     expect(query.params).toContain("approved");
     expect(query.params).toContain("draft");
