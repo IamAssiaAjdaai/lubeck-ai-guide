@@ -41,6 +41,21 @@ describe("#501 localized units and decimals", () => {
     expect(formatWalkDistance(2200, "ar")).not.toMatch(/km/);
   });
 
+  it("rounds before formatting, so engines that ignore fraction options still show one decimal", () => {
+    const original = Intl.NumberFormat;
+    // Simulates Hermes on iOS, which printed "2,262 km" for 2262 m.
+    const ignoringFractions = function (locale: string, options: Intl.NumberFormatOptions) {
+      return new original(locale, { ...options, maximumFractionDigits: 3 });
+    } as unknown as typeof Intl.NumberFormat;
+    Intl.NumberFormat = ignoringFractions;
+    try {
+      expect(plain(formatKilometers(2262, "de"))).toBe("2,3 km");
+      expect(plain(formatWalkDistance(2262, "en"))).toBe("2.3 km");
+    } finally {
+      Intl.NumberFormat = original;
+    }
+  });
+
   it("guards bad input and keeps metres in every locale", () => {
     expect(plain(formatWalkDistance(Number.NaN, "de"))).toBe("0 m");
     expect(plain(formatWalkDuration(-5, "en"))).toBe("0 min");

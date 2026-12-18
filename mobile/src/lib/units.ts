@@ -3,7 +3,11 @@
  * `toFixed(1) + " km"` showed "0.1 km" in German instead of "0,1 km" and
  * Latin "min"/"h" in Arabic.
  */
-function unit(locale: string, value: number, name: "meter" | "kilometer" | "minute" | "hour", maximumFractionDigits = 0): string {
+function unit(locale: string, raw: number, name: "meter" | "kilometer" | "minute" | "hour", maximumFractionDigits = 0): string {
+  // Hermes on iOS ignores maximumFractionDigits with style "unit" and printed
+  // "2,262 km", so the value is rounded here before Intl sees it.
+  const factor = 10 ** maximumFractionDigits;
+  const value = Math.round(raw * factor) / factor;
   try {
     return new Intl.NumberFormat(locale, { style: "unit", unit: name, unitDisplay: "short", maximumFractionDigits }).format(value);
   } catch {

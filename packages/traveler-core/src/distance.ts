@@ -131,7 +131,8 @@ export function formatDistance(distanceMeters: number, locale: string): string |
     unit: "kilometer",
     unitDisplay: "short",
     maximumFractionDigits: 1,
-  }).format(distanceMeters / 1000);
+    // Rounded first: Hermes on iOS ignores maximumFractionDigits with style "unit" (#501).
+  }).format(Math.round(distanceMeters / 100) / 10);
 }
 
 export function formatWalkingTime(
