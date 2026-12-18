@@ -1,6 +1,8 @@
 import { SeasonalCityLinks } from "../../../components/SeasonalCityLinks";
 import { approvedLubeckPlaceArtwork } from "../../../lib/lubeckPlaceArtwork";
 import { publishedRouteTiming, publishedVisitTimeLabel } from "../../../lib/publishedRouteTiming";
+import { PlaceBadges } from "../../../components/PlaceBadges";
+import { practicalKindIcons } from "../../../lib/practicalPresentation";
 import { PlacePhotoCredit } from "../../../components/PlacePhotoCredit";
 import { nativeTextBlock, nativeContentTextStyle, nativeRowStyle } from "../../../design/rtlPresentation";
 import { nativeArabicDisplayText, nativeCategoryLabel } from "../../../lib/contentLabels";
@@ -528,7 +530,7 @@ function PlaceCard({
         >
             <Image
               source={artwork?.card ?? bundled?.source ?? (image ? { uri: citywalkApi.resolveUrl(image) } : undefined)}
-              placeholderIcon={place.category === "eat" ? { ios: "fork.knife", android: "restaurant" } : place.category === "fun" ? { ios: "sparkles", android: "auto_awesome" } : { ios: "mappin", android: "place" }}
+              placeholderIcon={place.practicalKind ? practicalKindIcons[place.practicalKind] : place.category === "eat" ? { ios: "fork.knife", android: "restaurant" } : place.category === "fun" ? { ios: "sparkles", android: "auto_awesome" } : { ios: "mappin", android: "place" }}
               cachePolicy="memory-disk"
               contentFit="cover"
               contentPosition={artwork?.contentPosition}
@@ -546,8 +548,9 @@ function PlaceCard({
               {place.content.shortDescription}
             </AppText> : null}
             {direction === "rtl" && place.didFallback ? <AppText variant="caption">{messages.fallbackContent}</AppText> : null}
+            <PlaceBadges mustSee={place.mustSee} practicalKind={place.practicalKind} />
             <AppText variant="caption" style={styles.metadata}>
-              {discoveryCopy(locale)[place.category]} · {place.durationMinutes}{" "}
+              {place.practicalKind ? "" : `${discoveryCopy(locale)[place.category]} · `}{place.durationMinutes}{" "}
               {visitMinutes}
             </AppText>
           </View>

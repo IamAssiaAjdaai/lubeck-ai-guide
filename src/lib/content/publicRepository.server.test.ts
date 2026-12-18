@@ -275,6 +275,33 @@ describe("public content repository", () => {
     expect(detail.place.content.facts?.length).toBeGreaterThan(0);
   });
 
+  it("sends practical facts on place detail and only badges on cards (#532)", async () => {
+    const base = await getPublicCitySnapshot("lubeck", "code");
+    const snapshot = {
+      ...base,
+      places: base.places.map((place) => place.slug === "holstentor" ? {
+        ...place,
+        practicalInfo: { address: "Holstentorplatz 1", website: "https://example.org/" },
+        practicalInfoVerifiedAt: "2026-12-01",
+        mustSee: true,
+        practicalKind: "tourist_information" as const,
+      } : place),
+    };
+    expect(toLocalizedPublicPlaceResponse(snapshot, "holstentor", "en").place).toMatchObject({
+      practicalInfo: { address: "Holstentorplatz 1", website: "https://example.org/" },
+      practicalInfoVerifiedAt: "2026-12-01",
+      mustSee: true,
+      practicalKind: "tourist_information",
+    });
+    const cards = toLocalizedPublicCitySummaryResponse(snapshot, "en").places;
+    const card = cards.find(({ slug }) => slug === "holstentor");
+    expect(card).toMatchObject({ mustSee: true, practicalKind: "tourist_information" });
+    expect(card).not.toHaveProperty("practicalInfo");
+    const plain = cards.find(({ slug }) => slug !== "holstentor");
+    expect(plain).not.toHaveProperty("mustSee");
+    expect(plain).not.toHaveProperty("practicalKind");
+  });
+
   it("localizes city index DTOs with explicit fallback metadata", () => {
     const response = toLocalizedPublicCityIndexResponse(
       [{

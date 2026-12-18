@@ -98,6 +98,8 @@ export type PublicPlaceCard = Readonly<{
   pricing: Place["pricing"];
   status?: Place["status"];
   season?: Place["season"];
+  mustSee?: true;
+  practicalKind?: PracticalKind;
   tags: readonly string[];
   image?: string;
   imageVariants?: ReturnType<typeof publicLegacyImageVariants>;
@@ -248,6 +250,7 @@ export function toLocalizedPublicCityResponse(
         statusVerifiedAt: place.statusVerifiedAt,
         visitNoteVerifiedAt: place.visitNoteVerifiedAt,
         visitNoteValidUntil: place.visitNoteValidUntil,
+        ...publishedPractical(place),
         image: place.image,
         ...(place.image ? { imageVariants: publicLegacyImageVariants(place.image) } : {}),
         tags: place.tags,
@@ -292,6 +295,8 @@ export function toLocalizedPublicCitySummaryResponse(
       pricing: place.pricing,
       ...(place.status ? { status: place.status } : {}),
       ...(place.season ? { season: place.season } : {}),
+      ...(place.mustSee ? { mustSee: true as const } : {}),
+      ...(place.practicalKind ? { practicalKind: place.practicalKind } : {}),
       tags: place.tags,
       ...(place.image ? { image: place.image } : {}),
       ...(place.imageVariants ? { imageVariants: place.imageVariants } : {}),
@@ -870,7 +875,7 @@ function publishedPractical(source: Readonly<{
   return {
     ...(source.practicalInfo ? { practicalInfo: source.practicalInfo } : {}),
     ...(source.practicalInfoVerifiedAt ? { practicalInfoVerifiedAt: source.practicalInfoVerifiedAt } : {}),
-    ...(source.mustSee ? { mustSee: true } : {}),
+    ...(source.mustSee ? { mustSee: true as const } : {}),
     ...(source.practicalKind ? { practicalKind: source.practicalKind } : {}),
   };
 }

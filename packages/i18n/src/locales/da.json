@@ -322,6 +322,22 @@
     "eat": "Mad",
     "fun": "Oplevelser"
   },
+  "practical": {
+    "title": "Praktisk information",
+    "address": "Adresse",
+    "openingHours": "Åbningstider",
+    "closed": "Lukket",
+    "today": "I dag",
+    "phone": "Telefon",
+    "website": "Websted",
+    "admission": "Entré",
+    "mayHaveChanged": "Oplysningerne kan være ændret. Tjek dem før dit besøg.",
+    "mustSee": "Skal ses",
+    "atm": "Hæveautomat",
+    "parking": "Parkering",
+    "toilets": "Toiletter",
+    "tourist_information": "Turistinformation"
+  },
   "place": {
     "verified": "Verificeret af CITYWALK",
     "verifiedHelp": "Oplysninger fra kilder, kontrolleret på datoerne nedenfor. Åbningstider og forhold kan have ændret sig.",

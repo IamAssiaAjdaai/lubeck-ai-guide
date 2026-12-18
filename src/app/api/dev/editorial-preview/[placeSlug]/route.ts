@@ -146,6 +146,8 @@ function placeDto(place: PreviewPlace, copy: PreviewPlace["localizations"][numbe
     coordinates: { lat: place.latitude, lng: place.longitude },
     durationMinutes: place.durationMinutes, environment: place.environment,
     pricing: place.pricing, status: place.status, season: place.season,
+    practicalInfo: place.practicalInfo, practicalInfoVerifiedAt: place.practicalInfoVerifiedAt,
+    mustSee: place.mustSee, practicalKind: place.practicalKind,
     tags: place.tags.map(({ slug }) => slug), media: [],
     requestedLocale: locale, resolvedLocale: locale, didFallback: false,
     content: {

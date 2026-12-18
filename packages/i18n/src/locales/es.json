@@ -322,6 +322,22 @@
     "eat": "Comer",
     "fun": "Ocio"
   },
+  "practical": {
+    "title": "Información práctica",
+    "address": "Dirección",
+    "openingHours": "Horario",
+    "closed": "Cerrado",
+    "today": "Hoy",
+    "phone": "Teléfono",
+    "website": "Sitio web",
+    "admission": "Entrada",
+    "mayHaveChanged": "Estos datos pueden haber cambiado. Compruébalos antes de tu visita.",
+    "mustSee": "Imprescindible",
+    "atm": "Cajero automático",
+    "parking": "Aparcamiento",
+    "toilets": "Aseos",
+    "tourist_information": "Información turística"
+  },
   "place": {
     "verified": "Verificado por CITYWALK",
     "verifiedHelp": "Información basada en fuentes y comprobada en las fechas indicadas. Los horarios y las condiciones pueden haber cambiado.",

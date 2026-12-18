@@ -322,6 +322,22 @@
     "eat": "Eten",
     "fun": "Uitjes"
   },
+  "practical": {
+    "title": "Praktische informatie",
+    "address": "Adres",
+    "openingHours": "Openingstijden",
+    "closed": "Gesloten",
+    "today": "Vandaag",
+    "phone": "Telefoon",
+    "website": "Website",
+    "admission": "Toegang",
+    "mayHaveChanged": "Deze gegevens kunnen gewijzigd zijn. Controleer ze voor je bezoek.",
+    "mustSee": "Niet te missen",
+    "atm": "Geldautomaat",
+    "parking": "Parkeren",
+    "toilets": "Toiletten",
+    "tourist_information": "Toeristische informatie"
+  },
   "place": {
     "verified": "Geverifieerd door CITYWALK",
     "verifiedHelp": "Informatie op basis van bronnen, gecontroleerd op onderstaande datums. Openingstijden en omstandigheden kunnen zijn gewijzigd.",
