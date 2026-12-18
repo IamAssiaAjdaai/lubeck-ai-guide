@@ -1,0 +1,195 @@
+// @vitest-environment node
+
+import { and, eq, like, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+import { closeDb, getDb } from "@/db/client";
+import {
+  citiesTable,
+  contentWorkflowEventsTable,
+  mediaAssetRightsTable,
+  mediaAssetsTable,
+  partnersTable,
+  placesTable,
+  toursTable,
+} from "@/db/schema";
+import {
+  getPublicCitySnapshot,
+  toLocalizedPublicCitySummaryResponse,
+  toLocalizedPublicPlaceResponse,
+} from "@/lib/content/publicRepository.server";
+import { getPublicMediaDeliveryAsset } from "@/lib/media/publicMedia.server";
+import { listMediaUsages, setMediaLifecycle } from "@/lib/media/repository.server";
+import {
+  attachPartnerContent,
+  createPartner,
+  detachPartnerContent,
+  publishPartner,
+  returnPartnerToDraft,
+  setPartnershipEnded,
+  submitPartner,
+  updatePartner,
+} from "@/lib/partners/repository.server";
+import { validatePartnerInput } from "@/lib/partners/validation";
+
+const actor = "partner-integration-actor";
+const placeSlug = "holstentor";
+const logoKeys = ["11111111-4870-4487-8487-000000000001", "11111111-4870-4487-8487-000000000002"];
+
+// Needs a disposable database with the canonical Lübeck import.
+describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integration (#487)", () => {
+  let cityId: number;
+  let otherCityId: number;
+  let placeId: number;
+  let tourId: number;
+  let logoIds: number[];
+
+  const input = (overrides: Record<string, unknown> = {}) => validatePartnerInput({
+    cityId, slug: "partner-it-museum", type: "museum", name: "Partner Museum", logoMediaAssetId: logoIds[0],
+    phone: "+49 451 1", website: "https://museum.example", openingHours: "Tue-Sun 10:00-17:00", ...overrides,
+  });
+  const read = async () => {
+    const snapshot = await getPublicCitySnapshot("lubeck", "database");
+    const summary = toLocalizedPublicCitySummaryResponse(snapshot, "en");
+    return {
+      places: summary.places.length,
+      tours: summary.tours.length,
+      card: summary.places.find(({ slug }) => slug === placeSlug)!,
+      tour: summary.tours[0]!,
+      detail: toLocalizedPublicPlaceResponse(snapshot, placeSlug, "en").place,
+    };
+  };
+  const cleanup = async () => {
+    const db = getDb();
+    const owned = sql`${placesTable.partnerId} in (select id from partners where slug like 'partner-it-%')`;
+    await db.update(placesTable).set({ partnerId: null, updatedAt: sql`updated_at` }).where(owned);
+    await db.update(toursTable).set({ partnerId: null, updatedAt: sql`updated_at` })
+      .where(sql`${toursTable.partnerId} in (select id from partners where slug like 'partner-it-%')`);
+    await db.delete(partnersTable).where(like(partnersTable.slug, "partner-it-%"));
+    await db.delete(mediaAssetsTable).where(like(mediaAssetsTable.objectKey, "partner-it/%"));
+    await db.delete(contentWorkflowEventsTable).where(eq(contentWorkflowEventsTable.actorUserId, actor));
+    await db.delete(citiesTable).where(eq(citiesTable.slug, "partner-it-city"));
+  };
+
+  beforeAll(async () => {
+    await cleanup();
+    const db = getDb();
+    const [place] = await db.select({ id: placesTable.id, cityId: placesTable.cityId }).from(placesTable)
+      .innerJoin(citiesTable, eq(placesTable.cityId, citiesTable.id))
+      .where(and(eq(citiesTable.slug, "lubeck"), eq(placesTable.slug, placeSlug)));
+    placeId = place!.id;
+    cityId = place!.cityId;
+    const [tour] = await db.select({ id: toursTable.id }).from(toursTable).where(eq(toursTable.cityId, cityId));
+    tourId = tour!.id;
+    const [other] = await db.insert(citiesTable).values({ slug: "partner-it-city", name: "Elsewhere" }).returning();
+    otherCityId = other!.id;
+    const assets = await db.insert(mediaAssetsTable).values(logoKeys.map((assetKey, index) => ({
+      assetKey, cityId, kind: "image" as const, sourceType: "upload" as const, objectKey: `partner-it/${index}.png`,
+      originalFilename: `logo-${index}.png`, mimeType: "image/png", sizeBytes: 100, width: 200, height: 80,
+      approvalStatus: "approved" as const, accessLevel: "public" as const, storageProvider: "r2",
+    }))).returning();
+    logoIds = assets.map(({ id }) => id);
+    await db.insert(mediaAssetRightsTable).values(logoIds.map((mediaAssetId) => ({
+      mediaAssetId, rightsBasis: "owned" as const, rightsHolder: "Partner Museum", evidenceReference: "contract",
+      verifiedAt: new Date("2026-01-01"), verifiedByUserId: actor,
+    })));
+  });
+  afterAll(async () => {
+    await cleanup();
+    await closeDb();
+  });
+
+  it("shows only approved branding, and ending the partnership keeps the content", async () => {
+    const before = await read();
+    const [placeBefore] = await getDb().select().from(placesTable).where(eq(placesTable.id, placeId));
+    let partner = await createPartner(input(), actor);
+    await attachPartnerContent(partner.id, "place", placeId, actor);
+    await attachPartnerContent(partner.id, "tour", tourId, actor);
+
+    // Ownership is not an edit: the place stays published at the same version.
+    const [placeAfter] = await getDb().select().from(placesTable).where(eq(placesTable.id, placeId));
+    expect(placeAfter).toEqual({ ...placeBefore, partnerId: partner.id });
+
+    // Draft and waiting for review: nothing is public, not even the logo file.
+    expect((await read()).card.partner).toBeUndefined();
+    await expect(publishPartner(partner.id, actor, partner.updatedAt.toISOString())).rejects.toThrow("waiting for review");
+    partner = await submitPartner(partner.id, actor);
+    expect((await read()).card.partner).toBeUndefined();
+    expect(await getPublicMediaDeliveryAsset(logoKeys[0]!)).toBeUndefined();
+
+    partner = await publishPartner(partner.id, actor, partner.updatedAt.toISOString());
+    const live = await read();
+    expect(live.card.partner).toEqual({
+      slug: "partner-it-museum", type: "museum", name: "Partner Museum",
+      logo: { url: expect.stringContaining(logoKeys[0]!), width: 200, height: 80 },
+      contact: expect.objectContaining({ phone: "+49 451 1", website: "https://museum.example" }),
+    });
+    expect(live.detail.partner).toEqual(live.card.partner);
+    expect(live.tour.partner).toEqual(live.card.partner);
+    expect(await getPublicMediaDeliveryAsset(logoKeys[0]!)).toBeDefined();
+
+    // An edit, including contact or logo, waits for review; the old version stays.
+    const approvedVersion = partner.updatedAt.toISOString();
+    partner = await updatePartner(partner.id, input({ name: "New name", phone: "+49 451 2", logoMediaAssetId: logoIds[1] }), actor, approvedVersion);
+    expect(partner.publicationStatus).toBe("draft");
+    expect((await read()).card.partner).toEqual(live.card.partner);
+    expect(await getPublicMediaDeliveryAsset(logoKeys[1]!)).toBeUndefined();
+    await expect(updatePartner(partner.id, input({ name: "Stale" }), actor, approvedVersion)).rejects.toThrow();
+
+    // Neither the live logo nor the proposed one can be archived meanwhile.
+    for (const logoId of logoIds) {
+      await expect(setMediaLifecycle(logoId, "archived", actor)).rejects.toThrow("Detach");
+      expect(await listMediaUsages(logoId)).toMatchObject([{ entityType: "partner", entitySlug: "partner-it-museum" }]);
+    }
+
+    // A reviewer cannot publish a version that changed after they opened it.
+    const opened = await submitPartner(partner.id, actor);
+    await returnPartnerToDraft(partner.id, actor);
+    partner = await submitPartner(partner.id, actor);
+    await expect(publishPartner(partner.id, actor, opened.updatedAt.toISOString())).rejects.toThrow();
+    partner = await publishPartner(partner.id, actor, partner.updatedAt.toISOString());
+    expect((await read()).card.partner).toMatchObject({ name: "New name", contact: { phone: "+49 451 2" } });
+
+    // Ended: branding and logo go, places and walks stay exactly as they were.
+    await setPartnershipEnded(partner.id, true, actor);
+    const ended = await read();
+    expect(ended).toEqual(before);
+    expect(await getPublicMediaDeliveryAsset(logoKeys[1]!)).toBeUndefined();
+    await expect(attachPartnerContent(partner.id, "place", placeId, actor)).rejects.toThrow("ended");
+    await setPartnershipEnded(partner.id, false, actor);
+    expect((await read()).card.partner).toMatchObject({ name: "New name" });
+
+    await detachPartnerContent(partner.id, "place", placeId, actor);
+    expect((await read()).card.partner).toBeUndefined();
+    expect((await read()).tour.partner).toBeDefined();
+  });
+
+  it("refuses content and logos of another city, and content that already has a partner", async () => {
+    const first = await createPartner(input({ slug: "partner-it-first" }), actor);
+    const second = await createPartner(input({ slug: "partner-it-second" }), actor);
+    const elsewhere = await createPartner(input({ slug: "partner-it-elsewhere", cityId: otherCityId, logoMediaAssetId: "" }), actor);
+    await attachPartnerContent(first.id, "place", placeId, actor);
+    await expect(attachPartnerContent(second.id, "place", placeId, actor)).rejects.toThrow("does not belong to a partner");
+    await expect(detachPartnerContent(second.id, "place", placeId, actor)).rejects.toThrow();
+    await detachPartnerContent(first.id, "place", placeId, actor);
+    await expect(attachPartnerContent(elsewhere.id, "place", placeId, actor)).rejects.toThrow("from this city");
+    await expect(createPartner(input({ slug: "partner-it-bad-logo", cityId: otherCityId }), actor)).rejects.toThrow("logo");
+    await expect(createPartner(input({ slug: "partner-it-first" }), actor)).rejects.toThrow("slug");
+    // The database itself refuses cross-city ownership as well.
+    await expect(getDb().update(placesTable).set({ partnerId: elsewhere.id }).where(eq(placesTable.id, placeId))).rejects.toThrow();
+  });
+
+  it("drops the logo, not the branding, once the image is no longer public", async () => {
+    let partner = await createPartner(input({ slug: "partner-it-rights" }), actor);
+    await attachPartnerContent(partner.id, "place", placeId, actor);
+    partner = await submitPartner(partner.id, actor);
+    await publishPartner(partner.id, actor, partner.updatedAt.toISOString());
+    expect((await read()).card.partner?.logo).toBeDefined();
+    await getDb().update(mediaAssetsTable).set({ accessLevel: "premium" }).where(eq(mediaAssetsTable.id, logoIds[0]!));
+    const { card } = await read();
+    expect(card.partner).toMatchObject({ name: "Partner Museum" });
+    expect(card.partner?.logo).toBeUndefined();
+  });
+});

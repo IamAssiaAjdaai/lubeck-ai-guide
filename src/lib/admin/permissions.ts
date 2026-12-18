@@ -26,6 +26,8 @@ export const ADMIN_CAPABILITIES = [
   "translations:manage",
   "marketing:view",
   "marketing:manage",
+  "partners:view",
+  "partners:manage",
   "publishing:review",
   "publishing:publish",
 ] as const;
@@ -56,6 +58,8 @@ export const ROLE_CAPABILITIES: Readonly<
     "translations:manage",
     "marketing:view",
     "marketing:manage",
+    "partners:view",
+    "partners:manage",
     "publishing:review",
     "publishing:publish",
   ]),
@@ -74,6 +78,7 @@ export const ROLE_CAPABILITIES: Readonly<
     "translations:manage",
     "marketing:view",
     "marketing:manage",
+    "partners:view",
   ]),
   reviewer_publisher: new Set([
     "admin:view",
@@ -84,6 +89,7 @@ export const ROLE_CAPABILITIES: Readonly<
     "sources:view",
     "translations:view",
     "marketing:view",
+    "partners:view",
     "publishing:review",
     "publishing:publish",
   ]),

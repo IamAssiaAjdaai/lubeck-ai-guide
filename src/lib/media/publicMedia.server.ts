@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, exists, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, asc, eq, exists, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import type { Place } from "@/data/places";
 import { getDb } from "@/db/client";
@@ -9,6 +9,7 @@ import {
   cityMediaTable,
   mediaAssetRightsTable,
   mediaAssetsTable,
+  partnersTable,
   placeMediaTable,
   placeRevisionsTable,
   placesTable,
@@ -105,7 +106,7 @@ export async function getPublicMediaDeliveryAsset(
     return undefined;
   }
 
-  const [cityUsage, placeUsage, tourUsage] = await Promise.all([
+  const [cityUsage, placeUsage, tourUsage, partnerUsage] = await Promise.all([
     db
       .select({ id: cityMediaTable.id })
       .from(cityMediaTable)
@@ -158,8 +159,22 @@ export async function getPublicMediaDeliveryAsset(
         ),
       )
       .limit(1),
+    // #487: logo of an active partner, from the approved profile only.
+    db
+      .select({ id: partnersTable.id })
+      .from(partnersTable)
+      .innerJoin(citiesTable, eq(partnersTable.cityId, citiesTable.id))
+      .where(
+        and(
+          sql`(${partnersTable.publishedProfile}->>'logoMediaAssetId')::int = ${asset.id}`,
+          eq(partnersTable.cityId, asset.cityId),
+          isNull(partnersTable.endedAt),
+          eq(citiesTable.publicationStatus, "published"),
+        ),
+      )
+      .limit(1),
   ]);
-  if (!cityUsage[0] && !placeUsage[0] && !tourUsage[0]) return undefined;
+  if (!cityUsage[0] && !placeUsage[0] && !tourUsage[0] && !partnerUsage[0]) return undefined;
   return {
     objectKey: asset.objectKey,
     kind: asset.kind,
@@ -187,7 +202,7 @@ export function resolvePlaceMedia(
   };
 }
 
-function rowsToPublicMedia(rows: readonly PublicMediaRow[]): PublicMedia[] {
+export function rowsToPublicMedia(rows: readonly PublicMediaRow[]): PublicMedia[] {
   return rows.flatMap(({ attachment, asset, rights }) => {
     if (asset.archivedAt || asset.accessLevel !== "public") return [];
     if (attachment.purpose === "audio" && attachment.position !== 0) return [];

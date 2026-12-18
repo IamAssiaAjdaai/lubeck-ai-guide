@@ -9,7 +9,7 @@ import { ReportProblem } from "@/components/admin/ReportProblem";
 import { getVisibleAdminSections } from "@/lib/admin/navigation";
 import type { AdminContext } from "@/lib/admin/authorization.server";
 
-const WORKSPACE = ["dashboard", "cities", "publishing"];
+const WORKSPACE = ["dashboard", "cities", "partners", "publishing"];
 const ADMINISTRATION = ["staff", "commerce"];
 
 export function formatRole(role: string): string {

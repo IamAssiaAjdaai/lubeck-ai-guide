@@ -48,7 +48,7 @@ import type {
 // JavaScript Date (millisecond precision), while rows stamped by the database's
 // now() (seed, imports) carry microseconds; compare at millisecond precision so
 // those rows stay editable.
-function sameVersion(column: AnyColumn, expectedUpdatedAt: string) {
+export function sameVersion(column: AnyColumn, expectedUpdatedAt: string) {
   return sql`date_trunc('milliseconds', ${column}) = ${new Date(expectedUpdatedAt).toISOString()}::timestamptz`;
 }
 
@@ -475,6 +475,7 @@ export async function updateCmsPlaceInTransaction(
   await assertCityExists(tx, input.cityId);
   const current = await lockCmsPlace(tx, id);
   if (current.cityId !== input.cityId) {
+    assertPartnerAllowsCityMove(current.partnerId);
     await assertPlaceMovePreservesTourCities(tx, id, input.cityId);
     await assertPlaceWithLiveRevisionCannotChangeIdentity(tx, id, "city");
     await assertEntityMovePreservesMediaCity(tx, "place", id, input.cityId);
@@ -620,6 +621,7 @@ export async function updateCmsTour(
   return db.transaction(async (tx) => {
     const current = await lockCmsTour(tx, id);
     if (current.cityId !== input.cityId) {
+      assertPartnerAllowsCityMove(current.partnerId);
       await assertEntityMovePreservesMediaCity(tx, "tour", id, input.cityId);
     }
     const publicationStatus = invalidatedStatus(current.publicationStatus);
@@ -889,11 +891,18 @@ type CmsTransaction = Parameters<
   Parameters<ReturnType<typeof getDb>["transaction"]>[0]
 >[0];
 
+function assertPartnerAllowsCityMove(partnerId: number | null) {
+  if (partnerId !== null) {
+    throw new CmsContentIntegrityError("Remove this content from its partner before moving it to another city.");
+  }
+}
+
 async function lockCmsPlace(tx: CmsTransaction, placeId: number) {
   const [place] = await tx
     .select({
       id: placesTable.id,
       cityId: placesTable.cityId,
+      partnerId: placesTable.partnerId,
       slug: placesTable.slug,
       publicationStatus: placesTable.publicationStatus,
     })
@@ -910,6 +919,7 @@ async function lockCmsTour(tx: CmsTransaction, tourId: number) {
     .select({
       id: toursTable.id,
       cityId: toursTable.cityId,
+      partnerId: toursTable.partnerId,
       publicationStatus: toursTable.publicationStatus,
     })
     .from(toursTable)

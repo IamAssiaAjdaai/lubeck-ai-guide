@@ -4,7 +4,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { staffCityAccess, staffMemberships, user } from "@/db/authSchema";
 import { getDb } from "@/db/client";
-import { citiesTable, contentWorkflowEventsTable, placesTable, toursTable } from "@/db/schema";
+import { citiesTable, contentWorkflowEventsTable, partnersTable, placesTable, toursTable } from "@/db/schema";
 import {
   buildActivityFeed,
   type ActivityEntity,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/admin/activity/activity";
 import { hasCityCapability, type StaffAccess } from "@/lib/admin/permissions";
 
-const VIEW = { city: "cities:view", place: "places:view", tour: "tours:view" } as const;
+const VIEW = { city: "cities:view", place: "places:view", tour: "tours:view", partner: "partners:view" } as const;
 /** Over-fetch so scope filtering still leaves a full page. */
 const FETCH = 200;
 
@@ -40,6 +40,10 @@ export async function getAuthorizedRecentActivity(
       select ${e.id}, ${e.entityType}, ${e.entityId}, t.city_id, t.slug, ${e.action}, ${e.actorUserId}, ${e.createdAt}
       from ${e} join ${toursTable} t on ${e.entityType} = 'tour' and t.id = ${e.entityId}
       where t.city_id in (${ids})
+      union all
+      select ${e.id}, ${e.entityType}, ${e.entityId}, pa.city_id, pa.slug, ${e.action}, ${e.actorUserId}, ${e.createdAt}
+      from ${e} join ${partnersTable} pa on ${e.entityType} = 'partner' and pa.id = ${e.entityId}
+      where pa.city_id in (${ids})
     ) events
     order by "createdAt" desc, id desc
     limit ${FETCH}

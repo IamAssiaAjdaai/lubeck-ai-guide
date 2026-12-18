@@ -8,6 +8,7 @@ import { getDb } from "@/db/client";
 import {
   citiesTable,
   cityMediaTable,
+  partnersTable,
   mediaAssetsTable,
   placeLocalizationsTable,
   placeMediaTable,
@@ -139,13 +140,16 @@ export async function getMediaAssetByObjectKey(objectKey: string) {
 
 export async function listMediaAssets() {
   const db = getDb();
-  const [assets, cityUsages, placeUsages, tourUsages] = await Promise.all([
+  const [assets, cityUsages, placeUsages, tourUsages, partnerLogos] = await Promise.all([
     db.select().from(mediaAssetsTable).orderBy(asc(mediaAssetsTable.createdAt)),
     db.select({ mediaAssetId: cityMediaTable.mediaAssetId }).from(cityMediaTable),
     db.select({ mediaAssetId: placeMediaTable.mediaAssetId }).from(placeMediaTable),
     db.select({ mediaAssetId: tourMediaTable.mediaAssetId }).from(tourMediaTable),
+    db.select({ draft: partnersTable.logoMediaAssetId, profile: partnersTable.publishedProfile }).from(partnersTable),
   ]);
-  const usageIds = [...cityUsages, ...placeUsages, ...tourUsages];
+  const logoUsages = partnerLogos.flatMap(({ draft, profile }) =>
+    [...new Set([draft, profile?.logoMediaAssetId ?? null])].map((mediaAssetId) => ({ mediaAssetId })));
+  const usageIds = [...cityUsages, ...placeUsages, ...tourUsages, ...logoUsages];
   return assets.map((asset) => ({
     ...asset,
     usageCount: usageIds.filter(({ mediaAssetId }) => mediaAssetId === asset.id).length,
@@ -644,7 +648,7 @@ export async function listMediaUsages(mediaAssetId: number) {
   const db = getDb();
   const german = alias(placeLocalizationsTable, "media_usage_german");
   const english = alias(placeLocalizationsTable, "media_usage_english");
-  const [cities, places, tours] = await Promise.all([
+  const [cities, places, tours, partners] = await Promise.all([
     db
       .select({ attachment: cityMediaTable, entitySlug: citiesTable.slug })
       .from(cityMediaTable)
@@ -663,6 +667,10 @@ export async function listMediaUsages(mediaAssetId: number) {
       .from(tourMediaTable)
       .innerJoin(toursTable, eq(tourMediaTable.tourId, toursTable.id))
       .where(eq(tourMediaTable.mediaAssetId, mediaAssetId)),
+    db
+      .select({ id: partnersTable.id, entitySlug: partnersTable.slug })
+      .from(partnersTable)
+      .where(usesPartnerLogo(mediaAssetId)),
   ]);
   return [
     ...cities.map((usage) => ({ ...usage, entityType: "city" as const })),
@@ -673,6 +681,9 @@ export async function listMediaUsages(mediaAssetId: number) {
       ] }, citySlug),
     })),
     ...tours.map((usage) => ({ ...usage, entityType: "tour" as const })),
+    ...partners.map(({ id, entitySlug }) => ({
+      attachment: { id, purpose: "logo" as const, locale: "" }, entitySlug, entityType: "partner" as const,
+    })),
   ];
 }
 
@@ -846,6 +857,14 @@ async function lockPublishedCityState(
   return city.status === "published";
 }
 
+/** A partner logo counts while it is in the draft or in the approved profile. */
+function usesPartnerLogo(mediaAssetId: number) {
+  return or(
+    eq(partnersTable.logoMediaAssetId, mediaAssetId),
+    sql`(${partnersTable.publishedProfile}->>'logoMediaAssetId')::int = ${mediaAssetId}`,
+  );
+}
+
 async function countMediaUsages(tx: CmsTransaction, mediaAssetId: number): Promise<number> {
   let total = 0;
   for (const table of [cityMediaTable, placeMediaTable, tourMediaTable]) {
@@ -855,7 +874,11 @@ async function countMediaUsages(tx: CmsTransaction, mediaAssetId: number): Promi
       .where(eq(table.mediaAssetId, mediaAssetId));
     total += result?.count ?? 0;
   }
-  return total;
+  const [logos] = await tx
+    .select({ count: sql<number>`count(*)::int` })
+    .from(partnersTable)
+    .where(usesPartnerLogo(mediaAssetId));
+  return total + (logos?.count ?? 0);
 }
 
 function attachmentTable(entityType: MediaEntityType) {

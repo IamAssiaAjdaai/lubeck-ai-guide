@@ -38,6 +38,13 @@ export const ADMIN_SECTIONS = [
     capability: "tours:view",
   },
   {
+    id: "partners",
+    label: "Partners",
+    href: "/admin/partners",
+    icon: "handshake",
+    capability: "partners:view",
+  },
+  {
     id: "media",
     label: "Media",
     href: "/admin/media",

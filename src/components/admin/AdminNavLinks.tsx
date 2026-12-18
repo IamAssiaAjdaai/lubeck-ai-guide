@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BadgeCheck, BookOpen, Building2, CreditCard, Images, Languages, LayoutDashboard,
+  BadgeCheck, BookOpen, Building2, CreditCard, Handshake, Images, Languages, LayoutDashboard,
   MapPin, Megaphone, Route, Users, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -15,6 +15,7 @@ const sectionIcons: Record<AdminSection["icon"], LucideIcon> = {
   "building-2": Building2,
   "map-pin": MapPin,
   route: Route,
+  handshake: Handshake,
   images: Images,
   "book-open": BookOpen,
   languages: Languages,

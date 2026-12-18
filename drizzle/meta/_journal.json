@@ -239,6 +239,13 @@
       "when": 1797177887621,
       "tag": "0033_staff_problem_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797614307030,
+      "tag": "0034_partner_model",
+      "breakpoints": true
     }
   ]
 }
