@@ -45,6 +45,7 @@ import {
 } from "../design/tokens";
 import { triggerCitywalkHaptic, type CitywalkHaptic } from "../lib/haptics";
 import { fitLongestWord } from "../lib/textFit";
+import { softHyphenate } from "../lib/softHyphen";
 import { useReducedMotion } from "../lib/motion";
 import {
   getScreenSafeAreaEdges,
@@ -209,9 +210,17 @@ export function AppText({
     >
       {direction === "rtl"
         ? (Array.isArray(children) ? children : [children]).map(child => typeof child === "string" ? isolateLatinRuns(nativeArabicDisplayText(child, locale)) : child)
-        : children}
+        : hyphenateChildren(children, locale, props.allowFontScaling === false ? 1 : fontScale || 1)}
     </Text>
   );
+}
+
+// #501: long German words get soft hyphens at large text sizes, so body text
+// breaks as "vorüber-/gehend" instead of "vorübergehen/d".
+function hyphenateChildren(children: React.ReactNode, locale: string, fontScale: number): React.ReactNode {
+  if (typeof children === "string") return softHyphenate(children, locale, fontScale);
+  if (Array.isArray(children)) return children.map(child => typeof child === "string" ? softHyphenate(child, locale, fontScale) : child);
+  return children;
 }
 
 const displayVariants = new Set<keyof typeof typography>(["hero", "screenTitle", "title", "heading"]);

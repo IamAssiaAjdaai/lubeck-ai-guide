@@ -9,6 +9,7 @@ import { formatLiveWalkDistance, formatLiveWalkDuration } from "../src/lib/liveW
 import { formatCount, formatKilometers, formatWalkDistance, formatWalkDuration } from "../src/lib/units";
 import { welcomePhotos } from "../src/lib/welcomeCopy";
 import { fitLongestWord } from "../src/lib/textFit";
+import { softHyphenate } from "../src/lib/softHyphen";
 
 const root = join(__dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -148,5 +149,25 @@ describe("#501 large titles never break inside a word", () => {
   it("ignores empty text and zero width", () => {
     expect(fitLongestWord("", { availableWidth: 354, fontSize: 30, lineHeight: 38 })).toEqual({ fontSize: 30, lineHeight: 38 });
     expect(fitLongestWord("Wort", { availableWidth: 0, fontSize: 30, lineHeight: 38 })).toEqual({ fontSize: 30, lineHeight: 38 });
+  });
+});
+
+describe("#501 soft hyphens for long German words at large text", () => {
+  const SHY = "\u00AD";
+
+  it("adds soft hyphens to known German words only at large text sizes", () => {
+    expect(softHyphenate("Dieser Inhalt ist vorübergehend nicht verfügbar.", "de", 3.5)).toBe(`Dieser Inhalt ist vorüber${SHY}gehend nicht verfügbar.`);
+    expect(softHyphenate("Mehr als nur Sehenswürdigkeiten", "de", 2)).toBe(`Mehr als nur Sehens${SHY}würdig${SHY}keiten`);
+  });
+
+  it("leaves normal text sizes, other languages and unknown words untouched", () => {
+    expect(softHyphenate("vorübergehend", "de", 1)).toBe("vorübergehend");
+    expect(softHyphenate("vorübergehend", "en", 3.5)).toBe("vorübergehend");
+    expect(softHyphenate("Donaudampfschifffahrt", "de", 3.5)).toBe("Donaudampfschifffahrt");
+  });
+
+  it("never changes the visible letters of a word", () => {
+    const text = "Nutzungsbedingungen, Wiederherstellung und Öffnungszeiten";
+    expect(softHyphenate(text, "de", 3.5).replaceAll(SHY, "")).toBe(text);
   });
 });

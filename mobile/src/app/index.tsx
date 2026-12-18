@@ -115,6 +115,9 @@ function HomeCityCard({
 }) {
   const { fontScale } = useWindowDimensions();
   const selection = size === "selection";
+  // #501: text laid over a fixed-height photo card is capped like app chrome;
+  // the city-selection list keeps full scaling with its own flexible layout.
+  const photoCardScale = selection ? undefined : CHROME_MAX_FONT_SCALE;
   const isFeatured = size !== "small";
   const cityName = nativeCityName(city.slug, city.name, locale);
   const shortDeck = featuredDeck[locale]?.[city.slug] ?? city.shortDescription;
@@ -139,7 +142,7 @@ function HomeCityCard({
       {isFeatured ? (
         <View style={[styles.statusPill, selection && styles.selectionStatus, selection && !city.available && styles.selectionComingStatus]}>
           {selection && !city.available ? <NativeIcon ios="lock.fill" android="lock" color="#FFFFFF" size={13} /> : <View style={[styles.pillDot, !city.available && styles.pillDotMuted]} />}
-          <AppText variant="metadata" style={[styles.pillText, selection && !city.available && styles.selectionComingText]}>
+          <AppText variant="metadata" maxFontSizeMultiplier={photoCardScale} style={[styles.pillText, selection && !city.available && styles.selectionComingText]}>
             {city.unavailable ? unavailableLabel : city.available ? availableLabel : comingSoonLabel}
           </AppText>
         </View>
@@ -147,7 +150,10 @@ function HomeCityCard({
       <View style={[isFeatured ? styles.featuredCopy : styles.smallCopy, isFeatured && city.available && styles.featuredCopyWithArrow]}>
         <AppText
           variant={isFeatured ? "heading" : "label"}
-          numberOfLines={selection ? undefined : isFeatured ? 2 : 1}
+          numberOfLines={selection ? undefined : isFeatured && /\s/.test(cityName.trim()) ? 2 : 1}
+          maxFontSizeMultiplier={photoCardScale}
+          adjustsFontSizeToFit={!selection}
+          minimumFontScale={0.75}
         style={[
           styles.destinationName,
           isFeatured && styles.featuredName,
@@ -162,11 +168,11 @@ function HomeCityCard({
           {cityName}
         </AppText>
         {isFeatured && shortDeck ? (
-          <AppText variant="caption" style={[styles.destinationDescription, selection && styles.selectionDescription]}>
+          <AppText variant="caption" maxFontSizeMultiplier={photoCardScale} style={[styles.destinationDescription, selection && styles.selectionDescription]}>
             {shortDeck}
           </AppText>
         ) : !isFeatured ? (
-          <AppText variant="metadata" style={styles.destinationDescription}>{city.unavailable ? unavailableLabel : comingSoonLabel}</AppText>
+          <AppText variant="metadata" maxFontSizeMultiplier={photoCardScale} style={styles.destinationDescription}>{city.unavailable ? unavailableLabel : comingSoonLabel}</AppText>
         ) : null}
       </View>
       {city.available && isFeatured ? (
