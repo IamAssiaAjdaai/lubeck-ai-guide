@@ -1,4 +1,5 @@
 import { useAccountWalks } from "../hooks/useAccountWalks";
+import { formatCount, formatKilometers } from "../lib/units";
 import { premiumEnabled } from "../lib/revenueCatPremiumCore";
 import { usePremiumAccess } from "../hooks/usePremiumAccess";
 import { accountWalkState, saveAccountWalk, loadAccountWalkForOpen } from "../lib/accountWalks";
@@ -392,8 +393,8 @@ export function NativeWalkFlow({
       minute: "2-digit",
     }).format(time);
   const duration = (n: number) =>
-    t.minutes.replace("{minutes}", String(Math.round(n)));
-  const distance = (n: number) => `${(n / 1000).toFixed(1)} km`;
+    t.minutes.replace("{minutes}", formatCount(n, locale));
+  const distance = (n: number) => formatKilometers(n, locale);
 
   useEffect(() => {
     let alive = true;

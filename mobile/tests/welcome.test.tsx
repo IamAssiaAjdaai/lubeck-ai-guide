@@ -30,31 +30,28 @@ vi.mock("../src/lib/motion", () => ({ useReducedMotion: () => state.reduced }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: state.locale, direction: state.locale === "ar" ? "rtl" : "ltr" }) }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: { setItem: vi.fn().mockResolvedValue(undefined) } }));
 import WelcomeScreen from "../src/app/welcome";
-import IntroductionScreen from "../src/app/introduction";
-import { introductionCopy } from "../src/lib/introductionCopy";
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); state.locale = "en"; state.reduced = false; state.canGoBack = true; });
 describe("reference Global Welcome (native bridges mocked)", () => {
-  it("opens the optional value story from Get Started", () => {
+  // #501: the separate value-story screen was removed; Get Started enters the app as a guest.
+  it("Get Started enters guest discovery directly, with no screen in between", async () => {
     render(<WelcomeScreen />);
     fireEvent.click(screen.getByRole("button", { name: "Get Started" }));
-    expect(state.push).toHaveBeenCalledExactlyOnceWith("/introduction");
-    expect(state.replace).not.toHaveBeenCalled();
-  });
-  it("Explore Cities enters existing guest discovery directly", async () => {
-    render(<WelcomeScreen />);
-    fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));
     await waitFor(() => expect(state.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
     expect(state.push).not.toHaveBeenCalled();
+  });
+  it("shows one entry button, not a duplicate Explore Cities", () => {
+    render(<WelcomeScreen />);
+    expect(screen.queryByRole("button", { name: "Explore Cities" })).toBeNull();
   });
   it.each(Object.keys(welcomeCopy))("renders %s copy and guest exit", (locale) => {
     state.locale = locale;
     render(<WelcomeScreen />);
     const copy = welcomeCopy[locale as keyof typeof welcomeCopy];
     expect(screen.getByRole("heading").textContent).toBe(copy.title);
-    expect(screen.getByRole("button", { name: copy.explore })).toBeTruthy();
+    expect(screen.getByRole("button", { name: copy.start })).toBeTruthy();
   });
-  it("cycles four actual editorial photographs without navigating or activating a city", () => {
+  it("cycles three actual editorial photographs, opening on Lübeck, without navigating or activating a city", () => {
     render(<WelcomeScreen />);
     const firstSource = screen.getByTestId("hero").getAttribute("data-source");
     const sources = new Set<string | null>();
@@ -63,7 +60,8 @@ describe("reference Global Welcome (native bridges mocked)", () => {
       fireEvent.click(screen.getByRole("slider", { name: `Show photo: ${welcomePhotos[i].city}` }));
       expect(screen.getByRole("slider", { name: `Show photo: ${welcomePhotos[(i + 1) % welcomePhotos.length].city}` })).toBeTruthy();
     }
-    expect(sources.size).toBe(4);
+    expect(sources.size).toBe(3);
+    expect(welcomePhotos[0].city).toBe("Lübeck");
     expect(screen.getByTestId("hero").getAttribute("data-source")).toBe(firstSource);
     expect(state.replace).not.toHaveBeenCalled();
   });
@@ -95,76 +93,6 @@ describe("reference Global Welcome (native bridges mocked)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Get Started" }));
-    expect(state.push).toHaveBeenCalledExactlyOnceWith("/introduction");
+    await waitFor(() => expect(state.resetRoot).toHaveBeenCalledOnce());
   });
-});
-
-
-describe("optional Screen 02 value story (native bridges mocked)", () => {
-  it.each(Object.keys(introductionCopy))("renders %s value copy with a direct guest skip", async locale => {
-    state.locale = locale;
-    render(<IntroductionScreen />);
-    const copy = introductionCopy[locale as keyof typeof introductionCopy];
-    expect(screen.getByRole("heading").textContent).toBe(copy.title);
-    for (const feature of copy.features) expect(screen.getByText(feature)).toBeTruthy();
-    expect(screen.getByText(copy.description.replace(/\s+/g, " "))).toBeTruthy();
-    for (const description of copy.featureDescriptions) expect(screen.getByText(description)).toBeTruthy();
-    expect(screen.getByText(copy.availability)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: welcomeCopy[locale as keyof typeof welcomeCopy].explore }));
-    await waitFor(() => expect(state.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
-  });
-  it("keeps value cards informational without misleading action controls", () => {
-    render(<IntroductionScreen />);
-    expect(screen.getAllByRole("button").map(button => button.getAttribute("aria-label") ?? button.textContent)).toEqual([
-      "Back", "Language", "Photo credits", "Next", "Explore Cities",
-    ]);
-  });
-  it("Next opens the optional existing account flow", () => {
-    render(<IntroductionScreen />);
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(state.push).toHaveBeenCalledExactlyOnceWith({ pathname: "/account", params: { onboarding: "1" } });
-    expect(state.openURL).not.toHaveBeenCalled();
-  });
-  it("returns to Welcome through existing navigation history", () => {
-    render(<IntroductionScreen />);
-    fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(state.back).toHaveBeenCalledOnce();
-    expect(state.replace).not.toHaveBeenCalled();
-  });
-  it("has a safe Welcome destination when opened directly", () => {
-    state.canGoBack = false;
-    render(<IntroductionScreen />);
-    fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(state.replace).toHaveBeenCalledExactlyOnceWith("/");
-  });
-  it("disables all collage transitions with reduced motion", () => {
-    state.reduced = true;
-    render(<IntroductionScreen />);
-    expect(screen.getAllByTestId("hero")).toHaveLength(3);
-    for (const image of screen.getAllByTestId("hero")) expect(image.getAttribute("data-transition")).toBe("0");
-  });
-  it("exposes the source/license links of every collage photograph", () => {
-    render(<IntroductionScreen />);
-    fireEvent.click(screen.getByRole("button", { name: "Photo credits" }));
-    for (const photo of [welcomePhotos[0], welcomePhotos[1], welcomePhotos[3]]) {
-      expect(screen.getByText(photo.credit)).toBeTruthy();
-      fireEvent.click(screen.getByRole("link", { name: `View source photo: ${photo.city}` }));
-      expect(state.openURL).toHaveBeenCalledWith(photo.source);
-      fireEvent.click(screen.getByRole("link", { name: `View license: ${photo.city}` }));
-      expect(state.openURL).toHaveBeenCalledWith(photo.license);
-    }
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-  it("keeps failed credit links recoverable without blocking the guest skip", async () => {
-    state.openURL.mockRejectedValueOnce(new Error("offline"));
-    render(<IntroductionScreen />);
-    fireEvent.click(screen.getByRole("button", { name: "Photo credits" }));
-    fireEvent.click(screen.getByRole("link", { name: "View license: Prague" }));
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("could not be opened"));
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));
-    await waitFor(() => expect(state.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
-  });
-
 });

@@ -10,3 +10,6 @@ export const citywalkBrand = {
     white: "#FFFFFF",
   },
 } as const;
+
+/** One header size for the CITYWALK mark on every screen (#501). Aspect 590 × 822. */
+export const BRAND_MARK_SIZE = { width: 28, height: 39 } as const;

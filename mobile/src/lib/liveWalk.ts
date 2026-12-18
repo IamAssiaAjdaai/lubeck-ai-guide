@@ -3,6 +3,7 @@ import {
   estimateWalkingMinutes,
 } from "@citywalk/traveler-core";
 import { walkLegMeters, type Point } from "@citywalk/traveler-core/walkPlanner";
+import { formatWalkDistance, formatWalkDuration } from "./units";
 
 export const LIVE_WALK_MIN_MOVEMENT_METERS = 25;
 export const LIVE_WALK_MIN_UPDATE_MS = 20_000;
@@ -74,18 +75,12 @@ export type CitywalkLiveActivityProps = Readonly<{
   compactEta: string;
 }>;
 
-export function formatLiveWalkDistance(meters: number): string {
-  const safe = Math.max(0, Number.isFinite(meters) ? meters : 0);
-  if (safe < 1000) return Math.round(safe) + " m";
-  return (safe / 1000).toFixed(1).replace(/\.0$/, "") + " km";
+export function formatLiveWalkDistance(meters: number, locale = "en"): string {
+  return formatWalkDistance(meters, locale);
 }
 
-export function formatLiveWalkDuration(minutes: number): string {
-  const safe = Math.max(0, Math.round(Number.isFinite(minutes) ? minutes : 0));
-  if (safe < 60) return safe + " min";
-  const hours = Math.floor(safe / 60);
-  const remainder = safe % 60;
-  return remainder ? hours + " h " + remainder + " min" : hours + " h";
+export function formatLiveWalkDuration(minutes: number, locale = "en"): string {
+  return formatWalkDuration(minutes, locale);
 }
 
 export function formatLiveWalkClock(timestamp: number, locale: string): string {

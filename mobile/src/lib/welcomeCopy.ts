@@ -18,8 +18,7 @@ export const welcomeCopy: Record<NativeLocale, WelcomeCopy> = {
 // Editorial imagery never confers city availability. Discovery still uses the API
 // and the shared launch registry; this list supplies no destinations or routes.
 export const welcomePhotos = [
-  { id: "prague", city: "Prague", credit: "Jean Paul Montanaro · resized and cropped", source: "https://www.pexels.com/photo/historic-prague-skyline-with-tyn-church-35286105/", license: "https://www.pexels.com/license/", licenseName: "Pexels License" },
+  { id: "lubeck", city: "Lübeck", credit: "Christian Wolf (c-w-design.de) · resized and cropped", source: "https://commons.wikimedia.org/wiki/File:Holstentor_in_L%C3%BCbeck_Frontseite.jpg", license: "https://creativecommons.org/licenses/by-sa/3.0/de/", licenseName: "CC BY-SA 3.0 DE" },
   { id: "hamburg", city: "Hamburg", credit: "Avda · resized and cropped", source: "https://commons.wikimedia.org/wiki/File:Hamburg_-_Elbphilharmonie_-_2016-2.jpg", license: "https://creativecommons.org/licenses/by-sa/3.0/", licenseName: "CC BY-SA 3.0" },
   { id: "duesseldorf", city: "Düsseldorf", credit: "Turmfalke · resized and cropped", source: "https://commons.wikimedia.org/wiki/File:Rheinturm,_Duesseldorf.jpg", license: "https://creativecommons.org/publicdomain/zero/1.0/", licenseName: "CC0 1.0" },
-  { id: "lubeck", city: "Lübeck", credit: "Christian Wolf (c-w-design.de) · resized and cropped", source: "https://commons.wikimedia.org/wiki/File:Holstentor_in_L%C3%BCbeck_Frontseite.jpg", license: "https://creativecommons.org/licenses/by-sa/3.0/de/", licenseName: "CC BY-SA 3.0 DE" },
 ] as const;

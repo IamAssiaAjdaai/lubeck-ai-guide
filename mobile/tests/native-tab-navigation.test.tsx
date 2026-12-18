@@ -12,6 +12,7 @@ vi.mock("expo-router", () => ({
 }));
 vi.mock("react-native", () => ({
   StyleSheet: { create: (s: unknown) => s },
+  useWindowDimensions: () => ({ width: 390, fontScale: 1 }),
   View: ({ children, style, accessibilityRole }: React.PropsWithChildren<{ style: unknown; accessibilityRole?: string }>) => <div role={accessibilityRole} data-style={JSON.stringify(style)}>{children}</div>,
   Text: ({ children }: React.PropsWithChildren) => <span>{children}</span>,
   Pressable: ({ children, onPress, accessibilityLabel, accessibilityState }: React.PropsWithChildren<{ onPress: () => void; accessibilityLabel: string; accessibilityState: { selected: boolean } }>) => <button role="tab" aria-label={accessibilityLabel} aria-selected={accessibilityState.selected} onClick={onPress}>{children}</button>,

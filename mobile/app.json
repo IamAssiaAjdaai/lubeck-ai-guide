@@ -29,7 +29,18 @@
         "com.apple.developer.applesignin": [
           "Default"
         ]
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Allow CITYWALK to show your position on the city map while you use the app.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow CITYWALK to keep your active walk updated on the Lock Screen while you are walking.",
+        "NSLocationAlwaysUsageDescription": "Allow CITYWALK to keep your active walk updated on the Lock Screen while you are walking.",
+        "NSMotionUsageDescription": "CITYWALK only asks for motion data if a walking feature needs it, and never shares it.",
+        "NSFaceIDUsageDescription": "CITYWALK only uses Face ID if you choose to protect your sign-in with it."
       }
+    },
+    "locales": {
+      "en": "./locales/en.json",
+      "de": "./locales/de.json"
     },
     "android": {
       "package": "com.citywalk.app.dev",

@@ -15,6 +15,8 @@ import homeBremen from "../../assets/images/home-bremen.jpg";
 import homeHeidelberg from "../../assets/images/home-heidelberg.jpg";
 import homeNuernberg from "../../assets/images/home-nuernberg.jpg";
 import homeAppMark from "../../assets/images/citywalk-mark.svg";
+import { BRAND_MARK_SIZE } from "../design/brand";
+import { photoCreditsCopy } from "../lib/photoCredits";
 
 import homeCardGradient from "../../assets/images/home-card-gradient.svg";
 import homeHeroSkyGradient from "../../assets/images/home-hero-sky-gradient.svg";
@@ -39,7 +41,7 @@ import {
   Screen,
   SectionTitle,
 } from "../components/ui";
-import { motion, radius, spacing } from "../design/tokens";
+import { CHROME_MAX_FONT_SCALE, motion, radius, spacing } from "../design/tokens";
 import { prefetchPublicCity, usePublicCities } from "../hooks/usePublicContent";
 import { selectImageUrl, selectPrimaryImageMedia } from "../lib/releasePhotography";
 import { requestForegroundLocation } from "../lib/location";
@@ -341,8 +343,8 @@ export function HomeScreen() {
               accessible={false}
             />
             <View style={styles.brandCopy}>
-              <AppText style={styles.brandName}>CITYWALK</AppText>
-              <AppText variant="caption" numberOfLines={1} style={styles.brandline}>
+              <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.brandName}>CITYWALK</AppText>
+              <AppText variant="caption" numberOfLines={1} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.brandline}>
                 {editorial.brandline}
               </AppText>
             </View>
@@ -463,8 +465,8 @@ export function HomeScreen() {
         </>
       ) : null}
       <Link href="/photo-credits" asChild>
-        <PressableSurface accessibilityRole="link" accessibilityLabel="Photo credits" style={styles.photoCreditsLink}>
-          <AppText variant="metadata" style={styles.photoCreditsText}>Photo credits</AppText>
+        <PressableSurface accessibilityRole="link" accessibilityLabel={photoCreditsCopy(locale).title} style={styles.photoCreditsLink}>
+          <AppText variant="metadata" style={styles.photoCreditsText}>{photoCreditsCopy(locale).title}</AppText>
           <NativeIcon ios="chevron.right" android="chevron_right" size={14} color="#64748B" />
         </PressableSurface>
       </Link>
@@ -520,7 +522,7 @@ const styles = StyleSheet.create({
     alignItems: "center", gap: 6,
   },
   brandLockup: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 },
-  brandMark: { width: 32, height: 44 },
+  brandMark: BRAND_MARK_SIZE,
   brandCopy: { flex: 1, minWidth: 0, gap: 1 },
   brandName: { color: "#0E2C44", fontSize: 17, fontWeight: "700", letterSpacing: 1.3 },
   brandline: { color: "#39536B", fontSize: 7, lineHeight: 10, fontWeight: "600", letterSpacing: 0.7 },

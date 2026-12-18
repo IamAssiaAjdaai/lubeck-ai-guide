@@ -56,6 +56,7 @@ import { getNativeMessages } from "../src/lib/localization";
 import AccountScreen from "../src/app/account";
 import { HomeScreen } from "../src/app/index";
 import { AppText, EmptyState, Screen, VirtualizedScreen } from "../src/components/ui";
+import { CHROME_MAX_FONT_SCALE } from "../src/components/NativeChrome";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 beforeEach(() => { vi.stubGlobal("require", () => 1); vi.stubGlobal("__DEV__", true); vi.stubEnv("EXPO_PUBLIC_CITYWALK_QA_LOGS", "1"); vi.spyOn(console, "info").mockImplementation(state.log); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); state.locale = "en"; });
@@ -113,13 +114,13 @@ it.each(["en", "ar"])("wires the real %s Home route, its forwarded ref and one a
   expect(state.log).toHaveBeenCalledWith("[TAB_PRESS] home active=true action=scroll-top");
 });
 
-it("keeps Arabic Home direction and all five bottom labels on wrapping tabs", () => {
+it("keeps Arabic Home direction and all five bottom labels on single-line tabs", () => {
   state.path = "/"; state.params = {}; state.locale = "ar";
   render(<HomeScreen />);
   expect(screen.getByTestId("safe-area").dataset.style).toContain('\"direction\":\"rtl\"');
   const t = walkCopy("ar");
   expect(screen.getAllByRole("tab").map(tab => tab.getAttribute("aria-label"))).toEqual([t.home, t.explore, t.trips, t.saved, t.profile]);
-  for (const tab of screen.getAllByRole("tab")) expect(tab.querySelector("[data-lines]")).toBeNull();
+  for (const tab of screen.getAllByRole("tab")) expect((tab.querySelector("[data-lines]") as HTMLElement).dataset.lines).toBe("1");
   expect(screen.getByText("لوبيك")).toBeTruthy();
   for (const name of ["Regensburg", "Heidelberg", "Nürnberg", "Bremen"]) {
     expect(screen.getByText(new RegExp(name))).toBeTruthy();
@@ -157,7 +158,8 @@ it("uses Arabic embedded city names before bidi-isolating the CITYWALK brand", (
   expect(screen.getByText("المركز التاريخي لمدينة لوبيك · \u2068CITYWALK\u2069")).toBeTruthy();
 });
 
-it("keeps readable unbounded tab labels in the bar below the scroll content", () => {
+// #501: large accessibility text must not wrap German tab labels letter by letter.
+it("keeps bounded single-line tab labels that shrink to fit, in the bar below the scroll content", () => {
   state.path = "/"; state.params = {}; state.locale = "de";
   render(<HomeScreen />);
   const bar = screen.getByRole("tablist");
@@ -166,16 +168,17 @@ it("keeps readable unbounded tab labels in the bar below the scroll content", ()
   expect(screen.getByTestId("scroll-content").nextElementSibling).toBe(bar);
   for (const tab of screen.getAllByRole("tab")) {
     const text = tab.querySelector('[data-fit]') as HTMLElement;
-    expect(text.dataset.fit).toBe("false");
-    expect(text.dataset.lines).toBeUndefined();
+    expect(text.dataset.fit).toBe("true");
+    expect(text.dataset.lines).toBe("1");
+    expect(text.dataset.maxScale).toBe(String(CHROME_MAX_FONT_SCALE));
   }
 });
-it("allows the hub to bound tab label growth without changing defaults or spoken destinations", () => {
+it("bounds tab label growth by default and lets a screen choose its own bound", () => {
   state.path = "/city/lubeck"; state.params = { citySlug: "lubeck" };
   const view = render(<VirtualizedScreen data={[]} renderItem={() => null} />);
-  expect(within(screen.getByRole("tab", { name: "Explore" })).getByText("Explore").dataset.maxScale).toBeUndefined();
-  view.rerender(<VirtualizedScreen navigationLabelMaxFontSizeMultiplier={1.4} data={[]} renderItem={() => null} />);
-  expect(within(screen.getByRole("tab", { name: "Explore" })).getByText("Explore").dataset.maxScale).toBe("1.4");
+  expect(within(screen.getByRole("tab", { name: "Explore" })).getByText("Explore").dataset.maxScale).toBe(String(CHROME_MAX_FONT_SCALE));
+  view.rerender(<VirtualizedScreen navigationLabelMaxFontSizeMultiplier={1.2} data={[]} renderItem={() => null} />);
+  expect(within(screen.getByRole("tab", { name: "Explore" })).getByText("Explore").dataset.maxScale).toBe("1.2");
   expect(screen.getAllByRole("tab")).toHaveLength(5);
 });
 

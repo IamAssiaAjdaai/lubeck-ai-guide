@@ -168,6 +168,16 @@ describe("native Home V2 (native bridges mocked)", () => {
     rerender(<HomeScreen />);
     expect(state.scroll).toHaveBeenCalledExactlyOnceWith({ y: 0, animated: true });
   });
+  // #501: the Home footer used a hard-coded English "Photo credits".
+  it.each([["de", "Bildnachweise"], ["en", "Image Credits"]] as const)("localizes the Home photo-credits link in %s", (locale, title) => {
+    state.locale = locale;
+    render(<HomeScreen />);
+    // The mocked router Link and the pressable both carry the link role.
+    expect(screen.getAllByRole("link", { name: title }).length).toBeGreaterThan(0);
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(screen.queryByText("Photo credits")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Photo credits" })).toBeNull();
+  });
   it("keeps seasonal experiences off the city discovery Home", () => {
     state.seasonal = true;
     render(<HomeScreen />);

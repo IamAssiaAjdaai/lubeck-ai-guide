@@ -1,4 +1,5 @@
 import { usePublicCity } from "../hooks/usePublicContent";
+import { formatCount, formatKilometers } from "../lib/units";
 import { useSelectedCity } from "../lib/tabNavigation";
 import { t as translate } from "@citywalk/i18n";
 import { useAccountWalks } from "../hooks/useAccountWalks";
@@ -180,9 +181,9 @@ export default function SavedScreen() {
   const tripDuration = (walk: WalkJourney) =>
     t.minutes.replace(
       "{minutes}",
-      String(Math.max(0, Math.round((walk.finishedAt! - walk.startedAt) / 60000))),
+      formatCount(Math.max(0, Math.round((walk.finishedAt! - walk.startedAt) / 60000)), locale),
     );
-  const tripDistance = (meters: number) => `${(meters / 1000).toFixed(1)} km`;
+  const tripDistance = (meters: number) => formatKilometers(meters, locale);
 
   return (
     <Screen>
