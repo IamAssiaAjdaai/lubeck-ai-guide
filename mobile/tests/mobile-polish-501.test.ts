@@ -3,8 +3,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import appJson from "../app.json";
-import deLocale from "../locales/de.json";
-import enLocale from "../locales/en.json";
+import deLocaleFile from "../locales/de.json";
+import enLocaleFile from "../locales/en.json";
+
+const deLocale = deLocaleFile.ios;
+const enLocale = enLocaleFile.ios;
 import { formatLiveWalkDistance, formatLiveWalkDuration } from "../src/lib/liveWalk";
 import { formatCount, formatKilometers, formatWalkDistance, formatWalkDuration } from "../src/lib/units";
 import { welcomePhotos } from "../src/lib/welcomeCopy";
@@ -96,6 +99,13 @@ describe("#501 localized iOS permission texts", () => {
 
   it("declares English and German InfoPlist strings", () => {
     expect(appJson.expo.locales).toEqual({ en: "./locales/en.json", de: "./locales/de.json" });
+  });
+
+  it("keeps InfoPlist texts iOS-only, so Android release lint never sees untranslated resources", () => {
+    // #503: top-level keys are also written to Android strings.xml for de/en
+    // without a default value, which fails :app:lintVitalRelease (ExtraTranslation).
+    expect(Object.keys(enLocaleFile)).toEqual(["ios"]);
+    expect(Object.keys(deLocaleFile)).toEqual(["ios"]);
   });
 
   it.each(keys)("has a real CITYWALK text for %s in both languages", key => {
