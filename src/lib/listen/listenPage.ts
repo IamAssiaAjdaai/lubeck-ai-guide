@@ -61,9 +61,10 @@ export function renderListenPage(stop: ListenStop, options: Readonly<{ showLogo:
   const { audio, locale, partner } = stop;
   const e = escapeHtml;
   const label = (key: Parameters<typeof t>[1]) => e(t(locale, key));
+  // Not "qr": the page already counted this scan, so the app must not count it again.
   const appPath = `${buildNativeAppHandoffPath({
     citySlug: stop.citySlug, marketingSlug: stop.tourSlug ?? stop.placeSlug,
-    intent: stop.tourSlug ? "tour" : "place", attribution: { source: "qr" },
+    intent: stop.tourSlug ? "tour" : "place", attribution: { source: "qr_web" },
   })}&app=1`;
   const logo = options.showLogo ? partner.logo : undefined;
   const credit = logo?.attribution ? [logo.attribution.text, logo.attribution.creator].filter(Boolean).join(" · ") : "";

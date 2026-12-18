@@ -62,6 +62,8 @@ import {
   submitPortalProfile,
   updatePortalPlace,
 } from "@/lib/partners/portal.server";
+import { countListenEvent } from "@/lib/listen/partnerStop.server";
+import { getAuthorizedPartnerReport, getPortalReport } from "@/lib/partners/report.server";
 import { createPartner, publishPartner, setPartnershipEnded } from "@/lib/partners/repository.server";
 import { getAuthorizedPartner, publishAuthorizedPartner } from "@/lib/partners/service.server";
 import { validatePartnerInput } from "@/lib/partners/validation";
@@ -276,6 +278,30 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner portal PostgreSQ
       () => createPortalPlace(place({ name: "Viewer place" })), () => updatePortalPlace(target!.id, place(), now),
       () => submitPortalPlace(target!.id), () => createPortalUpload(photo), () => finalizePortalUpload(1, undefined), () => getPortalPhotoUrl(1),
     ]) expect(await code(task())).toBe(403);
+  });
+
+  it("shows each partner the monthly totals of its own stops only (#495)", async () => {
+    const [stop] = await getDb().select().from(placesTable).where(eq(placesTable.slug, "holstentor"));
+    const december = new Date("2026-12-10T00:00:00Z");
+    for (const event of ["scan", "scan", "play", "complete"] as const) await countListenEvent({ partnerId: mine, placeId: stop!.id }, event, "de", december);
+    await countListenEvent({ partnerId: mine, placeId: stop!.id }, "play", "en", new Date("2026-11-30T23:59:59Z"));
+    await countListenEvent({ partnerId: other, placeId: stop!.id }, "play", "de", december);
+    const total = async () => (await getPortalReport("2026-12")).report.total;
+
+    for (const id of [ids.editor, ids.viewer]) {
+      as(id);
+      const { report } = await getPortalReport("2026-12");
+      expect(report.rows).toEqual([expect.objectContaining({ placeId: stop!.id, name: "Holstentor", locale: "de", scans: 2, plays: 1, completed: 1 })]);
+      expect(report.months).toContain("2026-11");
+      expect(await code(getAuthorizedPartnerReport(mine, "2026-12"))).toBe(403);
+    }
+    as(ids.otherEditor);
+    expect(await total()).toEqual({ scans: 0, plays: 1, completed: 0 });
+    as("");
+    expect(await code(getPortalReport("2026-12"))).toBe(401);
+    as(ids.admin);
+    expect((await getAuthorizedPartnerReport(mine, "2026-11")).report.total).toEqual({ scans: 0, plays: 1, completed: 0 });
+    expect(await code(getAuthorizedPartnerReport(999_999_999, "2026-11"))).toBe("CmsContentNotFoundError");
   });
 
   it("makes an ended partnership read-only and a revoked account powerless", async () => {

@@ -89,6 +89,7 @@ const PAGE_CLASSIFICATION: Readonly<Record<string, { sample: string; public: boo
   "/account-deletion": { sample: "/account-deletion", public: true },
   // Partner portal (#488): reachable, every page checks the partner membership.
   "/partner": { sample: "/partner", public: true },
+  "/partner/report": { sample: "/partner/report", public: true },
   "/partner/places/new": { sample: "/partner/places/new", public: true },
   "/partner/places/[id]": { sample: "/partner/places/42", public: true },
   // Signed draft preview (#516): reachable, the page verifies the token itself.

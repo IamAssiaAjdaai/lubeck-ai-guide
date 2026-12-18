@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useNativeLocale } from "../../localization/LocaleProvider";
 import { registerAudioDiagnosticPlayer } from "../audioDiagnostics";
 import { loadAudioResumePosition, saveAudioResumePosition } from "../audioResume";
+import { countPartnerListen, type PartnerStop } from "../partnerListenCounts";
 import { narrationAudioSessionState, prepareNarrationAudio } from "../narrationAudioSession";
 
 export const AUDIO_SKIP_SECONDS = 15;
@@ -19,6 +20,8 @@ export type NarrationTrack = Readonly<{
   durationSeconds?: number;
   assetLocale?: string;
   href?: string;
+  /** Set for partner stops only: plays count in the partner's anonymous totals (#495). */
+  partnerStop?: PartnerStop;
 }>;
 
 export type Narration = Readonly<{
@@ -68,6 +71,7 @@ export function NarrationProvider({ children }: PropsWithChildren) {
   const loadedSource = useRef<string | undefined>(undefined);
   const lockScreen = useRef(false);
   const lastSaved = useRef(0);
+  const counted = useRef({ play: false, complete: false });
 
   const duration = track ? positive(status.duration) ?? positive(track.durationSeconds) ?? 0 : 0;
   const currentTime = track ? Math.min(Math.max(status.currentTime, 0), duration || Infinity) : 0;
@@ -79,6 +83,15 @@ export function NarrationProvider({ children }: PropsWithChildren) {
     source: track.source, requestedLocale: locale, assetLocale: track.assetLocale,
     sample: () => ({ ...player.currentStatus, muted: player.muted, volume: player.volume, sessionSetup: narrationAudioSessionState() }),
   }) : undefined, [player, track, locale]);
+
+  // Once per started narration, however often it is paused, repeated or retried.
+  useEffect(() => {
+    if (!track?.partnerStop) return;
+    const event = status.playing ? "play" : ended && counted.current.play ? "complete" : undefined;
+    if (!event || counted.current[event]) return;
+    counted.current[event] = true;
+    countPartnerListen(track.partnerStop, event, track.assetLocale ?? locale);
+  }, [track, status.playing, ended, locale]);
 
   // Remember where the traveler is: on pause and every few seconds while playing.
   // A finished narration starts over next time.
@@ -122,6 +135,7 @@ export function NarrationProvider({ children }: PropsWithChildren) {
         player.replace({ uri: next.source, ...(next.headers ? { headers: next.headers } : {}) });
         loadedSource.current = next.source;
         lastSaved.current = 0;
+        if (track?.source !== next.source) counted.current = { play: false, complete: false };
         setTrack(next);
         if (rate !== 1) player.setPlaybackRate(rate);
         if (resumeAt && (!positive(next.durationSeconds) || resumeAt < next.durationSeconds!)) await player.seekTo(resumeAt);

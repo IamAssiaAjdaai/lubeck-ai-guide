@@ -18,6 +18,7 @@ const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set([
   "/account/reset-password",
   "/admin",
   "/partner",
+  "/partner/report",
 ]);
 
 const LOCALE_SEGMENT = "[a-z]{2,3}(?:-[A-Za-z]{2,4})?";

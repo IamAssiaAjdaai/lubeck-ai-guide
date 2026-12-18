@@ -30,6 +30,7 @@ export default async function PartnerHomePage({ searchParams }: {
       ? "Prepare your profile, places and photos here. CITYWALK reviews every change before travelers see it."
       : "What travelers see now. Your account can read but not change anything."}</p>
     {partner.endedAt ? <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">The partnership has ended. Your name, logo and contact details are hidden from travelers, and nothing can be changed here.</p> : null}
+    <Link className="button-secondary mt-5 min-h-11 px-4" href="/partner/report">Monthly report</Link>
     <PortalNotice {...query} />
 
     <section className="surface-card mt-6 p-5 sm:p-7">

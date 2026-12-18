@@ -7,7 +7,7 @@ import { getDb } from "@/db/client";
 import { citiesTable, partnerListenCountsTable, partnersTable, placeRevisionsTable, placesTable } from "@/db/schema";
 import type { Locale } from "@/lib/i18n";
 
-export const LISTEN_EVENTS = ["scan", "play"] as const;
+export const LISTEN_EVENTS = ["scan", "play", "complete"] as const;
 export type ListenEvent = (typeof LISTEN_EVENTS)[number];
 export type PartnerStop = Readonly<{ placeId: number; partnerId: number }>;
 

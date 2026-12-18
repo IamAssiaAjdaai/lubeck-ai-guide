@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { readAppLinkIntent } from "@citywalk/traveler-core";
 
@@ -8,10 +8,14 @@ import {
   persistNativeMarketingAttribution,
   readNativeMarketingAttribution,
 } from "../../../lib/marketingAttribution";
+import { countPartnerListen } from "../../../lib/partnerListenCounts";
+import { useNativeLocale } from "../../../localization/LocaleProvider";
 import { parsePlaceRouteIdentity, placeRoute, tourRoute } from "../../../lib/routing";
 
 export default function NativeMarketingHandoffScreen() {
   const router = useRouter();
+  const { locale } = useNativeLocale();
+  const scanCounted = useRef(false);
   const params = useLocalSearchParams<{
     citySlug?: string | string[];
     marketingSlug?: string | string[];
@@ -32,6 +36,11 @@ export default function NativeMarketingHandoffScreen() {
     if (!link || !citySlug || !marketingSlug || !intent) {
       router.replace("/");
       return;
+    }
+
+    if (intent === "place" && first(params.utm_source) === "qr" && !scanCounted.current) {
+      scanCounted.current = true;
+      countPartnerListen({ citySlug, placeSlug: marketingSlug }, "scan", locale);
     }
 
     const attribution = readNativeMarketingAttribution({
@@ -57,7 +66,7 @@ export default function NativeMarketingHandoffScreen() {
         params: { citySlug, source: "marketing" },
       });
     });
-  }, [params, router]);
+  }, [locale, params, router]);
 
   return (
     <Screen>
