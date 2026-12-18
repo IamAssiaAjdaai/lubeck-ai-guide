@@ -5,15 +5,18 @@ import { AdminFormShell } from "@/components/admin/AdminContentForms";
 import { StatusBadge } from "@/components/admin/AdminContentUi";
 import { PartnerPhotoForm } from "@/components/partner/PartnerPhotoForm";
 import { PortalField, portalInputClass, PortalNotice, PortalPhotos, ReviewState } from "@/components/partner/PartnerPortalUi";
+import { QrCodeDetails } from "@/components/partner/QrCodeDetails";
 import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { formatOpeningHours } from "@/lib/content/practicalInfo";
 import { getPortalOverview } from "@/lib/partners/portal.server";
+import { loadPartnerQrCodes } from "@/lib/partners/qrCodes.server";
 
 export default async function PartnerHomePage({ searchParams }: {
   searchParams: Promise<{ error?: string; saved?: string; sent?: string }>;
 }) {
   const [overview, query] = await Promise.all([withAdminPageAccess(getPortalOverview()), searchParams]);
   const { canEdit, live, logoOptions, partner, photos, places, role, tours } = overview;
+  const qrCodes = await loadPartnerQrCodes(partner.id);
   const editor = role === "partner_editor";
   const contact = partner.contact;
   const liveRows = [
@@ -80,6 +83,7 @@ export default async function PartnerHomePage({ searchParams }: {
           {editor ? <Link className="font-bold text-primary underline underline-offset-4" href={`/partner/places/${place.id}`}>{place.name}</Link> : <span className="font-bold">{place.name}</span>}
           {editor ? <StatusBadge status={place.status} /> : null}
           {editor && place.live && place.status !== "published" ? <span className="text-text-secondary">An approved version is live</span> : null}
+          <QrCodeDetails code={qrCodes.places.get(place.id)} name={place.name} />
         </li>)}
       </ul>}
     </section>
@@ -88,7 +92,7 @@ export default async function PartnerHomePage({ searchParams }: {
       <h2 className="text-lg font-bold">{editor ? "Walks" : "Published walks"}</h2>
       {editor ? <p className="mt-2 text-sm text-text-secondary">CITYWALK builds the walks. Contact CITYWALK if a walk needs a change.</p> : null}
       <ul className="mt-4 divide-y divide-border">
-        {tours.map((tour) => <li className="flex flex-wrap items-center gap-3 py-3 text-sm" key={tour.id}><span className="font-bold">{tour.title}</span>{editor ? <StatusBadge status={tour.status} /> : null}</li>)}
+        {tours.map((tour) => <li className="flex flex-wrap items-center gap-3 py-3 text-sm" key={tour.id}><span className="font-bold">{tour.title}</span>{editor ? <StatusBadge status={tour.status} /> : null}<QrCodeDetails code={qrCodes.tours.get(tour.id)} name={tour.title} /></li>)}
       </ul>
     </section> : null}
 

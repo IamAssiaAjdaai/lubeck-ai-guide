@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { readAppLinkIntent } from "@citywalk/traveler-core";
 
 import { CitywalkLoading } from "../../../components/CitywalkLoading";
 import { Screen } from "../../../components/ui";
@@ -7,6 +8,7 @@ import {
   persistNativeMarketingAttribution,
   readNativeMarketingAttribution,
 } from "../../../lib/marketingAttribution";
+import { parsePlaceRouteIdentity, placeRoute, tourRoute } from "../../../lib/routing";
 
 export default function NativeMarketingHandoffScreen() {
   const router = useRouter();
@@ -23,9 +25,11 @@ export default function NativeMarketingHandoffScreen() {
   useEffect(() => {
     const citySlug = first(params.citySlug);
     const marketingSlug = first(params.marketingSlug);
-    const intent = first(params.intent);
+    const intent = readAppLinkIntent(first(params.intent));
+    // Same slug rules for a campaign, a place and a walk.
+    const link = parsePlaceRouteIdentity(citySlug, marketingSlug);
 
-    if (!citySlug || !marketingSlug || intent !== "build_walk") {
+    if (!link || !citySlug || !marketingSlug || !intent) {
       router.replace("/");
       return;
     }
@@ -39,7 +43,15 @@ export default function NativeMarketingHandoffScreen() {
       utm_content: params.utm_content,
     });
 
-    void persistNativeMarketingAttribution(attribution).finally(() => {
+    void persistNativeMarketingAttribution(attribution).catch(() => undefined).then(() => {
+      if (intent === "place") {
+        router.replace(placeRoute(citySlug, marketingSlug));
+        return;
+      }
+      if (intent === "tour") {
+        router.replace(tourRoute(citySlug, marketingSlug));
+        return;
+      }
       router.replace({
         pathname: "/city/[citySlug]/walk",
         params: { citySlug, source: "marketing" },

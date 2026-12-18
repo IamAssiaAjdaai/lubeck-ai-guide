@@ -1,3 +1,4 @@
+import { readAppLinkIntent } from "@citywalk/traveler-core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -14,6 +15,12 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+const HEADINGS = {
+  build_walk: "Open CITYWALK and build your walk.",
+  place: "Open this place in CITYWALK.",
+  tour: "Open this walk in CITYWALK.",
+} as const;
+
 type OpenAppPageProps = Readonly<{
   params: Promise<{ citySlug: string; marketingSlug: string }>;
   searchParams?: Promise<Readonly<Record<string, string | string[] | undefined>>>;
@@ -23,11 +30,14 @@ export default async function OpenAppPage({ params, searchParams }: OpenAppPageP
   const { citySlug, marketingSlug } = await params;
   if (!isSafeSegment(citySlug) || !isSafeSegment(marketingSlug)) notFound();
 
-  const attribution = readMarketingAttribution((await searchParams) ?? {});
+  const query = (await searchParams) ?? {};
+  const attribution = readMarketingAttribution(query);
+  const intent = readAppLinkIntent(query.intent) ?? "build_walk";
   const schemeHref = buildCitywalkSchemeUrl({
     citySlug,
     marketingSlug,
     attribution,
+    intent,
   });
   const iosStoreUrl = approvedStoreUrl(process.env.CITYWALK_IOS_APP_STORE_URL);
   const androidStoreUrl = approvedStoreUrl(process.env.CITYWALK_ANDROID_PLAY_STORE_URL);
@@ -49,7 +59,7 @@ export default async function OpenAppPage({ params, searchParams }: OpenAppPageP
           <div className="max-w-2xl">
             <p className="eyebrow">Continue in the app</p>
             <h1 className="mt-4 text-[clamp(2.5rem,8vw,5rem)] font-bold leading-[0.98] tracking-[-0.055em]">
-              Open CITYWALK and build your walk.
+              {HEADINGS[intent]}
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-text-secondary">
               If CITYWALK is installed, your phone should open it automatically. Otherwise use the button below. Official store buttons appear here only after the public listings are configured.
