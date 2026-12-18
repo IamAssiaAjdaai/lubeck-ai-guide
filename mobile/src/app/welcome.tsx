@@ -1,3 +1,4 @@
+import { useEnterMainApp } from "../lib/onboardingLifecycle";
 import { Image } from "expo-image";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -24,7 +25,6 @@ import { useNativeLocale } from "../localization/LocaleProvider";
 
 const photoSources = [prague, hamburg, duesseldorf, lubeck];
 
-// Visual-review route only. Keep the existing launch and city deep links intact.
 // Get Started opens the optional value story; Explore Cities keeps the direct guest exit.
 export default function WelcomeScreen() {
   const { locale, direction } = useNativeLocale();
@@ -37,7 +37,8 @@ export default function WelcomeScreen() {
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [creditError, setCreditError] = useState(false);
   const photo = welcomePhotos[photoIndex];
-  const discover = () => router.replace({ pathname: "/", params: { section: "cities" } });
+  const enterMainApp = useEnterMainApp();
+  const discover = () => void enterMainApp();
 
   async function openCredit(url: string) {
     setCreditError(false);

@@ -1,0 +1,99 @@
+[
+  {
+    "slug": "fangfrisch",
+    "kind": "ai-generated-illustration",
+    "source": "Waterfront Seafood Dining in Lübeck-2.png",
+    "sourceSha256": "058db3c577f9cde22b46f5e8b5ec886723526675cb25caf0e372d16266067c79",
+    "crop": [
+      0.35,
+      0.49,
+      0.65,
+      0.51
+    ],
+    "sha256": {
+      "card": "edb9988844c0c3f530c5c557149062dc942a3a205ecd716ca3027044292f71cb",
+      "detail": "9af0fc4b5a095b85d2b059a858dde65fb6899b7155f4002ca5f53903d4080a36"
+    }
+  },
+  {
+    "slug": "restaurant-vai",
+    "kind": "ai-generated-illustration",
+    "source": "Lübeck Canal Café at Golden Hour-4.png",
+    "sourceSha256": "3d6fd7932fc9e219a565d76a6d0b34eac8239c46e1e0b15000316995c90bcdba",
+    "crop": [
+      0.32,
+      0.48,
+      0.68,
+      0.52
+    ],
+    "sha256": {
+      "card": "f66c07a625d2ed3afb623fa8b8ea74d8c80ec5387df1ce83da1b608cb5a85bb5",
+      "detail": "44e5d6a660859816696d2ec2ef37620838210027e464f3bfc764ad97fd5e640e"
+    }
+  },
+  {
+    "slug": "brauberger-zu-luebeck",
+    "kind": "ai-generated-illustration",
+    "source": "Lübeck Brewery Dreams-5.png",
+    "sourceSha256": "facf73d02857f224e93b89d96be02925cb25ca0808d2027057514dfc0039f24f",
+    "crop": [
+      0,
+      0.18,
+      0.51,
+      0.82
+    ],
+    "sha256": {
+      "card": "e31f59414e200041ef61fbfec90cadcdbb4771e457818572222ae079c76c8d7d",
+      "detail": "ed7bcf4c339d1324d09449d5a8fcbdc522311a496dd1b3043a056c248391d4f0"
+    }
+  },
+  {
+    "slug": "zaubertheater-luebeck",
+    "kind": "ai-generated-illustration",
+    "source": "Enchanted Lübeck Magic Theater-6.png",
+    "sourceSha256": "ea3847dce38f6058b440da60213b595003ac580b735b25568ed6ba0dea96d0f6",
+    "crop": [
+      0.35,
+      0.12,
+      0.65,
+      0.88
+    ],
+    "sha256": {
+      "card": "1b7787daade42b55ad6de595f6bf7a42955af7409ab046af336c8b7f9a124aa7",
+      "detail": "063025b5662c1290d21769719f01e86aa8983dade80e45bc3de259c011201866"
+    }
+  },
+  {
+    "slug": "final-escape-luebeck",
+    "kind": "ai-generated-illustration",
+    "source": "Antique Escape Room Mystery Door-7.png",
+    "sourceSha256": "580448b42969e7ec833f8417d66de29c16d54bf6b33eace5f0274b055e19fc21",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "sha256": {
+      "card": "8049a550c4ca75a7b66f20d2cd108a689b3bf522c4b1b0c76c636b3a069cea2e",
+      "detail": "35a6ce14ee47420bdcda3efb0e525256c7e44b290d539852c00a20d0037bc2a2"
+    }
+  },
+  {
+    "slug": "kolk-17",
+    "kind": "ai-generated-illustration",
+    "source": "ImageGen refinement of owner-provided CITYWALK Lübeck Venue Guide-2.png (lower-right puppetry motif only)",
+    "sourceSha256": "45b1fe9f794d0939ccd0f7177b3a325166c2861847c66119c3c4988dbec12633",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "sha256": {
+      "card": "3259c6d4af7eaf6ac69a6f3986f8202044440ac8ac8750ad9352c7ebecd5c606",
+      "detail": "183cdc2b99d84084f67265e2d97421336e16e134f9f164681edb50f3d4fed2f4"
+    },
+    "referenceSha256": "7161f084200d0ea2b7920595838d13560a749e0294b677463b4ab5f4c7ebe5f6"
+  }
+]

@@ -22,8 +22,9 @@ vi.mock("../src/components/ui", () => ({
   PrimaryButton: ({ label, busy, disabled, onPress, leadingIcon, accessibilityState }: { label: string; busy?: boolean; disabled?: boolean; onPress?: () => void; leadingIcon?: React.ReactNode; accessibilityState?: { selected?: boolean } }) => <button aria-pressed={accessibilityState?.selected} disabled={busy || disabled} onClick={onPress}>{leadingIcon}{label}</button>,
 }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: storage.locale, messages: { retry: "Retry" } }) }));
+vi.mock("../src/lib/api/instance", () => ({ citywalkApi: { origin: "https://getcitywalk.com" } }));
 vi.mock("../src/hooks/usePublicContent", () => ({ prefetchPublicCity: async () => undefined }));
-vi.mock("../src/lib/publicContentCache", () => ({ publicContentCacheKey: () => "city", publicContentCache: { peek: () => ({ city: { slug: "lubeck" }, places }) } }));
+vi.mock("../src/lib/publicContentCache", () => ({ publicContentCacheKey: () => "city", publicContentCache: { peek: () => ({ city: { slug: "lubeck", timezone: "Europe/Berlin" }, places }) } }));
 import { WalkMembershipControl } from "../src/components/WalkMembershipControl";
 import { addPlaceToCurrentWalk, isInWalk, removePlaceFromCurrentWalk } from "../src/lib/walkMembership";
 import { loadActiveWalk, loadCurrentWalk, persistActiveWalk, persistCurrentWalk, subscribeCurrentWalk } from "../src/lib/walkStorage";
@@ -93,6 +94,34 @@ describe("real current-walk persistence and membership", () => {
       expect(isInWalk(await loadCurrentWalk("lubeck"), "holstentor")).toBe(false);
     } finally { unsubscribe(); }
   });
+});
+
+describe("seasonal walk membership", () => {
+  it.each([["2026-12-02T09:00:00Z", false], ["2026-12-02T10:00:00Z", true], ["2026-12-02T17:00:00Z", false]])(
+    "permits a seasonal stop only during opening hours at %s",
+    async (instant, open) => {
+      vi.setSystemTime(new Date(instant));
+      const market = {
+        ...places[0], slug: "winter-market", status: "seasonal" as const,
+        season: { startDate: "2026-12-01", endDate: "2026-12-20", weeklyHours: { wed: "11:00-18:00" } },
+      };
+      places.push(market);
+      try {
+        render(<WalkMembershipControl citySlug="lubeck" placeSlug={market.slug} seasonal={{ place: market, timezone: "Europe/Berlin" }} />);
+        if (open) {
+          fireEvent.click(await screen.findByRole("button", { name: uxCopy("en").add }));
+          expect(await screen.findByRole("button", { name: /remove from walk/i })).toBeTruthy();
+          expect(storage.values.get("citywalk:native:v2:active:lubeck")).toContain(market.slug);
+        } else {
+          expect(screen.queryByRole("button", { name: uxCopy("en").add })).toBeNull();
+          expect(storage.write).not.toHaveBeenCalled();
+        }
+      } finally {
+        places.pop();
+        vi.useRealTimers();
+      }
+    },
+  );
 });
 
 describe("membership across mounted native surfaces (native bridges mocked)", () => {

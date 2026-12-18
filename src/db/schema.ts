@@ -1,3 +1,4 @@
+import type { SeasonalWindow } from "../../packages/traveler-core/src/seasonalWindow";
 import {
   boolean,
   date,
@@ -229,9 +230,7 @@ export const placesTable = pgTable(
     visitNoteVerifiedAt: date("visit_note_verified_at"),
 
     visitNoteValidUntil: date("visit_note_valid_until"),
-    // City Chat migration 0029 (#496). Typed loosely here; the seasonal-window
-    // parser that gives it a shape is City Chat code not yet on develop.
-    season: jsonb("season").$type<Record<string, unknown>>(),
+    season: jsonb("season").$type<SeasonalWindow>(),
 
     image: text("image"),
 

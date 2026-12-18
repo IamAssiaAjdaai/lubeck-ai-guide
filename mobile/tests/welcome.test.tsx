@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { welcomeCopy, welcomePhotos } from "../src/lib/welcomeCopy";
 
-const state = vi.hoisted(() => ({ locale: "en", reduced: false, replace: vi.fn(), push: vi.fn(), back: vi.fn(), canGoBack: true, openURL: vi.fn().mockResolvedValue(undefined) }));
+const state = vi.hoisted(() => ({ locale: "en", reduced: false, replace: vi.fn(), resetRoot: vi.fn(), push: vi.fn(), back: vi.fn(), canGoBack: true, openURL: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("react-native", () => ({
   Platform: { select: () => "sans-serif-condensed" },
   StyleSheet: { create: (s: unknown) => s, absoluteFill: {} },
@@ -15,7 +15,7 @@ vi.mock("react-native", () => ({
   Linking: { openURL: state.openURL },
 }));
 vi.mock("react-native-safe-area-context", () => ({ SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, useSafeAreaInsets: () => ({ top: 47, bottom: 34 }) }));
-vi.mock("expo-router", () => ({ Stack: { Screen: () => null }, useRouter: () => ({ replace: state.replace, push: state.push, back: state.back, canGoBack: () => state.canGoBack }) }));
+vi.mock("expo-router", () => ({ Stack: { Screen: () => null }, useNavigation: () => ({ reset: state.resetRoot }), useRouter: () => ({ replace: state.replace, push: state.push, back: state.back, canGoBack: () => state.canGoBack }) }));
 vi.mock("expo-status-bar", () => ({ StatusBar: () => null }));
 vi.mock("expo-image", () => ({ Image: () => null }));
 vi.mock("../src/components/NativeContentImage", () => ({ NativeContentImage: ({ transition, source }: { transition: number; source: string }) => <div data-testid="hero" data-transition={transition} data-source={source} /> }));
@@ -28,6 +28,7 @@ vi.mock("../src/components/ui", () => ({
 }));
 vi.mock("../src/lib/motion", () => ({ useReducedMotion: () => state.reduced }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: state.locale, direction: state.locale === "ar" ? "rtl" : "ltr" }) }));
+vi.mock("@react-native-async-storage/async-storage", () => ({ default: { setItem: vi.fn().mockResolvedValue(undefined) } }));
 import WelcomeScreen from "../src/app/welcome";
 import IntroductionScreen from "../src/app/introduction";
 import { introductionCopy } from "../src/lib/introductionCopy";
@@ -40,10 +41,10 @@ describe("reference Global Welcome (native bridges mocked)", () => {
     expect(state.push).toHaveBeenCalledExactlyOnceWith("/introduction");
     expect(state.replace).not.toHaveBeenCalled();
   });
-  it("Explore Cities enters existing guest discovery directly", () => {
+  it("Explore Cities enters existing guest discovery directly", async () => {
     render(<WelcomeScreen />);
     fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));
-    expect(state.replace).toHaveBeenCalledExactlyOnceWith({ pathname: "/", params: { section: "cities" } });
+    await waitFor(() => expect(state.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
     expect(state.push).not.toHaveBeenCalled();
   });
   it.each(Object.keys(welcomeCopy))("renders %s copy and guest exit", (locale) => {
@@ -100,7 +101,7 @@ describe("reference Global Welcome (native bridges mocked)", () => {
 
 
 describe("optional Screen 02 value story (native bridges mocked)", () => {
-  it.each(Object.keys(introductionCopy))("renders %s value copy with a direct guest skip", locale => {
+  it.each(Object.keys(introductionCopy))("renders %s value copy with a direct guest skip", async locale => {
     state.locale = locale;
     render(<IntroductionScreen />);
     const copy = introductionCopy[locale as keyof typeof introductionCopy];
@@ -110,7 +111,7 @@ describe("optional Screen 02 value story (native bridges mocked)", () => {
     for (const description of copy.featureDescriptions) expect(screen.getByText(description)).toBeTruthy();
     expect(screen.getByText(copy.availability)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: welcomeCopy[locale as keyof typeof welcomeCopy].explore }));
-    expect(state.replace).toHaveBeenCalledExactlyOnceWith({ pathname: "/", params: { section: "cities" } });
+    await waitFor(() => expect(state.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
   });
   it("keeps value cards informational without misleading action controls", () => {
     render(<IntroductionScreen />);
@@ -134,7 +135,7 @@ describe("optional Screen 02 value story (native bridges mocked)", () => {
     state.canGoBack = false;
     render(<IntroductionScreen />);
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(state.replace).toHaveBeenCalledExactlyOnceWith("/welcome");
+    expect(state.replace).toHaveBeenCalledExactlyOnceWith("/");
   });
   it("disables all collage transitions with reduced motion", () => {
     state.reduced = true;
@@ -163,7 +164,7 @@ describe("optional Screen 02 value story (native bridges mocked)", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("could not be opened"));
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));
-    expect(state.replace).toHaveBeenCalledExactlyOnceWith({ pathname: "/", params: { section: "cities" } });
+    await waitFor(() => expect(state.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
   });
 
 });

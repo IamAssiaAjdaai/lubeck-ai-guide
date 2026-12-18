@@ -10,7 +10,7 @@ type StoredVisitorIdentity = Readonly<{ version: 1; id: string; expiresAt: numbe
 type ResolveVisitorOptions = Readonly<{ storage?: AsyncStorageLike; now?: number; createId?: () => string }>;
 let memoryIdentity: StoredVisitorIdentity | undefined;
 let activeResolution: Promise<string> | undefined;
-function createNativeId(): string {
+export function createNativeId(): string {
   if (typeof globalThis.crypto?.randomUUID === "function") return globalThis.crypto.randomUUID();
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (token) => {
     const random = Math.floor(Math.random() * 16);

@@ -64,6 +64,9 @@ vi.mock("../src/components/ui", async () => {
 vi.mock("../src/components/CitywalkLoading", async () => { const React = await import("react"); return { CitywalkLoading: () => React.createElement("div", { role: "status" }, "Loading") }; });
 vi.mock("../src/components/ContentRecovery", async () => { const React = await import("react"); return { ContentRecovery: ({ retry }: { retry?: () => void }) => React.createElement("div", { role: "alert" }, "Read failed", React.createElement("button", { onClick: retry }, "Retry")) }; });
 vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
+// The store build (#496) adds trip discovery from the selected city to the Trips screen.
+vi.mock("../src/hooks/usePublicContent", () => ({ usePublicCity: () => ({ status: "loading" }) }));
+vi.mock("../src/lib/tabNavigation", () => ({ useSelectedCity: () => "lubeck" }));
 vi.mock("../src/lib/accountWalks", () => ({ removeAccountWalk: vi.fn() }));
 vi.mock("../src/hooks/useAccountWalks", () => ({ useAccountWalks: () => ({ userId: fixture.userId, walks: fixture.accountWalks, loading: false, error: undefined, refresh: vi.fn() }) }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: "en", direction: "ltr", messages: getNativeMessages("en") }) }));

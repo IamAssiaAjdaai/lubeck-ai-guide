@@ -1,3 +1,4 @@
+import { parseSeasonalWindow, type SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import {
   PLACE_CATEGORIES,
   PLACE_ENVIRONMENTS,
@@ -33,6 +34,7 @@ export type PlaceLocalizationInput = Readonly<{
   shortDescription: string;
   description?: string;
   story?: string;
+  narrationScript?: string | null;
   visitNotes?: string;
   facts: readonly PlaceFact[];
 }>;
@@ -65,6 +67,7 @@ export type PlaceInput = Readonly<{
   statusVerifiedAt?: string;
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
+  season?: SeasonalWindow | null;
   image?: string;
   practicalInfo?: PlacePracticalInfo;
   practicalInfoVerifiedAt?: string;
@@ -230,6 +233,7 @@ export function validatePlaceInput(value: PlaceInput): PlaceInput {
     ),
     pricing: requireEnum(value.pricing, PLACE_PRICING, "pricing"),
     status,
+    season: validatedSeason(value.season, status),
     statusVerifiedAt: optionalDate(value.statusVerifiedAt, "statusVerifiedAt"),
     visitNoteVerifiedAt: optionalDate(
       value.visitNoteVerifiedAt,
@@ -255,6 +259,9 @@ export function validatePlaceInput(value: PlaceInput): PlaceInput {
         ),
         description: optionalText(localization.description, "description", 20_000),
         story: optionalText(localization.story, "story", 20_000),
+        narrationScript: localization.narrationScript === null
+          ? null
+          : optionalText(localization.narrationScript, "narrationScript", 20_000),
         visitNotes: optionalText(localization.visitNotes, "visitNotes", 5_000),
         facts: validateFacts(localization.facts),
       }),
@@ -431,4 +438,13 @@ function requireEnum<TValue extends string>(
     throw new CmsValidationError([`${field} has an unsupported value.`]);
   }
   return value as TValue;
+}
+
+function validatedSeason(value: PlaceInput["season"], status: PlaceStatus | undefined) {
+  if (status !== "seasonal" && !(status === "renovation" && (value?.startDate || value?.endDate))) return null;
+  const season = parseSeasonalWindow(value);
+  if (!season || !Object.keys(season.weeklyHours ?? {}).length && !Object.keys(season.dateHours ?? {}).length) {
+    throw new CmsValidationError(["Opening schedules require valid dates and at least one set of opening hours."]);
+  }
+  return season;
 }

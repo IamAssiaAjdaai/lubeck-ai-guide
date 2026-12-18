@@ -10,6 +10,7 @@ import { AppText, PrimaryButton, PressableSurface, Screen } from "../components/
 import { CitywalkLoading } from "../components/CitywalkLoading";
 import { colors, radius, spacing } from "../design/tokens";
 import { useAccountWalks } from "../hooks/useAccountWalks";
+import { premiumEnabled } from "../lib/revenueCatPremiumCore";
 import { usePremiumAccess, type PremiumAccessState } from "../hooks/usePremiumAccess";
 import { nativeAuthClient } from "../lib/auth/client";
 import { loadLocalTrips } from "../lib/tripStorage";
@@ -197,7 +198,7 @@ export default function ProfileScreen() {
               detail={`${localActivity.savedPlaces} ${label("profile.activitySavedPlaces")}`}
               onPress={() => router.navigate("/saved")}
             />
-            <ProfileRow
+            {premiumEnabled() ? <ProfileRow
               direction={direction}
               ios={premium.active ? "sparkles" : "lock"}
               android={premium.active ? "auto_awesome" : "lock"}
@@ -205,7 +206,7 @@ export default function ProfileScreen() {
               title="CITYWALK Premium"
               detail={premiumPresentation.detail}
               onPress={() => router.navigate("/premium")}
-            />
+            /> : null}
             <ProfileRow
               direction={direction}
               ios="person.crop.circle"

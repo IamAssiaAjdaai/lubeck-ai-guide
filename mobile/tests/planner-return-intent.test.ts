@@ -59,6 +59,8 @@ describe("Screen 08 real transient return-intent helper (integration remains pen
     }
     expect(normalizePlannerIntentScope({ citySlug, saved: "saved-1", source: "account" }))
       .not.toBe(normalizePlannerIntentScope({ citySlug, saved: "saved-1" }));
+    // #497: a QR/campaign entry is attribution only; it opens the same new-walk scope.
+    expect(normalizePlannerIntentScope({ citySlug, source: "marketing" })).toBe(normal);
     for (const params of [undefined, { citySlug: [citySlug] }, { citySlug, saved: [] }, { citySlug, saved: "" }, { citySlug, source: "unknown" }, { citySlug, add: "../invalid" }]) {
       expect(normalizePlannerIntentScope(params)).toBeUndefined();
     }

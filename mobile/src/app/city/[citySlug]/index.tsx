@@ -1,3 +1,5 @@
+import { SeasonalCityLinks } from "../../../components/SeasonalCityLinks";
+import { approvedLubeckPlaceArtwork } from "../../../lib/lubeckPlaceArtwork";
 import { publishedRouteTiming, publishedVisitTimeLabel } from "../../../lib/publishedRouteTiming";
 import { PlacePhotoCredit } from "../../../components/PlacePhotoCredit";
 import { nativeTextBlock, nativeContentTextStyle, nativeRowStyle } from "../../../design/rtlPresentation";
@@ -71,7 +73,7 @@ export default function CityScreen() {
   const route = useRoute();
   const returned = useRef(false);
   const { fontScale } = useWindowDimensions();
-  const textLayout = useResponsiveTextLayout(3);
+  const textLayout = useResponsiveTextLayout(2);
   const { data: session } = nativeAuthClient.useSession();
   const userId = session?.user.id;
   const [accountInterests, setAccountInterests] = useState<{ userId: string; interests: readonly Interest[] }>();
@@ -103,6 +105,7 @@ export default function CityScreen() {
   const [category, setCategory] = useState("all");
   const [mapVisible, setMapVisible] = useState(false);
   const [aboutExpanded, setAboutExpanded] = useState(false);
+  const aboutLabel = { de: "Über", en: "About", da: "Om", es: "Sobre", nl: "Over", sv: "Om", ar: "عن" }[locale];
   const labels = discoveryCopy(locale);
   const [near, setNear] = useState<{ lat: number; lng: number }>();
   const [locationMessage, setLocationMessage] = useState("");
@@ -251,7 +254,7 @@ export default function CityScreen() {
                 }}
               />
               <Link href={guideRoute} asChild>
-                <PrimaryButton compact style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: textLayout.quickWidth }])} tone="secondary"
+                <PrimaryButton compact style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: "100%" }])} tone="secondary"
                   label={t.ask} labelStyle={[styles.quickLabel, appDirection === "rtl" && { textAlign: "right" }]} contentStyle={styles.quickContent} wrapLabel
                   leadingIcon={<View style={styles.quickIconRow}><View style={styles.quickIcon}><NativeIcon ios="bubble.left" android="chat_bubble_outline" color={colors.primary} size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>} />
               </Link>
@@ -259,6 +262,7 @@ export default function CityScreen() {
             {locationMessage ? (
               <StatusMessage>{locationMessage}</StatusMessage>
             ) : null}
+            <SeasonalCityLinks data={cityState.data} locale={locale} />
             {tours.length > 0 ? (
               <View style={styles.section}>
                 <AppText accessibilityRole="header" style={styles.sectionTitle}>{t.suggested}</AppText>
@@ -279,7 +283,7 @@ export default function CityScreen() {
               <View style={styles.aboutCard} testID="city-about-card">
                 <PressableSurface
                   accessibilityRole="button"
-                  accessibilityLabel={`${locale === "de" ? "Über" : locale === "es" ? "Sobre" : locale === "nl" ? "Over" : locale === "ar" ? "عن" : "About"} ${nativeCityName(city.slug, city.content.name, locale)}`}
+                  accessibilityLabel={`${aboutLabel} ${nativeCityName(city.slug, city.content.name, locale)}`}
                   accessibilityState={{ expanded: aboutExpanded }}
                   onPress={() => setAboutExpanded((current) => !current)}
                   style={StyleSheet.flatten([styles.aboutTrigger, nativeRowStyle(appDirection)])}
@@ -287,7 +291,7 @@ export default function CityScreen() {
                   <NativeIcon ios="info.circle" android="info_outline" size={21} color={colors.primary} />
                   <View style={styles.aboutTitleArea}>
                     <AppText variant="label" style={styles.aboutTitle}>
-                      {`${locale === "de" ? "Über" : locale === "es" ? "Sobre" : locale === "nl" ? "Over" : locale === "ar" ? "عن" : "About"} ${nativeCityName(city.slug, city.content.name, locale)}`}
+                      {`${aboutLabel} ${nativeCityName(city.slug, city.content.name, locale)}`}
                     </AppText>
                   </View>
                   <NativeIcon ios={aboutExpanded ? "chevron.up" : "chevron.down"} android={aboutExpanded ? "keyboard_arrow_up" : "keyboard_arrow_down"} size={19} color={colors.textMuted} />
@@ -495,6 +499,7 @@ function PlaceCard({
     "card",
   );
   const bundled = !imageMedia ? cityHubBundledPhoto(citySlug, place.slug) : undefined;
+  const artwork = approvedLubeckPlaceArtwork(citySlug, place.slug);
   const { messages } = useNativeLocale();
   const direction = getNativeDirection(locale);
   const textStyle = nativeContentTextStyle(locale, place.resolvedLocale);
@@ -522,17 +527,19 @@ function PlaceCard({
           style={StyleSheet.flatten([styles.placeLink, nativeRowStyle(direction)])}
         >
             <Image
-              source={bundled?.source ?? (image ? { uri: citywalkApi.resolveUrl(image) } : undefined)}
+              source={artwork?.card ?? bundled?.source ?? (image ? { uri: citywalkApi.resolveUrl(image) } : undefined)}
               placeholderIcon={place.category === "eat" ? { ios: "fork.knife", android: "restaurant" } : place.category === "fun" ? { ios: "sparkles", android: "auto_awesome" } : { ios: "mappin", android: "place" }}
               cachePolicy="memory-disk"
               contentFit="cover"
+              contentPosition={artwork?.contentPosition}
               recyclingKey={`${citySlug}:${place.slug}`}
               style={styles.placeThumbnail}
-              accessibilityLabel={nativePlaceName(citySlug, place.slug, place.content.name, locale)}
+              accessible={!artwork?.illustration}
+              accessibilityLabel={artwork?.illustration ? undefined : nativePlaceName(citySlug, place.slug, place.content.name, locale)}
               transition={motion.press}
             />
           <View style={[styles.placeContent, nativeTextBlock(direction)]}>
-            <AppText numberOfLines={2} variant="cardTitle" style={styles.placeTitle}>
+            <AppText variant="cardTitle" style={styles.placeTitle}>
               {nativePlaceName(citySlug, place.slug, place.content.name, locale)}
             </AppText>
             {place.content.shortDescription ? <AppText numberOfLines={2} variant="metadata" style={[textStyle, styles.description]}>
@@ -566,7 +573,7 @@ function PlaceCard({
           ) : null}
         </View>
       ) : null}
-      {bundled ? <PlacePhotoCredit credit={bundled.credit} /> : null}
+      <PlacePhotoCredit credit={bundled?.credit} creditId={artwork?.creditId} illustration={artwork?.illustration} />
       {imageMedia?.attribution ? <View style={styles.cardAttribution}>
         <MediaAttribution attribution={imageMedia.attribution} />
       </View> : null}

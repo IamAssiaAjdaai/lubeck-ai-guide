@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 
-import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNotNull, lt, sql } from "drizzle-orm";
 
 import { getDb } from "@/db/client";
 import { rateLimitEventsTable } from "@/db/rateLimitSchema";
@@ -12,6 +12,10 @@ export type DatabaseRateLimitResult = Readonly<{
   limit: number;
   remaining: number;
   reset: number;
+  release?: () => Promise<void>;
+  complete?: (response: Record<string, unknown>) => Promise<void>;
+  replay?: Record<string, unknown>;
+  duplicate?: "pending" | "conflict";
 }>;
 
 export class DatabaseRateLimitUnavailableError extends Error {
@@ -28,6 +32,8 @@ export async function consumeDatabaseRateLimit(
     identifier: string;
     maxRequests: number;
     windowMs: number;
+    refundable?: boolean;
+    request?: Readonly<{ id: string; digest: string }>;
   }>,
 ): Promise<DatabaseRateLimitResult> {
   if (
@@ -52,6 +58,7 @@ export async function consumeDatabaseRateLimit(
   const lockKey = `${input.scope}:${identifierHash}`;
   const now = new Date();
   const cutoff = new Date(now.getTime() - input.windowMs);
+  const leaseUntil = input.refundable ? new Date(now.getTime() + 60_000) : undefined;
   const retentionCutoff = new Date(now.getTime() - RETENTION_MS);
 
   try {
@@ -63,6 +70,12 @@ export async function consumeDatabaseRateLimit(
       await tx
         .delete(rateLimitEventsTable)
         .where(lt(rateLimitEventsTable.createdAt, retentionCutoff));
+
+      const owner = and(eq(rateLimitEventsTable.scope, input.scope), eq(rateLimitEventsTable.identifierHash, identifierHash));
+      if (input.refundable) {
+        await tx.delete(rateLimitEventsTable).where(and(owner, lt(rateLimitEventsTable.leaseUntil, now)));
+      }
+      const requestKey = input.request ? createHmac("sha256", secret).update(input.request.id).digest("hex") : undefined;
 
       const active = await tx
         .select({ createdAt: rateLimitEventsTable.createdAt })
@@ -80,6 +93,16 @@ export async function consumeDatabaseRateLimit(
       const oldest = active[0]?.createdAt ?? now;
       const reset = oldest.getTime() + input.windowMs;
 
+      if (requestKey) {
+        const [existing] = await tx.select({ digest: rateLimitEventsTable.requestDigest, response: rateLimitEventsTable.response })
+          .from(rateLimitEventsTable).where(and(owner, eq(rateLimitEventsTable.requestKey, requestKey))).limit(1);
+        if (existing) {
+          const result = { success: false, limit: input.maxRequests, remaining: Math.max(0, input.maxRequests - active.length), reset };
+          if (existing.digest !== input.request?.digest) return { ...result, duplicate: "conflict" as const };
+          return existing.response ? { ...result, replay: existing.response } : { ...result, duplicate: "pending" as const };
+        }
+      }
+
       if (active.length >= input.maxRequests) {
         return {
           success: false,
@@ -89,17 +112,38 @@ export async function consumeDatabaseRateLimit(
         };
       }
 
-      await tx.insert(rateLimitEventsTable).values({
+      const insert = tx.insert(rateLimitEventsTable).values({
         scope: input.scope,
         identifierHash,
         createdAt: now,
+        ...(input.refundable ? { leaseUntil, requestKey, requestDigest: input.request?.digest } : {}),
       });
+      const reservation = input.refundable
+        ? (await insert.returning({ id: rateLimitEventsTable.id }))[0]
+        : undefined;
+      if (!input.refundable) await insert;
+      if (input.refundable && !reservation) throw new DatabaseRateLimitUnavailableError();
 
       return {
         success: true,
         limit: input.maxRequests,
         remaining: Math.max(0, input.maxRequests - active.length - 1),
         reset,
+        ...(reservation ? {
+          release: async () => {
+            await getDb().delete(rateLimitEventsTable).where(and(
+              eq(rateLimitEventsTable.id, reservation.id), owner, isNotNull(rateLimitEventsTable.leaseUntil),
+            ));
+          },
+          complete: async (response: Record<string, unknown>) => {
+            const completed = await getDb().update(rateLimitEventsTable)
+              .set({ leaseUntil: null, response: requestKey ? Object.fromEntries(Object.entries(response).filter(([key]) => key !== "allowance")) : null })
+              .where(and(eq(rateLimitEventsTable.id, reservation.id), owner, isNotNull(rateLimitEventsTable.leaseUntil),
+                gte(rateLimitEventsTable.leaseUntil, new Date())))
+              .returning({ id: rateLimitEventsTable.id });
+            if (completed.length !== 1) throw new DatabaseRateLimitUnavailableError();
+          },
+        } : {}),
       };
     });
   } catch (error) {

@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+// #497: a QR / campaign link `/open/:city/:slug?intent=build_walk` must open the
+// walk planner, not the "content unavailable" recovery screen.
+import React from "react";
+import { act, cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const state = vi.hoisted(() => ({
+  params: {} as Record<string, string | string[] | undefined>,
+  replace: vi.fn(),
+  persist: vi.fn(async () => undefined),
+}));
+
+vi.mock("expo-router", () => ({
+  useLocalSearchParams: () => state.params,
+  useRouter: () => ({ replace: state.replace }),
+}));
+vi.mock("../src/components/ui", () => ({
+  Screen: ({ children }: React.PropsWithChildren) => <>{children}</>,
+}));
+vi.mock("../src/components/CitywalkLoading", () => ({ CitywalkLoading: () => null }));
+vi.mock("../src/lib/marketingAttribution", () => ({
+  readNativeMarketingAttribution: (input: unknown) => input,
+  persistNativeMarketingAttribution: state.persist,
+}));
+
+import NativeMarketingHandoffScreen from "../src/app/open/[citySlug]/[marketingSlug]";
+import { normalizePlannerIntentScope } from "../src/lib/plannerReturnIntent";
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  state.params = {};
+});
+
+async function openLink(params: Record<string, string>) {
+  state.params = params;
+  render(<NativeMarketingHandoffScreen />);
+  await act(async () => {});
+}
+
+describe("QR / campaign deep link handoff", () => {
+  it("hands a build_walk link to a walk route the planner accepts", async () => {
+    await openLink({ citySlug: "lubeck", marketingSlug: "two-hours-in-lubeck", intent: "build_walk", utm_source: "qr" });
+
+    expect(state.persist).toHaveBeenCalledOnce();
+    expect(state.replace).toHaveBeenCalledOnce();
+    const target = state.replace.mock.calls[0]?.[0] as { pathname: string; params: Record<string, string> };
+    expect(target.pathname).toBe("/city/[citySlug]/walk");
+    // walk.tsx shows ContentRecovery ("content unavailable") when this is undefined.
+    expect(normalizePlannerIntentScope(target.params)).toBeDefined();
+  });
+
+  it("opens the same new-walk planner scope as a plain city entry", async () => {
+    await openLink({ citySlug: "lubeck", marketingSlug: "qr-holstentor", intent: "build_walk" });
+
+    const target = state.replace.mock.calls[0]?.[0] as { params: Record<string, string> };
+    expect(normalizePlannerIntentScope(target.params)).toBe(normalizePlannerIntentScope({ citySlug: "lubeck" }));
+  });
+
+  it("still sends links without the build_walk intent home", async () => {
+    await openLink({ citySlug: "lubeck", marketingSlug: "two-hours-in-lubeck" });
+
+    expect(state.replace).toHaveBeenCalledWith("/");
+    expect(state.persist).not.toHaveBeenCalled();
+  });
+});

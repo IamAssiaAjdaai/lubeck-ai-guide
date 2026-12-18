@@ -28,6 +28,8 @@
     "germany": "Duitsland"
   },
   "emptyStates": {
+    "savedPlacesTitle": "Nog geen opgeslagen plekken",
+    "savedWalksTitle": "Nog geen opgeslagen wandelingen",
     "noCities": "Geen steden gevonden. Probeer een andere naam.",
     "noWalk": "We konden geen passende wandeling vinden met deze voorkeuren.",
     "noWalkHelp": "Probeer meer tijd, minder interesses of een ander startpunt.",
@@ -170,6 +172,7 @@
     "answer": "Antwoord",
     "sources": "Bronnen",
     "sourceCount": "{count} geverifieerde bronnen",
+    "sourceCountOne": "1 geverifieerde bron",
     "guideError": "CITYWALK kan nu geen antwoord geven. Probeer het opnieuw.",
     "guideRateLimited": "Je hebt je vragen voor de AI-gids gebruikt. Probeer het later opnieuw.",
     "guideAbuseLimited": "CITYWALK krijgt nu te veel vragen. Probeer het zo opnieuw.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "Ontgrendel CITYWALK Pass",
     "guideMaybeLater": "Misschien later",
     "guideWelcome": "Ik ben je CITYWALK-gids met geverifieerde bronnen. Stel me een vraag over deze plek.",
+    "cityGuideWelcome": "Vraag CITYWALK wat je kunt zien en bezoeken in {city}.",
     "guideSuggestionsTitle": "Waar ben je benieuwd naar?",
     "guideSuggestionImportant": "Waarom is deze plek belangrijk?",
     "guideSuggestionNotice": "Waar moet ik hier op letten?",
