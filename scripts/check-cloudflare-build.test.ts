@@ -12,7 +12,7 @@ function fixture() {
   directories.push(root);
   const worker = path.join(root, ".cloudflare/output/v0/workers/default");
   mkdirSync(path.join(worker, "bundle/ssr"), { recursive: true });
-  const pages = ["/", "/explore", "/privacy", "/terms", "/imprint", "/support", "/account-deletion", "/landing-preview", "/:locale/:citySlug"];
+  const pages = ["/", "/explore", "/privacy", "/terms", "/imprint", "/support", "/datenschutz", "/agb", "/impressum", "/hilfe", "/account-deletion", "/landing-preview", "/:locale/:citySlug"];
   const handlers = ["/api/auth/:all+", "/api/content/cities", "/api/account/export", "/api/account/delete-request", "/api/account/delete-confirm", "/api/guide", "/api/analytics/marketing-funnel"];
   const source = pages.map(route => `"page:${route}"`).concat(handlers.map(route => `"route-handler:${route}"`), ["matcher:[`/((?!api/|_next/|\\\\.well-known/).*)`]"]).join("\n");
   writeFileSync(path.join(worker, "bundle/index.js"), source);
@@ -24,7 +24,7 @@ function fixture() {
 afterEach(() => { for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true }); });
 describe("Cloudflare release bundle gate", () => {
   it("accepts complete routes and SSR in a provenance-bearing bundle", () => {
-    expect(fixture().run()).toContain("9 pages, 7 API handlers");
+    expect(fixture().run()).toContain("13 pages, 7 API handlers");
   });
   it("rejects a missing auth API rather than accepting page-only builds", () => {
     const f = fixture();

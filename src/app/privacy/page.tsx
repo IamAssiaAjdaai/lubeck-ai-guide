@@ -10,7 +10,7 @@ import {
   LEGAL_LAST_UPDATED,
   legalRobots,
 } from "@/lib/legal";
-import { citywalkPublicUrl } from "@/lib/site";
+import { legalAlternates } from "@/lib/legalMetadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Privacy | CITYWALK",
     description: "How CITYWALK processes personal data when you use the website, app, AI Guide, account and paid features.",
-    alternates: { canonical: citywalkPublicUrl("/privacy") },
+    alternates: legalAlternates("privacy", "en"),
     robots: legalRobots(operator),
   };
 }
@@ -33,6 +33,7 @@ export default async function PrivacyPage() {
       title="Privacy notice"
       intro="This notice explains what personal data CITYWALK processes, why it is needed, which service providers may receive it, and the choices and rights available to you."
       operator={operator}
+      page="privacy"
     >
       <section>
         <h2>1. Controller</h2>
@@ -101,6 +102,14 @@ export default async function PrivacyPage() {
         <h3>Technical and security data</h3>
         <p>
           Requests can contain technical information such as IP address, request headers, timestamps and error/security signals. CITYWALK uses this information for delivery, rate limiting, troubleshooting, fraud/abuse prevention and service security. The legal basis is our legitimate interest in operating a reliable and secure service (Article 6(1)(f) GDPR).
+        </p>
+
+        <h3>Listening pages and partner totals</h3>
+        <p>
+          Places run by a partner, such as a museum, can have a QR code that opens a listening page or the CITYWALK app. For these places CITYWALK adds one to a monthly total when a QR code is opened, when an audio guide starts and when it is played to the end. The total contains only the partner, place, month, language, event and number. It contains no account, visitor identifier, IP address, device or location, and it cannot be traced back to you. The partner sees only these totals.
+        </p>
+        <p>
+          To prevent abuse, the server turns the IP address of each counting request into a keyed hash and stores that hash with the time, separately from the totals. Entries older than 48 hours are removed the next time the abuse protection runs. The listening page itself sets no cookies and stores nothing on your device. These totals are separate from the optional analytics described in section 4 and do not depend on that choice. The legal basis is our legitimate interest, and that of the partner, in knowing how often an audio guide is used and in preventing abuse (Article 6(1)(f) GDPR). You can object by contacting us at the address above.
         </p>
       </section>
 

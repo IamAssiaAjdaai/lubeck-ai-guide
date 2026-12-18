@@ -14,6 +14,11 @@ const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set([
   "/terms",
   "/imprint",
   "/support",
+  // German versions of the four pages above (#494).
+  "/datenschutz",
+  "/agb",
+  "/impressum",
+  "/hilfe",
   "/account-deletion",
   "/account/reset-password",
   "/admin",

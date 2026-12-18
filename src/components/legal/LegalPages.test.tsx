@@ -7,6 +7,11 @@ vi.mock("@/components/AnalyticsConsentControl", () => ({ AnalyticsConsentPrefere
 import PrivacyPage, { generateMetadata as privacyMetadata } from "@/app/privacy/page";
 import TermsPage, { generateMetadata as termsMetadata } from "@/app/terms/page";
 import ImprintPage, { generateMetadata as imprintMetadata } from "@/app/imprint/page";
+import DatenschutzPage, { generateMetadata as datenschutzMetadata } from "@/app/datenschutz/page";
+import AgbPage, { generateMetadata as agbMetadata } from "@/app/agb/page";
+import ImpressumPage, { generateMetadata as impressumMetadata } from "@/app/impressum/page";
+import HilfePage from "@/app/hilfe/page";
+import SupportPage from "@/app/support/page";
 import sitemap from "@/app/sitemap";
 
 const identity = {
@@ -17,15 +22,26 @@ const identity = {
   CITYWALK_LEGAL_OPERATOR_POSTAL_CITY: "12345 Synthetic City",
   CITYWALK_LEGAL_OPERATOR_COUNTRY: "Germany",
 };
+const english = {
+  pending: "Legal publication approval is pending.", incomplete: "configuration is incomplete", navigation: "Legal navigation",
+  links: [["Privacy", "/privacy"], ["Terms", "/terms"], ["Imprint", "/imprint"], ["Account deletion", "/account-deletion"], ["Support", "/support"]],
+};
+const german = {
+  pending: "Die Freigabe zur Veröffentlichung steht noch aus.", incomplete: "noch nicht vollständig", navigation: "Rechtliche Navigation",
+  links: [["Datenschutz", "/datenschutz"], ["AGB", "/agb"], ["Impressum", "/impressum"], ["Konto löschen (Englisch)", "/account-deletion"], ["Hilfe", "/hilfe"]],
+};
 const pages = [
-  { path: "/privacy", page: PrivacyPage, metadata: privacyMetadata, heading: "Privacy notice" },
-  { path: "/terms", page: TermsPage, metadata: termsMetadata, heading: "Terms of use" },
-  { path: "/imprint", page: ImprintPage, metadata: imprintMetadata, heading: "Imprint" },
+  { path: "/privacy", page: PrivacyPage, metadata: privacyMetadata, heading: "Privacy notice", copy: english, en: "/privacy", de: "/datenschutz" },
+  { path: "/terms", page: TermsPage, metadata: termsMetadata, heading: "Terms of use", copy: english, en: "/terms", de: "/agb" },
+  { path: "/imprint", page: ImprintPage, metadata: imprintMetadata, heading: "Imprint", copy: english, en: "/imprint", de: "/impressum" },
+  { path: "/datenschutz", page: DatenschutzPage, metadata: datenschutzMetadata, heading: "Datenschutzhinweise", copy: german, en: "/privacy", de: "/datenschutz" },
+  { path: "/agb", page: AgbPage, metadata: agbMetadata, heading: "Nutzungsbedingungen (AGB)", copy: german, en: "/terms", de: "/agb" },
+  { path: "/impressum", page: ImpressumPage, metadata: impressumMetadata, heading: "Impressum", copy: german, en: "/imprint", de: "/impressum" },
 ];
 
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
 
-describe.each(pages)("$path public legal route", ({ path, page, metadata, heading }) => {
+describe.each(pages)("$path public legal route", ({ path, page, metadata, heading, copy, en, de }) => {
   it.each(["", "0", "true"])("withholds identity and legal body when approval is %j", async approval => {
     for (const [key, value] of Object.entries(identity)) vi.stubEnv(key, value);
     vi.stubEnv("CITYWALK_LEGAL_PUBLICATION_APPROVED", approval);
@@ -36,7 +52,7 @@ describe.each(pages)("$path public legal route", ({ path, page, metadata, headin
     const element = await page();
     const html = renderToStaticMarkup(element);
     render(element);
-    expect(screen.getByRole("note").textContent).toContain("Legal publication approval is pending.");
+    expect(screen.getByRole("note").textContent).toContain(copy.pending);
     expect(screen.getByRole("note").textContent).not.toMatch(/incomplete|missing/i);
     expect(html).not.toContain("Synthetic");
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
@@ -50,7 +66,7 @@ describe.each(pages)("$path public legal route", ({ path, page, metadata, headin
     const element = await page();
     expect(renderToStaticMarkup(element)).not.toContain("Synthetic");
     render(element);
-    expect(screen.getByRole("note").textContent).toContain("configuration is incomplete");
+    expect(screen.getByRole("note").textContent).toContain(copy.incomplete);
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
     expect((await metadata()).robots).toEqual({ index: false, follow: false });
     expect((await sitemap()).some(item => item.url.endsWith(path))).toBe(false);
@@ -60,7 +76,7 @@ describe.each(pages)("$path public legal route", ({ path, page, metadata, headin
     for (const key of Object.keys(identity)) vi.stubEnv(key, "");
     render(await page());
     expect(screen.getByRole("heading", { level: 1, name: heading })).toBeDefined();
-    expect(screen.getByRole("note").textContent).toContain("configuration is incomplete");
+    expect(screen.getByRole("note").textContent).toContain(copy.incomplete);
     expect((await metadata()).robots).toEqual({ index: false, follow: false });
     expect((await sitemap()).some(item => item.url.endsWith(path))).toBe(false);
   });
@@ -70,12 +86,18 @@ describe.each(pages)("$path public legal route", ({ path, page, metadata, headin
     render(await page());
     expect(screen.queryByRole("note")).toBeNull();
     expect(screen.getByText(identity.CITYWALK_LEGAL_OPERATOR_NAME)).toBeDefined();
-    expect(screen.getByRole("navigation", { name: "Legal navigation" })).toBeDefined();
-    for (const [name, href] of [["Privacy", "/privacy"], ["Terms", "/terms"], ["Imprint", "/imprint"], ["Account deletion", "/account-deletion"], ["Support", "/support"]]) {
+    expect(screen.getByRole("navigation", { name: copy.navigation })).toBeDefined();
+    for (const [name, href] of copy.links) {
       expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
     }
     const result = await metadata();
-    expect(result.alternates).toEqual({ canonical: `https://getcitywalk.com${path}` });
+    const origin = "https://getcitywalk.com";
+    expect(result.alternates).toEqual({
+      canonical: origin + path,
+      languages: { en: origin + en, de: origin + de, "x-default": origin + en },
+    });
+    const language = screen.getByRole("link", { name: path === de ? "English" : "Deutsch" });
+    expect(language.getAttribute("href")).toBe(path === de ? en : de);
     expect(result.robots).toEqual({ index: true, follow: true });
     expect((await sitemap()).some(item => item.url.endsWith(path))).toBe(true);
   });
@@ -118,5 +140,35 @@ describe("/imprint phone contact", () => {
     const html = renderToStaticMarkup(await ImprintPage());
     expect(html).not.toContain("0000000");
     expect(html).not.toContain("tel:");
+  });
+});
+
+describe("German versions (#494)", () => {
+  it.each([
+    ["privacy", PrivacyPage, DatenschutzPage],
+    ["terms", TermsPage, AgbPage],
+    ["imprint", ImprintPage, ImpressumPage],
+    ["support", async () => SupportPage(), async () => HilfePage()],
+  ])("has the same structure as the English %s page", async (_name, englishPage, germanPage) => {
+    for (const [key, value] of Object.entries(identity)) vi.stubEnv(key, value);
+    vi.stubEnv("CITYWALK_LEGAL_PHONE", "+49 451 0000000");
+    const shape = (html: string) => ["h1", "h2", "h3", "li", "p"].map((tag) => html.split(`<${tag}`).length - 1);
+    const germanHtml = renderToStaticMarkup(await germanPage());
+    expect(shape(germanHtml)).toEqual(shape(renderToStaticMarkup(await englishPage())));
+    expect(germanHtml).toContain('lang="de"');
+  });
+
+  it("names the phone number and the country in German", async () => {
+    for (const [key, value] of Object.entries(identity)) vi.stubEnv(key, value);
+    vi.stubEnv("CITYWALK_LEGAL_PHONE", "+49 451 0000000");
+    const html = renderToStaticMarkup(await ImpressumPage());
+    expect(html).toContain("Telefon: ");
+    expect(html).toContain("Deutschland");
+    expect(html).not.toContain("Germany");
+  });
+
+  it.each([[PrivacyPage, "48 hours"], [DatenschutzPage, "48 Stunden"]])("explains the partner totals and the abuse hash", async (page, retention) => {
+    for (const [key, value] of Object.entries(identity)) vi.stubEnv(key, value);
+    expect(renderToStaticMarkup(await page())).toContain(retention);
   });
 });

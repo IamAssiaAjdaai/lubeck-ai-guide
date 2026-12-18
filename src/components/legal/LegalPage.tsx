@@ -1,8 +1,24 @@
 import type { ReactNode } from "react";
 
 import type { LegalOperator } from "@/lib/legal";
+import type { LegalLocale, LegalPageKey } from "@/lib/legalPages";
 
 import { PublicInfoLayout } from "./PublicInfoLayout";
+
+const NOTICE = {
+  en: {
+    pending: "Legal publication approval is pending.",
+    incomplete: "Pre-launch legal configuration is incomplete.",
+    pendingText: "This legal notice will be available after publication approval. Contact support for assistance.",
+    incompleteText: "This legal notice is not yet ready for publication. Contact support for assistance.",
+  },
+  de: {
+    pending: "Die Freigabe zur Veröffentlichung steht noch aus.",
+    incomplete: "Die rechtlichen Angaben sind noch nicht vollständig.",
+    pendingText: "Diese Seite ist nach der Freigabe verfügbar. Bei Fragen hilft Ihnen unser Support.",
+    incompleteText: "Diese Seite ist noch nicht zur Veröffentlichung bereit. Bei Fragen hilft Ihnen unser Support.",
+  },
+} as const;
 
 export function LegalPage({
   title,
@@ -10,15 +26,20 @@ export function LegalPage({
   intro,
   operator,
   children,
+  locale = "en",
+  page,
 }: {
   title: string;
   eyebrow: string;
   intro: string;
   operator: LegalOperator;
   children: ReactNode;
+  locale?: LegalLocale;
+  page?: LegalPageKey;
 }) {
+  const notice = NOTICE[locale];
   return (
-    <PublicInfoLayout>
+    <PublicInfoLayout locale={locale} page={page}>
       <article>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">{eyebrow}</p>
         <h1 className="mt-3 text-4xl font-bold tracking-[-0.045em] sm:text-5xl">{title}</h1>
@@ -26,13 +47,11 @@ export function LegalPage({
 
         {!operator.isConfigured || !operator.publicationApproved ? (
           <aside className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-6 text-amber-950" role="note">
-            <strong className="block">{operator.isConfigured ? "Legal publication approval is pending." : "Pre-launch legal configuration is incomplete."}</strong>
+            <strong className="block">{operator.isConfigured ? notice.pending : notice.incomplete}</strong>
             <span>
-              {operator.isConfigured
-                ? "This legal notice will be available after publication approval. Contact support for assistance."
-                : "This legal notice is not yet ready for publication. Contact support for assistance."}
+              {operator.isConfigured ? notice.pendingText : notice.incompleteText}
             </span>
-            {!operator.isConfigured ? (
+            {!operator.isConfigured && locale === "en" ? (
               <p className="mt-2">
                 Draft provider: CITYWALK (Einzelunternehmen).
                 Required before publication: [FULL LEGAL NAME OF THE PROPRIETOR] and

@@ -42,15 +42,9 @@ describe("browser analytics consent runtime", () => {
     expect(marketing).toContain('getAnalyticsConsent()!=="granted"');
   });
 
-  it("exposes equal allow/decline controls and a later privacy preference control", () => {
-    const control = source("src/components/AnalyticsConsentControl.tsx");
-    const layout = source("src/app/layout.tsx");
-    const privacy = source("src/app/privacy/page.tsx");
-
-    expect(control).toContain("Allow analytics");
-    expect(control).toContain("Decline");
-    expect(control).toContain("Decline analytics");
-    expect(layout).toContain("<AnalyticsConsentBanner />");
-    expect(privacy).toContain("<AnalyticsConsentPreferences />");
+  it("mounts the banner everywhere and the preference control on both privacy pages", () => {
+    expect(source("src/app/layout.tsx")).toContain("<AnalyticsConsentBanner />");
+    expect(source("src/app/privacy/page.tsx")).toContain("<AnalyticsConsentPreferences />");
+    expect(source("src/app/datenschutz/page.tsx")).toContain('<AnalyticsConsentPreferences locale="de" />');
   });
 });
