@@ -48,13 +48,18 @@ function city(value: unknown): string | undefined {
   return parseCityRouteIdentity(value)?.citySlug;
 }
 
-/** Identity only: locale/return markers are deliberately not hydration scope. */
+/**
+ * Identity only: locale/return markers are deliberately not hydration scope.
+ * `source: "marketing"` comes from QR / campaign links (`/open/:city/:slug`). Its
+ * attribution is stored separately, so it opens the same new-walk scope as a plain
+ * city entry (#497).
+ */
 export function normalizePlannerIntentScope(value: unknown): string | undefined {
   const params = record(value);
   const citySlug = city(params?.citySlug);
   if (!params || !citySlug) return undefined;
   if (params.saved !== undefined && !boundedId(params.saved)) return undefined;
-  if (params.source !== undefined && params.source !== "account") return undefined;
+  if (params.source !== undefined && params.source !== "account" && params.source !== "marketing") return undefined;
   if (params.add !== undefined && !city(params.add)) return undefined;
   return JSON.stringify([citySlug, params.saved ?? null, params.source === "account", params.add ?? null]);
 }
