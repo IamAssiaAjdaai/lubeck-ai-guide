@@ -1,12 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { travelerPagePath } from "@/lib/homePages";
 import { isPublicWebPath } from "@/lib/webSurface";
 
-// CITYWALK is mobile-only: traveler web pages redirect to the landing page.
+// CITYWALK is mobile-only: other web pages redirect to the traveler page,
+// because the homepage speaks to museums and hotels (#491).
 // 307 keeps the redirect uncached while the surface is being accepted.
 export function proxy(request: NextRequest) {
   if (isPublicWebPath(request.nextUrl.pathname)) return NextResponse.next();
-  return NextResponse.redirect(new URL("/", request.url), 307);
+  return NextResponse.redirect(new URL(travelerPagePath(request.nextUrl.pathname), request.url), 307);
 }
 
 export const config = {

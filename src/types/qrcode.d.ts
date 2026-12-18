@@ -1,4 +1,4 @@
-// Minimal typing for the only qrcode API CITYWALK uses (server-side SVG, #516).
+// Minimal typing for the qrcode API CITYWALK uses (server-side SVG #516, modules #491).
 // Kept local so no @types package is needed.
 declare module "qrcode" {
   type SvgOptions = Readonly<{
@@ -7,6 +7,10 @@ declare module "qrcode" {
     margin?: number;
     width?: number;
   }>;
-  const QRCode: { toString(text: string, options: SvgOptions): Promise<string> };
+  type Modules = Readonly<{ size: number; data: Uint8Array }>;
+  const QRCode: {
+    toString(text: string, options: SvgOptions): Promise<string>;
+    create(text: string, options: Pick<SvgOptions, "errorCorrectionLevel">): Readonly<{ modules: Modules }>;
+  };
   export default QRCode;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/server", () => ({ connection: vi.fn(async () => undefined) }));
+vi.mock("next/font/google", () => ({ Plus_Jakarta_Sans: () => ({ className: "jakarta" }) }));
 
 import { metadata as homeMetadata } from "@/app/page";
 import robots from "@/app/robots";
@@ -14,22 +15,25 @@ describe("production landing shell", () => {
   });
 
   it("publishes canonical and social metadata for the homepage", () => {
-    expect(homeMetadata.alternates).toEqual({ canonical: "https://getcitywalk.com/" });
+    expect(homeMetadata.alternates).toEqual({
+      canonical: "https://getcitywalk.com/",
+      languages: { de: "https://getcitywalk.com/", en: "https://getcitywalk.com/en", "x-default": "https://getcitywalk.com/" },
+    });
     expect(homeMetadata.robots).toEqual({ index: true, follow: true });
     expect(homeMetadata.openGraph).toMatchObject({
       type: "website",
       url: "https://getcitywalk.com/",
       siteName: "CITYWALK",
     });
-    expect(homeMetadata.title).toBe("CITYWALK — Make every city your own");
+    expect(homeMetadata.title).toBe("CITYWALK | Hörstationen für Museen und Hotels");
     expect(homeMetadata.openGraph).toMatchObject({
       title: homeMetadata.title,
       description: homeMetadata.description,
-      images: [{ url: "https://getcitywalk.com/brand/citywalk-home-og.png", width: 1200, height: 630, alt: homeMetadata.title }],
+      images: [{ url: "https://getcitywalk.com/brand/citywalk-partner-og-de.png", width: 1200, height: 630, alt: homeMetadata.title }],
     });
     expect(homeMetadata.twitter).toMatchObject({
       card: "summary_large_image",
-      images: [{ url: "https://getcitywalk.com/brand/citywalk-home-og.png", alt: homeMetadata.title }],
+      images: [{ url: "https://getcitywalk.com/brand/citywalk-partner-og-de.png", alt: homeMetadata.title }],
     });
   });
 
@@ -51,6 +55,11 @@ describe("production landing shell", () => {
         changeFrequency: "weekly",
         priority: 1,
       },
+      ...["/en", "/reisende", "/en/travelers"].map((path) => ({
+        url: citywalkPublicUrl(path),
+        changeFrequency: "weekly",
+        priority: 0.8,
+      })),
       {
         url: citywalkPublicUrl("/support"),
         changeFrequency: "monthly",

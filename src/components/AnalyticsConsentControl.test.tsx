@@ -61,7 +61,8 @@ describe("analytics consent controls (#494)", () => {
   });
 
   it.each([
-    ["/", "de-DE", "de"], ["/", "en-US", "en"], ["/", undefined, "en"], ["/", "den", "en"],
+    ["/account/reset-password", "de-DE", "de"], ["/account/reset-password", "en-US", "en"], ["/account/reset-password", undefined, "en"], ["/account/reset-password", "den", "en"],
+    ["/", "en-US", "de"], ["/en", "de-DE", "en"], ["/reisende", "en-US", "de"], ["/en/travelers", "de-DE", "en"],
     ["/de/account", "en-US", "de"], ["/en/account", "de-DE", "en"],
     ["/imprint", "de-DE", "en"], ["/agb", "en-US", "de"],
   ] as const)("on %s with browser language %s speaks %s", (pathname, language, expected) => {

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { CitywalkLogo } from "@/components/brand/CitywalkLogo";
 import { CITYWALK_BRAND } from "@/lib/brand";
+import { HOME_PAGE_PATHS } from "@/lib/homePages";
 import { LEGAL_PAGE_PATHS, type LegalLocale, type LegalPageKey } from "@/lib/legalPages";
 
 import styles from "./public-info.module.css";
@@ -38,7 +39,7 @@ export function PublicInfoLayout({ children, locale = "en", page }: {
       <a href="#public-info-content" className={styles.skip}>{copy.skip}</a>
       <header className={styles.header}>
         <div className={styles.bar}>
-          <Link href="/" aria-label={copy.home} className={styles.logo}>
+          <Link href={HOME_PAGE_PATHS.partner[locale]} aria-label={copy.home} className={styles.logo}>
             <CitywalkLogo className={styles.lockup} markClassName={styles.mark} />
           </Link>
           <nav className={styles.nav} aria-label={copy.nav}>
@@ -60,7 +61,7 @@ export function PublicInfoLayout({ children, locale = "en", page }: {
       <footer className={styles.footer}>
         <div className={styles.bar}>
           <span>© 2026 CITYWALK</span>
-          <Link href="/">{copy.back}</Link>
+          <Link href={HOME_PAGE_PATHS.partner[locale]}>{copy.back}</Link>
         </div>
       </footer>
     </div>
