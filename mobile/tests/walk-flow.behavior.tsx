@@ -612,7 +612,7 @@ describe("rendered native V2 flow (native bridges mocked, not device acceptance)
     fireEvent.click(screen.getByRole("button", { name: t.current }));
     await screen.findByText(t.gpsHelp);
     fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
-    await screen.findByText(t.invalid);
+    await screen.findByText(t.invalidReturnTime);
     expect(mocks.persist).not.toHaveBeenCalled();
   });
   it("confirms a return-only route without losing visited history", async () => {
@@ -1507,7 +1507,7 @@ describe("S08 approved-flow regression contract (production unchanged)", () => {
     await waitFor(() => expect(screen.queryByTestId("build-stage")).toBeNull());
     expect(mocks.persist).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: t.startWalk })).toBeNull();
-    await screen.findByText(t.invalid);
+    await screen.findByText(t.invalidReturnTime);
 
     act(() => { expect(mocks.hardwareBack?.()).toBe(true); });
     act(() => { expect(mocks.hardwareBack?.()).toBe(true); });
@@ -1531,7 +1531,7 @@ describe("S08 approved-flow regression contract (production unchanged)", () => {
       await legacyConstraints();
       process.env.TZ = "America/New_York";
       fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
-      await screen.findByText(t.invalid);
+      await screen.findByText(t.invalidReturnTime);
       expect(mocks.persist).not.toHaveBeenCalled();
     } finally {
       if (previousZone === undefined) delete process.env.TZ;
@@ -1548,7 +1548,7 @@ describe("S08 approved-flow regression contract (production unchanged)", () => {
     await heldBuild();
     vi.setSystemTime(new Date("2026-10-29T00:00:00"));
     await act(async () => mocks.presented?.());
-    await screen.findByText(t.invalid);
+    await screen.findByText(t.invalidReturnTime);
     expect(mocks.persist).not.toHaveBeenCalled();
   });
   it("preserves a committed Return-by timestamp after restart without rebasing it on Customize", async () => {
@@ -1569,7 +1569,7 @@ describe("S08 approved-flow regression contract (production unchanged)", () => {
     expect((screen.getByLabelText(t.returnBy) as HTMLInputElement).value).toBe("23:59");
     await legacyConstraints();
     fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
-    await screen.findByText(t.invalid);
+    await screen.findByText(t.invalidReturnTime);
     expect(mocks.persist).not.toHaveBeenCalled();
     expect(mocks.current).toEqual(committed);
   });
@@ -1707,7 +1707,7 @@ it("[S08 PASS][C03] a removed destination is rejected without preview or persist
   fireEvent.click(within(screen.getByRole("group", { name: t.destination })).getByRole("button", { name: "Place 2" }));
   view.rerender(<NativeWalkFlow citySlug="city" cityName="City" places={places.filter(place => place.slug !== "place-2")} />);
   fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
-  expect(screen.getByRole("status").textContent).toBe(t.invalid);
+  expect(screen.getByRole("status").textContent).toBe(t.invalidDestination);
   expect(mocks.persist).not.toHaveBeenCalled();
   expect(screen.queryByRole("button", { name: t.startWalk })).toBeNull();
 });

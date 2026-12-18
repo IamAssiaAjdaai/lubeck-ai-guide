@@ -49,6 +49,11 @@ export type BuildPersonalizedTourInput<TPlace extends TourBuilderPlace> = Readon
   planningBudgetMinutes?: number;
   finish?: GeographicCoordinates;
   additionalInterestTags?: readonly string[];
+  /**
+   * Multiplies straight-line leg distances to approximate street routes.
+   * Defaults to 1 so existing personalized-tour callers keep their timing.
+   */
+  distanceFactor?: number;
 }>;
 
 export function isTourTimeBudget(value: unknown): value is TourTimeBudget {
@@ -72,6 +77,12 @@ export function buildPersonalizedTour<TPlace extends TourBuilderPlace>(
   const timeBudgetMinutes = parseTourTimeBudget(input.timeBudgetMinutes);
   const budget = input.planningBudgetMinutes === undefined ? timeBudgetMinutes : input.planningBudgetMinutes;
   if (!Number.isFinite(budget) || budget <= 0 || budget > 1440) throw new Error("Invalid planning budget");
+  const distanceFactor = input.distanceFactor ?? 1;
+  if (!Number.isFinite(distanceFactor) || distanceFactor < 1) throw new Error("Invalid distance factor");
+  const routeMeters = (from: GeographicCoordinates, to: GeographicCoordinates) => {
+    const meters = calculateDistanceMeters(from, to);
+    return meters === undefined ? undefined : meters * distanceFactor;
+  };
   const remaining = input.places.flatMap((place, originalIndex) =>
     isEligibleTourPlace(place) ? [{ place, originalIndex }] : []);
   const stops: PersonalizedTourStop<TPlace>[] = [];
@@ -82,11 +93,11 @@ export function buildPersonalizedTour<TPlace extends TourBuilderPlace>(
 
   while (remaining.length > 0) {
     const candidates = remaining.flatMap(({ place, originalIndex }) => {
-      const legDistanceMeters = calculateDistanceMeters(current, place.coordinates);
+      const legDistanceMeters = routeMeters(current, place.coordinates);
       if (legDistanceMeters === undefined) return [];
       const legWalkingMinutes = estimateWalkingMinutes(legDistanceMeters);
       if (legWalkingMinutes === undefined) return [];
-      const finishDistance = input.finish ? calculateDistanceMeters(place.coordinates, input.finish) : 0;
+      const finishDistance = input.finish ? routeMeters(place.coordinates, input.finish) : 0;
       if (finishDistance === undefined) return [];
       const finishMinutes = input.finish ? estimateWalkingMinutes(finishDistance) ?? 0 : 0;
       if (

@@ -218,6 +218,9 @@
   },
   "errors": {
     "invalid": "Elige un punto de partida y un destino válidos, y una hora de regreso futura.",
+    "invalidStart": "Elige dónde empieza tu paseo: un lugar o tu ubicación actual.",
+    "invalidDestination": "Elige dónde termina tu paseo.",
+    "invalidReturnTime": "Elige una hora de regreso posterior a ahora (HH:MM, hoy).",
     "gpsHelp": "La ubicación no está disponible. Elige un lugar para continuar.",
     "title": "Algo ha salido mal",
     "buildWalk": "No pudimos planificar tu paseo. Inténtalo de nuevo en un momento.",

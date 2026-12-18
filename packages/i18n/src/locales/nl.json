@@ -218,6 +218,9 @@
   },
   "errors": {
     "invalid": "Kies een geldig startpunt, een bestemming en een terugkeertijd in de toekomst.",
+    "invalidStart": "Kies waar je wandeling begint: een plek of je huidige locatie.",
+    "invalidDestination": "Kies waar je wandeling eindigt.",
+    "invalidReturnTime": "Kies een terugkeertijd later dan nu (UU:MM, vandaag).",
     "gpsHelp": "Je locatie is niet beschikbaar. Kies een plek om door te gaan.",
     "title": "Er ging iets mis",
     "buildWalk": "We konden je wandeling nu niet plannen. Probeer het zo opnieuw.",

@@ -27,6 +27,7 @@ import {
   deadlineForToday,
   interestTags,
   measureWalk,
+  walkStopMinutes,
   type Interest,
   type Point,
   type WalkRoute,
@@ -309,7 +310,8 @@ export function NativeWalkFlow({
         slug,
         name: nativePlaceName(citySlug, slug, place.content.name, locale),
         point: place.coordinates,
-        durationMinutes: place.durationMinutes,
+        // Same stop time the planner used, so the Live Activity's remaining time matches.
+        durationMinutes: walkStopMinutes(place),
         storyReady: place.media.some(
           (media) =>
             media.kind === "audio" &&
@@ -654,12 +656,13 @@ export function NativeWalkFlow({
         deadline !== undefined && deadline > Date.now() &&
         returnSelection.timeZone === Intl.DateTimeFormat().resolvedOptions().timeZone
       );
-      if (
-        !start ||
-        !hasUsableDeadline() ||
-        (endMode === "destination" && !finish)
-      ) {
-        setMessage(t.invalid);
+      // Name the field that needs attention (#500).
+      const problem = !start ? t.invalidStart
+        : !hasUsableDeadline() ? t.invalidReturnTime
+          : endMode === "destination" && !finish ? t.invalidDestination
+            : undefined;
+      if (!start || problem) {
+        setMessage(problem ?? t.invalidStart);
         return;
       }
       const settings: WalkSettings = {
@@ -702,7 +705,7 @@ export function NativeWalkFlow({
       await presented;
       if (!isCurrent()) return;
       if (!hasUsableDeadline()) {
-        setMessage(t.invalid);
+        setMessage(t.invalidReturnTime);
         setStage("plan");
         return;
       }
@@ -1215,7 +1218,7 @@ export function NativeWalkFlow({
       onBack={() => { if (newDraft) draftBack(); else if (router.canGoBack()) router.back(); else router.replace({ pathname: "/city/[citySlug]", params: { citySlug } }); }}>
       <AppText variant="label">{t.deadlineQuestion}</AppText>
       <AppText variant="metadata" style={styles.muted}>{t.deadlineHelp}</AppText>
-      <ReturnByTimePicker label={t.returnBy} value={returnBy} onChangeText={setReturnBy} placeholder={translate(locale, "planner.timePlaceholder")} />
+      <ReturnByTimePicker label={t.returnBy} value={returnBy} onChangeText={setReturnBy} placeholder={translate(locale, "planner.timePlaceholder")} suggestedMinutes={minutes} />
     </AvailableTime>;
   }
   if (newDraft && stage === "plan" && !buildError && cursor === "location") {
@@ -1329,6 +1332,7 @@ export function NativeWalkFlow({
                 value={returnBy}
                 onChangeText={setReturnBy}
                 placeholder={translate(locale, "planner.timePlaceholder")}
+                suggestedMinutes={minutes}
               />
             </>
           ) : step === 2 ? (

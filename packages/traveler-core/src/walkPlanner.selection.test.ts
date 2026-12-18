@@ -38,13 +38,14 @@ describe("explicit personalized-walk place selections", () => {
     const west = { slug: "west", category: "see" as const, coordinates: { lat: 53.865, lng: 10.686 - km }, durationMinutes: 10 };
     const east = { slug: "east", category: "see" as const, coordinates: { lat: 53.865, lng: 10.686 + km }, durationMinutes: 10, tags: ["history"] };
     const finish = { lat: 53.865, lng: 10.686 + 1.2 * km };
-    // Interest-first visits east, then west, then walks back east: ~86 min.
-    // West first, then east, then finish: ~61 min, inside the 70-minute budget.
+    // With the 1.3 street-detour factor (#500): interest-first visits east, then
+    // west, then walks back east: ~105 min. West first, then east, then finish:
+    // ~72 min, inside the 80-minute budget.
     const route = buildWalk([west, east], {
-      ...settings, minutes: 70, start, finish, selectedPlaceSlugs: ["east", "west"],
+      ...settings, minutes: 80, start, finish, selectedPlaceSlugs: ["east", "west"],
     });
     expect(route.places.map(place => place.slug)).toEqual(["west", "east"]);
-    expect(route.minutes).toBeLessThanOrEqual(70);
+    expect(route.minutes).toBeLessThanOrEqual(80);
   });
   it("orders many selected places to the shortest walk deterministically", () => {
     const line = Array.from({ length: 14 }, (_, index) => ({

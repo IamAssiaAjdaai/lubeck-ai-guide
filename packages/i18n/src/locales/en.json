@@ -218,6 +218,9 @@
   },
   "errors": {
     "invalid": "Choose a valid starting point, destination and a future return time.",
+    "invalidStart": "Choose where your walk starts: a place, or your current location.",
+    "invalidDestination": "Choose where your walk ends.",
+    "invalidReturnTime": "Choose a return time later than now (HH:MM, today).",
     "gpsHelp": "Location is unavailable. Choose a place to continue.",
     "title": "Something went wrong",
     "buildWalk": "We couldn’t build your walk right now. Please try again in a moment.",
