@@ -34,6 +34,7 @@ import {
   submitPartner,
   updatePartner,
 } from "@/lib/partners/repository.server";
+import { createCmsTour, getCmsTour, updateCmsTour } from "@/lib/admin/content/repository.server";
 import { loadPartnerQrCodes } from "@/lib/partners/qrCodes.server";
 import { validatePartnerInput } from "@/lib/partners/validation";
 
@@ -243,6 +244,33 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integ
       await db.delete(placesTable).where(eq(placesTable.id, draft!.id));
       await detachPartnerContent(partner.id, "place", placeId, actor);
       await detachPartnerContent(partner.id, "tour", tourId, actor);
+    }
+  });
+
+  it("fixes the slug of a partner walk once it has been published (#497)", async () => {
+    const db = getDb();
+    const draft = (slug: string) => ({
+      cityId, slug, publicationStatus: "draft" as const, localizations: [{ locale: "en" as const, title: "QR walk" }],
+      stops: [{ placeId, position: 1 }],
+    });
+    const walk = await createCmsTour(draft("partner-it-walk"), actor);
+    const rename = async (slug: string) =>
+      updateCmsTour(walk.id, draft(slug), actor, (await getCmsTour(walk.id))!.updatedAt.toISOString());
+    const partner = await createPartner(input({ slug: "partner-it-walks" }), actor);
+    try {
+      await attachPartnerContent(partner.id, "tour", walk.id, actor);
+      await rename("partner-it-walk-two");
+      await db.update(toursTable).set({ publicationStatus: "published" }).where(eq(toursTable.id, walk.id));
+      await expect(rename("partner-it-walk-three")).rejects.toThrow("printed QR codes");
+      // Other edits still work, and the draft they leave behind does not reopen the slug.
+      await rename("partner-it-walk-two");
+      expect((await getCmsTour(walk.id))?.publicationStatus).toBe("draft");
+      await expect(rename("partner-it-walk-three")).rejects.toThrow("printed QR codes");
+      // Walks without a partner have no printed codes.
+      await detachPartnerContent(partner.id, "tour", walk.id, actor);
+      await rename("partner-it-walk-three");
+    } finally {
+      await db.delete(toursTable).where(eq(toursTable.id, walk.id));
     }
   });
 
