@@ -4,12 +4,12 @@ import Link from "next/link";
 import { PublicInfoLayout } from "@/components/legal/PublicInfoLayout";
 
 import { CITYWALK_SUPPORT_EMAIL } from "@/lib/legal";
-import { citywalkPublicUrl } from "@/lib/site";
+import { legalAlternates } from "@/lib/legalMetadata";
 
 export const metadata: Metadata = {
   title: "Support | CITYWALK",
   description: "Get help with CITYWALK accounts, purchases, walking features, privacy and app issues.",
-  alternates: { canonical: citywalkPublicUrl("/support") },
+  alternates: legalAlternates("support", "en"),
   robots: { index: true, follow: true },
 };
 
@@ -34,7 +34,7 @@ const supportTopics = [
 
 export default function SupportPage() {
   return (
-    <PublicInfoLayout>
+    <PublicInfoLayout page="support">
       <article>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Support</p>
         <h1 className="mt-3 text-4xl font-bold tracking-[-0.045em] sm:text-5xl">Need help with CITYWALK?</h1>

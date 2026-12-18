@@ -69,6 +69,12 @@ describe("renderListenPage", () => {
     expect(LISTEN_HEADERS["Content-Security-Policy"]).not.toContain("unsafe-inline");
   });
 
+  it.each([["en", "/privacy", "/imprint"], ["de", "/datenschutz", "/impressum"]])("links the %s legal pages", (lang, privacy, imprint) => {
+    const page = renderListenPage(resolveListenStop(snapshot, "hall", { lang })!, { showLogo: false });
+    expect(page).toContain(`<a href="${privacy}">`);
+    expect(page).toContain(`<a href="${imprint}">`);
+  });
+
   it("writes Arabic right to left and says when there is no audio", () => {
     const silent = renderListenPage(resolveListenStop(snapshot, "silent", { lang: "ar" })!, { showLogo: false });
     expect(silent).toContain('<html lang="ar" dir="rtl">');

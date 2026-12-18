@@ -9,7 +9,7 @@ import {
   LEGAL_LAST_UPDATED,
   legalRobots,
 } from "@/lib/legal";
-import { citywalkPublicUrl } from "@/lib/site";
+import { legalAlternates } from "@/lib/legalMetadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Terms | CITYWALK",
     description: "Terms for using CITYWALK, including accounts, paid access, subscriptions, AI Guide and walking features.",
-    alternates: { canonical: citywalkPublicUrl("/terms") },
+    alternates: legalAlternates("terms", "en"),
     robots: legalRobots(operator),
   };
 }
@@ -32,6 +32,7 @@ export default async function TermsPage() {
       title="Terms of use"
       intro="These terms govern use of CITYWALK’s website, app, city content, AI Guide and paid access. Mandatory consumer rights remain unaffected."
       operator={operator}
+      page="terms"
     >
       <section>
         <h2>1. Provider and scope</h2>

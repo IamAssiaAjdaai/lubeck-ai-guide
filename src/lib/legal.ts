@@ -1,5 +1,6 @@
 export const CITYWALK_SUPPORT_EMAIL = "support@getcitywalk.com" as const;
-export const LEGAL_LAST_UPDATED = "18 October 2026" as const;
+export const LEGAL_LAST_UPDATED = "18 December 2026" as const;
+export const LEGAL_LAST_UPDATED_DE = "18. Dezember 2026" as const;
 
 export type LegalEntityType = "individual" | "company";
 

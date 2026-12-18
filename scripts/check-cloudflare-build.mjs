@@ -8,7 +8,7 @@ const output = path.resolve(".cloudflare/output");
 const worker = path.join(output, "v0/workers/default");
 const source = await readFile(path.join(worker, "bundle/index.js"), "utf8");
 await stat(path.join(worker, "bundle/ssr/index.js"));
-const pages = ["/", "/explore", "/privacy", "/terms", "/imprint", "/support", "/account-deletion", "/landing-preview", "/:locale/:citySlug"];
+const pages = ["/", "/explore", "/privacy", "/terms", "/imprint", "/support", "/datenschutz", "/agb", "/impressum", "/hilfe", "/account-deletion", "/landing-preview", "/:locale/:citySlug"];
 const handlers = ["/api/auth/:all+", "/api/content/cities", "/api/account/export", "/api/account/delete-request", "/api/account/delete-confirm", "/api/guide", "/api/analytics/marketing-funnel"];
 for (const route of pages) assert.ok(source.includes(`page:${route}\``) || source.includes(`page:${route}"`), `Missing bundled page: ${route}`);
 for (const route of handlers) assert.ok(source.includes(`route-handler:${route}\``) || source.includes(`route-handler:${route}"`), `Missing bundled API: ${route}`);

@@ -9,7 +9,7 @@ import {
   legalPhoneHref,
   legalRobots,
 } from "@/lib/legal";
-import { citywalkPublicUrl } from "@/lib/site";
+import { legalAlternates } from "@/lib/legalMetadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Imprint | CITYWALK",
     description: "Provider information for CITYWALK.",
-    alternates: { canonical: citywalkPublicUrl("/imprint") },
+    alternates: legalAlternates("imprint", "en"),
     robots: legalRobots(operator),
   };
 }
@@ -32,6 +32,7 @@ export default async function ImprintPage() {
       title="Imprint"
       intro="Provider information for CITYWALK under the German Digital Services Act (Digitale-Dienste-Gesetz, DDG)."
       operator={operator}
+      page="imprint"
     >
       <section>
         <h2>Provider</h2>

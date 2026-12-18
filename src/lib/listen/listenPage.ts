@@ -4,6 +4,7 @@ import { formatMessage, t } from "@citywalk/i18n";
 
 import { getDirection } from "@/lib/i18n";
 import { LISTEN_SCRIPT } from "@/lib/listen/listenScript";
+import { LEGAL_PAGE_PATHS } from "@/lib/legalPages";
 import { languageLabel, type ListenStop } from "@/lib/listen/listenStop";
 import { buildNativeAppHandoffPath } from "@/lib/nativeAppHandoff";
 
@@ -36,6 +37,7 @@ button,.langs a,.langs span,.app{font:inherit;font-weight:700;min-height:3rem;bo
 .langs div{display:flex;flex-wrap:wrap;gap:.5rem}
 .langs [aria-current]{background:#082a5e;border-color:#082a5e;color:#fff;cursor:default}
 .app{width:100%;margin-top:1.5rem;background:#082a5e;border-color:#082a5e;color:#fff;text-align:center}
+.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;margin-top:1.5rem}.legal a{display:inline-flex;align-items:center;min-height:2.75rem;color:#4a5f78;font-size:.9rem}
 :focus-visible{outline:3px solid #0967c8;outline-offset:3px}`;
 
 const hash = (value: string) => `'sha256-${createHash("sha256").update(value).digest("base64")}'`;
@@ -66,6 +68,7 @@ export function renderListenPage(stop: ListenStop, options: Readonly<{ showLogo:
     citySlug: stop.citySlug, marketingSlug: stop.tourSlug ?? stop.placeSlug,
     intent: stop.tourSlug ? "tour" : "place", attribution: { source: "qr_web" },
   })}&app=1`;
+  const legalLocale = locale === "de" ? "de" : "en";
   const logo = options.showLogo ? partner.logo : undefined;
   const credit = logo?.attribution ? [logo.attribution.text, logo.attribution.creator].filter(Boolean).join(" · ") : "";
   const speed = e(formatMessage(t(locale, "place.audioSpeed"), { speed: "1×" }));
@@ -91,6 +94,7 @@ ${stop.audioLocales.length > 1 ? `<nav class="langs" aria-labelledby="langs"><h2
       ? `<span aria-current="true" lang="${code}">${e(languageLabel(code))}</span>`
       : `<a href="?lang=${code}" lang="${code}" hreflang="${code}">${e(languageLabel(code))}</a>`).join("")}</div></nav>` : ""}
 <a class="app" href="${e(appPath)}">${label(stop.tourSlug ? "listen.fullTour" : "listen.moreInApp")}</a>
+<footer class="legal"><a href="${LEGAL_PAGE_PATHS.privacy[legalLocale]}">${label("legal.privacy")}</a><a href="${LEGAL_PAGE_PATHS.imprint[legalLocale]}">${label("legal.imprint")}</a></footer>
 </main>
 <script>${LISTEN_SCRIPT}</script>
 </body>`);

@@ -11,6 +11,8 @@ assert.equal(target.protocol, "http:");
 const configured = process.env.CITYWALK_LAUNCH_TEST_LEGAL_CONFIGURED === "1";
 const browser = await chromium.launch({ headless: true });
 const results = [];
+const germanRoutes = ["/datenschutz", "/agb", "/impressum"];
+const legalRoutes = ["/privacy", "/terms", "/imprint", ...germanRoutes];
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
   const errors = [];
@@ -19,18 +21,21 @@ try {
     ["/", /Make every city your own\./i], ["/en/account", /.+/],
     ["/privacy", "Privacy notice"], ["/terms", "Terms of use"],
     ["/imprint", "Imprint"], ["/support", "Need help with CITYWALK?"],
+    ["/datenschutz", "Datenschutzhinweise"], ["/agb", "Nutzungsbedingungen (AGB)"],
+    ["/impressum", "Impressum"], ["/hilfe", "Brauchen Sie Hilfe mit CITYWALK?"],
     ["/account-deletion", "Delete your CITYWALK account"],
   ]) {
     const response = await page.goto(origin + route, { waitUntil: "networkidle" });
     assert.equal(response?.status(), 200, route);
     assert.ok(await page.getByRole("heading", { level: 1, name: heading }).count() >= 1, `${route} content`);
-    if (["/privacy", "/terms", "/imprint"].includes(route)) {
+    if (legalRoutes.includes(route)) {
       const robots = await page.locator('meta[name="robots"]').getAttribute("content");
       assert.equal(/noindex/.test(robots || ""), !configured, `${route} indexing`);
       assert.equal(await page.getByRole("note").count(), configured ? 0 : 1, `${route} launch blocker`);
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://getcitywalk.com${route}`);
-      const nav = page.getByRole("navigation", { name: "Legal navigation" });
-      assert.ok(await nav.getByRole("link", { name: "Support", exact: true }).isVisible());
+      const german = germanRoutes.includes(route);
+      const nav = page.getByRole("navigation", { name: german ? "Rechtliche Navigation" : "Legal navigation" });
+      assert.ok(await nav.getByRole("link", { name: german ? "Hilfe" : "Support", exact: true }).isVisible());
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 900 });
         await page.addStyleTag({ content: `html { font-size: ${width === 390 ? "200%" : "100%"} !important; }` });
@@ -53,7 +58,7 @@ try {
     results.push({ route, status: 307, location: "/" });
   }
   const sitemap = await (await page.request.get(origin + "/sitemap.xml")).text();
-  for (const route of ["/privacy", "/terms", "/imprint"]) assert.equal(sitemap.includes(`https://getcitywalk.com${route}`), configured);
+  for (const route of legalRoutes) assert.equal(sitemap.includes(`https://getcitywalk.com${route}`), configured);
   for (const [route, status] of [["/api/content/cities?locale=en", 200], ["/api/auth/get-session", 200], ["/api/account/export", 401]]) {
     const response = await page.request.get(origin + route);
     assert.equal(response.status(), status, route);
