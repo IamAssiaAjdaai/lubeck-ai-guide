@@ -78,7 +78,7 @@ describe("real current-walk persistence and membership", () => {
   it("rejects budget/ineligible additions and keeps the accepted route", async () => {
     const initial = journey(); await persistActiveWalk(initial);
     await expect(addPlaceToCurrentWalk("lubeck", "missing", places)).rejects.toThrow("walk-ineligible");
-    await expect(addPlaceToCurrentWalk("lubeck", "marienkirche", places.map(p => p.slug === "marienkirche" ? { ...p, durationMinutes: 500 } : p))).rejects.toThrow("walk-budget");
+    await expect(addPlaceToCurrentWalk("lubeck", "marienkirche", places.map(p => p.slug === "marienkirche" ? { ...p, coordinates: { lat: p.coordinates.lat + 1, lng: p.coordinates.lng } } : p))).rejects.toThrow("walk-budget");
     expect(await loadActiveWalk("lubeck")).toEqual(initial);
   });
   it("does not publish a failed write, and clears membership on finish", async () => {

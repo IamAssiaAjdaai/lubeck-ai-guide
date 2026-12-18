@@ -9,7 +9,8 @@ it("flags the observed 45-minute estimate as shorter than its 120-minute stop vi
   expect(result).not.toHaveProperty("totalMinutes");
 });
 it("keeps the same visit/experience distinction as the existing trip builder", () => {
-  const places = [{slug:"one",category:"see" as const,coordinates:{lat:53.8,lng:10.7},durationMinutes:20}, {slug:"two",category:"see" as const,coordinates:{lat:53.81,lng:10.7},durationMinutes:10}];
+  // Stops at or under the walk planner's 15-minute stop cap (#500), so both count the same visit time.
+  const places = [{slug:"one",category:"see" as const,coordinates:{lat:53.8,lng:10.7},durationMinutes:15}, {slug:"two",category:"see" as const,coordinates:{lat:53.81,lng:10.7},durationMinutes:10}];
   const route = measureWalk(places, places[0].coordinates);
   const timing = publishedRouteTiming({ stops: places.map((place, position) => ({placeSlug:place.slug,position,visitDurationMinutes:place.durationMinutes})) });
   expect(timing.visitMinutes).toBe(route.visitMinutes);

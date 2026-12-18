@@ -218,6 +218,9 @@
   },
   "errors": {
     "invalid": "Vælg et gyldigt startsted, et slutsted og en returtid i fremtiden.",
+    "invalidStart": "Vælg, hvor din tur starter: et sted eller din nuværende placering.",
+    "invalidDestination": "Vælg, hvor din tur slutter.",
+    "invalidReturnTime": "Vælg et tidspunkt for hjemkomst senere end nu (TT:MM, i dag).",
     "gpsHelp": "Positionen er ikke tilgængelig. Vælg et sted for at fortsætte.",
     "title": "Noget gik galt",
     "buildWalk": "Vi kunne ikke planlægge din gåtur lige nu. Prøv igen om lidt.",

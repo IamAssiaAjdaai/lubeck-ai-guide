@@ -218,6 +218,9 @@
   },
   "errors": {
     "invalid": "Välj en giltig startplats, slutpunkt och en returtid som inte har passerat.",
+    "invalidStart": "Välj var promenaden börjar: en plats eller din nuvarande plats.",
+    "invalidDestination": "Välj var promenaden slutar.",
+    "invalidReturnTime": "Välj en tid för att vara tillbaka senare än nu (TT:MM, i dag).",
     "gpsHelp": "Platsen är inte tillgänglig. Välj en plats för att fortsätta.",
     "title": "Något gick fel",
     "buildWalk": "Vi kunde inte planera din promenad just nu. Försök igen om en stund.",

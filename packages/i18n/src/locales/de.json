@@ -218,6 +218,9 @@
   },
   "errors": {
     "invalid": "Wähle einen gültigen Start, ein Ziel und eine zukünftige Rückkehrzeit.",
+    "invalidStart": "Wähle, wo dein Spaziergang beginnt: einen Ort oder deinen aktuellen Standort.",
+    "invalidDestination": "Wähle, wo dein Spaziergang endet.",
+    "invalidReturnTime": "Wähle eine Rückkehrzeit nach jetzt (HH:MM, heute).",
     "gpsHelp": "Standort nicht verfügbar. Wähle einen Ort aus.",
     "title": "Etwas ist schiefgelaufen",
     "buildWalk": "Wir konnten deinen Spaziergang gerade nicht erstellen. Bitte versuche es noch einmal.",

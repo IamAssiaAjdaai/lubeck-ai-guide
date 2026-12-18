@@ -2,7 +2,7 @@ import {
   calculateDistanceMeters,
   estimateWalkingMinutes,
 } from "@citywalk/traveler-core";
-import type { Point } from "@citywalk/traveler-core/walkPlanner";
+import { walkLegMeters, type Point } from "@citywalk/traveler-core/walkPlanner";
 
 export const LIVE_WALK_MIN_MOVEMENT_METERS = 25;
 export const LIVE_WALK_MIN_UPDATE_MS = 20_000;
@@ -104,7 +104,7 @@ export function estimateLiveWalkRemainingMinutes(
   let total = 0;
 
   for (const stop of stops) {
-    const meters = calculateDistanceMeters(current, stop.point);
+    const meters = walkLegMeters(current, stop.point);
     if (meters === undefined) continue;
     total += estimateWalkingMinutes(meters) ?? 0;
     total += Math.max(0, stop.durationMinutes);
@@ -112,7 +112,7 @@ export function estimateLiveWalkRemainingMinutes(
   }
 
   if (finish) {
-    const meters = calculateDistanceMeters(current, finish.point);
+    const meters = walkLegMeters(current, finish.point);
     if (meters !== undefined) total += estimateWalkingMinutes(meters) ?? 0;
   }
 
