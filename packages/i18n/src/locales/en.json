@@ -322,6 +322,22 @@
     "eat": "Eat",
     "fun": "Fun"
   },
+  "practical": {
+    "title": "Practical information",
+    "address": "Address",
+    "openingHours": "Opening hours",
+    "closed": "Closed",
+    "today": "Today",
+    "phone": "Phone",
+    "website": "Website",
+    "admission": "Admission",
+    "mayHaveChanged": "These details may have changed. Please check before you visit.",
+    "mustSee": "Must-see",
+    "atm": "ATM",
+    "parking": "Parking",
+    "toilets": "Toilets",
+    "tourist_information": "Tourist information"
+  },
   "place": {
     "verified": "Verified by CITYWALK",
     "verifiedHelp": "Source-backed information, checked on the dates below. Opening hours and conditions may have changed.",

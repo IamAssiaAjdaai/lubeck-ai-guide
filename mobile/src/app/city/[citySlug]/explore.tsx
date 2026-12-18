@@ -9,6 +9,8 @@ import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 import type { PublicCitySummaryResponse, PublicPlaceCard } from "../../../lib/api/contracts";
 import { ContentRecovery } from "../../../components/ContentRecovery";
 import { CitywalkLoading } from "../../../components/CitywalkLoading";
+import { PlaceBadges } from "../../../components/PlaceBadges";
+import { practicalKindIcons } from "../../../lib/practicalPresentation";
 import { PlacePhotoCredit } from "../../../components/PlacePhotoCredit";
 import { NativeCityMap } from "../../../components/NativeCityMap";
 import { NativeContentImage as Image } from "../../../components/NativeContentImage";
@@ -230,8 +232,8 @@ function ExplorePlaceRow({
             /> : <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.thumbnail, styles.placeholder, expanded && styles.expandedThumbnail]}>
               <View style={styles.placeholderOrbit} />
               <View style={styles.placeholderMedallion}>
-                <NativeIcon ios={place.category === "eat" ? "fork.knife" : place.category === "fun" ? "sparkles" : "map"}
-                  android={place.category === "eat" ? "restaurant" : place.category === "fun" ? "auto_awesome" : "map"} size={30} color={colors.primary} />
+                <NativeIcon ios={place.practicalKind ? practicalKindIcons[place.practicalKind].ios : place.category === "eat" ? "fork.knife" : place.category === "fun" ? "sparkles" : "map"}
+                  android={place.practicalKind ? practicalKindIcons[place.practicalKind].android : place.category === "eat" ? "restaurant" : place.category === "fun" ? "auto_awesome" : "map"} size={30} color={colors.primary} />
               </View>
             </View>}
             <View style={[styles.placeCopy, nativeTextBlock(direction)]}>
@@ -243,8 +245,9 @@ function ExplorePlaceRow({
                   locale,
                 )}
               </AppText>
+              <PlaceBadges mustSee={place.mustSee} practicalKind={place.practicalKind} />
               <AppText variant="caption" style={styles.metadata}>
-                {labels[place.category]} · {place.status === "renovation" ? exteriorOnlyLabel(locale) : `${place.durationMinutes} ${visitMinutes}`}
+                {place.practicalKind ? "" : `${labels[place.category]} · `}{place.status === "renovation" ? exteriorOnlyLabel(locale) : `${place.durationMinutes} ${visitMinutes}`}
               </AppText>
               {season ? <AppText variant="caption">{seasonalLabel(locale, season)}</AppText> : null}
               {opening ? <AppText variant="caption">{opening}</AppText> : null}

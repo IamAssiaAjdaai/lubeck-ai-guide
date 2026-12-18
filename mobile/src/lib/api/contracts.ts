@@ -1,4 +1,5 @@
 import { parseSeasonalWindow, type SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
+import { readPracticalInfo, readPracticalKind, type PlacePracticalInfo, type PracticalKind } from "../../../../packages/traveler-core/src/practicalInfo";
 import { reportContentFallback } from "@citywalk/i18n/content";
 export type { SharedLocale as NativeLocale } from "@citywalk/i18n";
 
@@ -62,6 +63,10 @@ export type PublicPlace = LocalizedContent<Readonly<{
   environment?: "indoor" | "outdoor" | "mixed";
   pricing?: "free" | "paid" | "mixed" | "unknown";
   season?: SeasonalWindow;
+  practicalInfo?: PlacePracticalInfo;
+  practicalInfoVerifiedAt?: string;
+  mustSee?: boolean;
+  practicalKind?: PracticalKind;
   status?: "open" | "closed" | "renovation" | "seasonal" | "unknown";
   tags?: readonly string[];
   image?: string;
@@ -72,7 +77,7 @@ export type PublicPlace = LocalizedContent<Readonly<{
 export type PublicPlaceCard = LocalizedContent<Readonly<{
   name: string;
   shortDescription: string;
-}>> & Omit<PublicPlace, keyof LocalizedContent<unknown> | "content">;
+}>> & Omit<PublicPlace, keyof LocalizedContent<unknown> | "content" | "practicalInfo" | "practicalInfoVerifiedAt">;
 
 export type PublicFact = Readonly<{
   label: string;
@@ -273,8 +278,12 @@ function parsePlace(value: unknown): PublicPlace {
   const card = parsePlaceCard(value);
   const object = asObject(value, "place");
   const content = asObject(object.content, "place content");
+  const practicalInfo = readPracticalInfo(object.practicalInfo);
   return {
     ...card,
+    ...(practicalInfo ? { practicalInfo } : {}),
+    ...(practicalInfo && typeof object.practicalInfoVerifiedAt === "string" && !Number.isNaN(Date.parse(object.practicalInfoVerifiedAt))
+      ? { practicalInfoVerifiedAt: object.practicalInfoVerifiedAt } : {}),
     content: {
       ...card.content,
       ...(typeof content.description === "string" ? { description: content.description } : {}),
@@ -292,6 +301,7 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
   const coordinates = asObject(object.coordinates, "coordinates");
   const category = asString(object.category, "place category");
   const season = parseSeasonalWindow(object.season);
+  const practicalKind = readPracticalKind(object.practicalKind);
   if (category !== "see" && category !== "eat" && category !== "fun") {
     throw new Error("Invalid place category.");
   }
@@ -306,6 +316,8 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
     ...(isEnvironment(object.environment) ? { environment: object.environment } : {}),
     ...(isPricing(object.pricing) ? { pricing: object.pricing } : {}),
     ...(season ? { season } : {}),
+    ...(object.mustSee === true ? { mustSee: true } : {}),
+    ...(practicalKind ? { practicalKind } : {}),
     ...(isPlaceStatus(object.status) ? { status: object.status } : {}),
     tags: Array.isArray(object.tags)
       ? object.tags.flatMap((tag) => typeof tag === "string" && tag.trim() ? [tag] : [])

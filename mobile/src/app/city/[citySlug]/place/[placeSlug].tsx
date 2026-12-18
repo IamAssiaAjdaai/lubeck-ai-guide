@@ -2,6 +2,8 @@ import { placeStoryAfterOverview } from "../../../../lib/placeStoryPresentation"
 import { resolvePlaceOpening, seasonalStatus } from "../../../../../../packages/traveler-core/src/seasonalWindow";
 import { exteriorOnlyLabel, seasonalLabel, seasonalOpeningLabel } from "../../../../components/SeasonalCityLinks";
 import { PlacePhotoCredit } from "../../../../components/PlacePhotoCredit";
+import { PlaceBadges } from "../../../../components/PlaceBadges";
+import { PlacePracticalInfo } from "../../../../components/PlacePracticalInfo";
 import { PublishedActiveWalk } from "../../../../components/PublishedActiveWalk";
 import { t as translate } from "@citywalk/i18n";
 import {
@@ -162,7 +164,7 @@ function PlaceContent() {
     identity?.placeSlug ?? "invalid",
     locale,
   );
-  const seasonNow = useSeasonClock(placeState.status === "available" && Boolean(placeState.data.place.season));
+  const seasonNow = useSeasonClock(placeState.status === "available" && Boolean(placeState.data.place.season || placeState.data.place.practicalInfo?.openingHours));
   const guideState = useGuideEligibility(
     identity?.citySlug ?? "invalid",
     identity?.placeSlug ?? "invalid",
@@ -329,8 +331,9 @@ function PlaceContent() {
               <AppText style={styles.saveLabel}>{translate(locale, saved ? "common.saved" : "common.save")}</AppText>
             </PressableSurface>
           </View>
+          <PlaceBadges mustSee={place.mustSee} practicalKind={place.practicalKind} />
           <View style={[styles.metadataRow, nativeRowStyle(direction)]}>
-            <AppText variant="metadata" style={styles.eyebrow}>{discoveryCopy(locale)[place.category]}</AppText>
+            {place.practicalKind ? null : <AppText variant="metadata" style={styles.eyebrow}>{discoveryCopy(locale)[place.category]}</AppText>}
             <View style={[styles.duration, nativeRowStyle(direction)]}>
               <NativeIcon ios="clock" android="schedule" size={16} color={colors.primary} />
               <AppText variant="metadata" style={styles.muted}>{exteriorOnly ? exteriorOnlyLabel(locale) : `${place.durationMinutes} ${messages.visitMinutes}`}</AppText>
@@ -418,6 +421,14 @@ function PlaceContent() {
             <AppText style={contentTextStyle}>{place.content.visitNote}</AppText>
           </View>
         ) : null}
+        <PlacePracticalInfo
+          info={place.practicalInfo}
+          verifiedAt={place.practicalInfoVerifiedAt}
+          coordinates={place.coordinates}
+          timezone={timezone}
+          now={seasonNow}
+          onOpenFailed={() => setSaveMessage(messages.unavailable)}
+        />
         <View
           testID="place-audio-section"
           onLayout={(event) => {

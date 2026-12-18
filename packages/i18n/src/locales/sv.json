@@ -322,6 +322,22 @@
     "eat": "Mat",
     "fun": "Nöjen"
   },
+  "practical": {
+    "title": "Praktisk information",
+    "address": "Adress",
+    "openingHours": "Öppettider",
+    "closed": "Stängt",
+    "today": "I dag",
+    "phone": "Telefon",
+    "website": "Webbplats",
+    "admission": "Entré",
+    "mayHaveChanged": "Uppgifterna kan ha ändrats. Kontrollera före besöket.",
+    "mustSee": "Måste ses",
+    "atm": "Bankomat",
+    "parking": "Parkering",
+    "toilets": "Toaletter",
+    "tourist_information": "Turistinformation"
+  },
   "place": {
     "verified": "Verifierat av CITYWALK",
     "verifiedHelp": "Källbaserad information, kontrollerad på datumen nedan. Öppettider och förhållanden kan ha ändrats.",

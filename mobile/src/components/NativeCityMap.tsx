@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, radius, spacing, typography } from "../design/tokens";
+import { practicalKindIcons, practicalKindLabel } from "../lib/practicalPresentation";
 import type { PublicPlaceCard } from "../lib/api/contracts";
 import type { NativeMessages } from "../lib/localization";
 import {
@@ -52,6 +53,8 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
     const timer = setTimeout(() => setMapFailed(true), 30000);
     return () => clearTimeout(timer);
   }, [attempt, loaded, mapFailed]);
+  // Walk maps keep stop numbers; browsing maps show services with their own icon.
+  const showServiceIcon = (place: PublicPlaceCard) => Boolean(place.practicalKind) && !routeStart && place.slug !== currentSlug;
   const bounds: [number, number, number, number] | undefined = places.length ? [
     Math.min(...places.map(p => p.coordinates.lng)), Math.min(...places.map(p => p.coordinates.lat)),
     Math.max(...places.map(p => p.coordinates.lng)), Math.max(...places.map(p => p.coordinates.lat)),
@@ -179,9 +182,9 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
                 style={routeOverview ? styles.overviewMarkerTarget : undefined}
               ><View style={[styles.placeMarker, routeOverview && styles.overviewMarker, place.slug === currentSlug && { backgroundColor: colors.success }]}><Text allowFontScaling={false} style={{ color: "white", fontSize: routeOverview ? 11 : 10, textAlign: "center", fontWeight: "600" }}>{index + 1}</Text></View></Pressable> : <View
                 accessible
-                accessibilityLabel={`${index + 1}. ${nativePlaceName(citySlug ?? "", place.slug, place.content.name, locale)}`}
-                style={[styles.placeMarker, place.slug === currentSlug && { backgroundColor: colors.success }]}
-              ><Text style={{ color: "white", fontSize: 10, textAlign: "center" }}>{index + 1}</Text></View>}
+                accessibilityLabel={`${index + 1}. ${nativePlaceName(citySlug ?? "", place.slug, place.content.name, locale)}${place.practicalKind ? `, ${practicalKindLabel(locale, place.practicalKind)}` : ""}`}
+                style={[styles.placeMarker, showServiceIcon(place) && styles.serviceMarker, place.slug === currentSlug && { backgroundColor: colors.success }]}
+              >{showServiceIcon(place) ? <NativeIcon {...practicalKindIcons[place.practicalKind!]} color={colors.text} size={13} /> : <Text style={{ color: "white", fontSize: 10, textAlign: "center" }}>{index + 1}</Text>}</View>}
             </Marker>
           ))}
           {userLocation ? (
@@ -256,6 +259,7 @@ const styles = StyleSheet.create({
   overviewMap: { height: 240 }, overviewLoadingOverlay: { bottom: undefined, height: 240 }, overviewLocationButton: { width: 44, minHeight: 44 },
   fitButton: { position: "absolute", top: 12, start: 12, width: 44, minHeight: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
   overviewMarkerTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  serviceMarker: { alignItems: "center", justifyContent: "center", backgroundColor: colors.tealSoft, borderColor: colors.teal },
   overviewMarker: { width: 24, height: 24, borderRadius: 12 },
   shell: { gap: spacing.sm, position: "relative" },
   map: { height: 320, borderRadius: radius.lg, overflow: "hidden" },

@@ -1,3 +1,5 @@
+import { PlaceBadges } from "../../../components/PlaceBadges";
+import { practicalKindIcons, practicalKindLabel } from "../../../lib/practicalPresentation";
 import { useCallback, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { StyleSheet, TextInput, View } from "react-native";
@@ -86,7 +88,7 @@ export default function SearchScreen() {
     const haystack = [
       nativePlaceName(city.slug, place.slug, place.content.name, locale),
       place.content.shortDescription ?? "",
-      labels[place.category],
+      place.practicalKind ? practicalKindLabel(locale, place.practicalKind) : labels[place.category],
     ]
       .join(" ")
       .toLocaleLowerCase(locale);
@@ -221,8 +223,9 @@ function SearchPlaceRow({
     place.content.name,
     locale,
   );
-  const icon =
-    place.category === "eat"
+  const icon = place.practicalKind
+    ? practicalKindIcons[place.practicalKind]
+    : place.category === "eat"
       ? ({ ios: "fork.knife", android: "restaurant" } as const)
       : place.category === "fun"
         ? ({ ios: "sparkles", android: "auto_awesome" } as const)
@@ -253,8 +256,9 @@ function SearchPlaceRow({
           {name}
         </AppText>
         <AppText numberOfLines={1} variant="metadata" style={styles.muted}>
-          {labels[place.category]} · {place.durationMinutes} {visitMinutes}
+          {place.practicalKind ? "" : `${labels[place.category]} · `}{place.durationMinutes} {visitMinutes}
         </AppText>
+        <PlaceBadges mustSee={place.mustSee} practicalKind={place.practicalKind} />
       </View>
       <NativeIcon
         ios={direction === "rtl" ? "chevron.left" : "chevron.right"}
