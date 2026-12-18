@@ -438,6 +438,7 @@ function PlaceContent() {
               )} ${messages.audioGuide}`}
               durationSeconds={audio.durationSeconds}
               assetLocale={audio.locale}
+              href={`/city/${identity.citySlug}/place/${place.slug}`}
             />
           ) : audio ? (
             <View
