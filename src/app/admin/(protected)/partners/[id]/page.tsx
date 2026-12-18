@@ -14,6 +14,7 @@ import { AdminFormShell, AdminNotice } from "@/components/admin/AdminContentForm
 import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
 import { ConfirmSubmitButton } from "@/components/admin/ConfirmSubmitButton";
 import { PartnerFields } from "@/components/admin/PartnerFields";
+import { QrCodeDetails } from "@/components/partner/QrCodeDetails";
 import { requireStaff } from "@/lib/admin/authorization.server";
 import { CmsContentNotFoundError } from "@/lib/admin/content/repository.server";
 import { listAuthorizedPlaces, listAuthorizedTours } from "@/lib/admin/content/service.server";
@@ -21,6 +22,7 @@ import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { hasCityCapability } from "@/lib/admin/permissions";
 import { formatOpeningHours } from "@/lib/content/practicalInfo";
 import type { PublicPartner } from "@/lib/partners/types";
+import { loadPartnerQrCodes, type ContentQrCode } from "@/lib/partners/qrCodes.server";
 import { getAuthorizedPartner } from "@/lib/partners/service.server";
 
 type ContentItem = Readonly<{ id: number; label: string; status: string; partnerId: number | null }>;
@@ -38,6 +40,7 @@ export default async function PartnerPage({ params, searchParams }: {
     if (error instanceof CmsContentNotFoundError) notFound();
     throw error;
   });
+  const qrCodes = await loadPartnerQrCodes(id);
   const can = (capability: "partners:manage" | "publishing:review" | "publishing:publish") =>
     hasCityCapability(admin.staff, partner.cityId, capability);
   const canManage = can("partners:manage");
@@ -89,8 +92,8 @@ export default async function PartnerPage({ params, searchParams }: {
       </div>
     </section>
 
-    <PartnerContent canAttach={canManage && !partner.endedAt} canManage={canManage} items={placeItems} kind="place" partnerId={id} title="Places" />
-    <PartnerContent canAttach={canManage && !partner.endedAt} canManage={canManage} items={tourItems} kind="tour" partnerId={id} title="Walks" />
+    <PartnerContent canAttach={canManage && !partner.endedAt} canManage={canManage} items={placeItems} kind="place" partnerId={id} qrCodes={qrCodes.places} title="Places" />
+    <PartnerContent canAttach={canManage && !partner.endedAt} canManage={canManage} items={tourItems} kind="tour" partnerId={id} qrCodes={qrCodes.tours} title="Walks" />
 
     {canManage ? <section className="surface-card mt-6 p-5 sm:p-7">
       <h2 className="text-lg font-bold">Partnership</h2>
@@ -106,8 +109,9 @@ export default async function PartnerPage({ params, searchParams }: {
   </section>;
 }
 
-function PartnerContent({ canAttach, canManage, items, kind, partnerId, title }: Readonly<{
+function PartnerContent({ canAttach, canManage, items, kind, partnerId, qrCodes, title }: Readonly<{
   canAttach: boolean; canManage: boolean; items: readonly ContentItem[]; kind: "place" | "tour"; partnerId: number; title: string;
+  qrCodes: ReadonlyMap<number, ContentQrCode>;
 }>) {
   const owned = items.filter((item) => item.partnerId === partnerId);
   const free = items.filter((item) => item.partnerId === null);
@@ -122,6 +126,7 @@ function PartnerContent({ canAttach, canManage, items, kind, partnerId, title }:
         {canManage ? <form action={detachPartnerContentAction.bind(null, partnerId, kind, item.id)} className="ml-auto">
           <button aria-label={`Remove ${item.label} from partner`} className="button-secondary min-h-11 px-4" type="submit">Remove</button>
         </form> : null}
+        <QrCodeDetails code={qrCodes.get(item.id)} name={item.label} />
       </li>)}
     </ul>}
     {canAttach && free.length > 0 ? <form action={attachPartnerContentAction.bind(null, partnerId, kind)} className="mt-4 flex flex-wrap items-end gap-3">

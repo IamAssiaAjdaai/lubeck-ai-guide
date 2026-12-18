@@ -58,6 +58,31 @@ describe("QR / campaign deep link handoff", () => {
     expect(normalizePlannerIntentScope(target.params)).toBe(normalizePlannerIntentScope({ citySlug: "lubeck" }));
   });
 
+  it.each([
+    ["place", "/city/lubeck/place/holstentor"],
+    ["tour", "/city/lubeck/tour/holstentor"],
+  ])("opens the scanned %s itself", async (intent, route) => {
+    await openLink({ citySlug: "lubeck", marketingSlug: "holstentor", intent, utm_source: "qr" });
+
+    expect(state.persist).toHaveBeenCalledOnce();
+    expect(state.replace.mock.calls).toEqual([[route]]);
+  });
+
+  it("opens the place even when the attribution cannot be stored", async () => {
+    state.persist.mockRejectedValueOnce(new Error("storage"));
+    await openLink({ citySlug: "lubeck", marketingSlug: "holstentor", intent: "place" });
+
+    expect(state.replace.mock.calls).toEqual([["/city/lubeck/place/holstentor"]]);
+  });
+
+  it.each([
+    { citySlug: "lubeck", marketingSlug: "../account", intent: "place" },
+    { citySlug: "lubeck", marketingSlug: "holstentor", intent: "constructor" },
+  ])("sends an unsafe or unknown link home: %o", async (link) => {
+    await openLink(link);
+    expect(state.replace.mock.calls).toEqual([["/"]]);
+  });
+
   it("still sends links without the build_walk intent home", async () => {
     await openLink({ citySlug: "lubeck", marketingSlug: "two-hours-in-lubeck" });
 

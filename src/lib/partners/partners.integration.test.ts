@@ -34,6 +34,8 @@ import {
   submitPartner,
   updatePartner,
 } from "@/lib/partners/repository.server";
+import { createCmsTour, getCmsTour, updateCmsTour } from "@/lib/admin/content/repository.server";
+import { loadPartnerQrCodes } from "@/lib/partners/qrCodes.server";
 import { validatePartnerInput } from "@/lib/partners/validation";
 
 const actor = "partner-integration-actor";
@@ -216,6 +218,59 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integ
       expect(await state()).toEqual(locked);
     } finally {
       await db.delete(placeMediaTable).where(eq(placeMediaTable.mediaAssetId, audio!.id));
+    }
+  });
+
+  it("offers QR codes for the partner's published content only (#497)", async () => {
+    const db = getDb();
+    await db.update(toursTable).set({ partnerId: null, updatedAt: sql`updated_at` }).where(eq(toursTable.id, tourId));
+    const partner = await createPartner(input({ slug: "partner-it-qr" }), actor);
+    await attachPartnerContent(partner.id, "place", placeId, actor);
+    await attachPartnerContent(partner.id, "tour", tourId, actor);
+    const [draft] = await db.insert(placesTable).values({
+      cityId, slug: "partner-it-draft", tags: [], category: "see", latitude: 53.86, longitude: 10.68, durationMinutes: 10,
+      environment: "indoor", pricing: "free", partnerId: partner.id,
+    }).returning();
+    try {
+      const codes = await loadPartnerQrCodes(partner.id);
+      expect([...codes.places.keys()]).toEqual([placeId]);
+      expect([...codes.tours.keys()]).toEqual([tourId]);
+      expect(codes.places.get(placeId)).toMatchObject({
+        url: "https://getcitywalk.com/open/lubeck/holstentor?intent=place&utm_source=qr",
+        svg: expect.stringContaining("<svg"), fileName: "citywalk-lubeck-holstentor.svg",
+      });
+      expect((await loadPartnerQrCodes(partner.id + 1000)).places.size).toBe(0);
+    } finally {
+      await db.delete(placesTable).where(eq(placesTable.id, draft!.id));
+      await detachPartnerContent(partner.id, "place", placeId, actor);
+      await detachPartnerContent(partner.id, "tour", tourId, actor);
+    }
+  });
+
+  it("fixes the slug of a partner walk once it has been published (#497)", async () => {
+    const db = getDb();
+    const draft = (slug: string) => ({
+      cityId, slug, publicationStatus: "draft" as const, localizations: [{ locale: "en" as const, title: "QR walk" }],
+      stops: [{ placeId, position: 1 }],
+    });
+    const walk = await createCmsTour(draft("partner-it-walk"), actor);
+    const rename = async (slug: string) =>
+      updateCmsTour(walk.id, draft(slug), actor, (await getCmsTour(walk.id))!.updatedAt.toISOString());
+    const partner = await createPartner(input({ slug: "partner-it-walks" }), actor);
+    try {
+      await attachPartnerContent(partner.id, "tour", walk.id, actor);
+      await rename("partner-it-walk-two");
+      await db.update(toursTable).set({ publicationStatus: "published" }).where(eq(toursTable.id, walk.id));
+      await expect(rename("partner-it-walk-three")).rejects.toThrow("printed QR codes");
+      // Other edits still work, and the draft they leave behind does not reopen the slug.
+      await rename("partner-it-walk-two");
+      expect((await getCmsTour(walk.id))?.publicationStatus).toBe("draft");
+      await expect(rename("partner-it-walk-three")).rejects.toThrow("printed QR codes");
+      // Walks without a partner have no printed codes.
+      await detachPartnerContent(partner.id, "tour", walk.id, actor);
+      await rename("partner-it-walk-three");
+    } finally {
+      await db.delete(toursTable).where(eq(toursTable.id, walk.id));
     }
   });
 

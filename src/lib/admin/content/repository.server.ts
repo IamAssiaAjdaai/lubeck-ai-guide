@@ -1,7 +1,7 @@
 import { localSeasonDate, parseSeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import "server-only";
 
-import { and, asc, desc, eq, inArray, sql, type AnyColumn } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql, type AnyColumn } from "drizzle-orm";
 
 import { getDb } from "@/db/client";
 import {
@@ -624,6 +624,9 @@ export async function updateCmsTour(
       assertPartnerAllowsCityMove(current.partnerId);
       await assertEntityMovePreservesMediaCity(tx, "tour", id, input.cityId);
     }
+    if (current.slug !== input.slug && current.partnerId !== null) {
+      await assertPartnerTourNeverPublished(tx, id, current.publicationStatus);
+    }
     const publicationStatus = invalidatedStatus(current.publicationStatus);
     await assertTourRelations(tx, { ...input, publicationStatus });
     const now = new Date();
@@ -897,6 +900,25 @@ function assertPartnerAllowsCityMove(partnerId: number | null) {
   }
 }
 
+/**
+ * Printed QR codes contain the slug (#497). Editing a published walk returns it
+ * to draft, so the history decides and not only the current status.
+ */
+async function assertPartnerTourNeverPublished(tx: CmsTransaction, tourId: number, status: PublicationStatus) {
+  const [published] = status === "published" ? [true] : await tx
+    .select({ id: contentWorkflowEventsTable.id })
+    .from(contentWorkflowEventsTable)
+    .where(and(
+      eq(contentWorkflowEventsTable.entityType, "tour"),
+      eq(contentWorkflowEventsTable.entityId, tourId),
+      or(eq(contentWorkflowEventsTable.fromStatus, "published"), eq(contentWorkflowEventsTable.toStatus, "published")),
+    ))
+    .limit(1);
+  if (published) {
+    throw new CmsContentIntegrityError("The slug of a partner walk is fixed once it has been published, because printed QR codes use it.");
+  }
+}
+
 async function lockCmsPlace(tx: CmsTransaction, placeId: number) {
   const [place] = await tx
     .select({
@@ -918,6 +940,7 @@ async function lockCmsTour(tx: CmsTransaction, tourId: number) {
   const [tour] = await tx
     .select({
       id: toursTable.id,
+      slug: toursTable.slug,
       cityId: toursTable.cityId,
       partnerId: toursTable.partnerId,
       publicationStatus: toursTable.publicationStatus,
