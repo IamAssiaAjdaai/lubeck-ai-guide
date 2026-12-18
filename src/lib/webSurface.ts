@@ -17,6 +17,7 @@ const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set([
   "/account-deletion",
   "/account/reset-password",
   "/admin",
+  "/partner",
 ]);
 
 const LOCALE_SEGMENT = "[a-z]{2,3}(?:-[A-Za-z]{2,4})?";
@@ -27,6 +28,8 @@ const PUBLIC_PATH_PATTERNS: readonly RegExp[] = [
   new RegExp(`^/${LOCALE_SEGMENT}/account$`),
   // Staff CMS; authorization is enforced by the admin layout and APIs.
   /^\/admin\/.+$/,
+  // Partner portal (#488); every page checks the signed-in partner membership.
+  /^\/partner\/places\/(?:new|\d+)$/,
   // Signed, expiring phone previews of drafts (#516); the token is verified by the page.
   /^\/preview\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/,
   // App-link fallback (Android pathPrefix "/open/", iOS applinks).

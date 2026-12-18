@@ -13,6 +13,7 @@ const result = spawnSync(
     "src/lib/content/publicTour.integration.test.ts",
     "src/lib/admin/content/publishingQueue.integration.test.ts",
     "src/lib/partners/partners.integration.test.ts",
+    "src/lib/partners/portal.integration.test.ts",
     "src/lib/admin/marketing/qaEvidence.integration.test.ts",
     "src/db/marketingGeneration.integration.test.ts",
     "--no-file-parallelism",

@@ -40,7 +40,7 @@ describe("production landing shell", () => {
     expect(config.rules).toEqual({
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/api/", "/account/", "/landing-preview", "/landing-next-preview"],
+      disallow: ["/admin/", "/partner", "/api/", "/account/", "/landing-preview", "/landing-next-preview"],
     });
   });
 

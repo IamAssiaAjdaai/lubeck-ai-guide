@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ outcome: vi.fn() }));
+const mocks = vi.hoisted(() => ({ outcome: vi.fn(), partner: vi.fn(async () => false) }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
@@ -17,6 +17,8 @@ vi.mock("@/components/admin/AdminLogoutButton", () => ({
 vi.mock("@/lib/admin/authorization.server", () => ({
   getAdminAccessOutcome: mocks.outcome,
 }));
+
+vi.mock("@/lib/partners/access.server", () => ({ isPartnerSession: mocks.partner }));
 
 import AdminUnauthorizedPage from "./page";
 
@@ -64,6 +66,12 @@ describe("admin not-allowed page", () => {
     render(await open("scope"));
     expect(screen.getByText("This signed-in account does not have an active CITYWALK staff membership.")).toBeInTheDocument();
     expect(screen.queryByText(/outside the cities assigned/i)).not.toBeInTheDocument();
+  });
+
+  it("sends partner accounts to their own page (#488)", async () => {
+    mocks.outcome.mockResolvedValue({ kind: "forbidden" });
+    mocks.partner.mockResolvedValueOnce(true);
+    await expect(open()).rejects.toThrow("redirect:/partner");
   });
 
   it("sends signed-out visitors to login", async () => {

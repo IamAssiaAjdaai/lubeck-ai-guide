@@ -612,6 +612,30 @@ export const mediaAssetsTable = pgTable(
   ],
 );
 
+/** Files a partner uploaded in the partner portal (#488), always of its own city. */
+export const partnerMediaTable = pgTable(
+  "partner_media",
+  {
+    mediaAssetId: integer("media_asset_id").primaryKey(),
+    partnerId: integer("partner_id").notNull(),
+    cityId: integer("city_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("partner_media_partner_id_idx").on(table.partnerId),
+    foreignKey({
+      name: "partner_media_asset_same_city_fk",
+      columns: [table.mediaAssetId, table.cityId],
+      foreignColumns: [mediaAssetsTable.id, mediaAssetsTable.cityId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "partner_media_partner_same_city_fk",
+      columns: [table.partnerId, table.cityId],
+      foreignColumns: [partnersTable.id, partnersTable.cityId],
+    }).onDelete("restrict"),
+  ],
+);
+
 export const mediaAssetRightsTable = pgTable(
   "media_asset_rights",
   {

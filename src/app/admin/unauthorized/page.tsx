@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { AdminLogoutButton } from "@/components/admin/AdminLogoutButton";
 import { getAdminAccessOutcome } from "@/lib/admin/authorization.server";
+import { isPartnerSession } from "@/lib/partners/access.server";
 
 export const metadata = { title: "Access denied | CITYWALK" };
 
@@ -18,6 +19,8 @@ export default async function AdminUnauthorizedPage({
   if (access.kind === "unauthenticated") {
     redirect("/admin/login");
   }
+
+  if (access.kind === "forbidden" && (await isPartnerSession())) redirect("/partner");
 
   const refusal =
     reason === "scope" || reason === "capability" ? reason : undefined;
