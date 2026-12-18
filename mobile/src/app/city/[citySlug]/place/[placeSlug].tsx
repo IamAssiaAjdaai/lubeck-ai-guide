@@ -452,6 +452,7 @@ function PlaceContent() {
               durationSeconds={audio.durationSeconds}
               assetLocale={audio.locale}
               href={`/city/${identity.citySlug}/place/${place.slug}`}
+              partnerStop={place.partner && !preview ? { citySlug: identity.citySlug, placeSlug: place.slug } : undefined}
             />
           ) : audio ? (
             <View

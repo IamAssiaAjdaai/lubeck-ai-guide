@@ -56,7 +56,7 @@ describe("renderListenPage", () => {
     expect(html).not.toContain("<b>");
     expect(html).toContain('preload="none"');
     expect(html).not.toMatch(/<script[^>]+src=|<link rel="stylesheet"/);
-    expect(html).toContain('href="/open/lubeck/walk?intent=tour&#38;utm_source=qr&#38;app=1"');
+    expect(html).toContain('href="/open/lubeck/walk?intent=tour&#38;utm_source=qr_web&#38;app=1"');
     expect(html).toContain('href="?lang=de"');
   });
 
@@ -107,6 +107,9 @@ describe("listening page script", () => {
     expect(play.getAttribute("aria-label")).toBe("Play");
     click("play");
     expect(events().map(({ event }) => event)).toEqual(["scan", "play"]);
+
+    audio.dispatchEvent(new Event("ended")); audio.dispatchEvent(new Event("ended"));
+    expect(events().map(({ event }) => event)).toEqual(["scan", "play", "complete"]);
 
     click("forward");
     expect(audio.currentTime).toBe(15);

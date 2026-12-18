@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   params: {} as Record<string, string | string[] | undefined>,
   replace: vi.fn(),
   persist: vi.fn(async () => undefined),
+  count: vi.fn(),
 }));
 
 vi.mock("expo-router", () => ({
@@ -19,6 +20,8 @@ vi.mock("../src/components/ui", () => ({
   Screen: ({ children }: React.PropsWithChildren) => <>{children}</>,
 }));
 vi.mock("../src/components/CitywalkLoading", () => ({ CitywalkLoading: () => null }));
+vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: "de" }) }));
+vi.mock("../src/lib/partnerListenCounts", () => ({ countPartnerListen: state.count }));
 vi.mock("../src/lib/marketingAttribution", () => ({
   readNativeMarketingAttribution: (input: unknown) => input,
   persistNativeMarketingAttribution: state.persist,
@@ -73,6 +76,17 @@ describe("QR / campaign deep link handoff", () => {
     await openLink({ citySlug: "lubeck", marketingSlug: "holstentor", intent: "place" });
 
     expect(state.replace.mock.calls).toEqual([["/city/lubeck/place/holstentor"]]);
+  });
+
+  it("counts a scanned place once, but not other links (#495)", async () => {
+    const link = { citySlug: "lubeck", marketingSlug: "holstentor" };
+    await openLink({ ...link, intent: "place", utm_source: "qr" });
+    expect(state.count.mock.calls).toEqual([[{ citySlug: "lubeck", placeSlug: "holstentor" }, "scan", "de"]]);
+    cleanup();
+    await openLink({ ...link, intent: "place", utm_source: "qr_web" });
+    cleanup();
+    await openLink({ ...link, intent: "tour", utm_source: "qr" });
+    expect(state.count).toHaveBeenCalledOnce();
   });
 
   it.each([

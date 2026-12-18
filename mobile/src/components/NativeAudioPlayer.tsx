@@ -6,6 +6,7 @@ import { colors, radius, spacing } from "../design/tokens";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { AppText, Card, PrimaryButton, StatusMessage } from "./ui";
 import { NativeIcon } from "./NativeIcon";
+import type { PartnerStop } from "../lib/partnerListenCounts";
 import { AUDIO_SKIP_SECONDS, useNarration } from "../lib/narration/NarrationProvider";
 
 export { AUDIO_SKIP_SECONDS, AUDIO_SPEEDS } from "../lib/narration/NarrationProvider";
@@ -18,13 +19,14 @@ type NativeAudioPlayerProps = Readonly<{
   assetLocale?: string;
   /** Route that opens this place again from the mini-player. */
   href?: string;
+  partnerStop?: PartnerStop;
 }>;
 
 /**
  * Full narration controls on a place screen. Playback itself lives in the app-wide
  * NarrationProvider, so it continues in the mini-player after the traveler leaves (#498).
  */
-export function NativeAudioPlayer({ source, headers, title, durationSeconds, assetLocale, href }: NativeAudioPlayerProps) {
+export function NativeAudioPlayer({ source, headers, title, durationSeconds, assetLocale, href, partnerStop }: NativeAudioPlayerProps) {
   const { locale, messages } = useNativeLocale();
   const narration = useNarration();
   const { attachView } = narration;
@@ -39,7 +41,7 @@ export function NativeAudioPlayer({ source, headers, title, durationSeconds, ass
   const playing = active && narration.playing;
   const ended = active && narration.ended;
   const canSeek = active && narration.canSeek;
-  const play = () => void narration.toggle({ source, headers, title, durationSeconds, assetLocale, href });
+  const play = () => void narration.toggle({ source, headers, title, durationSeconds, assetLocale, href, partnerStop });
   const seekTo = (seconds: number) => { if (canSeek) void narration.seekTo(seconds); };
   // Drag anywhere on the bar. Its children ignore touches, so locationX is relative to the bar.
   const timeAt = (event: GestureResponderEvent) =>

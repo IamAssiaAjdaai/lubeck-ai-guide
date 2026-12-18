@@ -9,6 +9,7 @@ type Status = { playing: boolean; isLoaded: boolean; isBuffering: boolean; curre
 const native = vi.hoisted(() => ({
   mode: vi.fn<() => Promise<void>>(), play: vi.fn(), pause: vi.fn(), seek: vi.fn(async () => undefined), replace: vi.fn(),
   lock: vi.fn(), updateLock: vi.fn(), clearLock: vi.fn(), rate: vi.fn(), push: vi.fn(), created: 0,
+  count: vi.fn(),
   resumeAt: undefined as number | undefined, save: vi.fn(async () => undefined),
   status: {} as Status,
 }));
@@ -30,6 +31,7 @@ vi.mock("react-native", () => ({
   StyleSheet: { create: (s: unknown) => s, hairlineWidth: 1 },
 }));
 vi.mock("../src/lib/audioResume", () => ({ loadAudioResumePosition: async () => native.resumeAt, saveAudioResumePosition: native.save }));
+vi.mock("../src/lib/partnerListenCounts", () => ({ countPartnerListen: native.count }));
 vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
 vi.mock("../src/components/ui", () => ({
   AppText: ({ children }: React.PropsWithChildren) => <span>{children}</span>,
@@ -88,6 +90,24 @@ describe("place-screen narration controls", () => {
     expect(native.play).toHaveBeenCalledTimes(2);
     expect(native.replace).toHaveBeenCalledTimes(1);
     expect(native.created).toBe(1);
+  });
+
+  it("counts one play and one completed play for partner stops only (#495)", async () => {
+    const stop = { citySlug: "lubeck", placeSlug: "holstentor" };
+    const player = (partnerStop?: typeof stop) => <NarrationProvider><NativeAudioPlayer source={SRC} title="Holstentor" assetLocale="de" durationSeconds={100} partnerStop={partnerStop} /></NarrationProvider>;
+    const listen = async (view: ReturnType<typeof render>, partnerStop?: typeof stop) => {
+      const to = (status: Partial<Status>) => { native.status = { ...idle(), ...status }; view.rerender(player(partnerStop)); };
+      await act(async () => fireEvent.click(screen.getByText("Play")));
+      to({ playing: true, currentTime: 5 }); to({ currentTime: 6 }); to({ playing: true, currentTime: 7 });
+      to({ currentTime: 100, didJustFinish: true });
+      await act(async () => fireEvent.click(screen.getByText("Replay")));
+      to({ playing: true, currentTime: 1 }); to({ currentTime: 100, didJustFinish: true });
+    };
+    await listen(render(player(stop)), stop);
+    expect(native.count.mock.calls).toEqual([[stop, "play", "de"], [stop, "complete", "de"]]);
+    cleanup(); native.count.mockClear(); native.status = idle();
+    await listen(render(player()));
+    expect(native.count).not.toHaveBeenCalled();
   });
 
   it("sends preview headers with the source", async () => {

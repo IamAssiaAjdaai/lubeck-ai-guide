@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ limit: vi.fn(), find: vi.fn(), count: vi.fn() }));
 vi.mock("@/lib/databaseRateLimit.server", () => ({ consumeDatabaseRateLimit: mocks.limit }));
 vi.mock("@/lib/listen/partnerStop.server", () => ({
-  LISTEN_EVENTS: ["scan", "play"], findPartnerStop: mocks.find, countListenEvent: mocks.count,
+  LISTEN_EVENTS: ["scan", "play", "complete"], findPartnerStop: mocks.find, countListenEvent: mocks.count,
 }));
 
 import { POST } from "@/app/api/listen/route";

@@ -24,7 +24,7 @@ export const LISTEN_SCRIPT = `(() => {
   const text = status.dataset;
   audio.controls = false;
   find("player").hidden = false;
-  let duration = Number(audio.dataset.duration) || 0, counted = false;
+  let duration = Number(audio.dataset.duration) || 0, counted = false, completed = false;
   const clock = (value) => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
   const draw = () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) duration = audio.duration;
@@ -59,6 +59,9 @@ export const LISTEN_SCRIPT = `(() => {
   audio.addEventListener("playing", () => {
     status.textContent = "";
     if (!counted) { counted = true; count("play"); }
+  });
+  audio.addEventListener("ended", () => {
+    if (!completed) { completed = true; count("complete"); }
   });
   audio.addEventListener("error", () => { status.textContent = text.error; draw(); });
   draw();

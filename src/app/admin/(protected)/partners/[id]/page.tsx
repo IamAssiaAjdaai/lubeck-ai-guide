@@ -61,6 +61,7 @@ export default async function PartnerPage({ params, searchParams }: {
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <StatusBadge status={status} />
       {partner.endedAt ? <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">Partnership ended</span> : null}
+      <Link className="button-secondary min-h-11 px-4" href={`/admin/partners/${id}/report`}>Monthly report</Link>
     </div>
     <AdminNotice error={query.error} saved={query.saved} />
 

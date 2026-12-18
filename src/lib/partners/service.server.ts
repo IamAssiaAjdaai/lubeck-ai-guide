@@ -29,6 +29,11 @@ async function authorizePartner(id: number, capability: AdminCapability) {
   return { partner, actorId: user.id };
 }
 
+/** For read-only partner pages, such as the report (#495). */
+export async function requirePartnerView(id: number) {
+  return (await authorizePartner(id, "partners:view")).partner;
+}
+
 export async function listAuthorizedPartners() {
   const { staff } = await requireAdminCapability("partners:view");
   return (await listPartners()).filter(({ cityId }) => hasCityCapability(staff, cityId, "partners:view"));
