@@ -349,6 +349,8 @@
     "skipForwardAudio": "تقديم 15 ثانية",
     "audioSpeed": "سرعة التشغيل {speed}",
     "audioPosition": "موضع الصوت",
+    "openAudioGuide": "فتح الدليل الصوتي",
+    "stopAudio": "إيقاف الصوت",
     "audioUnavailable": "الصوت غير متاح حاليًا.",
     "audioMissingTitle": "لا يتوفر دليل صوتي بالعربية بعد",
     "audioMissingDescription": "لا يتوفر حاليًا دليل صوتي باللغة العربية لهذا المكان.",

@@ -349,6 +349,8 @@
     "skipForwardAudio": "15 Sekunden vor",
     "audioSpeed": "Wiedergabegeschwindigkeit {speed}",
     "audioPosition": "Audioposition",
+    "openAudioGuide": "Audioguide öffnen",
+    "stopAudio": "Audio beenden",
     "audioUnavailable": "Audio ist derzeit nicht verfügbar.",
     "audioMissingTitle": "Noch kein Audioguide auf Deutsch",
     "audioMissingDescription": "Für diesen Ort ist derzeit kein Audioguide auf Deutsch verfügbar.",

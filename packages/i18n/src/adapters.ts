@@ -204,6 +204,8 @@ export const nativeKeys = {
   "skipForwardAudio": "place.skipForwardAudio",
   "audioSpeed": "place.audioSpeed",
   "audioPosition": "place.audioPosition",
+  "openAudioGuide": "place.openAudioGuide",
+  "stopAudio": "place.stopAudio",
   "audioUnavailable": "place.audioUnavailable",
   "audioMissingTitle": "place.audioMissingTitle",
   "audioMissingDescription": "place.audioMissingDescription",

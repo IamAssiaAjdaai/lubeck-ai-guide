@@ -349,6 +349,8 @@
     "skipForwardAudio": "Avanzar 15 segundos",
     "audioSpeed": "Velocidad de reproducción {speed}",
     "audioPosition": "Posición del audio",
+    "openAudioGuide": "Abrir audioguía",
+    "stopAudio": "Detener audio",
     "audioUnavailable": "El audio no está disponible ahora.",
     "audioMissingTitle": "Todavía no hay audioguía en español",
     "audioMissingDescription": "Actualmente no hay una audioguía en español disponible para este lugar.",

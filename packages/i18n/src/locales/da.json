@@ -349,6 +349,8 @@
     "skipForwardAudio": "15 sekunder frem",
     "audioSpeed": "Afspilningshastighed {speed}",
     "audioPosition": "Lydposition",
+    "openAudioGuide": "Åbn audioguide",
+    "stopAudio": "Stop lyd",
     "audioUnavailable": "Lyd er ikke tilgængelig lige nu.",
     "audioMissingTitle": "Endnu ingen dansk audioguide",
     "audioMissingDescription": "Der er i øjeblikket ingen dansk audioguide til dette sted.",

@@ -51,6 +51,8 @@ export type NativeMessages = Readonly<{
   skipForwardAudio: string;
   audioSpeed: string;
   audioPosition: string;
+  openAudioGuide: string;
+  stopAudio: string;
   audioUnavailable: string;
   audioMissingTitle: string;
   audioMissingDescription: string;

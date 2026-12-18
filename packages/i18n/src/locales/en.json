@@ -349,6 +349,8 @@
     "skipForwardAudio": "Forward 15 seconds",
     "audioSpeed": "Playback speed {speed}",
     "audioPosition": "Audio position",
+    "openAudioGuide": "Open audio guide",
+    "stopAudio": "Stop audio",
     "audioUnavailable": "Audio is currently unavailable.",
     "audioMissingTitle": "No English audio guide yet",
     "audioMissingDescription": "There is currently no English audio guide available for this place.",

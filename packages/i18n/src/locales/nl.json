@@ -349,6 +349,8 @@
     "skipForwardAudio": "15 seconden vooruit",
     "audioSpeed": "Afspeelsnelheid {speed}",
     "audioPosition": "Audiopositie",
+    "openAudioGuide": "Audiogids openen",
+    "stopAudio": "Audio stoppen",
     "audioUnavailable": "Audio is momenteel niet beschikbaar.",
     "audioMissingTitle": "Nog geen Nederlandse audiogids",
     "audioMissingDescription": "Er is momenteel geen Nederlandse audiogids beschikbaar voor deze plek.",
