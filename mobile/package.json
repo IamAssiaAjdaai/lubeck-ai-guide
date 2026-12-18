@@ -1,7 +1,7 @@
 {
   "name": "@citywalk/mobile",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "@better-auth/expo": "^1.7.7",
     "@citywalk/i18n": "file:../packages/i18n",
