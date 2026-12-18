@@ -10,6 +10,7 @@ const native = vi.hoisted(() => ({
   mode: vi.fn<() => Promise<void>>(), play: vi.fn(), pause: vi.fn(), seek: vi.fn(async () => undefined), replace: vi.fn(),
   lock: vi.fn(), updateLock: vi.fn(), clearLock: vi.fn(), rate: vi.fn(), push: vi.fn(), created: 0,
   count: vi.fn(),
+  unplug: undefined as (() => void) | undefined,
   resumeAt: undefined as number | undefined, save: vi.fn(async () => undefined),
   status: {} as Status,
 }));
@@ -32,6 +33,9 @@ vi.mock("react-native", () => ({
 }));
 vi.mock("../src/lib/audioResume", () => ({ loadAudioResumePosition: async () => native.resumeAt, saveAudioResumePosition: native.save }));
 vi.mock("../src/lib/partnerListenCounts", () => ({ countPartnerListen: native.count }));
+vi.mock("../src/lib/headphoneUnplug", () => ({
+  onHeadphonesUnplugged: (listener: () => void) => { native.unplug = listener; return () => { native.unplug = undefined; }; },
+}));
 vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
 vi.mock("../src/components/ui", () => ({
   AppText: ({ children }: React.PropsWithChildren) => <span>{children}</span>,
@@ -237,6 +241,18 @@ describe("[C2] persistent mini-player", () => {
     expect(native.replace).toHaveBeenCalledTimes(1);
     await press("Back 15 seconds");
     expect(native.seek).toHaveBeenLastCalledWith(0);
+  });
+
+  it("pauses when headphones are unplugged and stops listening once narration is closed", async () => {
+    const view = render(<App />);
+    expect(native.unplug).toBeUndefined();
+    await startPlayback(view, 10);
+    view.rerender(<App place={false} />);
+    act(() => native.unplug?.());
+    expect(native.pause).toHaveBeenCalledTimes(1);
+    expect(native.clearLock).not.toHaveBeenCalled();
+    await press("Stop audio");
+    expect(native.unplug).toBeUndefined();
   });
 
   it("opens the place again from the mini-player", async () => {
