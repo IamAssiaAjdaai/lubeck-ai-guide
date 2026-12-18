@@ -34,6 +34,7 @@ import { useRootTabScroll } from "../lib/tabNavigation";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
+  DISPLAY_MAX_FONT_SCALE,
   colors,
   layout,
   shadows,
@@ -43,6 +44,7 @@ import {
   typography,
 } from "../design/tokens";
 import { triggerCitywalkHaptic, type CitywalkHaptic } from "../lib/haptics";
+import { fitLongestWord } from "../lib/textFit";
 import { useReducedMotion } from "../lib/motion";
 import {
   getScreenSafeAreaEdges,
@@ -180,17 +182,28 @@ export function AppText({
   ...props
 }: TextProps & { variant?: keyof typeof typography }) {
   const { locale, direction } = useNativeLocale();
+  const { width, fontScale } = useWindowDimensions();
   const parts = Array.isArray(children) ? children : [children];
   const text = parts.filter(child => typeof child === "string").join(" ");
+  // #501: large display titles stop growing at 2× and shrink just enough that
+  // their longest word fits the screen, so German never breaks mid-word.
+  const display = displayVariants.has(variant);
+  const maxFontSizeMultiplier = props.maxFontSizeMultiplier ?? (display ? DISPLAY_MAX_FONT_SCALE : undefined);
+  const displayFit = display && text ? displayTitleFit(text, [typography[variant], style], {
+    width,
+    fontScale: props.allowFontScaling === false ? 1 : Math.min(fontScale || 1, maxFontSizeMultiplier || Infinity),
+  }) : undefined;
   return (
     <Text
       {...props}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       style={[
         styles.text,
         typography[variant],
         direction === "rtl" && { letterSpacing: 0, lineHeight: typography[variant].lineHeight + 3 },
         nativeTextStyle(direction),
         style,
+        displayFit,
         arabicTextOverride(direction, text),
       ]}
     >
@@ -199,6 +212,20 @@ export function AppText({
         : children}
     </Text>
   );
+}
+
+const displayVariants = new Set<keyof typeof typography>(["hero", "screenTitle", "title", "heading"]);
+
+function flatTextStyle(style: unknown): { fontSize?: number; lineHeight?: number } {
+  if (Array.isArray(style)) return Object.assign({}, ...style.map(flatTextStyle));
+  return style && typeof style === "object" ? style as { fontSize?: number; lineHeight?: number } : {};
+}
+
+function displayTitleFit(text: string, style: unknown, { width, fontScale }: { width: number; fontScale: number }) {
+  const { fontSize, lineHeight } = flatTextStyle(style);
+  if (!fontSize || !width) return undefined;
+  const fit = fitLongestWord(text, { availableWidth: width - 2 * spacing.lg, fontSize, lineHeight: lineHeight ?? Math.round(fontSize * 1.25), fontScale });
+  return fit.fontSize < fontSize ? fit : undefined;
 }
 
 export function Card({

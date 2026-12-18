@@ -16,6 +16,7 @@ import { NativeIcon } from "../components/NativeIcon";
 import { AppText, PressableSurface, PrimaryButton } from "../components/ui";
 import { colors, motion, radius, spacing } from "../design/tokens";
 import { introductionCopy } from "../lib/introductionCopy";
+import { fitLongestWord } from "../lib/textFit";
 import { useReducedMotion } from "../lib/motion";
 import { welcomeCopy, welcomePhotos } from "../lib/welcomeCopy";
 import { useNativeLocale } from "../localization/LocaleProvider";
@@ -40,6 +41,8 @@ export default function IntroductionScreen() {
   const insets = useSafeAreaInsets();
   const compact = height < 740 && fontScale <= 1.3;
   const collageHeight = fontScale > 1.5 ? 144 : Math.max(172, Math.min(width * 0.7, height - insets.top - insets.bottom - (compact ? 536 : 552)));
+  const titleBase = fontScale > 1.5 ? styles.largeTitle : compact ? styles.compactTitle : styles.title;
+  const titleFit = fitLongestWord(copy.title, { availableWidth: Math.min(width, 480) - 2 * spacing.lg, fontSize: titleBase.fontSize, lineHeight: titleBase.lineHeight, fontScale });
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [creditError, setCreditError] = useState(false);
   const enterMainApp = useEnterMainApp();
@@ -74,7 +77,7 @@ export default function IntroductionScreen() {
           </PressableSurface>
         </View>
         <View style={styles.story}>
-        <AppText accessibilityRole="header" style={[styles.title, compact && styles.compactTitle, fontScale > 1.5 && styles.largeTitle]}>{copy.title}</AppText>
+        <AppText accessibilityRole="header" style={[styles.title, compact && styles.compactTitle, fontScale > 1.5 && styles.largeTitle, titleFit]}>{copy.title}</AppText>
         <AppText style={styles.description}>{copy.description}</AppText>
         <View style={styles.features}>
           {features.map((icon, index) => (

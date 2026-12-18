@@ -8,6 +8,7 @@ import enLocale from "../locales/en.json";
 import { formatLiveWalkDistance, formatLiveWalkDuration } from "../src/lib/liveWalk";
 import { formatCount, formatKilometers, formatWalkDistance, formatWalkDuration } from "../src/lib/units";
 import { welcomePhotos } from "../src/lib/welcomeCopy";
+import { fitLongestWord } from "../src/lib/textFit";
 
 const root = join(__dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -103,5 +104,28 @@ describe("#501 localized iOS permission texts", () => {
     const location = appJson.expo.plugins.find(plugin => Array.isArray(plugin) && plugin[0] === "expo-location") as [string, Record<string, string>];
     expect(location[1].locationWhenInUsePermission).toBe(enLocale.NSLocationWhenInUseUsageDescription);
     expect(location[1].locationAlwaysAndWhenInUsePermission).toBe(enLocale.NSLocationAlwaysAndWhenInUseUsageDescription);
+  });
+});
+
+describe("#501 large titles never break inside a word", () => {
+  it("keeps the font when the longest word already fits", () => {
+    expect(fitLongestWord("Mehr als nur Orte", { availableWidth: 354, fontSize: 36, lineHeight: 40 })).toEqual({ fontSize: 36, lineHeight: 40 });
+  });
+
+  it("shrinks a German title so Sehenswürdigkeiten fits one line", () => {
+    const fit = fitLongestWord("Mehr als nur\nSehenswürdigkeiten", { availableWidth: 354, fontSize: 36, lineHeight: 40 });
+    expect(fit.fontSize).toBeLessThan(36);
+    expect(18 * 0.62 * fit.fontSize).toBeLessThanOrEqual(354);
+    expect(fit.lineHeight).toBe(Math.round(fit.fontSize * (40 / 36)));
+  });
+
+  it("accounts for the system text size", () => {
+    const fit = fitLongestWord("Sehenswürdigkeiten", { availableWidth: 354, fontSize: 24, lineHeight: 32, fontScale: 3.571 });
+    expect(18 * 0.62 * fit.fontSize * 3.571).toBeLessThanOrEqual(354);
+  });
+
+  it("ignores empty text and zero width", () => {
+    expect(fitLongestWord("", { availableWidth: 354, fontSize: 30, lineHeight: 38 })).toEqual({ fontSize: 30, lineHeight: 38 });
+    expect(fitLongestWord("Wort", { availableWidth: 0, fontSize: 30, lineHeight: 38 })).toEqual({ fontSize: 30, lineHeight: 38 });
   });
 });

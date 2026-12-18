@@ -9,6 +9,7 @@ function flatten(style: unknown): Record<string, unknown> {
 }
 vi.mock("react-native", () => ({
   StyleSheet: { create: (s: unknown) => s, hairlineWidth: 1 },
+  useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
   View: ({ children, style, accessibilityLabel, accessibilityElementsHidden }: React.PropsWithChildren<{ style?: unknown; accessibilityLabel?: string; accessibilityElementsHidden?: boolean }>) => <div data-style={JSON.stringify(flatten(style))} aria-label={accessibilityLabel} aria-hidden={accessibilityElementsHidden}>{children}</div>,
   Text: ({ children, style, numberOfLines, adjustsFontSizeToFit, allowFontScaling }: React.PropsWithChildren<{ style?: unknown; numberOfLines?: number; adjustsFontSizeToFit?: boolean; allowFontScaling?: boolean }>) => <span data-style={JSON.stringify(flatten(style))} data-lines={numberOfLines} data-fit={adjustsFontSizeToFit} data-scaling={allowFontScaling}>{children}</span>,
   Pressable: ({ children, style, onPress, accessibilityState, accessibilityHint, disabled }: React.PropsWithChildren<{ style?: unknown; onPress?: () => void; accessibilityState?: { selected?: boolean }; accessibilityHint?: string; disabled?: boolean }>) => <button data-style={JSON.stringify(flatten(typeof style === "function" ? style({ pressed: false }) : style))} aria-pressed={accessibilityState?.selected} data-hint={accessibilityHint} disabled={disabled} onClick={onPress}>{children}</button>,

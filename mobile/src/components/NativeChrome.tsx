@@ -7,7 +7,7 @@ import {
 } from "expo-router";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
-import { colors, layout, spacing, typography } from "../design/tokens";
+import { CHROME_MAX_FONT_SCALE, colors, layout, spacing, typography } from "../design/tokens";
 import { BRAND_MARK_SIZE, citywalkBrand } from "../design/brand";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { LocaleSelector } from "./LocaleSelector";
@@ -38,12 +38,7 @@ export function NativeBrand({ onBack, variant }: { onBack?: () => void; variant?
     </View>
   );
 }
-/**
- * Large accessibility text (#501): tab labels and the header wordmark grow with
- * the system text size only up to this factor, so German labels such as
- * "Entdecken" never wrap letter by letter. Screen content still scales fully.
- */
-export const CHROME_MAX_FONT_SCALE = 1.4;
+export { CHROME_MAX_FONT_SCALE };
 
 export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultiplier = CHROME_MAX_FONT_SCALE, labelFontScale }: { onScrollToTop: () => void; labelMaxFontSizeMultiplier?: number; labelFontScale?: number }) {
   const { fontScale } = useWindowDimensions();

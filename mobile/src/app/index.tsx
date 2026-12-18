@@ -41,7 +41,7 @@ import {
   Screen,
   SectionTitle,
 } from "../components/ui";
-import { motion, radius, spacing } from "../design/tokens";
+import { CHROME_MAX_FONT_SCALE, motion, radius, spacing } from "../design/tokens";
 import { prefetchPublicCity, usePublicCities } from "../hooks/usePublicContent";
 import { selectImageUrl, selectPrimaryImageMedia } from "../lib/releasePhotography";
 import { requestForegroundLocation } from "../lib/location";
@@ -343,8 +343,8 @@ export function HomeScreen() {
               accessible={false}
             />
             <View style={styles.brandCopy}>
-              <AppText style={styles.brandName}>CITYWALK</AppText>
-              <AppText variant="caption" numberOfLines={1} style={styles.brandline}>
+              <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.brandName}>CITYWALK</AppText>
+              <AppText variant="caption" numberOfLines={1} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.brandline}>
                 {editorial.brandline}
               </AppText>
             </View>
