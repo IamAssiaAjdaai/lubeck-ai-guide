@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("next/server", () => ({ connection: vi.fn(async () => undefined) }));
+// These tests cover the finished German pages; the hidden state is tested in legalPages.test.ts.
+vi.mock("@/lib/germanLegalRelease", () => ({ GERMAN_LEGAL_PAGES_PUBLISHED: true }));
 vi.mock("@/components/AnalyticsConsentControl", () => ({ AnalyticsConsentPreferences: () => <div>Analytics preferences</div> }));
 import PrivacyPage, { generateMetadata as privacyMetadata } from "@/app/privacy/page";
 import TermsPage, { generateMetadata as termsMetadata } from "@/app/terms/page";

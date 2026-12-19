@@ -10,7 +10,7 @@ import {
   setAnalyticsConsent,
   type AnalyticsConsent,
 } from "@/lib/analyticsConsent";
-import { consentLocale, LEGAL_PAGE_PATHS, type LegalLocale } from "@/lib/legalPages";
+import { consentLocale, legalLinkLabel, legalPagePath, type LegalLocale } from "@/lib/legalPages";
 import { clearBrowserVisitorSessionIdentity } from "@/lib/visitorSession";
 
 const COPY = {
@@ -121,10 +121,10 @@ export function AnalyticsConsentBanner() {
       <p className="mt-2 text-sm leading-6 text-slate-600">{copy.text}</p>
       <ConsentButtons locale={locale} />
       <Link
-        href={LEGAL_PAGE_PATHS.privacy[locale]}
+        href={legalPagePath("privacy", locale)}
         className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-blue-700 underline underline-offset-4"
       >
-        {copy.privacy}
+        {legalLinkLabel(copy.privacy, locale)}
       </Link>
     </aside>
   );

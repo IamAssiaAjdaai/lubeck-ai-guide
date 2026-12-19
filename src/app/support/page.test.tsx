@@ -11,7 +11,6 @@ describe("public support page", () => {
       canonical: "https://getcitywalk.com/support",
       languages: {
         en: "https://getcitywalk.com/support",
-        de: "https://getcitywalk.com/hilfe",
         "x-default": "https://getcitywalk.com/support",
       },
     });

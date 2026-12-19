@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CitywalkLogo } from "@/components/brand/CitywalkLogo";
 import { CITYWALK_BRAND } from "@/lib/brand";
 import { HOME_PAGE_PATHS, type HomePageKey } from "@/lib/homePages";
-import { LEGAL_PAGE_PATHS, type LegalLocale } from "@/lib/legalPages";
+import { legalLinkLabel, legalPageLanguage, legalPagePath, type LegalLocale } from "@/lib/legalPages";
 
 import styles from "./home.module.css";
 
@@ -69,7 +69,9 @@ export function HomeShell({ locale, page, sections = [], credit, closing, childr
             <nav aria-label={copy.footerNav} className={styles.footerNav}>
               <Link href={HOME_PAGE_PATHS[otherPage][locale]} prefetch={false}>{copy[otherPage]}</Link>
               {(["imprint", "privacy", "terms", "support"] as const).map((key) => (
-                <Link key={key} href={LEGAL_PAGE_PATHS[key][locale]} prefetch={false}>{copy[key]}</Link>
+                <Link key={key} href={legalPagePath(key, locale)} hrefLang={legalPageLanguage(locale)} prefetch={false}>
+                  {legalLinkLabel(copy[key], locale)}
+                </Link>
               ))}
             </nav>
             {credit ? <p className={styles.credit}>{credit}</p> : null}
