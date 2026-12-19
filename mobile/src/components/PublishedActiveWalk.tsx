@@ -20,6 +20,7 @@ import { AppText, PressableSurface, PrimaryButton, Screen, StatusMessage } from 
 import { NativeCityMap } from "./NativeCityMap";
 import { NativeIcon } from "./NativeIcon";
 import { NativeContentImage } from "./NativeContentImage";
+import { PlacePhotoCredit } from "./PlacePhotoCredit";
 import { MediaAttribution } from "./MediaAttribution";
 import { CitywalkLoading } from "./CitywalkLoading";
 import { ContentRecovery } from "./ContentRecovery";
@@ -174,9 +175,9 @@ function CurrentPhoto({ citySlug, place }: { citySlug: string; place: PublicPlac
   const stacked = width < 390 || fontScale > 1.5;
   const photo = explorePhotography(citySlug, place);
   if (!photo) return null;
-  const credit = photo.credit ? photoCreditEntries.find(entry => entry.source === photo.credit?.source) : undefined;
-  return <View style={[styles.photoFrame, stacked && { width: "100%" }]}><NativeContentImage source={photo.uri ? { uri: citywalkApi.resolveUrl(photo.uri) } : photo.source} style={[styles.photo, stacked && { width: "100%", height: 120 }]} contentFit="cover" accessibilityLabel={nativePlaceName(citySlug, place.slug, place.content.name, locale)} />
-    {credit ? <Link href={{ pathname: "/photo-credits", params: { image: credit.id } }} asChild><PressableSurface accessibilityRole="link" style={styles.credit}><AppText style={styles.creditText}>{photoCreditsCopy(locale).title}</AppText></PressableSurface></Link> : <MediaAttribution attribution={photo.attribution} />}
+  const credit = photoCreditEntries.find(entry => photo.creditId ? entry.id === photo.creditId : photo.credit && entry.source === photo.credit.source);
+  return <View style={[styles.photoFrame, stacked && { width: "100%" }]}><NativeContentImage source={photo.uri ? { uri: citywalkApi.resolveUrl(photo.uri) } : photo.source} style={[styles.photo, stacked && { width: "100%", height: 120 }]} contentFit="cover" contentPosition={photo.contentPosition} cachePolicy="memory-disk" recyclingKey={`${citySlug}:${place.slug}:active`} accessible={!photo.illustration} accessibilityLabel={photo.illustration ? undefined : nativePlaceName(citySlug, place.slug, place.content.name, locale)} />
+    {photo.illustration ? <PlacePhotoCredit illustration /> : credit ? <Link href={{ pathname: "/photo-credits", params: { image: credit.id } }} asChild><PressableSurface accessibilityRole="link" style={styles.credit}><AppText style={styles.creditText}>{photoCreditsCopy(locale).title}</AppText></PressableSurface></Link> : <MediaAttribution attribution={photo.attribution} />}
   </View>;
 }
 const styles = StyleSheet.create({

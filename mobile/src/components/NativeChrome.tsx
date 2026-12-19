@@ -5,14 +5,14 @@ import {
   useRouter,
   type Href,
 } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
-import { colors, layout, spacing, typography } from "../design/tokens";
-import { citywalkBrand } from "../design/brand";
+import { CHROME_MAX_FONT_SCALE, colors, layout, spacing, typography } from "../design/tokens";
+import { BRAND_MARK_SIZE, citywalkBrand } from "../design/brand";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { LocaleSelector } from "./LocaleSelector";
 import { NativeIcon } from "./NativeIcon";
-import { activeNativeTab, tabRootKey, useTabScrollCoordinator, logTabPress } from "../lib/tabNavigation";
+import { activeNativeTab, tabRootKey, useTabScrollCoordinator, useSelectedCity, logTabPress } from "../lib/tabNavigation";
 
 export function NativeBrand({ onBack, variant }: { onBack?: () => void; variant?: "city-hub" }) {
   const router = useRouter(),
@@ -31,24 +31,27 @@ export function NativeBrand({ onBack, variant }: { onBack?: () => void; variant?
       ) : null}
       <Pressable accessibilityRole="link" accessibilityLabel={citywalkBrand.name} onPress={() => router.navigate("/")}
         style={[styles.wordmark, { direction: "ltr" }]}>
-        <Image source={require("../../assets/images/citywalk-mark.svg")} style={variant === "city-hub" ? styles.hubMark : nested ? styles.compactMark : styles.mark} contentFit="contain" />
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.name, nested && styles.compactName, variant === "city-hub" && styles.hubName]}>{citywalkBrand.name}</Text>
+        <Image source={require("../../assets/images/citywalk-mark.svg")} style={styles.mark} contentFit="contain" />
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={[styles.name, nested && styles.compactName, variant === "city-hub" && styles.hubName]}>{citywalkBrand.name}</Text>
       </Pressable>
       <LocaleSelector showLabel={!nested} />
     </View>
   );
 }
-export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultiplier, labelFontScale = 1 }: { onScrollToTop: () => void; labelMaxFontSizeMultiplier?: number; labelFontScale?: number }) {
-  const labelScale = labelMaxFontSizeMultiplier ? Math.min(labelFontScale, labelMaxFontSizeMultiplier) : undefined;
+export { CHROME_MAX_FONT_SCALE };
+
+export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultiplier = CHROME_MAX_FONT_SCALE, labelFontScale }: { onScrollToTop: () => void; labelMaxFontSizeMultiplier?: number; labelFontScale?: number }) {
+  const { fontScale } = useWindowDimensions();
+  const labelScale = Math.min(labelFontScale ?? fontScale ?? 1, labelMaxFontSizeMultiplier);
   const { locale, direction } = useNativeLocale(),
     t = walkCopy(locale);
   const router = useRouter(),
     path = usePathname();
-  const { citySlug, view, section } = useLocalSearchParams<{
-    citySlug?: string;
+  const { view, section } = useLocalSearchParams<{
     view?: string;
     section?: string;
   }>();
+  const selectedCity = useSelectedCity();
   const active = activeNativeTab(path, { section, view });
   const scrollCoordinator = useTabScrollCoordinator();
   const items = [
@@ -58,12 +61,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
       label: t.explore,
       ios: "safari",
       android: "explore",
-      href: citySlug
-        ? {
-            pathname: "/city/[citySlug]/explore",
-            params: { citySlug },
-          }
-        : "/?section=cities",
+      href: { pathname: "/city/[citySlug]/explore", params: { citySlug: selectedCity } },
     },
     {
       key: "trips",
@@ -102,10 +100,10 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
               router.navigate(item.href as Href);
               return;
             }
-            const root = item.key === "explore" && citySlug
-              ? `/city/${citySlug}/explore`
+            const root = item.key === "explore"
+              ? `/city/${selectedCity}/explore`
               : item.key === "profile" ? "/profile"
-              : item.key === "home" || item.key === "explore" ? `/:${item.key}`
+              : item.key === "home" ? `/:${item.key}`
               : `/saved:${item.key}`;
             if (tabRootKey(path, { section, view }) === root) {
               logTabPress(item.key, true, "scroll-top");
@@ -125,18 +123,19 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
             color={active === item.key ? colors.primary : colors.textMuted}
           />
           <Text
-            adjustsFontSizeToFit={false}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
             maxFontSizeMultiplier={labelMaxFontSizeMultiplier}
-            allowFontScaling={labelScale === undefined}
-            numberOfLines={labelScale === undefined ? undefined : 2}
+            allowFontScaling={false}
+            numberOfLines={1}
             style={[
               styles.tabLabel,
-              labelScale !== undefined && { fontSize: typography.caption.fontSize * labelScale, lineHeight: typography.caption.lineHeight * labelScale },
+              { fontSize: typography.caption.fontSize * labelScale, lineHeight: typography.caption.lineHeight * labelScale },
               { writingDirection: direction, ...(direction === "rtl" ? { lineHeight: 19 } : {}) },
               active === item.key && { color: colors.primary },
             ]}
           >
-            {item.label}
+            {item.key === "saved" && locale === "de" ? "Merkliste" : item.label}
           </Text>
         </Pressable>
       ))}
@@ -159,10 +158,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   hubBrand: { minHeight: 48, gap: 10 },
-  hubMark: { width: 28, height: 39 },
   hubName: { color: "#09234D", fontSize: 18, lineHeight: 24, letterSpacing: 1.8, fontWeight: "600" },
   compactBrand: { minHeight: 48, gap: spacing.xs },
-  compactMark: { width: 22, height: 30 },
   compactName: { fontSize: 15, letterSpacing: 1.2 },
   wordmark: {
     flex: 1,
@@ -172,7 +169,7 @@ const styles = StyleSheet.create({
     gap: 10,
     flexShrink: 1,
   },
-  mark: { width: 30, height: 42 },
+  mark: BRAND_MARK_SIZE,
   name: { flexShrink: 1, color: citywalkBrand.colors.navy, fontSize: 18, fontWeight: "600", letterSpacing: 1.8 },
   navigation: {
     flexShrink: 0,

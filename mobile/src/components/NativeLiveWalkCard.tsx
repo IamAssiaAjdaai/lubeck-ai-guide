@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import type { LiveWalkPresentation } from "../lib/liveWalkPresentation";
 import { colors, radius, spacing } from "../design/tokens";
+import { premiumEnabled } from "../lib/revenueCatPremiumCore";
 import { usePremiumAccess } from "../hooks/usePremiumAccess";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { AppText, Card, PrimaryButton } from "./ui";
@@ -14,16 +15,29 @@ export function NativeLiveWalkCard({
   continueLabel,
   onContinue,
   continueDisabled = false,
+  partnerFree = false,
 }: Readonly<{
   presentation: LiveWalkPresentation;
   continueLabel?: string;
   onContinue?: () => void;
   continueDisabled?: boolean;
+  partnerFree?: boolean;
 }>) {
   const premium = usePremiumAccess();
   const { locale } = useNativeLocale();
 
-  if (!premium.active) {
+  if (!partnerFree && !premium.active && !premiumEnabled()) {
+    return onContinue ? (
+      <PrimaryButton
+        label={continueLabel ?? t(locale, "premium.continueBasicRoute")}
+        tone="secondary"
+        disabled={continueDisabled}
+        onPress={onContinue}
+      />
+    ) : null;
+  }
+
+  if (!partnerFree && !premium.active) {
     return (
       <Card style={styles.premiumGate}>
         <View style={styles.premiumHeader}>

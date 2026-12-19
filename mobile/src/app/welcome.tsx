@@ -1,15 +1,15 @@
+import { useEnterMainApp } from "../lib/onboardingLifecycle";
 import { Image } from "expo-image";
-import { Stack, useRouter } from "expo-router";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Linking, Modal, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import prague from "../../assets/images/welcome-prague.webp";
 import hamburg from "../../assets/images/welcome-hamburg.webp";
 import duesseldorf from "../../assets/images/welcome-duesseldorf.webp";
 import lubeck from "../../assets/images/welcome-holstentor.webp";
-import skyline from "../../assets/images/welcome-skyline.svg";
+import brandMark from "../../assets/images/citywalk-mark.svg";
 import overlay from "../../assets/images/welcome-overlay.svg";
 import alternateOverlay from "../../assets/images/welcome-overlay-alternate.svg";
 import headlineWash from "../../assets/images/welcome-headline-wash.svg";
@@ -22,14 +22,13 @@ import { useReducedMotion } from "../lib/motion";
 import { welcomeCopy, welcomePhotos } from "../lib/welcomeCopy";
 import { useNativeLocale } from "../localization/LocaleProvider";
 
-const photoSources = [prague, hamburg, duesseldorf, lubeck];
+// Lübeck, the city CITYWALK launches with, opens the app (#501).
+const photoSources = [lubeck, hamburg, duesseldorf];
 
-// Visual-review route only. Keep the existing launch and city deep links intact.
-// Get Started opens the optional value story; Explore Cities keeps the direct guest exit.
+// Get Started enters the app directly as a guest; the separate value-story screen was removed (#501).
 export default function WelcomeScreen() {
   const { locale, direction } = useNativeLocale();
   const copy = welcomeCopy[locale];
-  const router = useRouter();
   const reducedMotion = useReducedMotion();
   const { height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -37,7 +36,8 @@ export default function WelcomeScreen() {
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [creditError, setCreditError] = useState(false);
   const photo = welcomePhotos[photoIndex];
-  const discover = () => router.replace({ pathname: "/", params: { section: "cities" } });
+  const enterMainApp = useEnterMainApp();
+  const discover = () => void enterMainApp();
 
   async function openCredit(url: string) {
     setCreditError(false);
@@ -50,7 +50,7 @@ export default function WelcomeScreen() {
       <StatusBar style="light" />
       <NativeContentImage
         source={photoSources[photoIndex]}
-        fallbackSource={prague}
+        fallbackSource={lubeck}
         onError={() => setPhotoIndex(0)}
         contentFit="cover"
         contentPosition="center"
@@ -63,7 +63,7 @@ export default function WelcomeScreen() {
         <ScrollView key={fontScale} alwaysBounceVertical={false} contentContainerStyle={[styles.content, { minHeight: height - insets.top - insets.bottom }]}>
           <View style={[styles.header, { direction }]}>
             <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel="CITYWALK">
-              <Image source={skyline} contentFit="contain" style={styles.skyline} accessible={false} />
+              <Image source={brandMark} contentFit="contain" style={styles.mark} accessible={false} />
               <AppText allowFontScaling={false} style={styles.wordmark}>CITYWALK</AppText>
             </View>
             <LocaleSelector welcome />
@@ -78,10 +78,7 @@ export default function WelcomeScreen() {
                 <NativeIcon ios="info.circle" android="info_outline" color="#FFFFFF" size={19} />
               </PressableSurface>
             </View>
-            <PrimaryButton label={copy.start} accessibilityLabel={copy.start} accessibilityHint={copy.guestHint} onPress={() => router.push("/introduction")} haptic="light" style={styles.start} labelStyle={styles.startLabel} trailingIcon={<NativeIcon ios={direction === "rtl" ? "arrow.left" : "arrow.right"} android={direction === "rtl" ? "arrow_back" : "arrow_forward"} color="#FFFFFF" size={22} />} />
-            <PressableSurface accessibilityRole="button" accessibilityLabel={copy.explore} accessibilityHint={copy.guestHint} onPress={discover} style={styles.explore}>
-              <AppText variant="label" style={styles.exploreLabel}>{copy.explore}</AppText>
-            </PressableSurface>
+            <PrimaryButton label={copy.start} accessibilityLabel={copy.start} accessibilityHint={copy.guestHint} onPress={discover} haptic="light" style={styles.start} labelStyle={styles.startLabel} trailingIcon={<NativeIcon ios={direction === "rtl" ? "arrow.left" : "arrow.right"} android={direction === "rtl" ? "arrow_back" : "arrow_forward"} color="#FFFFFF" size={22} />} />
             <View style={styles.photoControls}>
               <PressableSurface
                 accessibilityRole="adjustable"
@@ -127,7 +124,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, width: "100%", maxWidth: 600, alignSelf: "center", paddingHorizontal: spacing.lg },
   header: { height: 136, flexDirection: "row", alignItems: "flex-start", justifyContent: "flex-end" },
   brand: { position: "absolute", top: 4, left: 44, right: 44, alignItems: "center", gap: 12 },
-  skyline: { width: 72, height: 80 },
+  mark: { width: 58, height: 80 },
   wordmark: { fontFamily: Platform.select({ ios: "AvenirNextCondensed-DemiBold", android: "sans-serif-condensed" }), fontSize: 44, lineHeight: 52, fontWeight: "700", letterSpacing: 0.2, color: colors.text, textAlign: "center", writingDirection: "ltr" },
   headlineArea: { marginTop: 40 },
   headlineWash: { position: "absolute", top: -40, bottom: -40, left: -spacing.lg, right: -spacing.lg },
@@ -138,8 +135,6 @@ const styles = StyleSheet.create({
   creditRow: { flexDirection: "row", justifyContent: "flex-end", paddingBottom: 4 },
   creditControl: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: "rgba(9,35,77,0.55)" },
   startLabel: { fontSize: 24, lineHeight: 30, fontWeight: "600" },
-  explore: { minHeight: 48, maxWidth: "100%", alignSelf: "center", alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, marginTop: spacing.sm, borderRadius: radius.pill, backgroundColor: "rgba(9,35,77,0.82)" },
-  exploreLabel: { color: "#FFFFFF", fontSize: 16, lineHeight: 24, textAlign: "center" },
   photoControls: { flexDirection: "row", direction: "ltr", justifyContent: "center", gap: 0, paddingTop: 2 },
   photoControl: { width: 104, height: 44, justifyContent: "center", alignItems: "center" },
   dots: { flexDirection: "row", alignItems: "center", gap: 8 },

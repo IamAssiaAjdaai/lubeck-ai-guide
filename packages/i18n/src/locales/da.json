@@ -28,6 +28,8 @@
     "germany": "Tyskland"
   },
   "emptyStates": {
+    "savedPlacesTitle": "Ingen gemte steder endnu",
+    "savedWalksTitle": "Ingen gemte ture endnu",
     "noCities": "Ingen byer fundet. Prøv et andet navn.",
     "noWalk": "Vi kunne ikke finde en god tur med disse ønsker.",
     "noWalkHelp": "Prøv med mere tid, færre interesser eller et andet startsted.",
@@ -170,6 +172,7 @@
     "answer": "Svar",
     "sources": "Kilder",
     "sourceCount": "{count} verificerede kilder",
+    "sourceCountOne": "1 verificeret kilde",
     "guideError": "CITYWALK kunne ikke svare lige nu. Prøv igen.",
     "guideRateLimited": "Du har brugt dine spørgsmål til AI-guiden. Prøv igen senere.",
     "guideAbuseLimited": "CITYWALK modtager for mange spørgsmål lige nu. Prøv igen om lidt.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "Få CITYWALK Pass",
     "guideMaybeLater": "Måske senere",
     "guideWelcome": "Jeg er din CITYWALK-guide med verificerede kilder. Spørg mig om dette sted.",
+    "cityGuideWelcome": "Spørg CITYWALK om seværdigheder og oplevelser i {city}.",
     "guideSuggestionsTitle": "Hvad er du nysgerrig på?",
     "guideSuggestionImportant": "Hvorfor er dette sted vigtigt?",
     "guideSuggestionNotice": "Hvad skal jeg lægge mærke til her?",
@@ -214,6 +218,9 @@
   },
   "errors": {
     "invalid": "Vælg et gyldigt startsted, et slutsted og en returtid i fremtiden.",
+    "invalidStart": "Vælg, hvor din tur starter: et sted eller din nuværende placering.",
+    "invalidDestination": "Vælg, hvor din tur slutter.",
+    "invalidReturnTime": "Vælg et tidspunkt for hjemkomst senere end nu (TT:MM, i dag).",
     "gpsHelp": "Positionen er ikke tilgængelig. Vælg et sted for at fortsætte.",
     "title": "Noget gik galt",
     "buildWalk": "Vi kunne ikke planlægge din gåtur lige nu. Prøv igen om lidt.",
@@ -315,6 +322,22 @@
     "eat": "Mad",
     "fun": "Oplevelser"
   },
+  "practical": {
+    "title": "Praktisk information",
+    "address": "Adresse",
+    "openingHours": "Åbningstider",
+    "closed": "Lukket",
+    "today": "I dag",
+    "phone": "Telefon",
+    "website": "Websted",
+    "admission": "Entré",
+    "mayHaveChanged": "Oplysningerne kan være ændret. Tjek dem før dit besøg.",
+    "mustSee": "Skal ses",
+    "atm": "Hæveautomat",
+    "parking": "Parkering",
+    "toilets": "Toiletter",
+    "tourist_information": "Turistinformation"
+  },
   "place": {
     "verified": "Verificeret af CITYWALK",
     "verifiedHelp": "Oplysninger fra kilder, kontrolleret på datoerne nedenfor. Åbningstider og forhold kan have ændret sig.",
@@ -341,6 +364,12 @@
     "pauseAudio": "Pause",
     "replayAudio": "Afspil igen",
     "loadingAudio": "Henter lyd…",
+    "skipBackAudio": "15 sekunder tilbage",
+    "skipForwardAudio": "15 sekunder frem",
+    "audioSpeed": "Afspilningshastighed {speed}",
+    "audioPosition": "Lydposition",
+    "openAudioGuide": "Åbn audioguide",
+    "stopAudio": "Stop lyd",
     "audioUnavailable": "Lyd er ikke tilgængelig lige nu.",
     "audioMissingTitle": "Endnu ingen dansk audioguide",
     "audioMissingDescription": "Der er i øjeblikket ingen dansk audioguide til dette sted.",
@@ -725,7 +754,7 @@
     "benefitAdapt": "Forkort eller tilpas din rute",
     "benefitBackOnTime": "Kom tilbage til tiden",
     "benefitAudioAi": "Premium-lyd & AI-guide",
-    "subscriptionsDisabled": "Premium-abonnementer er endnu ikke aktiveret i denne build. Din almindelige CITYWALK-rute virker stadig.",
+    "subscriptionsDisabled": "CITYWALK Premium er ikke tilgængeligt i øjeblikket. Din almindelige CITYWALK-rute virker stadig.",
     "checkingAccount": "Tjekker din CITYWALK-konto…",
     "signInBeforePurchase": "Log ind, før du køber eller gendanner Premium.",
     "continueBasicRoute": "Fortsæt med den almindelige rute",
@@ -749,5 +778,21 @@
     "purchaseUnavailable": "Premium-køb er midlertidigt utilgængeligt.",
     "noVerifiedSubscription": "Der er endnu ikke et verificeret aktivt Premium-abonnement for denne konto.",
     "restoreUnavailable": "Gendannelse er midlertidigt utilgængelig."
+  },
+  "draftPreview": {
+    "banner": "Forhåndsvisning af kladde",
+    "bannerDetail": "Kun for CITYWALK-teamet. Rejsende ser kun udgivet indhold.",
+    "expiredTitle": "Linket til forhåndsvisning er udløbet",
+    "expiredDescription": "Links til forhåndsvisning virker i 15 minutter. Åbn posten i CITYWALK Admin, og scan en ny kode.",
+    "unavailableDescription": "Tjek din forbindelse, og scan koden igen.",
+    "place": "Sted",
+    "tour": "Gåtur",
+    "city": "By"
+  },
+  "listen": {
+    "fullTour": "Hele turen i CITYWALK-appen",
+    "moreInApp": "Mere i CITYWALK-appen",
+    "noAudio": "Der er endnu ingen lyd til dette sted.",
+    "audioLanguage": "Lydsprog"
   }
 }

@@ -21,7 +21,7 @@ export function AdminPageHeader({
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{title}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">{description}</p>
       </div>
-      {actionHref && actionLabel ? <Link className="button-primary min-h-11 px-5" href={actionHref}>{actionLabel}</Link> : null}
+      {actionHref && actionLabel ? <Link className="button-primary min-h-11 shrink-0 whitespace-nowrap px-5" href={actionHref}>{actionLabel}</Link> : null}
     </header>
   );
 }

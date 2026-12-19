@@ -8,7 +8,8 @@ import appConfig from "../app.json";
 
 describe("physical-device card and keyboard follow-up", () => {
   it("keeps full-card city navigation without a separate arrow circle", () => {
-    expect(homeSource).toContain('pathname: "/city/[citySlug]"');
+    // Store build (#496): available cards open the city hub, or Explore when the home screen asks for it.
+    expect(homeSource).toContain('pathname: exploreDestination ? "/city/[citySlug]/explore" : "/city/[citySlug]"');
     expect(homeSource).toContain("<PressableSurface");
     expect(homeSource).toContain("prefetchPublicCity(city.slug, locale)");
     expect(homeSource).toContain('triggerCitywalkHaptic("medium")');

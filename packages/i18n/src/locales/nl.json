@@ -28,6 +28,8 @@
     "germany": "Duitsland"
   },
   "emptyStates": {
+    "savedPlacesTitle": "Nog geen opgeslagen plekken",
+    "savedWalksTitle": "Nog geen opgeslagen wandelingen",
     "noCities": "Geen steden gevonden. Probeer een andere naam.",
     "noWalk": "We konden geen passende wandeling vinden met deze voorkeuren.",
     "noWalkHelp": "Probeer meer tijd, minder interesses of een ander startpunt.",
@@ -170,6 +172,7 @@
     "answer": "Antwoord",
     "sources": "Bronnen",
     "sourceCount": "{count} geverifieerde bronnen",
+    "sourceCountOne": "1 geverifieerde bron",
     "guideError": "CITYWALK kan nu geen antwoord geven. Probeer het opnieuw.",
     "guideRateLimited": "Je hebt je vragen voor de AI-gids gebruikt. Probeer het later opnieuw.",
     "guideAbuseLimited": "CITYWALK krijgt nu te veel vragen. Probeer het zo opnieuw.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "Ontgrendel CITYWALK Pass",
     "guideMaybeLater": "Misschien later",
     "guideWelcome": "Ik ben je CITYWALK-gids met geverifieerde bronnen. Stel me een vraag over deze plek.",
+    "cityGuideWelcome": "Vraag CITYWALK wat je kunt zien en bezoeken in {city}.",
     "guideSuggestionsTitle": "Waar ben je benieuwd naar?",
     "guideSuggestionImportant": "Waarom is deze plek belangrijk?",
     "guideSuggestionNotice": "Waar moet ik hier op letten?",
@@ -214,6 +218,9 @@
   },
   "errors": {
     "invalid": "Kies een geldig startpunt, een bestemming en een terugkeertijd in de toekomst.",
+    "invalidStart": "Kies waar je wandeling begint: een plek of je huidige locatie.",
+    "invalidDestination": "Kies waar je wandeling eindigt.",
+    "invalidReturnTime": "Kies een terugkeertijd later dan nu (UU:MM, vandaag).",
     "gpsHelp": "Je locatie is niet beschikbaar. Kies een plek om door te gaan.",
     "title": "Er ging iets mis",
     "buildWalk": "We konden je wandeling nu niet plannen. Probeer het zo opnieuw.",
@@ -315,6 +322,22 @@
     "eat": "Eten",
     "fun": "Uitjes"
   },
+  "practical": {
+    "title": "Praktische informatie",
+    "address": "Adres",
+    "openingHours": "Openingstijden",
+    "closed": "Gesloten",
+    "today": "Vandaag",
+    "phone": "Telefoon",
+    "website": "Website",
+    "admission": "Toegang",
+    "mayHaveChanged": "Deze gegevens kunnen gewijzigd zijn. Controleer ze voor je bezoek.",
+    "mustSee": "Niet te missen",
+    "atm": "Geldautomaat",
+    "parking": "Parkeren",
+    "toilets": "Toiletten",
+    "tourist_information": "Toeristische informatie"
+  },
   "place": {
     "verified": "Geverifieerd door CITYWALK",
     "verifiedHelp": "Informatie op basis van bronnen, gecontroleerd op onderstaande datums. Openingstijden en omstandigheden kunnen zijn gewijzigd.",
@@ -341,6 +364,12 @@
     "pauseAudio": "Pauzeren",
     "replayAudio": "Opnieuw afspelen",
     "loadingAudio": "Audio laden…",
+    "skipBackAudio": "15 seconden terug",
+    "skipForwardAudio": "15 seconden vooruit",
+    "audioSpeed": "Afspeelsnelheid {speed}",
+    "audioPosition": "Audiopositie",
+    "openAudioGuide": "Audiogids openen",
+    "stopAudio": "Audio stoppen",
     "audioUnavailable": "Audio is momenteel niet beschikbaar.",
     "audioMissingTitle": "Nog geen Nederlandse audiogids",
     "audioMissingDescription": "Er is momenteel geen Nederlandse audiogids beschikbaar voor deze plek.",
@@ -725,7 +754,7 @@
     "benefitAdapt": "Verkort of pas je route aan",
     "benefitBackOnTime": "Kom op tijd terug",
     "benefitAudioAi": "Premium-audio & AI-gids",
-    "subscriptionsDisabled": "Premium-abonnementen zijn in deze build nog niet ingeschakeld. Je gewone CITYWALK-route blijft werken.",
+    "subscriptionsDisabled": "CITYWALK Premium is op dit moment niet beschikbaar. Je gewone CITYWALK-route blijft werken.",
     "checkingAccount": "Je CITYWALK-account wordt gecontroleerd…",
     "signInBeforePurchase": "Log in voordat je Premium koopt of herstelt.",
     "continueBasicRoute": "Doorgaan met de gewone route",
@@ -749,5 +778,21 @@
     "purchaseUnavailable": "Premium kopen is tijdelijk niet beschikbaar.",
     "noVerifiedSubscription": "Er is nog geen geverifieerd actief Premium-abonnement voor dit account.",
     "restoreUnavailable": "Herstellen is tijdelijk niet beschikbaar."
+  },
+  "draftPreview": {
+    "banner": "Conceptvoorbeeld",
+    "bannerDetail": "Alleen voor het CITYWALK-team. Reizigers zien alleen gepubliceerde inhoud.",
+    "expiredTitle": "Deze voorbeeldlink is verlopen",
+    "expiredDescription": "Voorbeeldlinks werken 15 minuten. Open het item in CITYWALK Admin en scan een nieuwe code.",
+    "unavailableDescription": "Controleer je verbinding en scan de code opnieuw.",
+    "place": "Plek",
+    "tour": "Wandeling",
+    "city": "Stad"
+  },
+  "listen": {
+    "fullTour": "Volledige tour in de CITYWALK-app",
+    "moreInApp": "Meer in de CITYWALK-app",
+    "noAudio": "Er is nog geen audio voor deze plek.",
+    "audioLanguage": "Audiotaal"
   }
 }

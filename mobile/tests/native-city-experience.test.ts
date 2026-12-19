@@ -69,10 +69,11 @@ describe("native city experience parity", () => {
     const story = placeSource.indexOf('testID="place-story-section"');
     const facts = placeSource.indexOf('"place.quickFacts"');
     expect(audio).toBeGreaterThan(0);
-    expect(audio).toBeGreaterThan(story);
-    expect(story).toBeGreaterThan(why);
+    expect(audio).toBeGreaterThan(why);
+    expect(story).toBeGreaterThan(audio);
     expect(facts).toBeGreaterThan(story);
-    expect(placeSource).toContain("place.content.description ?? place.content.shortDescription");
+    expect(placeSource).toContain("place.content.description?.trim() || place.content.shortDescription.trim()");
+    expect(placeSource).toContain("placeStoryAfterOverview(overview, place.content.story)");
   });
 
   it("uses one sequential trip model for published and personalized routes", () => {

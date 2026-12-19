@@ -5,7 +5,7 @@ import { AdminPageHeader, Cell, ContentTable, EmptyContent, HeaderCell, StatusBa
 import { AdminAuthorizationError } from "@/lib/admin/authorization.server";
 import { listAuthorizedPublishingQueue, type PublishingEntity } from "@/lib/admin/content/publishingQueue.server";
 
-const sections: Record<PublishingEntity, string> = { city: "cities", place: "places", tour: "tours" };
+const sections: Record<PublishingEntity, string> = { city: "cities", place: "places", tour: "tours", partner: "partners" };
 
 export default async function PublishingPage() {
   const queue = await listAuthorizedPublishingQueue().catch(error => {
@@ -16,7 +16,7 @@ export default async function PublishingPage() {
   });
 
   return <section>
-    <AdminPageHeader eyebrow="Editorial review" title="Publishing" description="Review unpublished cities, places and tours in your assigned cities, oldest update first. Open each record to check its content and use the existing publication workflow. A draft may still have a published place revision available to travelers." />
+    <AdminPageHeader eyebrow="Editorial review" title="Publishing" description="Review unpublished cities, places, tours and partners in your assigned cities, oldest update first. Open each record to check its content and use the existing publication workflow. A draft may still have a published place revision available to travelers." />
     <p className="mt-4 text-sm text-text-secondary">Draft, waiting-for-review and approved content appears here. Source, translation, media and publication checks still apply before publishing.</p>
     {queue.items.length === 0 ? <EmptyContent>No unpublished content to review in your assigned cities.</EmptyContent> : <ContentTable>
       <TableHead><HeaderCell>Content</HeaderCell><HeaderCell>Type</HeaderCell><HeaderCell>City</HeaderCell><HeaderCell>Status</HeaderCell><HeaderCell>Last updated</HeaderCell><HeaderCell>Review</HeaderCell></TableHead>

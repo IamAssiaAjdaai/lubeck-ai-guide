@@ -1,3 +1,5 @@
+import { seasonalStatus } from "../../../../../packages/traveler-core/src/seasonalWindow";
+import { exteriorOnlyLabel, seasonalLabel, seasonalOpeningLabel } from "../../../components/SeasonalCityLinks";
 import { useCallback, useRef, useState } from "react";
 import { t as translate } from "@citywalk/i18n";
 import { Link, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -7,6 +9,8 @@ import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 import type { PublicCitySummaryResponse, PublicPlaceCard } from "../../../lib/api/contracts";
 import { ContentRecovery } from "../../../components/ContentRecovery";
 import { CitywalkLoading } from "../../../components/CitywalkLoading";
+import { PlaceBadges } from "../../../components/PlaceBadges";
+import { practicalKindIcons } from "../../../lib/practicalPresentation";
 import { PlacePhotoCredit } from "../../../components/PlacePhotoCredit";
 import { NativeCityMap } from "../../../components/NativeCityMap";
 import { NativeContentImage as Image } from "../../../components/NativeContentImage";
@@ -41,7 +45,7 @@ import { parseCityRouteIdentity } from "../../../lib/routing";
 import { useNativeLocale } from "../../../localization/LocaleProvider";
 
 export default function ExploreScreen() {
-  const params = useLocalSearchParams<{ citySlug?: string | string[] }>();
+  const params = useLocalSearchParams<{ citySlug?: string | string[]; seasonal?: string }>();
   const identity = parseCityRouteIdentity(params.citySlug);
   const { locale, messages } = useNativeLocale();
   const cityState = usePublicCity(identity?.citySlug ?? "invalid", locale);
@@ -68,10 +72,10 @@ export default function ExploreScreen() {
     );
   }
 
-  return <ExploreContent key={cityState.data.city.slug} data={cityState.data} />;
+  return <ExploreContent key={cityState.data.city.slug} data={cityState.data} seasonalOnly={params.seasonal === "1"} />;
 }
 
-function ExploreContent({ data: { city, places } }: { data: PublicCitySummaryResponse }) {
+function ExploreContent({ data: { city, places, seasonalExperiences = [] }, seasonalOnly }: { data: PublicCitySummaryResponse; seasonalOnly: boolean }) {
   const { direction, locale, messages } = useNativeLocale();
   const labels = discoveryCopy(locale), t = walkCopy(locale), searchLabels = searchCopy(locale);
   const { expanded } = useResponsiveTextLayout();
@@ -108,7 +112,9 @@ function ExploreContent({ data: { city, places } }: { data: PublicCitySummaryRes
     } catch { setSaveError(true); }
     finally { locks.current.delete(place.slug); setBusy(new Set(locks.current)); }
   }
-  const visiblePlaces = places.filter(place => category === "all" || place.category === category);
+  const seasonalSlugs = new Set(seasonalExperiences.map(place => place.slug));
+  const visiblePlaces = (seasonalOnly ? seasonalExperiences : [...seasonalExperiences, ...places.filter(place => !seasonalSlugs.has(place.slug))])
+    .filter(place => category === "all" || place.category === category);
   return <VirtualizedScreen
     key={`explore-${fontScale}`}
     navigationLabelMaxFontSizeMultiplier={1.4}
@@ -118,7 +124,14 @@ function ExploreContent({ data: { city, places } }: { data: PublicCitySummaryRes
     contentContainerStyle={styles.content}
     ListHeaderComponent={<View style={styles.header}>
       <View style={styles.intro}>
-        <AppText accessibilityRole="header" style={[styles.title, fontScale > 1.5 && { fontSize: 24, lineHeight: 30 }, fontScale > 2.5 && { fontSize: 15, lineHeight: 21 }]}>{t.explore}{" "}{nativeCityName(city.slug, city.content.name, locale)}</AppText>
+        <AppText accessibilityRole="header" style={[styles.title, fontScale > 1.5 && { fontSize: 24, lineHeight: 30 }, fontScale > 2.5 && { fontSize: 15, lineHeight: 21 }]}>{t.explore}</AppText>
+        <Link href={{ pathname: "/", params: { section: "cities", destination: "explore" } }} asChild>
+          <PressableSurface accessibilityRole="link" style={StyleSheet.flatten([styles.search, nativeRowStyle(direction)])}>
+            <NativeIcon ios="mappin.circle" android="place" color={colors.textMuted} size={19} />
+            <AppText style={styles.searchLabel}>{nativeCityName(city.slug, city.content.name, locale)}</AppText>
+            <NativeIcon ios="chevron.down" android="expand_more" color={colors.textMuted} size={16} />
+          </PressableSurface>
+        </Link>
         <Link href={{ pathname: "/city/[citySlug]/search", params: { citySlug: city.slug } }} asChild>
           <PressableSurface accessibilityLabel={searchLabels.placeholder} accessibilityRole="link" style={StyleSheet.flatten([styles.search, nativeRowStyle(direction)])}>
             <NativeIcon ios="magnifyingglass" android="search" color={colors.textMuted} size={19} />
@@ -139,7 +152,7 @@ function ExploreContent({ data: { city, places } }: { data: PublicCitySummaryRes
       {view === "map" ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} /> : null}
     </View>}
     ListEmptyComponent={view === "list" ? <EmptyState title={messages.places} description={t.noEligible} icon={<NativeIcon ios="magnifyingglass" android="search" />} /> : null}
-    renderItem={({ item: place }) => <ExplorePlaceRow citySlug={city.slug} locale={locale} place={place} visitMinutes={messages.visitMinutes}
+    renderItem={({ item: place }) => <ExplorePlaceRow citySlug={city.slug} locale={locale} place={place} visitMinutes={messages.visitMinutes} timezone={city.timezone}
       saved={saved.has(place.slug)} saveDisabled={!saveReady || busy.has(place.slug)} onSave={() => void save(place)} />}
   />;
 }
@@ -148,22 +161,25 @@ function ExplorePlaceRow({
   citySlug,
   locale,
   place,
-  visitMinutes,
+  visitMinutes, timezone,
   saved, saveDisabled, onSave,
 }: Readonly<{
   citySlug: string;
   locale: Parameters<typeof prefetchPublicPlace>[2];
   place: PublicPlaceCard;
-  visitMinutes: string;
+  visitMinutes: string; timezone?: string;
   saved: boolean; saveDisabled: boolean; onSave(): void;
 }>) {
   const { direction } = useNativeLocale();
   const labels = discoveryCopy(locale);
-  const photo = explorePhotography(citySlug, place);
+  const photo = explorePhotography(citySlug, place, "card", locale);
   const { expanded } = useResponsiveTextLayout();
   const [feedback, setFeedback] = useState("");
   const [customize, setCustomize] = useState(false);
   const name = nativePlaceName(citySlug, place.slug, place.content.name, locale);
+  const now = new Date();
+  const season = place.status === "seasonal" ? seasonalStatus(place.season, timezone, now) : undefined;
+  const opening = season ? seasonalOpeningLabel(locale, place.season, timezone, now) : undefined;
   const textStyle = nativeContentTextStyle(locale, place.resolvedLocale);
 
   return (
@@ -201,11 +217,13 @@ function ExplorePlaceRow({
                     : { ios: "mappin", android: "place" }
               }
               contentFit="cover"
+              contentPosition={photo.contentPosition}
               cachePolicy="memory-disk"
               recyclingKey={`${citySlug}:${place.slug}:explore`}
               transition={motion.press}
               style={[styles.thumbnail, expanded && styles.expandedThumbnail]}
-              accessibilityLabel={nativePlaceName(
+              accessible={!photo.illustration}
+              accessibilityLabel={photo.illustration ? undefined : nativePlaceName(
                 citySlug,
                 place.slug,
                 place.content.name,
@@ -214,12 +232,12 @@ function ExplorePlaceRow({
             /> : <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.thumbnail, styles.placeholder, expanded && styles.expandedThumbnail]}>
               <View style={styles.placeholderOrbit} />
               <View style={styles.placeholderMedallion}>
-                <NativeIcon ios={place.category === "eat" ? "fork.knife" : place.category === "fun" ? "sparkles" : "map"}
-                  android={place.category === "eat" ? "restaurant" : place.category === "fun" ? "auto_awesome" : "map"} size={30} color={colors.primary} />
+                <NativeIcon ios={place.practicalKind ? practicalKindIcons[place.practicalKind].ios : place.category === "eat" ? "fork.knife" : place.category === "fun" ? "sparkles" : "map"}
+                  android={place.practicalKind ? practicalKindIcons[place.practicalKind].android : place.category === "eat" ? "restaurant" : place.category === "fun" ? "auto_awesome" : "map"} size={30} color={colors.primary} />
               </View>
             </View>}
             <View style={[styles.placeCopy, nativeTextBlock(direction)]}>
-              <AppText numberOfLines={expanded ? undefined : 2} style={styles.placeTitle}>
+              <AppText style={styles.placeTitle}>
                 {nativePlaceName(
                   citySlug,
                   place.slug,
@@ -227,9 +245,12 @@ function ExplorePlaceRow({
                   locale,
                 )}
               </AppText>
+              <PlaceBadges mustSee={place.mustSee} practicalKind={place.practicalKind} />
               <AppText variant="caption" style={styles.metadata}>
-                {labels[place.category]} · {place.durationMinutes} {visitMinutes}
+                {place.practicalKind ? "" : `${labels[place.category]} · `}{place.status === "renovation" ? exteriorOnlyLabel(locale) : `${place.durationMinutes} ${visitMinutes}`}
               </AppText>
+              {season ? <AppText variant="caption">{seasonalLabel(locale, season)}</AppText> : null}
+              {opening ? <AppText variant="caption">{opening}</AppText> : null}
               {place.content.shortDescription ? (
                 <AppText
                   numberOfLines={expanded ? undefined : 3}
@@ -248,9 +269,9 @@ function ExplorePlaceRow({
             <NativeIcon ios={saved ? "heart.fill" : "heart"} android={saved ? "favorite" : "favorite_border"} color={colors.primary} size={19} />
             <AppText style={styles.saveLabel}>{translate(locale, saved ? "common.saved" : "common.save")}</AppText>
           </PressableSurface>
-          <WalkMembershipControl citySlug={citySlug} placeSlug={place.slug} dense inline discoveryCard onFeedback={(message, showCustomize) => { setFeedback(message); setCustomize(showCustomize); }} />
+          <WalkMembershipControl unavailable={place.status === "renovation"} seasonal={season ? { place, timezone } : undefined} citySlug={citySlug} placeSlug={place.slug} dense inline discoveryCard={expanded ? "expanded" : "compact"} onFeedback={(message, showCustomize) => { setFeedback(message); setCustomize(showCustomize); }} />
         </View>
-      <PlacePhotoCredit credit={photo?.credit} attribution={photo?.attribution} />
+      <PlacePhotoCredit credit={photo?.credit} creditId={photo?.creditId} illustration={photo?.illustration} attribution={photo?.attribution} />
       {feedback ? <AppText accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</AppText> : null}
       {customize ? <Link href={{ pathname: "/city/[citySlug]/walk", params: { citySlug } }} asChild><PrimaryButton label={walkCopy(locale).customize} tone="secondary" /></Link> : null}
     </View>
@@ -280,7 +301,7 @@ const styles = StyleSheet.create({
   metadata: { color: colors.primary, fontSize: 11, lineHeight: 16, fontWeight: "600" },
   description: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
   membership: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" },
-  expandedActions: { flexDirection: "column", alignItems: "flex-end" },
+  expandedActions: { flexDirection: "column", alignItems: "stretch" },
   save: { minWidth: 78, minHeight: 44, paddingHorizontal: 8, flexDirection: "row", gap: 6, justifyContent: "center", alignItems: "center" },
   saveLabel: { color: colors.primary, fontSize: 13, lineHeight: 19, fontWeight: "600", flexShrink: 1 },
   feedback: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },

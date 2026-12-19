@@ -1,4 +1,4 @@
-import { requireCityCapability } from "@/lib/admin/authorization.server";
+import { AdminAuthorizationError, requireCityCapability } from "@/lib/admin/authorization.server";
 import {
   assertTrustedMutationOrigin,
   mediaErrorResponse,
@@ -10,6 +10,7 @@ import {
 import { validateUploadedObject } from "@/lib/media/policy";
 import { getMediaAssetByObjectKey } from "@/lib/media/repository.server";
 import { getMediaObjectStore } from "@/lib/media/storage/storage.server";
+import { assertPortalAsset } from "@/lib/partners/portal.server";
 import {
   MediaIntegrityError,
   MediaNotFoundError,
@@ -104,6 +105,11 @@ async function getAuthorizedAsset(
 ) {
   const asset = await getMediaAssetByObjectKey(objectKey);
   if (!asset) throw new MediaNotFoundError();
-  await requireCityCapability(asset.cityId, capability);
+  try {
+    await requireCityCapability(asset.cityId, capability);
+  } catch (error) {
+    if (!(error instanceof AdminAuthorizationError) || error.reason !== "membership") throw error;
+    await assertPortalAsset(asset.id, capability === "media:manage");
+  }
   return asset;
 }

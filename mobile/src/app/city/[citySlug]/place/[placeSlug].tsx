@@ -1,3 +1,9 @@
+import { placeStoryAfterOverview } from "../../../../lib/placeStoryPresentation";
+import { resolvePlaceOpening, seasonalStatus } from "../../../../../../packages/traveler-core/src/seasonalWindow";
+import { exteriorOnlyLabel, seasonalLabel, seasonalOpeningLabel } from "../../../../components/SeasonalCityLinks";
+import { PlacePhotoCredit } from "../../../../components/PlacePhotoCredit";
+import { PlaceBadges } from "../../../../components/PlaceBadges";
+import { PlacePracticalInfo } from "../../../../components/PlacePracticalInfo";
 import { PublishedActiveWalk } from "../../../../components/PublishedActiveWalk";
 import { t as translate } from "@citywalk/i18n";
 import {
@@ -39,13 +45,14 @@ import { colors, motion, radius, spacing } from "../../../../design/tokens";
 import {
   useGuideEligibility,
   usePublicPlace,
+  useSeasonClock,
 } from "../../../../hooks/usePublicContent";
 import { citywalkApi } from "../../../../lib/api/instance";
+import { localEditorialPreview } from "../../../../lib/api/editorialPreview";
 import { usePremiumAccess } from "../../../../hooks/usePremiumAccess";
+import { premiumEnabled } from "../../../../lib/revenueCatPremiumCore";
 import {
   selectExactLocaleAudio,
-  selectImageUrl,
-  selectPrimaryImageMedia,
 } from "../../../../lib/releasePhotography";
 import { parsePlaceRouteIdentity } from "../../../../lib/routing";
 import {
@@ -158,6 +165,7 @@ function PlaceContent() {
     identity?.placeSlug ?? "invalid",
     locale,
   );
+  const seasonNow = useSeasonClock(placeState.status === "available" && Boolean(placeState.data.place.season || placeState.data.place.practicalInfo?.openingHours));
   const guideState = useGuideEligibility(
     identity?.citySlug ?? "invalid",
     identity?.placeSlug ?? "invalid",
@@ -185,7 +193,11 @@ function PlaceContent() {
       </Screen>
     );
 
-  const place = placeState.data.place;
+  const timezone = placeState.data.city.timezone;
+  const place = resolvePlaceOpening(placeState.data.place, timezone, seasonNow);
+  const exteriorOnly = place.status === "renovation";
+  const season = place.status === "seasonal" ? seasonalStatus(place.season, timezone, seasonNow) : undefined;
+  const opening = season ? seasonalOpeningLabel(locale, place.season, timezone, seasonNow) : undefined;
   if (
     placeState.data.city.slug !== identity.citySlug ||
     place.slug !== identity.placeSlug
@@ -206,11 +218,20 @@ function PlaceContent() {
   );
   // Reuse the exact city/place identity and approved media policy from Explore.
   // Unverified legacy paths never acquire an implied license in this screen.
-  const photo = explorePhotography(identity.citySlug, place);
-  const centralCredit = photo?.credit ? photoCreditEntries.find(entry => entry.source === photo.credit?.source) : undefined;
-  const photoUri = photo?.uri ? selectImageUrl(selectPrimaryImageMedia(place.media), undefined, undefined, "detail") ?? photo.uri : undefined;
-  const audio = selectExactLocaleAudio(place.media, locale);
-  const hasStory = Boolean(place.content.story?.trim());
+  const photo = explorePhotography(identity.citySlug, place, "detail", locale);
+  const centralCredit = photoCreditEntries.find(entry => photo?.creditId ? entry.id === photo.creditId : photo?.credit && entry.source === photo.credit.source);
+  const preview = localEditorialPreview(citywalkApi.origin, identity.citySlug);
+  const audio = preview ? place.media.find(item =>
+    item.kind === "audio" && item.purpose === "audio" && item.locale === locale &&
+    item.url.startsWith(preview.path + encodeURIComponent(place.slug) + "?"),
+  ) : selectExactLocaleAudio(place.media, locale);
+  // The public API only lists approved public media. Lübeck V1 place audio
+  // is a guest feature, partner content is free (#499), and other
+  // destinations still require Premium.
+  const canPlayPlaceAudio = identity.citySlug === "lubeck" || premium.active || place.freeAccess === true;
+  const overview = place.content.description?.trim() || place.content.shortDescription.trim();
+  const story = placeStoryAfterOverview(overview, place.content.story);
+  const hasStory = Boolean(story);
   const verifiedSources = placeState.data.verifiedSources ?? [];
   const latestVerifiedAt = verifiedSources.reduce<string | undefined>(
     (latest, source) =>
@@ -254,9 +275,10 @@ function PlaceContent() {
       >
         <View style={styles.heroFrame}>
           {photo ? <Image
-            source={photoUri ? { uri: citywalkApi.resolveUrl(photoUri) } : photo?.source}
-            cachePolicy="memory-disk" contentFit="cover" style={styles.hero}
-            accessibilityLabel={nativePlaceName(identity.citySlug, place.slug, place.content.name, locale)}
+            source={photo.uri ? { uri: citywalkApi.resolveUrl(photo.uri) } : photo?.source}
+            cachePolicy="memory-disk" contentFit="cover" contentPosition={photo.contentPosition} style={styles.hero}
+            accessible={!photo.illustration}
+            accessibilityLabel={photo.illustration ? undefined : nativePlaceName(identity.citySlug, place.slug, place.content.name, locale)}
             transition={motion.component}
           /> : <View testID="place-photo-fallback" style={[styles.hero, styles.photoFallback]}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.placeholderMedallion}>
@@ -311,17 +333,21 @@ function PlaceContent() {
               <AppText style={styles.saveLabel}>{translate(locale, saved ? "common.saved" : "common.save")}</AppText>
             </PressableSurface>
           </View>
+          <PlaceBadges mustSee={place.mustSee} practicalKind={place.practicalKind} />
           <View style={[styles.metadataRow, nativeRowStyle(direction)]}>
-            <AppText variant="metadata" style={styles.eyebrow}>{discoveryCopy(locale)[place.category]}</AppText>
+            {place.practicalKind ? null : <AppText variant="metadata" style={styles.eyebrow}>{discoveryCopy(locale)[place.category]}</AppText>}
             <View style={[styles.duration, nativeRowStyle(direction)]}>
               <NativeIcon ios="clock" android="schedule" size={16} color={colors.primary} />
-              <AppText variant="metadata" style={styles.muted}>{place.durationMinutes} {messages.visitMinutes}</AppText>
+              <AppText variant="metadata" style={styles.muted}>{exteriorOnly ? exteriorOnlyLabel(locale) : `${place.durationMinutes} ${messages.visitMinutes}`}</AppText>
             </View>
+            {photo?.illustration ? <PlacePhotoCredit illustration /> : null}
             {centralCredit ? <Link href={{ pathname: "/photo-credits", params: { image: centralCredit.id } }} asChild>
               <PressableSurface accessibilityRole="link" accessibilityLabel={`${photoCreditsCopy(locale).title}: ${centralCredit.title}`} style={styles.photoCreditLink}>
                 <AppText style={styles.photoCreditLabel}>{photoCreditsCopy(locale).title}</AppText>
               </PressableSurface>
             </Link> : null}
+            {season ? <AppText variant="metadata">{seasonalLabel(locale, season)}</AppText> : null}
+            {opening ? <AppText variant="metadata">{opening}</AppText> : null}
             {place.pricing && place.pricing !== "unknown" ? <AppText variant="metadata" style={styles.muted}>{copy[place.pricing]}</AppText> : null}
           </View>
           {direction === "rtl" && place.didFallback ? (
@@ -331,12 +357,14 @@ function PlaceContent() {
         {!centralCredit && (photo?.credit || photo?.attribution) ? <MediaAttribution attribution={photo.credit ? {
           text: `${photo.credit.credit} · Wikimedia Commons ${photo.credit.source} · ${photo.credit.licenseName} ${photo.credit.license}`,
         } : photo.attribution} /> : null}
-        <View style={[styles.quickActions, nativeRowStyle(direction), expanded && styles.stacked]}>
+        <View style={styles.quickActions}>
 
           <View style={styles.quickAction}>
             <WalkMembershipControl
               citySlug={identity.citySlug}
               placeSlug={place.slug}
+              unavailable={exteriorOnly}
+              seasonal={season ? { place, timezone } : undefined}
               dense
             />
           </View>
@@ -361,7 +389,7 @@ function PlaceContent() {
           />
         </View>
         <View style={[styles.sectionNavigation, nativeRowStyle(direction)]}>
-          {([{ key: "overview" as const, label: copy.overview }, ...(hasStory ? [{ key: "story" as const, label: messages.story }] : []), ...(audio ? [{ key: "audio" as const, label: messages.audioGuide }] : [])]).map(section => <PressableSurface
+          {([{ key: "overview" as const, label: copy.overview }, ...(audio ? [{ key: "audio" as const, label: messages.audioGuide }] : []), ...(hasStory ? [{ key: "story" as const, label: messages.story }] : [])]).map(section => <PressableSurface
             key={section.key} accessibilityRole="button" accessibilityLabel={section.label}
             onPress={() => { const offset = sections.current[section.key]; if (offset !== undefined && contentOffset.current !== undefined) scroll.current?.scrollTo({ y: contentOffset.current + offset, animated: true }); }} style={styles.sectionLink}>
             <AppText variant="label" style={styles.sectionLinkText}>{section.label}</AppText>
@@ -370,9 +398,15 @@ function PlaceContent() {
         <View testID="place-overview-section" style={styles.section} onLayout={event => { sections.current.overview = event.nativeEvent.layout.y; }}>
           <AppText accessibilityRole="header" style={styles.sectionTitle}>{copy.overview}</AppText>
           <AppText style={[contentTextStyle, styles.description]}>
-            {place.content.description ?? place.content.shortDescription}
+            {overview}
           </AppText>
         </View>
+        {typeof __DEV__ !== "undefined" && __DEV__ && preview ? (
+          <View>
+            <AppText variant="metadata">Private CMS working draft · {locale.toUpperCase()}</AppText>
+            <PrimaryButton compact label="Refresh CMS draft" tone="secondary" onPress={placeState.retry} />
+          </View>
+        ) : null}
         {place.content.visitNote ? (
           <View style={styles.note}>
             <View style={styles.noteHeading}>
@@ -389,19 +423,14 @@ function PlaceContent() {
             <AppText style={contentTextStyle}>{place.content.visitNote}</AppText>
           </View>
         ) : null}
-        {hasStory ? (
-          <View
-            testID="place-story-section"
-            style={styles.section}
-            onLayout={(event) => {
-              sections.current.story = event.nativeEvent.layout.y;
-              focusSection();
-            }}
-          >
-            <AppText accessibilityRole="header" style={styles.sectionTitle}>{messages.story}</AppText>
-            <AppText style={contentTextStyle}>{place.content.story}</AppText>
-          </View>
-        ) : null}
+        <PlacePracticalInfo
+          info={place.practicalInfo}
+          verifiedAt={place.practicalInfoVerifiedAt}
+          coordinates={place.coordinates}
+          timezone={timezone}
+          now={seasonNow}
+          onOpenFailed={() => setSaveMessage(messages.unavailable)}
+        />
         <View
           testID="place-audio-section"
           onLayout={(event) => {
@@ -409,10 +438,11 @@ function PlaceContent() {
             focusSection();
           }}
         >
-          {audio && premium.active ? (
+          {audio && canPlayPlaceAudio ? (
             <NativeAudioPlayer
               key={`${identity.citySlug}:${place.slug}:${locale}`}
               source={citywalkApi.resolveUrl(audio.url)}
+              headers={preview?.headers}
               title={`${nativePlaceName(
                 identity.citySlug,
                 place.slug,
@@ -421,6 +451,8 @@ function PlaceContent() {
               )} ${messages.audioGuide}`}
               durationSeconds={audio.durationSeconds}
               assetLocale={audio.locale}
+              href={`/city/${identity.citySlug}/place/${place.slug}`}
+              partnerStop={place.partner && !preview ? { citySlug: identity.citySlug, placeSlug: place.slug } : undefined}
             />
           ) : audio ? (
             <View
@@ -453,7 +485,7 @@ function PlaceContent() {
                   size={16}
                 />
               </View>
-              {premium.status !== "loading" ? (
+              {premium.status !== "loading" && premiumEnabled() ? (
                 <Link href="/premium" asChild>
                   <PrimaryButton
                     compact
@@ -474,6 +506,19 @@ function PlaceContent() {
             </View>
           )}
         </View>
+        {hasStory ? (
+          <View
+            testID="place-story-section"
+            style={styles.section}
+            onLayout={(event) => {
+              sections.current.story = event.nativeEvent.layout.y;
+              focusSection();
+            }}
+          >
+            <AppText accessibilityRole="header" style={styles.sectionTitle}>{messages.story}</AppText>
+            <AppText style={contentTextStyle}>{story}</AppText>
+          </View>
+        ) : null}
         {place.content.facts?.length ? (
           <View style={styles.factsList}>
             <SectionTitle>{translate(locale, "place.quickFacts")}</SectionTitle>
@@ -610,9 +655,9 @@ function PlaceContent() {
             </PressableSurface>
           </Link>
         ) : null}
-        <View style={[styles.returnLinks, nativeRowStyle(direction)]}>
-          <Link href={{ pathname: "/city/[citySlug]/explore", params: { citySlug: identity.citySlug } }} asChild><PrimaryButton wrapLabel label={t.explore} tone="secondary" /></Link>
-          <Link href={{ pathname: "/city/[citySlug]", params: { citySlug: identity.citySlug } }} asChild><PrimaryButton wrapLabel label={copy.city} tone="secondary" /></Link>
+        <View style={[styles.returnLinks, nativeRowStyle(direction), expanded && styles.stacked]}>
+          <Link href={{ pathname: "/city/[citySlug]/explore", params: { citySlug: identity.citySlug } }} asChild><PrimaryButton wrapLabel label={t.explore} style={expanded ? undefined : styles.returnLink} tone="secondary" /></Link>
+          <Link href={{ pathname: "/city/[citySlug]", params: { citySlug: identity.citySlug } }} asChild><PrimaryButton wrapLabel label={copy.city} style={expanded ? undefined : styles.returnLink} tone="secondary" /></Link>
         </View>
         {trip && !tripCompleted ? (
           <View style={styles.tripPanel}>
@@ -776,7 +821,8 @@ const styles = StyleSheet.create({
   photoCreditLink: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
   photoCreditLabel: { color: colors.primary, fontSize: 12, lineHeight: 18, textDecorationLine: "underline" },
   sectionTitle: { color: colors.text, fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 23, lineHeight: 29, fontWeight: "700" },
-  returnLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  returnLinks: { flexDirection: "row", alignItems: "stretch", gap: 8 },
+  returnLink: { flex: 1, minWidth: 0 },
   saveLabel: { color: colors.primary, fontSize: 11, lineHeight: 16 },
   titleRow: {
     alignItems: "center",
@@ -797,14 +843,9 @@ const styles = StyleSheet.create({
     padding: 6,
     gap: 2,
   },
-  quickActions: {
-    alignItems: "center",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-  },
-  quickAction: { flexBasis: "100%", flexGrow: 1, minWidth: 0 },
-  directionAction: { flexGrow: 1, minHeight: 44, paddingVertical: 8, paddingHorizontal: 12 },
+  quickActions: { alignItems: "stretch", gap: spacing.sm },
+  quickAction: { minWidth: 0 },
+  directionAction: { minHeight: 44, paddingVertical: 8, paddingHorizontal: 12 },
   description: { color: colors.textMuted },
   eyebrow: { color: colors.primary, backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
   muted: { color: colors.textMuted },

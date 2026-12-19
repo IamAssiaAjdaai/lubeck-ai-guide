@@ -37,7 +37,7 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
 
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <StatusBadge status={place.publicationStatus} />
-      <Link className="button-secondary inline-flex min-h-11 px-4" href={`/admin/preview/places/${id}`}>Preview as traveler</Link>
+      <Link className="button-secondary inline-flex min-h-11 px-4" href={`/admin/preview/places/${id}?locale=${editingLocale}`}>Preview as traveler</Link>
       {place.publishedRevision ? <span className="text-xs text-text-secondary">Last published {place.publishedRevision.publishedAt.toLocaleDateString("en")}</span> : null}
     </div>
 

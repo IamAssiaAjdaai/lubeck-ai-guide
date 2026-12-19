@@ -30,7 +30,7 @@ export default function AccountDeletionPage() {
           A completed deletion removes the CITYWALK user account, authentication sessions and linked account-owned traveler data such as the traveler profile, account links and saved walks. CITYWALK customer mapping and entitlement rows are removed with the account.
         </p>
         <p className="leading-7 text-slate-700">
-          CITYWALK also records a server-side erasure job for the linked RevenueCat customer profile so third-party customer data can be removed without making the external network request part of the database deletion transaction.
+          If there is a linked RevenueCat customer profile, CITYWALK records a server-side erasure job so third-party customer data can be removed without making the external network request part of the database deletion transaction.
         </p>
       </section>
 

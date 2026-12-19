@@ -30,6 +30,7 @@ export async function GET(
       request,
       { ...detail, verifiedSources },
       performance.now() - startedAt,
+      detail.place.status === "seasonal",
     );
   } catch (error) {
     if (!(error instanceof PublicContentNotFoundError)) {

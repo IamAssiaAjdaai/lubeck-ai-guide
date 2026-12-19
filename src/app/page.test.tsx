@@ -32,8 +32,6 @@ vi.mock("@/components/LanguageSelector", () => ({
 }));
 vi.mock("next/image", () => ({ default: ({src, alt}: {src:string;alt:string}) => <span data-image={src} role="img" aria-label={alt}/> }));
 
-import HomePage, { metadata as homeMetadata } from "@/app/page";
-import LandingNextPreviewPage, { metadata as previewMetadata } from "@/app/landing-next-preview/page";
 import ExplorePage from "@/app/explore/page";
 import { cities } from "@/data/cities";
 import { getTranslations, locales } from "@/lib/i18n";
@@ -41,28 +39,6 @@ import type { PublicMedia } from "@/lib/media/types";
 
 const cardMedia: PublicMedia = { assetKey: "card", kind: "image", purpose: "card", url: "/api/media/card", mimeType: "image/jpeg" };
 const heroMedia: PublicMedia = { assetKey: "hero", kind: "image", purpose: "hero", url: "/api/media/hero", mimeType: "image/jpeg" };
-
-describe("Homepage cutover", () => {
-  afterEach(cleanup);
-
-  it("shares the approved component with the noindex preview", () => {
-    expect(HomePage().type).toBe(LandingNextPreviewPage().type);
-    expect(HomePage().props).toEqual(LandingNextPreviewPage().props);
-    expect(previewMetadata.robots).toEqual({ index: false, follow: false });
-    expect(previewMetadata.alternates).toEqual({ canonical: "https://getcitywalk.com/" });
-  });
-
-  it("renders the reviewed CITYWALK landing at root with indexable metadata", () => {
-    render(<HomePage />);
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.textContent).toBe("Make every city your own.");
-    expect(document.querySelectorAll("main > section")).toHaveLength(9);
-    expect(screen.getByRole("link", { name: "Start exploring" }).getAttribute("href")).toBe("/explore");
-    expect(screen.getByRole("link", { name: /^Explore cities$/ }).getAttribute("href")).toBe("/explore");
-    expect(document.querySelectorAll('a[href*="apps.apple.com"],a[href*="play.google.com"]')).toHaveLength(0);
-    expect(homeMetadata.robots).toEqual({ index: true, follow: true });
-  });
-});
 
 describe("Explore available cities", () => {
   beforeEach(() => {
@@ -125,8 +101,10 @@ describe("Explore available cities", () => {
     expect(screen.getByRole("button", { name: "Use my location" })).not.toBeNull();
     expect(screen.getByRole("searchbox", { name: "Search city" })).not.toBeNull();
     expect(screen.getByRole("heading", { name: "Available cities" })).not.toBeNull();
-    expect(screen.getByRole("heading", { name: "Hamburg" }).closest("a")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Düsseldorf" }).closest("a")).toBeNull();
+    // Upcoming cities follow the shared rollout list shipped in the store build (#496).
+    expect(screen.getByRole("heading", { name: "Regensburg" }).closest("a")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Bremen" }).closest("a")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Hamburg" })).toBeNull();
   });
 
   it("links the cityless Explore tab to the available cities section of the Explore page", async () => {

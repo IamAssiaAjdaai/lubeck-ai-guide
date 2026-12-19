@@ -3,7 +3,7 @@ import { experimentalLocalesEnabled } from "../localization/localePreference";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { colors, radius, spacing, typography } from "../design/tokens";
+import { CHROME_MAX_FONT_SCALE, colors, radius, spacing, typography } from "../design/tokens";
 import { triggerCitywalkHaptic } from "../lib/haptics";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { NativeIcon } from "./NativeIcon";
@@ -32,7 +32,7 @@ export function LocaleSelector({ showLabel = false, home = false, welcome = fals
       >
         <NativeIcon ios="globe" android="language" size={showLabel ? 16 : 22} />
         {showLabel ? (
-          <Text numberOfLines={1} style={styles.currentLanguage}>
+          <Text numberOfLines={1} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.currentLanguage}>
             {getLocaleLabel(locale)}
           </Text>
         ) : null}

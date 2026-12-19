@@ -15,7 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-import { citiesTable } from "@/db/schema";
+import { citiesTable, partnersTable } from "@/db/schema";
 
 function createTimestamps() {
   return {
@@ -167,6 +167,9 @@ export const staffRoleEnum = pgEnum("staff_role", [
   "admin",
   "content_editor",
   "reviewer_publisher",
+  // #488: partner portal only. These roles hold no CMS capability at all.
+  "partner_editor",
+  "partner_viewer",
 ]);
 
 export const staffMemberships = pgTable(
@@ -179,6 +182,8 @@ export const staffMemberships = pgTable(
     role: staffRoleEnum("role").notNull(),
     active: boolean("active").default(true).notNull(),
     globalAccess: boolean("global_access").default(false).notNull(),
+    // Set exactly for partner roles: the one partner this person works for.
+    partnerId: integer("partner_id").references(() => partnersTable.id, { onDelete: "restrict" }),
     createdByUserId: text("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -189,6 +194,12 @@ export const staffMemberships = pgTable(
   (table) => [
     uniqueIndex("staff_memberships_user_id_unique").on(table.userId),
     index("staff_memberships_active_idx").on(table.active),
+    index("staff_memberships_partner_id_idx").on(table.partnerId),
+    // Compared as text: a new enum value cannot be used in the migration that adds it.
+    check(
+      "staff_memberships_partner_scope",
+      sql`(${table.role}::text IN ('partner_editor', 'partner_viewer')) = (${table.partnerId} IS NOT NULL) AND NOT (${table.partnerId} IS NOT NULL AND ${table.globalAccess})`,
+    ),
   ],
 );
 
@@ -220,6 +231,7 @@ export const staffInvitations = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     email: text("email").notNull(),
     role: staffRoleEnum("role").notNull(),
+    partnerId: integer("partner_id").references(() => partnersTable.id, { onDelete: "restrict" }),
     tokenHash: text("token_hash").notNull(),
     invitedByUserId: text("invited_by_user_id").references(() => user.id, {
       onDelete: "set null",
@@ -245,7 +257,11 @@ export const staffInvitations = pgTable(
     index("staff_invitations_created_at_idx").on(table.createdAt),
     check(
       "staff_invitations_invitable_role",
-      sql`${table.role} IN ('content_editor', 'reviewer_publisher')`,
+      sql`${table.role}::text IN ('content_editor', 'reviewer_publisher', 'partner_editor', 'partner_viewer')`,
+    ),
+    check(
+      "staff_invitations_partner_scope",
+      sql`(${table.role}::text IN ('partner_editor', 'partner_viewer')) = (${table.partnerId} IS NOT NULL)`,
     ),
     check("staff_invitations_email_normalized", sql`${table.email} = lower(btrim(${table.email}))`),
     check("staff_invitations_token_hash_shape", sql`${table.tokenHash} ~ '^[a-f0-9]{64}$'`),

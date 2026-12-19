@@ -9,10 +9,17 @@ import { LOCALE_SEGMENT_PATTERN, isPublicWebPath } from "@/lib/webSurface";
 
 const KEEP = [
   "/",
+  "/en",
+  "/reisende",
+  "/en/travelers",
   "/privacy",
   "/terms",
   "/imprint",
   "/support",
+  "/datenschutz",
+  "/agb",
+  "/impressum",
+  "/hilfe",
   "/account-deletion",
   "/account/reset-password",
   "/en/account",
@@ -29,6 +36,10 @@ const KEEP = [
 ];
 
 const REDIRECT = [
+  "/de",
+  "/de/travelers",
+  "/en/reisende",
+  "/en/travelers/lubeck",
   "/explore",
   "/en/lubeck",
   "/en/lubeck/holstentor",
@@ -51,6 +62,7 @@ const REDIRECT = [
   "/EN/account",
   "/admins",
   "/privacy/extra",
+  "/datenschutz/extra",
   "/support%2F..%2Fexplore",
   "/unknown",
 ];
@@ -82,11 +94,23 @@ describe("mobile-only web surface", () => {
 // cannot become public without an explicit decision.
 const PAGE_CLASSIFICATION: Readonly<Record<string, { sample: string; public: boolean }>> = {
   "/": { sample: "/", public: true },
+  "/en": { sample: "/en", public: true },
+  "/reisende": { sample: "/reisende", public: true },
+  "/en/travelers": { sample: "/en/travelers", public: true },
   "/privacy": { sample: "/privacy", public: true },
   "/terms": { sample: "/terms", public: true },
   "/imprint": { sample: "/imprint", public: true },
   "/support": { sample: "/support", public: true },
+  "/datenschutz": { sample: "/datenschutz", public: true },
+  "/agb": { sample: "/agb", public: true },
+  "/impressum": { sample: "/impressum", public: true },
+  "/hilfe": { sample: "/hilfe", public: true },
   "/account-deletion": { sample: "/account-deletion", public: true },
+  // Partner portal (#488): reachable, every page checks the partner membership.
+  "/partner": { sample: "/partner", public: true },
+  "/partner/report": { sample: "/partner/report", public: true },
+  "/partner/places/new": { sample: "/partner/places/new", public: true },
+  "/partner/places/[id]": { sample: "/partner/places/42", public: true },
   // Signed draft preview (#516): reachable, the page verifies the token itself.
   "/preview/[token]": { sample: "/preview/eyJ2IjoxfQ.c2lnbmF0dXJl", public: true },
   "/account/reset-password": { sample: "/account/reset-password", public: true },
@@ -144,6 +168,15 @@ describe("page route classification", () => {
   it.each(Object.entries(PAGE_CLASSIFICATION))("%s matches its classification", (route, { sample, public: isPublic }) => {
     expect(pageRoutes).toContain(route);
     expect(isPublicWebPath(sample)).toBe(isPublic);
+  });
+});
+
+describe("listening page path (#493)", () => {
+  it("is public for one stop only", () => {
+    expect(isPublicWebPath("/listen/lubeck/holstentor")).toBe(true);
+    for (const path of ["/listen", "/listen/lubeck", "/listen/lubeck/a/b", "/listen/lubeck/A"]) {
+      expect(isPublicWebPath(path), path).toBe(false);
+    }
   });
 });
 

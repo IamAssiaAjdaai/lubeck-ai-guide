@@ -10,7 +10,7 @@ import {
   LEGAL_LAST_UPDATED,
   legalRobots,
 } from "@/lib/legal";
-import { citywalkPublicUrl } from "@/lib/site";
+import { legalAlternates } from "@/lib/legalMetadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Privacy | CITYWALK",
     description: "How CITYWALK processes personal data when you use the website, app, AI Guide, account and paid features.",
-    alternates: { canonical: citywalkPublicUrl("/privacy") },
+    alternates: legalAlternates("privacy", "en"),
     robots: legalRobots(operator),
   };
 }
@@ -33,12 +33,14 @@ export default async function PrivacyPage() {
       title="Privacy notice"
       intro="This notice explains what personal data CITYWALK processes, why it is needed, which service providers may receive it, and the choices and rights available to you."
       operator={operator}
+      page="privacy"
     >
       <section>
         <h2>1. Controller</h2>
         {operator.isConfigured ? (
           <address className="not-italic leading-7 text-slate-700">
             <strong className="text-slate-950">{operator.name}</strong><br />
+            CITYWALK{operator.entityType === "individual" ? " (Einzelunternehmen)" : ""}<br />
             {operator.streetAddress}<br />
             {operator.postalCity}<br />
             {operator.country}<br />
@@ -78,12 +80,12 @@ export default async function PrivacyPage() {
 
         <h3>Ask CITYWALK / AI Guide</h3>
         <p>
-          When you ask the AI Guide a question, CITYWALK sends the question, a limited amount of recent conversation history and relevant city/place/tour/walk context to the configured model provider, currently Groq. The service also processes usage counters needed to enforce daily allowances. We process this data to answer the question and provide the requested AI feature (Article 6(1)(b) GDPR).
+          If the AI Guide is available and you ask a question, CITYWALK sends the question, a limited amount of recent conversation history and relevant city/place/tour/walk context to the configured model provider, currently Groq. The service also processes usage counters needed to enforce daily allowances. We process this data to answer the question and provide the requested AI feature (Article 6(1)(b) GDPR).
         </p>
 
         <h3>Payments and paid access</h3>
         <p>
-          If you purchase paid access, CITYWALK may process product, price, order, entitlement, subscription status and provider identifiers needed to grant and reconcile access. Web checkout, where offered, uses Stripe. Native purchases may involve Apple or Google and RevenueCat for entitlement/subscription reconciliation. Payment-card details are handled by the relevant payment or store provider rather than being collected directly by CITYWALK through the app interface.
+          Paid access is disabled in the initial mobile release. If a separate release offers purchases and you purchase paid access, CITYWALK may process product, price, order, entitlement, subscription status and provider identifiers needed to grant and reconcile access. Native purchases may involve Apple or Google and RevenueCat for entitlement/subscription reconciliation. Payment-card details are handled by the relevant payment or store provider rather than being collected directly by CITYWALK through the app interface.
         </p>
         <p>
           Purchase data is processed to perform the purchase and provide paid access (Article 6(1)(b) GDPR), to meet applicable legal obligations such as accounting requirements where relevant (Article 6(1)(c) GDPR), and for payment/reconciliation security where our legitimate interests apply (Article 6(1)(f) GDPR).
@@ -101,6 +103,14 @@ export default async function PrivacyPage() {
         <p>
           Requests can contain technical information such as IP address, request headers, timestamps and error/security signals. CITYWALK uses this information for delivery, rate limiting, troubleshooting, fraud/abuse prevention and service security. The legal basis is our legitimate interest in operating a reliable and secure service (Article 6(1)(f) GDPR).
         </p>
+
+        <h3>Listening pages and partner totals</h3>
+        <p>
+          Places run by a partner, such as a museum, can have a QR code that opens a listening page or the CITYWALK app. For these places CITYWALK adds one to a monthly total when a QR code is opened, when an audio guide starts and when it is played to the end. The total contains only the partner, place, month, language, event and number. It contains no account, visitor identifier, IP address, device or location, and it cannot be traced back to you. The partner sees only these totals.
+        </p>
+        <p>
+          To prevent abuse, the server turns the IP address of each counting request into a keyed hash and stores that hash with the time, separately from the totals. Entries older than 48 hours are removed the next time the abuse protection runs. The listening page itself sets no cookies and stores nothing on your device. These totals are separate from the optional analytics described in section 4 and do not depend on that choice. The legal basis is our legitimate interest, and that of the partner, in knowing how often an audio guide is used and in preventing abuse (Article 6(1)(f) GDPR). You can object by contacting us at the address above.
+        </p>
       </section>
 
       <section>
@@ -112,7 +122,6 @@ export default async function PrivacyPage() {
           <li>Groq for Ask CITYWALK model processing;</li>
           <li>Resend for transactional account email;</li>
           <li>PostHog for optional product and Marketing analytics when configured;</li>
-          <li>Stripe for web checkout where offered;</li>
           <li>RevenueCat plus Apple and/or Google for native purchase and entitlement handling where applicable; and</li>
           <li>Google and Apple if you choose their supported social sign-in method.</li>
         </ul>

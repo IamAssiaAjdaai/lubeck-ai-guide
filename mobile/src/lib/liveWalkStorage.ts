@@ -25,6 +25,8 @@ export type LiveWalkSession = Readonly<{
   stops: readonly LiveWalkRouteStop[];
   finish?: LiveWalkFinish;
   takeBack: boolean;
+  /** #499: every stop was free partner content at the last sync. */
+  partnerFree?: true;
   routeSignature: string;
   routeUpdatedUntil?: number;
   proximity: LiveWalkProximity;
@@ -196,6 +198,7 @@ function parseLiveWalkSession(value: unknown): LiveWalkSession | undefined {
     session.routeUpdatedUntil !== undefined &&
     !Number.isFinite(session.routeUpdatedUntil)
   ) return;
+  if (session.partnerFree !== undefined && session.partnerFree !== true) return;
   if (!session.stops.every(isStop)) return;
   if (session.finish && !isFinish(session.finish)) return;
   if (session.lastPublished && !isLastPublished(session.lastPublished)) return;

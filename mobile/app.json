@@ -2,7 +2,7 @@
   "expo": {
     "name": "CITYWALK",
     "slug": "citywalk-mobile",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "citywalk",
@@ -29,7 +29,18 @@
         "com.apple.developer.applesignin": [
           "Default"
         ]
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Allow CITYWALK to show your position on the city map while you use the app.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow CITYWALK to keep your active walk updated on the Lock Screen while you are walking.",
+        "NSLocationAlwaysUsageDescription": "Allow CITYWALK to keep your active walk updated on the Lock Screen while you are walking.",
+        "NSMotionUsageDescription": "CITYWALK only asks for motion data if a walking feature needs it, and never shares it.",
+        "NSFaceIDUsageDescription": "CITYWALK only uses Face ID if you choose to protect your sign-in with it."
       }
+    },
+    "locales": {
+      "en": "./locales/en.json",
+      "de": "./locales/de.json"
     },
     "android": {
       "package": "com.citywalk.app.dev",
@@ -55,7 +66,7 @@
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "enableBackgroundRecording": false,
-          "enableBackgroundPlayback": false
+          "enableBackgroundPlayback": true
         }
       ],
       [
@@ -90,6 +101,11 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ce652902-908a-4e73-8c2c-9ee5aafbfd53",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     },
     "extra": {
       "router": {},

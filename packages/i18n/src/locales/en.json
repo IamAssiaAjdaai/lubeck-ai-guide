@@ -28,6 +28,8 @@
     "germany": "Germany"
   },
   "emptyStates": {
+    "savedPlacesTitle": "No saved places yet",
+    "savedWalksTitle": "No saved walks yet",
     "noCities": "No cities found. Try another name.",
     "noWalk": "We couldn’t find a good walk with these preferences.",
     "noWalkHelp": "Try more time, fewer interests or a different starting point.",
@@ -170,6 +172,7 @@
     "answer": "Answer",
     "sources": "Sources",
     "sourceCount": "{count} verified sources",
+    "sourceCountOne": "1 verified source",
     "guideError": "CITYWALK could not answer right now. Please try again.",
     "guideRateLimited": "Your AI Guide allowance has been reached. Please try again later.",
     "guideAbuseLimited": "CITYWALK is receiving too many questions right now. Please try again shortly.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "Unlock CITYWALK Pass",
     "guideMaybeLater": "Maybe later",
     "guideWelcome": "I’m your verified CITYWALK guide. Ask me anything about this place.",
+    "cityGuideWelcome": "Ask CITYWALK about places to visit and things to see in {city}.",
     "guideSuggestionsTitle": "What are you curious about?",
     "guideSuggestionImportant": "Why is this place important?",
     "guideSuggestionNotice": "What should I notice here?",
@@ -214,6 +218,9 @@
   },
   "errors": {
     "invalid": "Choose a valid starting point, destination and a future return time.",
+    "invalidStart": "Choose where your walk starts: a place, or your current location.",
+    "invalidDestination": "Choose where your walk ends.",
+    "invalidReturnTime": "Choose a return time later than now (HH:MM, today).",
     "gpsHelp": "Location is unavailable. Choose a place to continue.",
     "title": "Something went wrong",
     "buildWalk": "We couldn’t build your walk right now. Please try again in a moment.",
@@ -315,6 +322,22 @@
     "eat": "Eat",
     "fun": "Fun"
   },
+  "practical": {
+    "title": "Practical information",
+    "address": "Address",
+    "openingHours": "Opening hours",
+    "closed": "Closed",
+    "today": "Today",
+    "phone": "Phone",
+    "website": "Website",
+    "admission": "Admission",
+    "mayHaveChanged": "These details may have changed. Please check before you visit.",
+    "mustSee": "Must-see",
+    "atm": "ATM",
+    "parking": "Parking",
+    "toilets": "Toilets",
+    "tourist_information": "Tourist information"
+  },
   "place": {
     "verified": "Verified by CITYWALK",
     "verifiedHelp": "Source-backed information, checked on the dates below. Opening hours and conditions may have changed.",
@@ -341,6 +364,12 @@
     "pauseAudio": "Pause",
     "replayAudio": "Replay",
     "loadingAudio": "Loading audio…",
+    "skipBackAudio": "Back 15 seconds",
+    "skipForwardAudio": "Forward 15 seconds",
+    "audioSpeed": "Playback speed {speed}",
+    "audioPosition": "Audio position",
+    "openAudioGuide": "Open audio guide",
+    "stopAudio": "Stop audio",
     "audioUnavailable": "Audio is currently unavailable.",
     "audioMissingTitle": "No English audio guide yet",
     "audioMissingDescription": "There is currently no English audio guide available for this place.",
@@ -725,7 +754,7 @@
     "benefitAdapt": "Shorten or adapt your route",
     "benefitBackOnTime": "Get back on time",
     "benefitAudioAi": "Premium audio & AI guide",
-    "subscriptionsDisabled": "Premium subscriptions are not enabled in this build yet. Your basic CITYWALK route still works.",
+    "subscriptionsDisabled": "CITYWALK Premium is not available at the moment. Your basic CITYWALK route still works.",
     "checkingAccount": "Checking your CITYWALK account…",
     "signInBeforePurchase": "Sign in before purchasing or restoring Premium.",
     "continueBasicRoute": "Continue with basic route",
@@ -749,5 +778,21 @@
     "purchaseUnavailable": "Premium purchase is temporarily unavailable.",
     "noVerifiedSubscription": "No verified Premium subscription is active for this account yet.",
     "restoreUnavailable": "Restore is temporarily unavailable."
+  },
+  "draftPreview": {
+    "banner": "Draft preview",
+    "bannerDetail": "For the CITYWALK team only. Travelers see only published content.",
+    "expiredTitle": "This preview link has expired",
+    "expiredDescription": "Preview links work for 15 minutes. Open the record in CITYWALK Admin and scan a new code.",
+    "unavailableDescription": "Check your connection, then scan the code again.",
+    "place": "Place",
+    "tour": "Walk",
+    "city": "City"
+  },
+  "listen": {
+    "fullTour": "Full tour in the CITYWALK app",
+    "moreInApp": "More in the CITYWALK app",
+    "noAudio": "There is no audio for this place yet.",
+    "audioLanguage": "Audio language"
   }
 }

@@ -9,6 +9,7 @@ function flatten(style: unknown): Record<string, unknown> {
 }
 vi.mock("react-native", () => ({
   StyleSheet: { create: (s: unknown) => s, hairlineWidth: 1 },
+  useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
   View: ({ children, style, accessibilityLabel, accessibilityElementsHidden }: React.PropsWithChildren<{ style?: unknown; accessibilityLabel?: string; accessibilityElementsHidden?: boolean }>) => <div data-style={JSON.stringify(flatten(style))} aria-label={accessibilityLabel} aria-hidden={accessibilityElementsHidden}>{children}</div>,
   Text: ({ children, style, numberOfLines, adjustsFontSizeToFit, allowFontScaling }: React.PropsWithChildren<{ style?: unknown; numberOfLines?: number; adjustsFontSizeToFit?: boolean; allowFontScaling?: boolean }>) => <span data-style={JSON.stringify(flatten(style))} data-lines={numberOfLines} data-fit={adjustsFontSizeToFit} data-scaling={allowFontScaling}>{children}</span>,
   Pressable: ({ children, style, onPress, accessibilityState, accessibilityHint, disabled }: React.PropsWithChildren<{ style?: unknown; onPress?: () => void; accessibilityState?: { selected?: boolean }; accessibilityHint?: string; disabled?: boolean }>) => <button data-style={JSON.stringify(flatten(typeof style === "function" ? style({ pressed: false }) : style))} aria-pressed={accessibilityState?.selected} data-hint={accessibilityHint} disabled={disabled} onClick={onPress}>{children}</button>,
@@ -24,6 +25,8 @@ vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: ({ ios, color }: { 
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: state.locale, direction: state.locale === "ar" ? "rtl" : "ltr", messages: getNativeMessages(state.locale) }) }));
 vi.mock("../src/hooks/useCurrentWalk", () => ({ useCurrentWalk: () => ({ status: state.status, retry: state.retry, current: state.included ? { phase: "active", journey: { remaining: ["holstentor"], visited: [] } } : undefined }), refreshCurrentWalk: vi.fn() }));
 vi.mock("../src/hooks/usePublicContent", () => ({ prefetchPublicCity: vi.fn() }));
+// The store build (#496) lets the control fetch seasonal opening data; keep the native API client out of jsdom.
+vi.mock("../src/lib/api/instance", () => ({ citywalkApi: { getCitySummary: vi.fn(), getPlace: vi.fn() } }));
 import { getNativeMessages } from "../src/lib/localization";
 import { uxCopy } from "../src/design/uxCopy";
 import { colors } from "../src/design/tokens";
@@ -44,6 +47,7 @@ describe("real membership/button presentation (native bridges mocked)", () => {
     expect(addStyle.maxWidth).toBeUndefined();
     expect(addStyle.height).toBeUndefined();
     expect(screen.queryByTestId("membership-icon")).toBeNull();
+    expect(buttonStyle(screen.getByText(t.add))).toMatchObject({ flexBasis: 0, flexGrow: 1 });
     expect(screen.getByText(t.add).dataset.lines).toBeUndefined();
     expect(screen.getByText(t.add).dataset.fit).toBe("false");
     expect(screen.getByText(t.add).dataset.scaling).not.toBe("false");
@@ -114,6 +118,24 @@ describe("real membership/button presentation (native bridges mocked)", () => {
     expect(screen.getByText(t.remove).dataset.lines).toBeUndefined();
     expect(JSON.parse(screen.getByText(t.remove).parentElement!.dataset.style!)).toMatchObject({ width: "auto", maxWidth: "100%" });
     expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
+  it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("gives compact and expanded Explore labels a definite width in %s", locale => {
+    state.locale = locale;
+    for (const mode of ["compact", "expanded"] as const) {
+      const { unmount } = render(<WalkMembershipControl citySlug="lubeck" placeSlug="holstentor" dense inline discoveryCard={mode} />);
+      const label = screen.getByText(uxCopy(locale).add);
+      const button = screen.getByRole("button", { name: uxCopy(locale).add });
+      expect(buttonStyle(button)).toMatchObject({ minHeight: 44, alignSelf: "stretch" });
+      expect(buttonStyle(button).height).toBeUndefined();
+      expect(buttonStyle(button.parentElement!)).toMatchObject({ width: mode === "compact" ? 168 : "100%", maxWidth: "100%" });
+      expect(buttonStyle(label.parentElement!)).toMatchObject({ width: "100%" });
+      expect(buttonStyle(label)).toMatchObject({ flexBasis: 0, flexGrow: 1 });
+      expect(label.dataset.lines).toBeUndefined();
+      expect(label.dataset.fit).toBe("false");
+      expect(label.dataset.scaling).not.toBe("false");
+      unmount();
+    }
   });
 
   it("keeps inline loading disabled and retry on the same bounded secondary action", () => {

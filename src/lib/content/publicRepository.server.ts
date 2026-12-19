@@ -1,6 +1,7 @@
 import { resolveLocalizedContent } from "@citywalk/i18n/content";
 import { getLubeckEditorial, lubeckEditorialLocales } from "@/data/lubeckEditorial";
 import "server-only";
+import { seasonalStatus } from "../../../packages/traveler-core/src/seasonalWindow";
 import { isCityLaunched } from "@/data/cityAvailability";
 import { PublicContentNotFoundError } from "./errors";
 import { assertPublishedTourGraph } from "./tourIntegrity";
@@ -37,6 +38,8 @@ import {
   publicMediaImageVariants,
 } from "@/lib/media/imageVariants";
 import type { PublicMedia } from "@/lib/media/types";
+import { loadPublicPartners } from "@/lib/partners/public.server";
+import type { PublicPartner } from "@/lib/partners/types";
 
 export type PublicCityLocalization = Readonly<{
   name: string;
@@ -69,11 +72,19 @@ export type PublicCitySnapshot = Readonly<{
     content: Readonly<Partial<Record<Locale, PublicCityLocalization>>>;
   }>;
   places: readonly Place[];
+  seasonalExperiences?: readonly Place[];
   tours: readonly PublicTour[];
   media?: Readonly<{
     city: readonly PublicMedia[];
     places: Readonly<Record<string, readonly PublicMedia[]>>;
     tours: Readonly<Record<string, readonly PublicMedia[]>>;
+  }>;
+  /** #487: branding of active, approved partners by place and tour slug. */
+  partners?: Readonly<{
+    places: Readonly<Record<string, PublicPartner>>;
+    tours: Readonly<Record<string, PublicPartner>>;
+    /** #499: places free for travelers: partner places and stops of partner walks. */
+    freePlaces: readonly string[];
   }>;
 }>;
 
@@ -95,6 +106,11 @@ export type PublicPlaceCard = Readonly<{
   environment: Place["environment"];
   pricing: Place["pricing"];
   status?: Place["status"];
+  season?: Place["season"];
+  mustSee?: true;
+  practicalKind?: PracticalKind;
+  partner?: PublicPartner;
+  freeAccess?: true;
   tags: readonly string[];
   image?: string;
   imageVariants?: ReturnType<typeof publicLegacyImageVariants>;
@@ -136,27 +152,53 @@ export function isTravelerDiscoverableCity({
 export async function getPublicCitySnapshot(
   citySlug: string,
   source: ContentSource = getContentSource(),
+  asOf = new Date(),
 ): Promise<PublicCitySnapshot> {
   assertContentSourceAllowed(source);
   if (!isCityLaunched(citySlug)) throw new PublicContentNotFoundError();
   if (source === "code") {
     const snapshot = getCodeSnapshot(citySlug);
     assertCompleteSnapshot(snapshot);
-    return snapshot;
+    return filterSeasonalSnapshot(snapshot, asOf);
   }
   if (source === "database") {
     const snapshot = await loadPublishedDatabaseSnapshot(citySlug);
     assertCompleteSnapshot(snapshot);
-    return snapshot;
+    return filterSeasonalSnapshot(snapshot, asOf);
   }
   try {
     const snapshot = await loadPublishedDatabaseSnapshot(citySlug);
     assertCompleteSnapshot(snapshot);
-    return snapshot;
+    return filterSeasonalSnapshot(snapshot, asOf);
   } catch {
     console.warn("CITYWALK development auto source: using curated code because the database snapshot is unavailable.");
-    return getCodeSnapshot(citySlug);
+    return filterSeasonalSnapshot(getCodeSnapshot(citySlug), asOf);
   }
+}
+
+export function filterSeasonalSnapshot(snapshot: PublicCitySnapshot, now = new Date()): PublicCitySnapshot {
+  if (!snapshot.places.some(({ status }) => status === "seasonal")) return snapshot;
+  const state = (place: Place) => seasonalStatus(place.season, snapshot.city.timezone, now);
+  const places = snapshot.places.filter(place => place.status !== "seasonal" || state(place) === "open");
+  const seasonalExperiences = snapshot.places.filter(place => {
+    if (place.status !== "seasonal") return false;
+    const status = state(place);
+    return status !== "expired" && status !== "unavailable";
+  });
+  const visible = new Set(places.map(({ slug }) => slug));
+  const discoverable = new Set([...visible, ...seasonalExperiences.map(({ slug }) => slug)]);
+  return {
+    ...snapshot,
+    places,
+    seasonalExperiences,
+    tours: snapshot.tours.filter(tour => tour.stops.every(stop => visible.has(stop.placeSlug))),
+    ...(snapshot.media ? {
+      media: {
+        ...snapshot.media,
+        places: Object.fromEntries(Object.entries(snapshot.media.places).filter(([slug]) => discoverable.has(slug))),
+      },
+    } : {}),
+  };
 }
 
 export async function getPublicCitySummaries(
@@ -215,9 +257,13 @@ export function toLocalizedPublicCityResponse(
         environment: place.environment,
         pricing: place.pricing,
         status: place.status,
+        ...(place.season ? { season: place.season } : {}),
         statusVerifiedAt: place.statusVerifiedAt,
         visitNoteVerifiedAt: place.visitNoteVerifiedAt,
         visitNoteValidUntil: place.visitNoteValidUntil,
+        ...publishedPractical(place),
+        ...partnerBranding(snapshot.partners?.places, place.slug),
+        ...(isFreePlace(snapshot, place.slug) ? { freeAccess: true as const } : {}),
         image: place.image,
         ...(place.image ? { imageVariants: publicLegacyImageVariants(place.image) } : {}),
         tags: place.tags,
@@ -235,6 +281,7 @@ export function toLocalizedPublicCityResponse(
         slug: tour.slug,
         estimatedDurationMinutes: tour.estimatedDurationMinutes,
         stops: tour.stops,
+        ...partnerBranding(snapshot.partners?.tours, tour.slug),
         media: publicMediaForLocale(
           snapshot.media?.tours[tour.slug] ?? [],
           requestedLocale,
@@ -250,9 +297,10 @@ export function toLocalizedPublicCitySummaryResponse(
   requestedLocale: Locale,
 ) {
   const full = toLocalizedPublicCityResponse(snapshot, requestedLocale);
-  return {
-    city: full.city,
-    places: full.places.map((place): PublicPlaceCard => ({
+  const seasonal = snapshot.seasonalExperiences?.length
+    ? toLocalizedPublicCityResponse({ ...snapshot, places: snapshot.seasonalExperiences, tours: [] }, requestedLocale).places
+    : [];
+  const card = (place: typeof full.places[number]): PublicPlaceCard => ({
       slug: place.slug,
       category: place.category,
       coordinates: place.coordinates,
@@ -260,6 +308,11 @@ export function toLocalizedPublicCitySummaryResponse(
       environment: place.environment,
       pricing: place.pricing,
       ...(place.status ? { status: place.status } : {}),
+      ...(place.season ? { season: place.season } : {}),
+      ...(place.mustSee ? { mustSee: true as const } : {}),
+      ...(place.practicalKind ? { practicalKind: place.practicalKind } : {}),
+      ...(place.partner ? { partner: place.partner } : {}),
+      ...(place.freeAccess ? { freeAccess: true as const } : {}),
       tags: place.tags,
       ...(place.image ? { image: place.image } : {}),
       ...(place.imageVariants ? { imageVariants: place.imageVariants } : {}),
@@ -274,7 +327,11 @@ export function toLocalizedPublicCitySummaryResponse(
         name: place.content.name,
         shortDescription: place.content.shortDescription,
       },
-    })),
+    });
+  return {
+    city: full.city,
+    places: full.places.map(card),
+    ...(seasonal.length ? { seasonalExperiences: seasonal.map(card) } : {}),
     tours: full.tours.map((tour) => ({
       ...tour,
       content: {
@@ -296,7 +353,8 @@ export function toLocalizedPublicPlaceResponse(
   placeSlug: string,
   requestedLocale: Locale,
 ) {
-  const full = toLocalizedPublicCityResponse(snapshot, requestedLocale);
+  const seasonal = snapshot.seasonalExperiences?.find(({ slug }) => slug === placeSlug);
+  const full = toLocalizedPublicCityResponse(seasonal ? { ...snapshot, places: [seasonal], tours: [] } : snapshot, requestedLocale);
   const place = full.places.find(({ slug }) => slug === placeSlug);
   if (!place) throw new PublicContentNotFoundError("Published place not found.");
   return { city: full.city, place };
@@ -437,11 +495,29 @@ async function loadPublishedDatabaseSnapshot(
   const publishedTourRows = tourRows.filter(
     ({ publicationStatus }) => publicationStatus === "published",
   );
+  const partners = await loadPublicPartners(
+    city.id,
+    [...publishedPlaces, ...publishedTourRows].map(({ partnerId }) => partnerId),
+  );
+  // #499, same rule as freeAccess.server.ts: `partners` holds active partners only.
+  const ownedByPartner = ({ partnerId }: Readonly<{ partnerId: number | null }>) =>
+    partnerId !== null && partners.has(partnerId);
+  const freeTourIds = new Set(publishedTourRows.filter(ownedByPartner).map(({ id }) => id));
+  const freePlaceIds = new Set([
+    ...publishedPlaces.filter(ownedByPartner).map(({ id }) => id),
+    ...stopRows.filter(({ tourId }) => freeTourIds.has(tourId)).map(({ placeId }) => placeId),
+  ]);
   const mediaSnapshot = await getPublicMediaSnapshot(
     city.id,
     publishedPlaces.map(({ id }) => id),
     publishedTourRows.map(({ id }) => id),
+    { placeIds: freePlaceIds, tourIds: freeTourIds },
   );
+  const partnersBySlug = (rows: readonly Readonly<{ slug: string; partnerId: number | null }>[]) =>
+    Object.fromEntries(rows.flatMap(({ slug, partnerId }) => {
+      const partner = partnerId === null ? undefined : partners.get(partnerId);
+      return partner ? [[slug, partner] as const] : [];
+    }));
   if (
     publishedTourRows.some((tour) =>
       stopRows.some(
@@ -506,9 +582,14 @@ async function loadPublishedDatabaseSnapshot(
         lng: revision?.snapshot.longitude ?? place.longitude,
       },
       durationMinutes: revision?.snapshot.durationMinutes ?? place.durationMinutes,
+      ...((revision ? revision.snapshot.season : place.season)
+        ? { season: (revision ? revision.snapshot.season : place.season)! }
+        : {}),
       environment: revision?.snapshot.environment ?? place.environment,
       pricing: revision?.snapshot.pricing ?? place.pricing,
-      ...((revision?.snapshot.status ?? place.status) ? { status: revision?.snapshot.status ?? place.status! } : {}),
+      ...((revision ? revision.snapshot.status : place.status)
+        ? { status: (revision ? revision.snapshot.status : place.status)! }
+        : {}),
       ...((revision?.snapshot.statusVerifiedAt ?? place.statusVerifiedAt)
         ? { statusVerifiedAt: revision?.snapshot.statusVerifiedAt ?? place.statusVerifiedAt! }
         : {}),
@@ -602,6 +683,13 @@ async function loadPublishedDatabaseSnapshot(
         ]),
       ),
     },
+    ...(partners.size > 0
+      ? { partners: {
+          places: partnersBySlug(publishedPlaces),
+          tours: partnersBySlug(publishedTourRows),
+          freePlaces: publishedPlaces.filter(({ id }) => freePlaceIds.has(id)).map(({ slug }) => slug),
+        } }
+      : {}),
   };
 }
 
@@ -638,6 +726,9 @@ async function loadPublishedDatabaseCitySummaries(): Promise<readonly PublicCity
           }
           const revision = currentRevisionByPlaceId.get(place.id);
           if (place.publicationStatus !== "published" && !revision) return false;
+          const source = revision ? revision.snapshot : place;
+          if (source.status === "seasonal" &&
+              seasonalStatus(source.season, city.timezone, new Date()) !== "open") return false;
           const localizationRows = revision
             ? revision.snapshot.localizations
             : placeLocalizations.filter(({ placeId }) => placeId === place.id);
@@ -816,6 +907,16 @@ function publicMediaForLocale(
   });
 }
 
+/** #499: no sign-in, purchase or Premium needed for this place. */
+export function isFreePlace(snapshot: PublicCitySnapshot, slug: string): boolean {
+  return snapshot.partners?.freePlaces.includes(slug) ?? false;
+}
+
+function partnerBranding(partners: Readonly<Record<string, PublicPartner>> | undefined, slug: string) {
+  const partner = partners && Object.hasOwn(partners, slug) ? partners[slug] : undefined;
+  return partner ? { partner } : {};
+}
+
 function publishedPractical(source: Readonly<{
   practicalInfo?: PlacePracticalInfo | null;
   practicalInfoVerifiedAt?: string | null;
@@ -825,7 +926,7 @@ function publishedPractical(source: Readonly<{
   return {
     ...(source.practicalInfo ? { practicalInfo: source.practicalInfo } : {}),
     ...(source.practicalInfoVerifiedAt ? { practicalInfoVerifiedAt: source.practicalInfoVerifiedAt } : {}),
-    ...(source.mustSee ? { mustSee: true } : {}),
+    ...(source.mustSee ? { mustSee: true as const } : {}),
     ...(source.practicalKind ? { practicalKind: source.practicalKind } : {}),
   };
 }

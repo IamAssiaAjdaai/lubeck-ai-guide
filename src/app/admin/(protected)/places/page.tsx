@@ -1,3 +1,4 @@
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
 import { MapPin, Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -20,7 +21,7 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
   const [authorizedPlaces, cities, admin] = await withAdminPageAccess(Promise.all([listAuthorizedPlaces(), listAuthorizedCities(), requireStaff()]));
   const inCity = authorizedPlaces.filter((place) => !query.city || place.city?.slug === query.city);
   const places = inCity.filter((place) =>
-    matchesListQuery(query.q, [place.slug, ...place.localizations.map(({ name }) => name)]) &&
+    matchesListQuery(query.q, [adminPlaceName(place, place.city?.slug), place.slug, ...place.localizations.map(({ name }) => name)]) &&
     (!query.category || place.category === query.category) &&
     (!query.status || place.publicationStatus === query.status));
   const signals = await getPlaceListSignals(places.map(({ id }) => id));
@@ -37,7 +38,7 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
   const now = new Date();
 
   const rows: ListRow[] = places.map((place) => {
-    const title = place.localizations.find(({ locale }) => locale === "en")?.name ?? place.localizations[0]?.name ?? place.slug;
+    const title = adminPlaceName(place, place.city?.slug);
     const readiness = {
       image: Boolean(place.image) || signals.withMedia.has(place.id),
       source: signals.withSource.has(place.id),

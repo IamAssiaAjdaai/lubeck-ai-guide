@@ -103,10 +103,12 @@ describe("landing Header / Hero checkpoint", () => {
     render(<LandingPreviewPage />);
     expect(screen.getByRole("heading", { name: "Starting in Lübeck. Built for more cities." })).toBeDefined();
     expect(screen.getByRole("heading", { name: "Lübeck" })).toBeDefined();
-    expect(screen.getByRole("heading", { name: "Hamburg" })).toBeDefined();
-    expect(screen.getByRole("heading", { name: "Düsseldorf" })).toBeDefined();
+    for (const city of ["Regensburg", "Heidelberg", "Nürnberg", "Bremen"]) {
+      expect(screen.getByRole("heading", { name: city })).toBeDefined();
+    }
+    expect(screen.queryByRole("heading", { name: "Hamburg" })).toBeNull();
     expect(screen.getByText("First CITYWALK city")).toBeDefined();
-    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
+    expect(screen.getAllByText("Coming soon")).toHaveLength(4);
     expect(screen.getByText(/store availability is announced separately/i)).toBeDefined();
     expect(screen.queryByText(/available now/i)).toBeNull();
   });

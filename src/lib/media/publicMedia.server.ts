@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, exists, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, asc, eq, exists, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import type { Place } from "@/data/places";
 import { getDb } from "@/db/client";
@@ -9,6 +9,7 @@ import {
   cityMediaTable,
   mediaAssetRightsTable,
   mediaAssetsTable,
+  partnersTable,
   placeMediaTable,
   placeRevisionsTable,
   placesTable,
@@ -18,6 +19,7 @@ import {
   type MediaAssetRow,
 } from "@/db/schema";
 import { isLocale, type Locale } from "@/lib/i18n";
+import { freePlaceCondition, freeTourCondition } from "@/lib/partners/freeAccess.server";
 import { isMediaRightsCleared } from "@/lib/media/rights";
 import { publicMediaImageVariants } from "@/lib/media/imageVariants";
 import type { MediaEntityType, MediaPurpose, PublicMedia } from "@/lib/media/types";
@@ -51,21 +53,29 @@ export async function getPublicMediaForEntity(
   return rowsToPublicMedia(rows);
 }
 
+const NO_FREE_CONTENT = { placeIds: new Set<number>(), tourIds: new Set<number>() };
+
 export async function getPublicMediaSnapshot(
   cityId: number,
   placeIds: readonly number[],
   tourIds: readonly number[],
+  /** #499: content of active partners, whose premium audio is free for travelers. */
+  free: Readonly<{ placeIds: ReadonlySet<number>; tourIds: ReadonlySet<number> }> = NO_FREE_CONTENT,
 ) {
   const db = getDb();
+  const placeAccess = free.placeIds.size === 0 ? eq(mediaAssetsTable.accessLevel, "public")
+    : or(eq(mediaAssetsTable.accessLevel, "public"), inArray(placeMediaTable.placeId, [...free.placeIds]));
+  const tourAccess = free.tourIds.size === 0 ? eq(mediaAssetsTable.accessLevel, "public")
+    : or(eq(mediaAssetsTable.accessLevel, "public"), inArray(tourMediaTable.tourId, [...free.tourIds]));
   const [cityRows, placeRows, tourRows] = await Promise.all([
     db.select({ attachment: cityMediaTable, asset: mediaAssetsTable, rights: mediaAssetRightsTable }).from(cityMediaTable).innerJoin(mediaAssetsTable, eq(cityMediaTable.mediaAssetId, mediaAssetsTable.id)).leftJoin(mediaAssetRightsTable, eq(mediaAssetRightsTable.mediaAssetId, mediaAssetsTable.id)).where(and(eq(cityMediaTable.cityId, cityId), eq(mediaAssetsTable.approvalStatus, "approved"), eq(mediaAssetsTable.accessLevel, "public"))).orderBy(asc(cityMediaTable.purpose), asc(cityMediaTable.locale), asc(cityMediaTable.position)),
-    placeIds.length === 0 ? Promise.resolve([]) : db.select({ attachment: placeMediaTable, asset: mediaAssetsTable, rights: mediaAssetRightsTable }).from(placeMediaTable).innerJoin(mediaAssetsTable, eq(placeMediaTable.mediaAssetId, mediaAssetsTable.id)).leftJoin(mediaAssetRightsTable, eq(mediaAssetRightsTable.mediaAssetId, mediaAssetsTable.id)).where(and(inArray(placeMediaTable.placeId, [...placeIds]), eq(mediaAssetsTable.cityId, cityId), eq(mediaAssetsTable.approvalStatus, "approved"), eq(mediaAssetsTable.accessLevel, "public"))).orderBy(asc(placeMediaTable.placeId), asc(placeMediaTable.purpose), asc(placeMediaTable.locale), asc(placeMediaTable.position)),
-    tourIds.length === 0 ? Promise.resolve([]) : db.select({ attachment: tourMediaTable, asset: mediaAssetsTable, rights: mediaAssetRightsTable }).from(tourMediaTable).innerJoin(mediaAssetsTable, eq(tourMediaTable.mediaAssetId, mediaAssetsTable.id)).leftJoin(mediaAssetRightsTable, eq(mediaAssetRightsTable.mediaAssetId, mediaAssetsTable.id)).where(and(inArray(tourMediaTable.tourId, [...tourIds]), eq(mediaAssetsTable.cityId, cityId), eq(mediaAssetsTable.approvalStatus, "approved"), eq(mediaAssetsTable.accessLevel, "public"))).orderBy(asc(tourMediaTable.tourId), asc(tourMediaTable.purpose), asc(tourMediaTable.locale), asc(tourMediaTable.position)),
+    placeIds.length === 0 ? Promise.resolve([]) : db.select({ attachment: placeMediaTable, asset: mediaAssetsTable, rights: mediaAssetRightsTable }).from(placeMediaTable).innerJoin(mediaAssetsTable, eq(placeMediaTable.mediaAssetId, mediaAssetsTable.id)).leftJoin(mediaAssetRightsTable, eq(mediaAssetRightsTable.mediaAssetId, mediaAssetsTable.id)).where(and(inArray(placeMediaTable.placeId, [...placeIds]), eq(mediaAssetsTable.cityId, cityId), eq(mediaAssetsTable.approvalStatus, "approved"), placeAccess)).orderBy(asc(placeMediaTable.placeId), asc(placeMediaTable.purpose), asc(placeMediaTable.locale), asc(placeMediaTable.position)),
+    tourIds.length === 0 ? Promise.resolve([]) : db.select({ attachment: tourMediaTable, asset: mediaAssetsTable, rights: mediaAssetRightsTable }).from(tourMediaTable).innerJoin(mediaAssetsTable, eq(tourMediaTable.mediaAssetId, mediaAssetsTable.id)).leftJoin(mediaAssetRightsTable, eq(mediaAssetRightsTable.mediaAssetId, mediaAssetsTable.id)).where(and(inArray(tourMediaTable.tourId, [...tourIds]), eq(mediaAssetsTable.cityId, cityId), eq(mediaAssetsTable.approvalStatus, "approved"), tourAccess)).orderBy(asc(tourMediaTable.tourId), asc(tourMediaTable.purpose), asc(tourMediaTable.locale), asc(tourMediaTable.position)),
   ]);
   return {
     city: rowsToPublicMedia(cityRows),
-    places: new Map(placeIds.map((id) => [id, rowsToPublicMedia(placeRows.filter(({ attachment }) => attachment.placeId === id))] as const)),
-    tours: new Map(tourIds.map((id) => [id, rowsToPublicMedia(tourRows.filter(({ attachment }) => attachment.tourId === id))] as const)),
+    places: new Map(placeIds.map((id) => [id, rowsToPublicMedia(placeRows.filter(({ attachment }) => attachment.placeId === id), free.placeIds.has(id))] as const)),
+    tours: new Map(tourIds.map((id) => [id, rowsToPublicMedia(tourRows.filter(({ attachment }) => attachment.tourId === id), free.tourIds.has(id))] as const)),
   };
 }
 
@@ -74,6 +84,8 @@ export type PublicMediaDeliveryAsset = Readonly<{
   kind: MediaAssetRow["kind"];
   mimeType: string;
   sizeBytes: number;
+  /** #499: premium file that is free only while its partnership is active. */
+  partnerFree?: true;
 }>;
 
 export async function getPublicMediaDeliveryAsset(
@@ -87,6 +99,7 @@ export async function getPublicMediaDeliveryAsset(
       cityId: mediaAssetsTable.cityId,
       objectKey: mediaAssetsTable.objectKey,
       kind: mediaAssetsTable.kind,
+      accessLevel: mediaAssetsTable.accessLevel,
       mimeType: mediaAssetsTable.mimeType,
       sizeBytes: mediaAssetsTable.sizeBytes,
     })
@@ -96,7 +109,6 @@ export async function getPublicMediaDeliveryAsset(
         eq(mediaAssetsTable.assetKey, assetKey),
         eq(mediaAssetsTable.sourceType, "upload"),
         eq(mediaAssetsTable.approvalStatus, "approved"),
-        eq(mediaAssetsTable.accessLevel, "public"),
         isNull(mediaAssetsTable.archivedAt),
       ),
     )
@@ -104,9 +116,13 @@ export async function getPublicMediaDeliveryAsset(
   if (!asset?.objectKey || !asset.sizeBytes || asset.sizeBytes <= 0) {
     return undefined;
   }
+  // Premium files stay behind the entitlement route, except audio of an active
+  // partner. Only place and walk usages can make one free.
+  const premium = asset.accessLevel !== "public";
+  if (premium && asset.kind !== "audio") return undefined;
 
-  const [cityUsage, placeUsage, tourUsage] = await Promise.all([
-    db
+  const [cityUsage, placeUsage, tourUsage, partnerUsage] = await Promise.all([
+    premium ? [] : db
       .select({ id: cityMediaTable.id })
       .from(cityMediaTable)
       .innerJoin(citiesTable, eq(cityMediaTable.cityId, citiesTable.id))
@@ -137,6 +153,7 @@ export async function getPublicMediaDeliveryAsset(
           ),
           publicPlaceCondition(db),
           eq(citiesTable.publicationStatus, "published"),
+          ...(premium ? [eq(placeMediaTable.purpose, "audio"), freePlaceCondition(db)] : []),
         ),
       )
       .limit(1),
@@ -155,16 +172,32 @@ export async function getPublicMediaDeliveryAsset(
           ),
           eq(toursTable.publicationStatus, "published"),
           eq(citiesTable.publicationStatus, "published"),
+          ...(premium ? [eq(tourMediaTable.purpose, "audio"), freeTourCondition(db)] : []),
+        ),
+      )
+      .limit(1),
+    // #487: logo of an active partner, from the approved profile only.
+    premium ? [] : db
+      .select({ id: partnersTable.id })
+      .from(partnersTable)
+      .innerJoin(citiesTable, eq(partnersTable.cityId, citiesTable.id))
+      .where(
+        and(
+          sql`(${partnersTable.publishedProfile}->>'logoMediaAssetId')::int = ${asset.id}`,
+          eq(partnersTable.cityId, asset.cityId),
+          isNull(partnersTable.endedAt),
+          eq(citiesTable.publicationStatus, "published"),
         ),
       )
       .limit(1),
   ]);
-  if (!cityUsage[0] && !placeUsage[0] && !tourUsage[0]) return undefined;
+  if (!cityUsage[0] && !placeUsage[0] && !tourUsage[0] && !partnerUsage[0]) return undefined;
   return {
     objectKey: asset.objectKey,
     kind: asset.kind,
     mimeType: asset.mimeType,
     sizeBytes: asset.sizeBytes,
+    ...(premium ? { partnerFree: true as const } : {}),
   };
 }
 
@@ -187,9 +220,10 @@ export function resolvePlaceMedia(
   };
 }
 
-function rowsToPublicMedia(rows: readonly PublicMediaRow[]): PublicMedia[] {
+export function rowsToPublicMedia(rows: readonly PublicMediaRow[], freeAudio = false): PublicMedia[] {
   return rows.flatMap(({ attachment, asset, rights }) => {
-    if (asset.archivedAt || asset.accessLevel !== "public") return [];
+    if (asset.archivedAt) return [];
+    if (asset.accessLevel !== "public" && !(freeAudio && asset.kind === "audio" && attachment.purpose === "audio")) return [];
     if (attachment.purpose === "audio" && attachment.position !== 0) return [];
     const locale = isLocale(attachment.locale) ? attachment.locale : undefined;
     let url: string | null | undefined;

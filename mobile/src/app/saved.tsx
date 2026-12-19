@@ -1,3 +1,6 @@
+import { usePublicCity } from "../hooks/usePublicContent";
+import { formatCount, formatKilometers } from "../lib/units";
+import { useSelectedCity } from "../lib/tabNavigation";
 import { t as translate } from "@citywalk/i18n";
 import { useAccountWalks } from "../hooks/useAccountWalks";
 import { removeAccountWalk } from "../lib/accountWalks";
@@ -38,6 +41,24 @@ import {
   SectionTitle,
 } from "../components/ui";
 
+function TripDiscovery({ citySlug }: { citySlug: string }) {
+  const { locale } = useNativeLocale();
+  const city = usePublicCity(citySlug, locale);
+  const t = walkCopy(locale);
+  return (
+    <View style={styles.tripSection}>
+      <Link href={{ pathname: "/city/[citySlug]/walk", params: { citySlug } }} asChild>
+        <PrimaryButton label={t.build} />
+      </Link>
+      {city.status === "available" ? city.data.tours.map(tour => (
+        <Link key={tour.slug} href={{ pathname: "/city/[citySlug]/tour/[tourSlug]", params: { citySlug, tourSlug: tour.slug } }} asChild>
+          <PrimaryButton tone="secondary" label={tour.content.title} />
+        </Link>
+      )) : city.status === "error" ? <ContentRecovery retry={city.retry} /> : null}
+    </View>
+  );
+}
+
 function completedTrips(walks: readonly WalkJourney[], citySlug?: string) {
   const seen = new Set<string>();
   return walks
@@ -58,6 +79,7 @@ export default function SavedScreen() {
   }>();
   const { locale, direction, messages } = useNativeLocale(),
     t = walkCopy(locale);
+  const selectedCity = useSelectedCity();
   const account = useAccountWalks();
   const [localView, setLocalView] = useState(false);
   const showAccount = Boolean(account.userId) && !localView && view !== "trips";
@@ -159,9 +181,9 @@ export default function SavedScreen() {
   const tripDuration = (walk: WalkJourney) =>
     t.minutes.replace(
       "{minutes}",
-      String(Math.max(0, Math.round((walk.finishedAt! - walk.startedAt) / 60000))),
+      formatCount(Math.max(0, Math.round((walk.finishedAt! - walk.startedAt) / 60000)), locale),
     );
-  const tripDistance = (meters: number) => `${(meters / 1000).toFixed(1)} km`;
+  const tripDistance = (meters: number) => formatKilometers(meters, locale);
 
   return (
     <Screen>
@@ -172,6 +194,7 @@ export default function SavedScreen() {
 
       {isTrips ? (
         <>
+          <TripDiscovery citySlug={citySlug ?? selectedCity} />
           {error ? <ContentRecovery retry={() => { setError(""); void reload(); }} /> : null}
 
           {!activeTrips.length && !finishedTrips.length ? (
@@ -188,14 +211,7 @@ export default function SavedScreen() {
                   />
                 }
               />
-              <Link
-                href={citySlug
-                  ? { pathname: "/city/[citySlug]/walk", params: { citySlug } }
-                  : "/"}
-                asChild
-              >
-                <PrimaryButton label={t.build} />
-              </Link>
+
             </View>
           ) : null}
 
@@ -264,7 +280,7 @@ export default function SavedScreen() {
         </>
       ) : (
         <>
-          {account.userId ? (
+          {account.userId && (walks.length > 0 || legacy.length > 0) ? (
             <View style={[styles.sourceRow, { direction }]}>
               <View style={styles.sourceCopy}>
                 <AppText variant="label">
@@ -284,7 +300,7 @@ export default function SavedScreen() {
                 </AppText>
               </PressableSurface>
             </View>
-          ) : (
+          ) : !account.userId && (walks.length > 0 || legacy.length > 0) ? (
             <View style={styles.syncPrompt}>
               <View style={styles.sourceCopy}>
                 <AppText variant="label">{translate(locale, "saved.localWalks")}</AppText>
@@ -296,7 +312,7 @@ export default function SavedScreen() {
                 <PrimaryButton label={messages.signIn} tone="secondary" />
               </Link>
             </View>
-          )}
+          ) : null}
 
           {showAccount && account.loading ? <CitywalkLoading compact label={uxCopy(locale).saved} /> : null}
           {showAccount && account.error ? <ContentRecovery retry={() => void account.refresh()} /> : null}
@@ -347,7 +363,7 @@ export default function SavedScreen() {
                   <NativeIcon ios="heart" android="favorite_border" color={colors.primary} size={20} />
                 </View>
                 <View style={styles.savedEmptyCopy}>
-                  <AppText variant="label">{t.savedPlacesEmpty}</AppText>
+                  <AppText variant="label">{translate(locale, "emptyStates.savedPlacesTitle")}</AppText>
                   <AppText variant="metadata" style={styles.muted}>
                     {translate(locale, "emptyStates.savedPlaces")}
                   </AppText>
@@ -376,7 +392,7 @@ export default function SavedScreen() {
                   <NativeIcon ios="bookmark" android="bookmark_border" color={colors.primary} size={20} />
                 </View>
                 <View style={styles.savedEmptyCopy}>
-                  <AppText variant="label">{t.emptySaved}</AppText>
+                  <AppText variant="label">{translate(locale, "emptyStates.savedWalksTitle")}</AppText>
                   <AppText variant="metadata" style={styles.muted}>
                     {translate(locale, "emptyStates.savedWalks")}
                   </AppText>

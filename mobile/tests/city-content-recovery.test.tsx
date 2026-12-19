@@ -14,6 +14,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 vi.mock("react-native", () => ({ View: ({ children }: PropsWithChildren) => <div>{children}</div> }));
 vi.mock("expo-router", () => ({
+  useFocusEffect: () => undefined,
   Link: ({ children, href, replace }: PropsWithChildren<{ href: unknown; replace?: boolean }>) =>
     <div data-href={JSON.stringify(href)} data-replace={replace}>{children}</div>,
 }));

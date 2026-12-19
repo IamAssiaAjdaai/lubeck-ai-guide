@@ -10,6 +10,7 @@ import {
   user,
   verification,
 } from "@/db/authSchema";
+import { PARTNER_ROLES, STAFF_ROLES } from "@/lib/admin/permissions";
 
 describe("auth and staff database schema", () => {
   it("keeps Better Auth core tables separate from catalog tables", () => {
@@ -26,7 +27,11 @@ describe("auth and staff database schema", () => {
       "admin",
       "content_editor",
       "reviewer_publisher",
+      "partner_editor",
+      "partner_viewer",
     ]);
+    // The code lists and the database enum must not drift apart.
+    expect(staffRoleEnum.enumValues).toEqual([...STAFF_ROLES, ...PARTNER_ROLES]);
   });
 
   it("matches Better Auth 1.7 account schema without the retired issuer identity key", () => {
@@ -63,7 +68,7 @@ describe("auth and staff database schema", () => {
     ).toBe(true);
     expect(cityScopeConfig.primaryKeys).toHaveLength(1);
     expect(cityScopeConfig.primaryKeys[0]?.columns).toHaveLength(2);
-    expect(membershipConfig.foreignKeys).toHaveLength(2);
+    expect(membershipConfig.foreignKeys).toHaveLength(3);
     expect(cityScopeConfig.foreignKeys).toHaveLength(2);
   });
 });

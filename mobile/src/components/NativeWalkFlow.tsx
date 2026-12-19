@@ -1,5 +1,8 @@
 import { useAccountWalks } from "../hooks/useAccountWalks";
+import { formatCount, formatKilometers } from "../lib/units";
+import { premiumEnabled } from "../lib/revenueCatPremiumCore";
 import { usePremiumAccess } from "../hooks/usePremiumAccess";
+import { isPartnerFreeWalk } from "../lib/partnerAccess";
 import { accountWalkState, saveAccountWalk, loadAccountWalkForOpen } from "../lib/accountWalks";
 import { SaveAccountGate } from "./SaveAccountGate";
 import { PublicStoreReview } from "./PublicStoreReview";
@@ -26,6 +29,7 @@ import {
   deadlineForToday,
   interestTags,
   measureWalk,
+  walkStopMinutes,
   type Interest,
   type Point,
   type WalkRoute,
@@ -154,7 +158,8 @@ export function NativeWalkFlow({
     "hydrate" | "plan" | "building" | "preview" | "active" | "finished"
   >("hydrate");
   const account = useAccountWalks();
-  const premium = usePremiumAccess();
+  const premiumAccess = usePremiumAccess();
+  const canOfferPremium = premiumEnabled();
   const savedMessage = translate(locale, "saved.accountDone");
   const [saveGate, setSaveGate] = useState(false);
 
@@ -185,6 +190,9 @@ export function NativeWalkFlow({
   const [liveInspect, setLiveInspect] = useState("");
   const [journey, setJourney] = useState<WalkJourney>(),
     [proposed, setProposed] = useState<WalkRoute<PublicPlaceCard>>();
+  // Partner walks unlock the same controls as Premium, without an account.
+  const partnerFree = isPartnerFreeWalk(journey, places);
+  const premium = { active: premiumAccess.active || partnerFree };
   const activeMode: ActiveWalkMode =
     stage === "active" &&
     journey &&
@@ -232,8 +240,20 @@ export function NativeWalkFlow({
   const navigation = plannerNavigation?.navigation;
   const locationEntryAttempt = useRef(0);
   const [step, setStep] = useState(1),
-    [minutes, setMinutes] = useState(120),
-    [returnBy, setReturnBy] = useState("");
+    [minutes, setMinutes] = useState(120);
+  const [returnSelection, setReturnSelection] = useState<{
+    text: string;
+    deadline: number | undefined;
+    timeZone: string;
+  }>();
+  const returnBy = returnSelection?.text ?? "";
+  function setReturnBy(text: string) {
+    setReturnSelection(text ? {
+      text,
+      deadline: deadlineForToday(text),
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    } : undefined);
+  }
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, [stage, step]);
@@ -295,7 +315,8 @@ export function NativeWalkFlow({
         slug,
         name: nativePlaceName(citySlug, slug, place.content.name, locale),
         point: place.coordinates,
-        durationMinutes: place.durationMinutes,
+        // Same stop time the planner used, so the Live Activity's remaining time matches.
+        durationMinutes: walkStopMinutes(place),
         storyReady: place.media.some(
           (media) =>
             media.kind === "audio" &&
@@ -326,6 +347,7 @@ export function NativeWalkFlow({
         ? { finish: { name: finishName, point: walk.finish } }
         : {}),
       takeBack: walk.takeBack === true,
+      ...(isPartnerFreeWalk(walk, places) ? { partnerFree: true as const } : {}),
     });
     const nextSession = routeUpdated
       ? await markLiveWalkRouteUpdated() ?? session
@@ -358,6 +380,16 @@ export function NativeWalkFlow({
     // Sync only execution identity/route changes; raw GPS publishes separately.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, activeMode, premium.active, liveSyncKey]);
+  useEffect(() => {
+    // The partnership ended or a stop changed: the stored session must stop
+    // claiming free access. Premium is checked again on the next update.
+    if (
+      stage !== "active" || !journey || contentStatus !== "available" ||
+      partnerFree || !liveSession?.partnerFree || liveSession.journeyId !== journey.id
+    ) return;
+    void syncLiveCompanion(journey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, contentStatus, partnerFree, liveSession?.partnerFree, liveSyncKey]);
   const dynamicTags = [
     ...new Set(eligible.flatMap((p) => p.tags ?? [])),
   ].filter(
@@ -370,14 +402,18 @@ export function NativeWalkFlow({
     value: p.slug,
     label: nativePlaceName(citySlug, p.slug, p.content.name, locale),
   }));
+  const addOptions = options.filter(({ value }) =>
+    ![...(journey?.visited ?? []), ...(journey?.remaining ?? [])].includes(value) &&
+    // Without Premium, another stop would end the free access of a partner walk.
+    (premiumAccess.active || places.some((place) => place.slug === value && place.freeAccess)));
   const clock = (time: number) =>
     new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
       minute: "2-digit",
     }).format(time);
   const duration = (n: number) =>
-    t.minutes.replace("{minutes}", String(Math.round(n)));
-  const distance = (n: number) => `${(n / 1000).toFixed(1)} km`;
+    t.minutes.replace("{minutes}", formatCount(n, locale));
+  const distance = (n: number) => formatKilometers(n, locale);
 
   useEffect(() => {
     let alive = true;
@@ -635,13 +671,18 @@ export function NativeWalkFlow({
           : endMode === "destination"
             ? places.find((p) => p.slug === endSlug)?.coordinates
             : undefined;
-      const deadline = returnBy ? deadlineForToday(returnBy) : undefined;
-      if (
-        !start ||
-        (returnBy && !deadline) ||
-        (endMode === "destination" && !finish)
-      ) {
-        setMessage(t.invalid);
+      const deadline = returnSelection?.deadline;
+      const hasUsableDeadline = () => !returnSelection || (
+        deadline !== undefined && deadline > Date.now() &&
+        returnSelection.timeZone === Intl.DateTimeFormat().resolvedOptions().timeZone
+      );
+      // Name the field that needs attention (#500).
+      const problem = !start ? t.invalidStart
+        : !hasUsableDeadline() ? t.invalidReturnTime
+          : endMode === "destination" && !finish ? t.invalidDestination
+            : undefined;
+      if (!start || problem) {
+        setMessage(problem ?? t.invalidStart);
         return;
       }
       const settings: WalkSettings = {
@@ -683,6 +724,11 @@ export function NativeWalkFlow({
       // its real progress mounted until that transition has actually completed.
       await presented;
       if (!isCurrent()) return;
+      if (!hasUsableDeadline()) {
+        setMessage(t.invalidReturnTime);
+        setStage("plan");
+        return;
+      }
       const route = result.value;
       if (!route.places.length) {
         setBuildError("empty");
@@ -773,7 +819,7 @@ export function NativeWalkFlow({
     updateLock.current = true; setUpdating(true);
     try {
       if (walkStartStatus(journey, places, contentStatus === "available") !== "ready") return;
-      if (authorizeStart && !await authorizeStart()) return;
+      if (!partnerFree && authorizeStart && !await authorizeStart()) return;
       const next = await startCurrentWalk(citySlug, journey.id, places, contentStatus === "available");
       setActiveMode(mode);
       setJourney(next.journey);
@@ -846,7 +892,7 @@ export function NativeWalkFlow({
     finally { updateLock.current = false; setUpdating(false); }
   }
   function unlockPremium() {
-    router.push("/premium");
+    if (canOfferPremium) router.push("/premium");
   }
   function shorten() {
     if (!premium.active) {
@@ -1053,11 +1099,13 @@ export function NativeWalkFlow({
     setWalking(settings.walking);
     setGps(settings.start);
     setStartMode("gps");
-    setReturnBy(
-      settings.deadline
-        ? `${new Date(settings.deadline).getHours().toString().padStart(2, "0")}:${new Date(settings.deadline).getMinutes().toString().padStart(2, "0")}`
-        : "",
-    );
+    const deadline = settings.deadline;
+    const localDeadline = deadline === undefined ? undefined : new Date(deadline);
+    setReturnSelection(localDeadline ? {
+      text: `${String(localDeadline.getHours()).padStart(2, "0")}:${String(localDeadline.getMinutes()).padStart(2, "0")}`,
+      deadline,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    } : undefined);
     const endpoint = places.find(
       (p) =>
         p.coordinates.lat === settings.finish?.lat &&
@@ -1190,7 +1238,7 @@ export function NativeWalkFlow({
       onBack={() => { if (newDraft) draftBack(); else if (router.canGoBack()) router.back(); else router.replace({ pathname: "/city/[citySlug]", params: { citySlug } }); }}>
       <AppText variant="label">{t.deadlineQuestion}</AppText>
       <AppText variant="metadata" style={styles.muted}>{t.deadlineHelp}</AppText>
-      <ReturnByTimePicker label={t.returnBy} value={returnBy} onChangeText={setReturnBy} placeholder={translate(locale, "planner.timePlaceholder")} />
+      <ReturnByTimePicker label={t.returnBy} value={returnBy} onChangeText={setReturnBy} placeholder={translate(locale, "planner.timePlaceholder")} suggestedMinutes={minutes} />
     </AvailableTime>;
   }
   if (newDraft && stage === "plan" && !buildError && cursor === "location") {
@@ -1304,6 +1352,7 @@ export function NativeWalkFlow({
                 value={returnBy}
                 onChangeText={setReturnBy}
                 placeholder={translate(locale, "planner.timePlaceholder")}
+                suggestedMinutes={minutes}
               />
             </>
           ) : step === 2 ? (
@@ -1632,7 +1681,7 @@ export function NativeWalkFlow({
                 leadingIcon={<NativeIcon ios="map" android="map" color={colors.surface} />}
                 onPress={() => void start("basic")}
               />
-              <PrimaryButton
+              {premium.active || canOfferPremium ? <PrimaryButton
                 wrapLabel
                 label={translate(locale, "liveWalk.turnOn")}
                 tone="secondary"
@@ -1646,7 +1695,7 @@ export function NativeWalkFlow({
                   />
                 }
                 onPress={() => premium.active ? void start("live") : unlockPremium()}
-              />
+              /> : null}
               {saveFeedback}
               <View style={styles.actionRow}>
                 <PrimaryButton
@@ -1668,9 +1717,9 @@ export function NativeWalkFlow({
           ) : (
             <>
               {livePresentation ? (
-                <NativeLiveWalkCard presentation={livePresentation} />
+                <NativeLiveWalkCard presentation={livePresentation} partnerFree={partnerFree} />
               ) : null}
-              {!isLiveActive && !premium.active ? (
+              {!isLiveActive && !premium.active && canOfferPremium ? (
                 <PressableSurface
                   accessibilityRole="button"
                   accessibilityLabel={t.tripControls}
@@ -2115,9 +2164,9 @@ export function NativeWalkFlow({
           </> : undefined}>
           {panel === "add" && journey ? <>
             <WalkChoices label={t.add} variant="radio"
-              options={options.filter(p => ![...journey.visited, ...journey.remaining].includes(p.value))}
+              options={addOptions}
               selected={[]} onSelect={add} />
-            {!options.some(p => ![...journey.visited, ...journey.remaining].includes(p.value)) ?
+            {!addOptions.length ?
               <StatusMessage>{t.noEligible}</StatusMessage> : null}
           </> : panel === "back" && journey ? <>
             <SectionTitle>{t.takeBack}</SectionTitle>

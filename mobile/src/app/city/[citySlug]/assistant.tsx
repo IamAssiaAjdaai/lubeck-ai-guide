@@ -10,7 +10,8 @@ import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 import { discoveryCopy } from "../../../design/discoveryCopy";
 import { cityAssistantContext, type CityAssistantContext } from "../../../lib/cityAssistant";
 import { useNativeLocale } from "../../../localization/LocaleProvider";
-import { usePublicCity } from "../../../hooks/usePublicContent";
+import { GuideConversationScreen } from "./guide/[placeSlug]";
+import { useGuideEligibility, usePublicCity } from "../../../hooks/usePublicContent";
 
 export default function CityAssistantScreen() {
   const params = useLocalSearchParams<{ citySlug?: string; returnToPlanner?: string; plannerReturnVersion?: string; plannerRouteKey?: string; plannerDraftToken?: string }>();
@@ -32,15 +33,19 @@ export function CityAssistant({ context, returnIntent }: { context: CityAssistan
   const envelope = returnIntent?.citySlug === context.citySlug ? parsePlannerReturnEnvelope(returnIntent) : undefined;
   const city = usePublicCity(context.citySlug, locale);
   const copy = discoveryCopy(locale);
+  const eligibility = useGuideEligibility(context.citySlug);
+  if (city.status === "available" && eligibility.status === "available" && eligibility.data.eligible) {
+    return <GuideConversationScreen key={context.citySlug} citySlug={context.citySlug}
+      title={nativeCityName(context.citySlug, city.data.city.content.name, locale)} />;
+  }
+
   return (
     <Screen>
       <View style={{ direction, gap: spacing.md }}>
         <NativeIcon ios="sparkles" android="auto_awesome" color={colors.primary} size={28} />
         <AppText variant="screenTitle">{messages.askCitywalk}</AppText>
         <AppText variant="heading">{nativeCityName(context.citySlug, city.status === "available" ? city.data.city.content.name : context.citySlug, locale)}</AppText>
-        {/* The deployed guide contract requires placeSlug. Do not send a fake
-            place or present a city-wide answer as grounded by that place. */}
-        <StatusMessage>{copy.cityAssistantUnavailable}</StatusMessage>
+        <StatusMessage>{eligibility.status === "loading" ? messages.guideThinking : copy.cityAssistantUnavailable}</StatusMessage>
         {city.status === "available" && city.data.places.length > 0 ? (
           <Link dismissTo onPress={() => {
             if (envelope || !navigation.isFocused()) return;

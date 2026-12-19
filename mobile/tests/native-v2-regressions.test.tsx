@@ -28,11 +28,15 @@ vi.mock("react-native", () => ({
     <div role={accessibilityRole} aria-label={accessibilityLabel} data-testid={testID} data-style={JSON.stringify(style)}>{children}{onLayout && testID ? <button onClick={() => onLayout({ nativeEvent: { layout: { y: testID === "place-story-section" ? 120 : 800, width: 342, height: 244 } } })}>Measure {testID}</button> : null}</div>,
 }));
 vi.mock("expo-image", () => ({ Image: () => <div data-testid="hero-art" /> }));
+const routerMock = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), navigate: vi.fn(), dismissTo: vi.fn(), back: vi.fn(), canGoBack: () => true }));
 vi.mock("expo-router", () => ({
   useRoute: () => ({ key: "hub-route", params: { citySlug: "lubeck" } }),
   useNavigation: () => ({ isFocused: () => true, setParams: vi.fn(), getState: () => state.nativeStack, dispatch: state.dispatch }),
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ citySlug: "lubeck", placeSlug: state.placeSlug, focus: state.focus }),
+  // Store-build (#496) screens navigate imperatively for city-scoped exits.
+  useRouter: () => routerMock,
+  usePathname: () => "/city/lubeck",
   useFocusEffect: (callback: React.EffectCallback) => React.useEffect(callback, [callback]),
   Link: ({ children, href, asChild, dismissTo, onPress }: React.PropsWithChildren<{ href: unknown; asChild?: boolean; dismissTo?: boolean; onPress?: () => void }>) => {
     const child = asChild ? React.Children.only(children) as React.ReactElement<{ style?: unknown }> : undefined;
@@ -55,6 +59,7 @@ vi.mock("../src/components/ui", () => ({
   PrimaryButton: ({ label, onPress, style }: { label: string; onPress?: () => void; style?: unknown }) => <button data-style={JSON.stringify(style)} onClick={onPress}>{label}</button>,
   EmptyState: ({ title, description }: { title: string; description: string }) => <div>{title} {description}</div>,
   StatusMessage: ({ children }: React.PropsWithChildren) => <p role="status">{children}</p>,
+  InlineLoadingDots: () => null,
 }));
 vi.mock("../src/components/NativeContentImage", () => ({ NativeContentImage: ({ style }: { style?: unknown }) => <div data-testid="content-image" data-style={JSON.stringify(style)} /> }));
 vi.mock("../src/components/NativeAudioPlayer", () => ({ NativeAudioPlayer: ({ source, title }: { source: string; title: string }) => <audio aria-label={title} src={source} /> }));
@@ -71,13 +76,17 @@ vi.mock("../src/lib/location", () => ({ requestForegroundLocation: vi.fn() }));
 vi.mock("../src/hooks/usePremiumAccess", () => ({ usePremiumAccess: () => ({ status: "premium", active: true }) }));
 vi.mock("../src/lib/api/instance", () => ({ citywalkApi: { resolveUrl: (url: string) => url } }));
 vi.mock("../src/hooks/usePublicContent", () => ({
+  // Store build (#496): seasonal places re-evaluate opening on a clock.
+  useSeasonClock: () => new Date("2026-07-01T10:00:00Z"),
   usePublicPlace: (_city: string, slug: string) => state.placeLoading ? { status: "loading" } : ({ status: "available", data: {
     city: { slug: "lubeck" }, place: { slug: state.responseSlug ?? slug, category: "see", coordinates: { lat: 53.86, lng: 10.68 }, resolvedLocale: "en", durationMinutes: 10,
-      content: { name: slug, story: state.noStory ? "  " : `${slug} story` },
+      content: { name: slug, shortDescription: "", story: state.noStory ? "  " : `${slug} story` },
       media: state.noAudio ? [] : [{ assetKey: slug, kind: "audio", purpose: "audio", locale: "en", url: `/api/media/${slug}`, mimeType: "audio/mpeg" }],
     },
   } }),
-  useGuideEligibility: () => ({ status: "available", data: { eligible: true } }),
+  // Store build (#496): a city-scoped request (no place) opens City Chat when eligible.
+  // These tests cover the place Guide and the city fallback, so city scope stays ineligible.
+  useGuideEligibility: (_city: string, placeSlug?: string) => ({ status: "available", data: { eligible: placeSlug !== undefined } }),
   usePublicCity: () => ({ status: "available", data: {
     city: { slug: "lubeck", content: { name: "Lübeck" } }, tours: state.showTour ? [{
       slug: "old-town", estimatedDurationMinutes: 45, resolvedLocale: "en", requestedLocale: state.locale, media: [],
@@ -399,8 +408,8 @@ it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("adapts quick actio
     state.fontScale = scale; view.rerender(<CityScreen />);
     const quick = screen.getByRole("button", { name: t.places });
     const style = JSON.parse(quick.dataset.style!);
-    // Three normal shortcuts share the 342-point content width with two 8-point gaps.
-    expect(style.width).toBeCloseTo(scale === 1 ? (342 - 2 * 8) / 3 : scale === 3 ? 342 : 167);
+    // Store build (#496): two shortcuts share a row (one 8-point gap); the third spans the row below.
+    expect(style.width).toBeCloseTo(scale === 3 ? 342 : (342 - 8) / 2);
     expect(within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button")).toHaveLength(3);
     expect(style.height).toBeUndefined();
     const start = screen.getByText(getNativeMessages(locale).startTour);

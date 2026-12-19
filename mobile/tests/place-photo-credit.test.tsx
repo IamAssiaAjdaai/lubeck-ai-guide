@@ -17,10 +17,17 @@ describe("place photo attribution presentation", () => {
     render(<PlacePhotoCredit credit={welcomePhotos.find(photo => photo.id === "lubeck")} />);
     expect(screen.getByRole("link").getAttribute("href")).toBe("/photo-credits?image=lubeck");
     expect(screen.getByLabelText("Image Credits: Holstentor in Lübeck Frontseite.jpg")).toBeTruthy();
-    expect(hubSource).toContain("<PlacePhotoCredit credit={bundled.credit} />");
+    expect(hubSource).toContain("<PlacePhotoCredit credit={bundled?.credit} creditId={artwork?.creditId} illustration={artwork?.illustration} />");
     expect(hubSource).not.toContain("styles.placePhotoCredit");
     expect(hubSource).toContain("<CityPhotoCredits");
-    expect(exploreSource).toContain("<PlacePhotoCredit credit={photo?.credit} attribution={photo?.attribution} />");
+    expect(exploreSource).toContain("<PlacePhotoCredit credit={photo?.credit} creditId={photo?.creditId} illustration={photo?.illustration} attribution={photo?.attribution} />");
+  });
+  it("links a newly approved place to its own credit and labels symbolic images visibly", () => {
+    const { rerender } = render(<PlacePhotoCredit creditId="lubeck-marienkirche" />);
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/photo-credits?image=lubeck-marienkirche");
+    rerender(<PlacePhotoCredit illustration />);
+    expect(screen.getByText("AI-generated illustration · not a venue photo")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
   });
   it("preserves unreviewed CMS attribution verbatim next to the image", () => {
     const text = "Creator · Direct attribution required · https://example.org/original";

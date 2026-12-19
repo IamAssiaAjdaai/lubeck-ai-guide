@@ -44,7 +44,7 @@ describe("native conversational guide experience", () => {
 
   it("restores and persists only completed place-scoped answers", () => {
     expect(guideSource).toContain("guideConversationStore.load(identityCitySlug, identityPlaceSlug)");
-    expect(guideSource).toContain("guideConversationStore.save(citySlug, placeSlug, completed)");
+    expect(guideSource).toContain("guideConversationStore.save(citySlug, identityPlaceSlug, completed)");
     expect(guideSource).toContain("!hydrated");
   });
 
@@ -57,7 +57,7 @@ describe("native conversational guide experience", () => {
     expect(guideSource).toContain("messages.guideAbuseLimited");
     expect(guideSource).toContain("messages.guideError");
     expect(guideSource).toContain("const canSubmit = canSubmitGuideQuestion");
-    expect(guideSource).toContain("if (!canSubmit) return;");
+    expect(guideSource).toContain("if (!canSubmit || requestInFlight.current) return;");
     expect(guideSource).toContain("const sendDisabled = !canSend;");
     expect(guideSource).toContain("editable={!busy && hydrated && !limitReached}");
   });

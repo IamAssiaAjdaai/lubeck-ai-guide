@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({
   scrollToOffset: vi.fn(), requestLocation: vi.fn(), returnToPlanner: undefined as string | undefined, back: vi.fn(), canGoBack: true,
   dispatch: vi.fn(), focused: true, setParams: vi.fn(), nativeStack: undefined as unknown,
   s08ReturnParams: {} as Record<string, string>,
-  tours: [] as PublicTour[],
+  tours: [] as PublicTour[], seasonal: [] as PublicPlaceCard[],
   headerLayout: undefined as ((event: LayoutEvent) => void) | undefined,
   placesLayout: undefined as ((event: LayoutEvent) => void) | undefined,
 }));
@@ -85,7 +85,7 @@ vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({
 }) }));
 vi.mock("../src/hooks/usePublicContent", () => ({
   usePublicCity: () => ({ status: "available", data: {
-    city: { slug: state.citySlug, content: { name: "Test city" } }, places, tours: state.tours,
+    city: { slug: state.citySlug, content: { name: "Test city" } }, places, tours: state.tours, seasonalExperiences: state.seasonal,
   } }),
   prefetchPublicPlace: vi.fn(),
 }));
@@ -160,9 +160,10 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
       state.fontScale = scale; view.rerender(<CityScreen />);
       const actions = within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button");
       expect(actions).toHaveLength(3);
-      for (const action of actions) {
+      for (const [index, action] of actions.entries()) {
         const style = JSON.parse(action.dataset.style!);
-        expect(style.width).toBeCloseTo(textLayout(width, scale, 3).quickWidth);
+        if (index === 2) expect(style.width).toBe("100%");
+        else expect(style.width).toBeCloseTo(textLayout(width, scale, 2).quickWidth);
         expect(style).not.toHaveProperty("height");
         expect(action.dataset.wrap).toBe("true");
       }
@@ -332,4 +333,30 @@ it("shows stop time in the Hub without using the unscoped published estimate", (
   } finally {
     state.tours = [];
   }
+});
+
+it("renders the seasonal collection once in the city hub and links to filtered Explore", () => {
+  state.seasonal = [{ ...places[0], slug: "traditional-christmas-market", status: "seasonal",
+    season: { startDate: "2026-11-23", endDate: "2026-12-30" } }];
+  try {
+    render(<CityScreen />);
+    const card = screen.getByText("Christmas in Lübeck");
+    expect(card.closest("[data-route]")?.getAttribute("data-route")).toContain('"seasonal":"1"');
+    expect(screen.getByText("1 experience")).toBeTruthy();
+    expect(screen.getByText("Seasonal experiences")).toBeTruthy();
+    expect(citySource.indexOf("<SeasonalCityLinks")).toBeLessThan(citySource.indexOf("{t.suggested}"));
+  } finally { state.seasonal = []; }
+});
+
+it("uses the current destination and seasonal records for another city", () => {
+  state.citySlug = "berlin";
+  state.seasonal = [{ ...places[0], slug: "summer-festival", status: "seasonal",
+    season: { startDate: "2027-06-02", endDate: "2027-06-05" } }];
+  try {
+    render(<CityScreen />);
+    const card = screen.getByText("1 experience").closest("[data-route]");
+    expect(card?.getAttribute("data-route")).toContain('"citySlug":"berlin"');
+    expect(screen.queryByText("Christmas in Lübeck")).toBeNull();
+    expect(screen.getByText(/Jun 2, 2027.*Jun 5, 2027/)).toBeTruthy();
+  } finally { state.seasonal = []; }
 });

@@ -6,11 +6,48 @@ import { AppState, StyleSheet, View } from "react-native";
 import { saveWalkFeedback } from "../lib/walkStorage";
 import { storeReview } from "../lib/storeReview";
 import { useNativeLocale } from "../localization/LocaleProvider";
-import { colors, spacing } from "../design/tokens";
-import { WalkChoices } from "./WalkControls";
-import { AppText, Card, PrimaryButton } from "./ui";
+import { colors, radius, spacing } from "../design/tokens";
+import { AppText, Card, PressableSurface, PrimaryButton } from "./ui";
 
 type FeedbackTag = "route" | "places" | "audio" | "hidden-gems";
+
+function FeedbackChoices<T extends string>({ label, options, selected, multiple, onSelect }: {
+  label?: string;
+  options: readonly { value: T; label: string }[];
+  selected: readonly T[];
+  multiple?: boolean;
+  onSelect: (value: T) => void;
+}) {
+  const { direction } = useNativeLocale();
+  return (
+    <View style={styles.choices}>
+      {label ? <AppText variant="heading">{label}</AppText> : null}
+      <View
+        accessibilityRole={multiple ? undefined : "radiogroup"}
+        accessibilityLabel={label}
+        style={[styles.options, { direction }]}
+      >
+        {options.map((option) => {
+          const checked = selected.includes(option.value);
+          return (
+            <PressableSurface
+              key={option.value}
+              accessibilityRole={multiple ? "checkbox" : "radio"}
+              accessibilityLabel={option.label}
+              accessibilityState={{ checked }}
+              onPress={() => onSelect(option.value)}
+              style={[styles.chip, checked && styles.chipSelected]}
+            >
+              <AppText variant="metadata" style={checked ? styles.labelSelected : undefined}>
+                {option.label}
+              </AppText>
+            </PressableSurface>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
 
 // Mounted only on Finish. Private completion feedback is immediately available;
 // the native/public store-review prompt remains an independent lifecycle below it.
@@ -59,9 +96,8 @@ export function PublicStoreReview(props: {
   return (
     <>
       <View style={styles.feedback}>
-        <WalkChoices
+        <FeedbackChoices
           label={t(locale, "complete.ratingQuestion")}
-          compact
           options={[1, 2, 3, 4, 5].map((value) => ({
             value: String(value),
             label: `${value} ★`,
@@ -72,10 +108,8 @@ export function PublicStoreReview(props: {
             void persistFeedback("rating", value);
           }}
         />
-        <WalkChoices
-          label=""
+        <FeedbackChoices
           multiple
-          compact
           options={[
             { value: "route" as const, label: t(locale, "planner.yourRoute") },
             { value: "places" as const, label: t(locale, "place.places") },
@@ -129,5 +163,22 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
+  choices: { gap: spacing.sm },
+  options: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  chip: {
+    minHeight: 48,
+    minWidth: 48,
+    maxWidth: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  chipSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  labelSelected: { color: colors.primary },
   muted: { color: colors.textMuted },
 });

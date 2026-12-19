@@ -1,3 +1,4 @@
+import { useEnterMainApp } from "../../lib/onboardingLifecycle";
 import { nativeRowStyle, nativeTextBlock } from "../../design/rtlPresentation";
 import { uxCopy } from "../../design/uxCopy";
 import { t, type TranslationKey } from "@citywalk/i18n";
@@ -191,9 +192,10 @@ export default function AccountScreen() {
     });
     return () => listener.remove();
   }, [entry, open]);
+  const enterMainApp = useEnterMainApp();
   function leave() {
     open();
-    if (onboarding) router.replace({ pathname: "/", params: { section: "cities" } });
+    if (onboarding) void enterMainApp();
     else if (router.canGoBack()) router.back(); else router.replace("/");
   }
   async function perform(action: Action, work: () => Promise<{ error?: unknown }>, success: () => void) {
@@ -450,7 +452,7 @@ export default function AccountScreen() {
   if (onboarding && (!entry || entry === "sign-in" || entry === "sign-up" || entry === "reset")) {
     const title = session ? onboardingCopy.ready : entry === "sign-in" ? messages.signIn : entry === "reset" ? label("profile.resetPassword") : onboardingCopy.title;
     return <AccountOnboardingFrame choice={!session && !entry} title={title} description={session ? label("profile.guestFirst") : onboardingCopy.description}
-      onBack={() => entry ? back() : router.canGoBack() ? router.back() : router.replace("/introduction")}
+      onBack={() => entry ? back() : router.canGoBack() ? router.back() : router.replace("/welcome")}
       footer={<><AppText variant="metadata" style={{ color: "#506984", textAlign: "center" }}>{label("profile.guestFirst")}</AppText><PressableSurface accessibilityRole="button" accessibilityLabel={welcomeCopy[locale].explore} onPress={leave} style={{ minHeight: 48, justifyContent: "center", alignItems: "center", paddingVertical: 12 }}><AppText variant="label" style={{ color: colors.primary, textAlign: "center" }}>{welcomeCopy[locale].explore}</AppText></PressableSurface></>}>
       {isPending ? <CitywalkLoading compact label={uxCopy(locale).account} /> : null}
       {!session && !entry ? <>
@@ -463,7 +465,7 @@ export default function AccountScreen() {
         </View>
       </> : null}
       {guestForms}
-      {session ? <PrimaryButton label={label("profile.nativeAccountTitle")} tone="secondary" onPress={() => router.replace("/account")} /> : null}
+      {session ? <PrimaryButton label={label("profile.nativeAccountTitle")} tone="secondary" onPress={() => void enterMainApp("account")} /> : null}
       {feedback}
     </AccountOnboardingFrame>;
   }

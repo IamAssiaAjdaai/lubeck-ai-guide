@@ -1,7 +1,7 @@
-// CITYWALK is mobile-only. The public website exposes only the landing page,
+// CITYWALK is mobile-only. The public website exposes only the landing pages,
 // legal and support pages, account management that the app stores require to
 // be public, the staff CMS and the app-link fallback. Every other page path is
-// redirected to the landing page by `src/proxy.ts`. `/api/*`, framework assets
+// redirected to the traveler page by `src/proxy.ts`. `/api/*`, framework assets
 // and `/.well-known/*` never reach this check (see the proxy matcher).
 //
 // This module stays dependency-free so the proxy bundle does not pull in
@@ -10,13 +10,24 @@
 
 const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set([
   "/",
+  // English homepage (#491) and the traveler page in both languages (#492).
+  "/en",
+  "/reisende",
+  "/en/travelers",
   "/privacy",
   "/terms",
   "/imprint",
   "/support",
+  // German versions of the four pages above (#494).
+  "/datenschutz",
+  "/agb",
+  "/impressum",
+  "/hilfe",
   "/account-deletion",
   "/account/reset-password",
   "/admin",
+  "/partner",
+  "/partner/report",
 ]);
 
 const LOCALE_SEGMENT = "[a-z]{2,3}(?:-[A-Za-z]{2,4})?";
@@ -27,8 +38,12 @@ const PUBLIC_PATH_PATTERNS: readonly RegExp[] = [
   new RegExp(`^/${LOCALE_SEGMENT}/account$`),
   // Staff CMS; authorization is enforced by the admin layout and APIs.
   /^\/admin\/.+$/,
+  // Partner portal (#488); every page checks the signed-in partner membership.
+  /^\/partner\/places\/(?:new|\d+)$/,
   // Signed, expiring phone previews of drafts (#516); the token is verified by the page.
   /^\/preview\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/,
+  // QR listening page for partner stops (#493); published content only.
+  new RegExp(`^/listen/${SLUG_SEGMENT}/${SLUG_SEGMENT}$`),
   // App-link fallback (Android pathPrefix "/open/", iOS applinks).
   new RegExp(`^/open/${SLUG_SEGMENT}/${SLUG_SEGMENT}$`),
 ];

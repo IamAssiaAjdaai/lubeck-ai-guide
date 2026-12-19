@@ -9,7 +9,7 @@ import {
   LEGAL_LAST_UPDATED,
   legalRobots,
 } from "@/lib/legal";
-import { citywalkPublicUrl } from "@/lib/site";
+import { legalAlternates } from "@/lib/legalMetadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Terms | CITYWALK",
     description: "Terms for using CITYWALK, including accounts, paid access, subscriptions, AI Guide and walking features.",
-    alternates: { canonical: citywalkPublicUrl("/terms") },
+    alternates: legalAlternates("terms", "en"),
     robots: legalRobots(operator),
   };
 }
@@ -32,12 +32,13 @@ export default async function TermsPage() {
       title="Terms of use"
       intro="These terms govern use of CITYWALK’s website, app, city content, AI Guide and paid access. Mandatory consumer rights remain unaffected."
       operator={operator}
+      page="terms"
     >
       <section>
         <h2>1. Provider and scope</h2>
         {operator.isConfigured ? (
           <p>
-            CITYWALK is provided by <strong>{operator.name}</strong>, {operator.streetAddress}, {operator.postalCity}, {operator.country}. Contact: <a href={`mailto:${CITYWALK_SUPPORT_EMAIL}`}>{CITYWALK_SUPPORT_EMAIL}</a>.
+            CITYWALK is provided by <strong>{operator.name}</strong>, trading as CITYWALK{operator.entityType === "individual" ? " (Einzelunternehmen)" : ""}, {operator.streetAddress}, {operator.postalCity}, {operator.country}. Contact: <a href={`mailto:${CITYWALK_SUPPORT_EMAIL}`}>{CITYWALK_SUPPORT_EMAIL}</a>.
           </p>
         ) : (
           <p>The legal provider identity is intentionally not fabricated in this pre-launch build and must be configured before public release.</p>
@@ -70,7 +71,7 @@ export default async function TermsPage() {
       <section>
         <h2>4. Free and paid access</h2>
         <p>
-          CITYWALK offers free features and may offer time-limited city passes or recurring premium plans through supported native iOS and Android apps when enabled. An internal price configuration is not a public offer. There is no website checkout for City Passes or subscriptions. Existing verified purchases retain their rights. Prices, taxes, product duration and renewal terms (where applicable) are shown in the relevant Apple or Google in-app purchase flow before purchase.
+          CITYWALK V1 launches with guest access to supported free features. CITYWALK may later offer time-limited city passes or recurring premium plans through supported native iOS and Android apps when enabled. An internal price configuration is not a public offer. There is no website checkout for City Passes or subscriptions. Existing verified purchases retain their rights. Prices, taxes, product duration and renewal terms (where applicable) are shown in the relevant Apple or Google in-app purchase flow before purchase.
         </p>
         <p>
           Paid access begins and ends according to the product shown at purchase. Access can depend on successful provider confirmation and entitlement reconciliation. A purchase does not transfer ownership of CITYWALK software, content or intellectual-property rights.
@@ -96,7 +97,7 @@ export default async function TermsPage() {
           AI-generated answers can be incomplete, outdated or wrong even when CITYWALK uses curated source material and grounding checks. Do not rely on an AI answer as the sole source for safety-critical, legal, medical, accessibility, opening-hours, transport or emergency decisions.
         </p>
         <p>
-          Usage limits can apply. The current product policy provides a limited daily Ask CITYWALK allowance for free users and a higher limited allowance for paid users; paid access is not represented as unlimited AI use.
+          Usage limits can apply. If the guide is available in your release, its applicable limits are shown in the product.
         </p>
       </section>
 

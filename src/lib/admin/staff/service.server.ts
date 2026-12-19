@@ -14,19 +14,22 @@ import {
   user,
 } from "@/db/authSchema";
 import { getDb } from "@/db/client";
-import { citiesTable } from "@/db/schema";
+import { citiesTable, partnersTable } from "@/db/schema";
 import type { AdminContext } from "@/lib/admin/authorization.server";
 import {
   canManageStaffRole,
   hasActiveStaffCapability,
   hasCityCapability,
+  isPartnerRole,
+  PARTNER_ROLES,
+  type PartnerRole,
   type StaffAccess,
 } from "@/lib/admin/permissions";
 
 // Roles an admin may hand out through invites and role changes (#485).
 // super_admin and admin are never granted from the UI.
 export const INVITABLE_STAFF_ROLES = ["content_editor", "reviewer_publisher"] as const;
-export type InvitableStaffRole = (typeof INVITABLE_STAFF_ROLES)[number];
+export type InvitableStaffRole = (typeof INVITABLE_STAFF_ROLES)[number] | PartnerRole;
 
 export const STAFF_INVITATION_TTL_MS = 72 * 60 * 60 * 1000;
 const MAX_NAME_LENGTH = 100;
@@ -62,7 +65,7 @@ export function normalizeStaffEmail(value: unknown): string {
 }
 
 export function parseInvitableRole(value: unknown): InvitableStaffRole {
-  const role = INVITABLE_STAFF_ROLES.find((candidate) => candidate === value);
+  const role = [...INVITABLE_STAFF_ROLES, ...PARTNER_ROLES].find((candidate) => candidate === value);
   if (!role) throw new StaffManagementError("INVALID_INPUT");
   return role;
 }
@@ -94,6 +97,28 @@ async function assertGrantableCities(tx: Tx, actor: StaffAccess, cityIds: readon
   }
 }
 
+/** A partner invite needs a running partner in a city the actor manages (#488). */
+async function grantablePartner(tx: Tx, actor: StaffAccess, value: unknown): Promise<number> {
+  const id = Number(value);
+  if (!Number.isSafeInteger(id) || id <= 0) throw new StaffManagementError("INVALID_INPUT");
+  const [partner] = await tx
+    .select({ cityId: partnersTable.cityId, endedAt: partnersTable.endedAt })
+    .from(partnersTable)
+    .where(eq(partnersTable.id, id))
+    .limit(1);
+  if (!partner || partner.endedAt) throw new StaffManagementError("INVALID_INPUT");
+  if (!hasCityCapability(actor, partner.cityId, "staff:manage") || !hasCityCapability(actor, partner.cityId, "partners:manage")) {
+    throw new StaffManagementError("FORBIDDEN_SCOPE");
+  }
+  return id;
+}
+
+/** Partner people belong to their partner's city when deciding who may manage them. */
+async function partnerCityIds(db: Pick<ReturnType<typeof getDb>, "select">, partnerId: number): Promise<number[]> {
+  const rows = await db.select({ cityId: partnersTable.cityId }).from(partnersTable).where(eq(partnersTable.id, partnerId));
+  return rows.map(({ cityId }) => cityId);
+}
+
 function canSeeAll(actor: StaffAccess) {
   return actor.role === "super_admin" || actor.globalAccess;
 }
@@ -116,20 +141,21 @@ export type StaffInvitationCreated = Readonly<{
 
 export async function createStaffInvitation(
   actor: AdminContext,
-  input: Readonly<{ email: unknown; role: unknown; cityIds: readonly unknown[] }>,
+  input: Readonly<{ email: unknown; role: unknown; cityIds: readonly unknown[]; partnerId?: unknown }>,
   now: Date = new Date(),
 ): Promise<StaffInvitationCreated> {
   const manager = requireManager(actor);
   const email = normalizeStaffEmail(input.email);
   const role = parseInvitableRole(input.role);
-  const cityIds = parseCityIds(input.cityIds);
+  const cityIds = isPartnerRole(role) ? [] : parseCityIds(input.cityIds);
   if (!canManageStaffRole(manager.role, role)) throw new StaffManagementError("FORBIDDEN_TARGET");
 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now.getTime() + STAFF_INVITATION_TTL_MS);
 
   const invitationId = await getDb().transaction(async (tx) => {
-    await assertGrantableCities(tx, manager, cityIds);
+    const partnerId = isPartnerRole(role) ? await grantablePartner(tx, manager, input.partnerId) : null;
+    if (cityIds.length > 0) await assertGrantableCities(tx, manager, cityIds);
     // Any existing identity (traveler or staff) is left untouched: refuse.
     const [existing] = await tx
       .select({ id: user.id })
@@ -162,20 +188,23 @@ export async function createStaffInvitation(
       .values({
         email,
         role,
+        partnerId,
         tokenHash: hashInvitationToken(token),
         invitedByUserId: actor.user.id,
         expiresAt,
         createdAt: now,
       })
       .returning({ id: staffInvitations.id });
-    await tx
-      .insert(staffInvitationCityAccess)
-      .values(cityIds.map((cityId) => ({ invitationId: created.id, cityId })));
+    if (cityIds.length > 0) {
+      await tx
+        .insert(staffInvitationCityAccess)
+        .values(cityIds.map((cityId) => ({ invitationId: created.id, cityId })));
+    }
     await audit(tx, {
       event: "invitation_created",
       actorUserId: actor.user.id,
       invitationId: created.id,
-      details: { role, cityIds, expiresAt: expiresAt.toISOString() },
+      details: { role, cityIds, ...(partnerId ? { partnerId } : {}), expiresAt: expiresAt.toISOString() },
     });
     return created.id;
   });
@@ -184,6 +213,11 @@ export async function createStaffInvitation(
 }
 
 async function loadInvitationScope(invitationId: string) {
+  const [invitation] = await getDb()
+    .select({ partnerId: staffInvitations.partnerId })
+    .from(staffInvitations)
+    .where(eq(staffInvitations.id, invitationId));
+  if (invitation?.partnerId) return partnerCityIds(getDb(), invitation.partnerId);
   const rows = await getDb()
     .select({ cityId: staffInvitationCityAccess.cityId })
     .from(staffInvitationCityAccess)
@@ -282,7 +316,7 @@ export async function acceptStaffInvitation(
         .select({ cityId: staffInvitationCityAccess.cityId })
         .from(staffInvitationCityAccess)
         .where(eq(staffInvitationCityAccess.invitationId, invitation.id));
-      if (cityRows.length === 0) throw new StaffManagementError("INVITATION_INVALID");
+      if (cityRows.length === 0 && !invitation.partnerId) throw new StaffManagementError("INVITATION_INVALID");
 
       const [existing] = await tx
         .select({ id: user.id })
@@ -310,14 +344,17 @@ export async function acceptStaffInvitation(
         .values({
           userId,
           role: invitation.role,
+          partnerId: invitation.partnerId,
           active: true,
           globalAccess: false,
           createdByUserId: invitation.invitedByUserId,
         })
         .returning({ id: staffMemberships.id });
-      await tx.insert(staffCityAccess).values(
-        cityRows.map(({ cityId }) => ({ staffMembershipId: membership.id, cityId })),
-      );
+      if (cityRows.length > 0) {
+        await tx.insert(staffCityAccess).values(
+          cityRows.map(({ cityId }) => ({ staffMembershipId: membership.id, cityId })),
+        );
+      }
       await tx
         .update(staffInvitations)
         .set({ acceptedAt: now, acceptedUserId: userId })
@@ -327,7 +364,11 @@ export async function acceptStaffInvitation(
         actorUserId: userId,
         targetUserId: userId,
         invitationId: invitation.id,
-        details: { role: invitation.role, cityIds: cityRows.map(({ cityId }) => cityId) },
+        details: {
+          role: invitation.role,
+          cityIds: cityRows.map(({ cityId }) => cityId),
+          ...(invitation.partnerId ? { partnerId: invitation.partnerId } : {}),
+        },
       });
       return { userId, email: invitation.email };
     });
@@ -348,6 +389,7 @@ type TargetMembership = Readonly<{
   role: string;
   active: boolean;
   globalAccess: boolean;
+  partnerId: number | null;
   cityIds: number[];
 }>;
 
@@ -361,7 +403,7 @@ async function loadManageableTarget(tx: Tx, actor: AdminContext, membershipId: n
     .for("update")
     .limit(1);
   if (!target) throw new StaffManagementError("NOT_FOUND");
-  const cityIds = (await tx
+  const cityIds = target.partnerId ? await partnerCityIds(tx, target.partnerId) : (await tx
     .select({ cityId: staffCityAccess.cityId })
     .from(staffCityAccess)
     .where(eq(staffCityAccess.staffMembershipId, target.id))).map(({ cityId }) => cityId);
@@ -385,6 +427,8 @@ export async function changeStaffRole(actor: AdminContext, membershipId: number,
     const target = await loadManageableTarget(tx, actor, membershipId);
     if (!target.active) throw new StaffManagementError("FORBIDDEN_TARGET");
     if (target.role === nextRole) return;
+    // Nobody moves between the CITYWALK team and a partner: that needs a new invitation.
+    if (isPartnerRole(target.role) !== isPartnerRole(nextRole)) throw new StaffManagementError("FORBIDDEN_TARGET");
     await tx.update(staffMemberships).set({ role: nextRole }).where(eq(staffMemberships.id, target.id));
     await audit(tx, {
       event: "role_changed",
@@ -399,7 +443,7 @@ export async function changeStaffScope(actor: AdminContext, membershipId: number
   const cityIds = parseCityIds(cityIdsInput);
   await getDb().transaction(async (tx) => {
     const target = await loadManageableTarget(tx, actor, membershipId);
-    if (!target.active) throw new StaffManagementError("FORBIDDEN_TARGET");
+    if (!target.active || target.partnerId) throw new StaffManagementError("FORBIDDEN_TARGET");
     await assertGrantableCities(tx, actor.staff, cityIds);
     await tx.delete(staffCityAccess).where(eq(staffCityAccess.staffMembershipId, target.id));
     await tx.insert(staffCityAccess).values(cityIds.map((cityId) => ({ staffMembershipId: target.id, cityId })));
@@ -438,6 +482,7 @@ export type StaffListEntry = Readonly<{
   role: string;
   globalAccess: boolean;
   cityIds: number[];
+  partnerName: string | null;
   active: boolean;
   lastSignInAt: Date | null;
   manageable: boolean;
@@ -448,6 +493,7 @@ export type PendingInvitationEntry = Readonly<{
   email: string;
   role: string;
   cityIds: number[];
+  partnerName: string | null;
   expiresAt: Date;
   expired: boolean;
   createdAt: Date;
@@ -466,9 +512,12 @@ export async function listStaff(actor: AdminContext, now: Date = new Date()) {
       globalAccess: staffMemberships.globalAccess,
       active: staffMemberships.active,
       lastSignInAt: staffMemberships.lastSignInAt,
+      partnerName: partnersTable.name,
+      partnerCityId: partnersTable.cityId,
     })
     .from(staffMemberships)
     .innerJoin(user, eq(user.id, staffMemberships.userId))
+    .leftJoin(partnersTable, eq(partnersTable.id, staffMemberships.partnerId))
     .orderBy(asc(user.name));
   const scopes = await db.select().from(staffCityAccess);
   const cityIdsByMembership = new Map<number, number[]>();
@@ -480,7 +529,10 @@ export async function listStaff(actor: AdminContext, now: Date = new Date()) {
     (!globalAccess && cityIds.length > 0 && cityIds.every((id) => hasCityCapability(manager, id, "staff:manage")));
 
   const staff: StaffListEntry[] = members
-    .map((member) => ({ ...member, cityIds: (cityIdsByMembership.get(member.membershipId) ?? []).sort((a, b) => a - b) }))
+    .map(({ partnerCityId, ...member }) => ({
+      ...member,
+      cityIds: partnerCityId ? [partnerCityId] : (cityIdsByMembership.get(member.membershipId) ?? []).sort((a, b) => a - b),
+    }))
     .filter((member) => inScope(member.globalAccess, member.cityIds))
     .map((member) => ({
       ...member,
@@ -495,8 +547,11 @@ export async function listStaff(actor: AdminContext, now: Date = new Date()) {
       role: staffInvitations.role,
       expiresAt: staffInvitations.expiresAt,
       createdAt: staffInvitations.createdAt,
+      partnerName: partnersTable.name,
+      partnerCityId: partnersTable.cityId,
     })
     .from(staffInvitations)
+    .leftJoin(partnersTable, eq(partnersTable.id, staffInvitations.partnerId))
     .where(and(isNull(staffInvitations.acceptedAt), isNull(staffInvitations.revokedAt)))
     .orderBy(desc(staffInvitations.createdAt));
   const invitationScopes = invitations.length
@@ -504,9 +559,9 @@ export async function listStaff(actor: AdminContext, now: Date = new Date()) {
       .where(inArray(staffInvitationCityAccess.invitationId, invitations.map(({ id }) => id)))
     : [];
   const pending: PendingInvitationEntry[] = invitations
-    .map((invitation) => ({
+    .map(({ partnerCityId, ...invitation }) => ({
       ...invitation,
-      cityIds: invitationScopes.filter((row) => row.invitationId === invitation.id).map(({ cityId }) => cityId).sort((a, b) => a - b),
+      cityIds: partnerCityId ? [partnerCityId] : invitationScopes.filter((row) => row.invitationId === invitation.id).map(({ cityId }) => cityId).sort((a, b) => a - b),
       expired: invitation.expiresAt.getTime() <= now.getTime(),
     }))
     .filter((invitation) => inScope(false, invitation.cityIds));
@@ -517,7 +572,14 @@ export async function listStaff(actor: AdminContext, now: Date = new Date()) {
     .orderBy(asc(citiesTable.slug));
   const grantableCities = cities.filter(({ id }) => hasCityCapability(manager, id, "staff:manage"));
 
-  return { staff, pending, cities, grantableCities };
+  const grantablePartners = (await db
+    .select({ id: partnersTable.id, name: partnersTable.name, cityId: partnersTable.cityId })
+    .from(partnersTable)
+    .where(isNull(partnersTable.endedAt))
+    .orderBy(asc(partnersTable.name)))
+    .filter(({ cityId }) => hasCityCapability(manager, cityId, "staff:manage") && hasCityCapability(manager, cityId, "partners:manage"));
+
+  return { staff, pending, cities, grantableCities, grantablePartners };
 }
 
 // Records the newest sign-in of a staff identity; a no-op for any other user.

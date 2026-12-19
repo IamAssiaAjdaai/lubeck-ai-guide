@@ -9,6 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [
         "/admin/",
+        "/partner",
         "/api/",
         "/account/",
         "/landing-preview",

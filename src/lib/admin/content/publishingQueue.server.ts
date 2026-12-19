@@ -4,11 +4,11 @@ import { and, inArray, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { getDb } from "@/db/client";
-import { citiesTable, placesTable, toursTable } from "@/db/schema";
+import { citiesTable, partnersTable, placesTable, toursTable } from "@/db/schema";
 import { requireAdminCapability } from "@/lib/admin/authorization.server";
 import { hasActiveStaffCapability, hasCityCapability, type StaffAccess } from "@/lib/admin/permissions";
 
-export type PublishingEntity = "city" | "place" | "tour";
+export type PublishingEntity = "city" | "place" | "tour" | "partner";
 export type PublishingQueueItem = {
   entity: PublishingEntity;
   id: number;
@@ -19,7 +19,7 @@ export type PublishingQueueItem = {
   publicationStatus: "draft" | "in_review" | "approved";
 };
 export const PUBLISHING_QUEUE_LIMIT = 100;
-const capabilities = { city: "cities:view", place: "places:view", tour: "tours:view" } as const;
+const capabilities = { city: "cities:view", place: "places:view", tour: "tours:view", partner: "partners:view" } as const;
 
 type QueueScope = Readonly<{ cityIds: readonly number[] | null; entities: readonly PublishingEntity[] }>;
 
@@ -42,6 +42,7 @@ export async function listPublishingCandidates(scope: QueueScope): Promise<Publi
   const cityPredicate = publishingQueuePredicate(scope, "city", citiesTable.id, citiesTable.publicationStatus);
   const placePredicate = publishingQueuePredicate(scope, "place", placesTable.cityId, placesTable.publicationStatus);
   const tourPredicate = publishingQueuePredicate(scope, "tour", toursTable.cityId, toursTable.publicationStatus);
+  const partnerPredicate = publishingQueuePredicate(scope, "partner", partnersTable.cityId, partnersTable.publicationStatus);
   const result = await getDb().execute<PublishingQueueItem>(sql`
     select 'city' as entity, id, id as "cityId", slug, name as "cityName", updated_at as "updatedAt", publication_status as "publicationStatus"
     from ${citiesTable} where ${cityPredicate}
@@ -53,6 +54,10 @@ export async function listPublishingCandidates(scope: QueueScope): Promise<Publi
     select 'tour' as entity, tours.id, tours.city_id as "cityId", tours.slug, cities.name as "cityName", tours.updated_at as "updatedAt", tours.publication_status as "publicationStatus"
     from ${toursTable} join ${citiesTable} on cities.id = tours.city_id
     where ${tourPredicate}
+    union all
+    select 'partner' as entity, partners.id, partners.city_id as "cityId", partners.slug, cities.name as "cityName", partners.updated_at as "updatedAt", partners.publication_status as "publicationStatus"
+    from ${partnersTable} join ${citiesTable} on cities.id = partners.city_id
+    where ${partnerPredicate}
     order by "updatedAt" asc, entity asc, id asc
     limit ${PUBLISHING_QUEUE_LIMIT + 1}
   `);
@@ -91,6 +96,7 @@ export async function countAwaitingReview(staff: StaffAccess): Promise<number | 
       (select count(*) from ${citiesTable} where ${scoped("city", citiesTable.id, citiesTable.publicationStatus)})
       + (select count(*) from ${placesTable} where ${scoped("place", placesTable.cityId, placesTable.publicationStatus)})
       + (select count(*) from ${toursTable} where ${scoped("tour", toursTable.cityId, toursTable.publicationStatus)})
+      + (select count(*) from ${partnersTable} where ${scoped("partner", partnersTable.cityId, partnersTable.publicationStatus)})
       as count
   `);
   return Number(result.rows[0]?.count ?? 0);

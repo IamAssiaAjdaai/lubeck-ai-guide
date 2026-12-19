@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { getAdminAccessOutcome } from "@/lib/admin/authorization.server";
+import { isPartnerSession } from "@/lib/partners/access.server";
 
 export const metadata = {
   title: "Staff sign in | CITYWALK",
@@ -14,6 +15,7 @@ export default async function AdminLoginPage() {
   if (access.kind === "authorized") {
     redirect("/admin");
   }
+  if (access.kind === "forbidden" && (await isPartnerSession())) redirect("/partner");
 
   return (
     <main className="grid min-h-screen place-items-center bg-[#f6f7fb] px-4 py-10">

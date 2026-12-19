@@ -28,6 +28,8 @@
     "germany": "ألمانيا"
   },
   "emptyStates": {
+    "savedPlacesTitle": "لا توجد أماكن محفوظة بعد",
+    "savedWalksTitle": "لا توجد جولات محفوظة بعد",
     "noCities": "لم نعثر على مدن. جرّب اسماً آخر.",
     "noWalk": "لم نعثر على جولة مناسبة لهذه التفضيلات.",
     "noWalkHelp": "جرّب وقتاً أطول أو اهتمامات أقل أو نقطة بداية أخرى.",
@@ -169,7 +171,8 @@
     "sendQuestion": "إرسال السؤال",
     "answer": "الإجابة",
     "sources": "المصادر",
-    "sourceCount": "{count} مصادر موثقة",
+    "sourceCount": "المصادر الموثّقة: {count}",
+    "sourceCountOne": "مصدر واحد موثّق",
     "guideError": "يتعذر على CITYWALK الإجابة الآن. حاول مرة أخرى.",
     "guideRateLimited": "لقد وصلت إلى الحد المسموح به لدليل الذكاء الاصطناعي. حاول لاحقًا.",
     "guideAbuseLimited": "يتلقى CITYWALK عددًا كبيرًا من الأسئلة الآن. حاول مرة أخرى بعد قليل.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "افتح تصريح CITYWALK",
     "guideMaybeLater": "ربما لاحقًا",
     "guideWelcome": "أنا دليلك الموثق من CITYWALK. اسألني عن هذا المكان.",
+    "cityGuideWelcome": "اسأل CITYWALK عمّا يمكنك زيارته ومشاهدته في {city}.",
     "guideSuggestionsTitle": "ما الذي يثير فضولك؟",
     "guideSuggestionImportant": "لماذا هذا المكان مهم؟",
     "guideSuggestionNotice": "ما الذي يجب أن ألاحظه هنا؟",
@@ -214,6 +218,9 @@
   },
   "errors": {
     "invalid": "اختر نقطة بداية ووجهة صالحتين ووقت عودة مستقبلياً.",
+    "invalidStart": "اختر نقطة بداية جولتك: مكانًا أو موقعك الحالي.",
+    "invalidDestination": "اختر أين تنتهي جولتك.",
+    "invalidReturnTime": "اختر وقت عودة بعد الآن (HH:MM، اليوم).",
     "gpsHelp": "الموقع غير متاح. اختر مكاناً للمتابعة.",
     "title": "حدث خطأ ما",
     "buildWalk": "لم نتمكن من إنشاء جولتك الآن. حاول بعد قليل.",
@@ -315,6 +322,22 @@
     "eat": "مطاعم",
     "fun": "ترفيه"
   },
+  "practical": {
+    "title": "معلومات عملية",
+    "address": "العنوان",
+    "openingHours": "ساعات العمل",
+    "closed": "مغلق",
+    "today": "اليوم",
+    "phone": "الهاتف",
+    "website": "الموقع الإلكتروني",
+    "admission": "رسوم الدخول",
+    "mayHaveChanged": "ربما تغيّرت هذه المعلومات. يُرجى التحقق منها قبل الزيارة.",
+    "mustSee": "لا تفوّته",
+    "atm": "صراف آلي",
+    "parking": "موقف سيارات",
+    "toilets": "دورات مياه",
+    "tourist_information": "معلومات سياحية"
+  },
   "place": {
     "verified": "تم التحقق بواسطة CITYWALK",
     "verifiedHelp": "معلومات تستند إلى مصادر مع تاريخ التحقق. قد تتغير مواعيد العمل والظروف.",
@@ -341,6 +364,12 @@
     "pauseAudio": "إيقاف مؤقت",
     "replayAudio": "إعادة التشغيل",
     "loadingAudio": "جارٍ تحميل الصوت…",
+    "skipBackAudio": "رجوع 15 ثانية",
+    "skipForwardAudio": "تقديم 15 ثانية",
+    "audioSpeed": "سرعة التشغيل {speed}",
+    "audioPosition": "موضع الصوت",
+    "openAudioGuide": "فتح الدليل الصوتي",
+    "stopAudio": "إيقاف الصوت",
     "audioUnavailable": "الصوت غير متاح حاليًا.",
     "audioMissingTitle": "لا يتوفر دليل صوتي بالعربية بعد",
     "audioMissingDescription": "لا يتوفر حاليًا دليل صوتي باللغة العربية لهذا المكان.",
@@ -725,7 +754,7 @@
     "benefitAdapt": "اختصر مسارك أو عدّله",
     "benefitBackOnTime": "عُد في الوقت المحدد",
     "benefitAudioAi": "الصوت المميز ودليل الذكاء الاصطناعي",
-    "subscriptionsDisabled": "اشتراكات Premium غير مفعّلة بعد في هذا الإصدار. سيستمر مسار CITYWALK الأساسي في العمل.",
+    "subscriptionsDisabled": "اشتراك CITYWALK Premium غير متاح حاليًا. سيستمر مسار CITYWALK الأساسي في العمل.",
     "checkingAccount": "جارٍ التحقق من حساب CITYWALK…",
     "signInBeforePurchase": "سجّل الدخول قبل شراء Premium أو استعادته.",
     "continueBasicRoute": "المتابعة بالمسار الأساسي",
@@ -749,5 +778,21 @@
     "purchaseUnavailable": "شراء Premium غير متاح مؤقتًا.",
     "noVerifiedSubscription": "لا يوجد اشتراك Premium نشط وموثّق لهذا الحساب بعد.",
     "restoreUnavailable": "الاستعادة غير متاحة مؤقتًا."
+  },
+  "draftPreview": {
+    "banner": "معاينة مسودة",
+    "bannerDetail": "لفريق CITYWALK فقط. لا يرى المسافرون إلا المحتوى المنشور.",
+    "expiredTitle": "انتهت صلاحية رابط المعاينة",
+    "expiredDescription": "تعمل روابط المعاينة لمدة 15 دقيقة. افتح السجل في CITYWALK Admin وامسح رمزًا جديدًا.",
+    "unavailableDescription": "تحقق من اتصالك ثم امسح الرمز مرة أخرى.",
+    "place": "مكان",
+    "tour": "جولة",
+    "city": "مدينة"
+  },
+  "listen": {
+    "fullTour": "الجولة الكاملة في تطبيق CITYWALK",
+    "moreInApp": "المزيد في تطبيق CITYWALK",
+    "noAudio": "لا يوجد صوت لهذا المكان بعد.",
+    "audioLanguage": "لغة الصوت"
   }
 }

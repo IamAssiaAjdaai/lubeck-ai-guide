@@ -28,6 +28,8 @@
     "germany": "Alemania"
   },
   "emptyStates": {
+    "savedPlacesTitle": "Aún no hay lugares guardados",
+    "savedWalksTitle": "Aún no hay paseos guardados",
     "noCities": "No se encontraron ciudades. Prueba otro nombre.",
     "noWalk": "No encontramos un paseo adecuado con estas preferencias.",
     "noWalkHelp": "Prueba con más tiempo, menos intereses u otro punto de partida.",
@@ -170,6 +172,7 @@
     "answer": "Respuesta",
     "sources": "Fuentes",
     "sourceCount": "{count} fuentes verificadas",
+    "sourceCountOne": "1 fuente verificada",
     "guideError": "CITYWALK no puede responder ahora. Inténtalo de nuevo.",
     "guideRateLimited": "Has alcanzado el límite de preguntas de la guía de IA. Inténtalo más tarde.",
     "guideAbuseLimited": "CITYWALK está recibiendo demasiadas preguntas. Inténtalo de nuevo en un momento.",
@@ -180,6 +183,7 @@
     "guideUnlockPass": "Activar CITYWALK Pass",
     "guideMaybeLater": "Quizá más tarde",
     "guideWelcome": "Soy tu guía CITYWALK con fuentes verificadas. Pregúntame sobre este lugar.",
+    "cityGuideWelcome": "Pregúntale a CITYWALK qué puedes ver y visitar en {city}.",
     "guideSuggestionsTitle": "¿Qué te gustaría saber?",
     "guideSuggestionImportant": "¿Por qué es importante este lugar?",
     "guideSuggestionNotice": "¿En qué debería fijarme aquí?",
@@ -214,6 +218,9 @@
   },
   "errors": {
     "invalid": "Elige un punto de partida y un destino válidos, y una hora de regreso futura.",
+    "invalidStart": "Elige dónde empieza tu paseo: un lugar o tu ubicación actual.",
+    "invalidDestination": "Elige dónde termina tu paseo.",
+    "invalidReturnTime": "Elige una hora de regreso posterior a ahora (HH:MM, hoy).",
     "gpsHelp": "La ubicación no está disponible. Elige un lugar para continuar.",
     "title": "Algo ha salido mal",
     "buildWalk": "No pudimos planificar tu paseo. Inténtalo de nuevo en un momento.",
@@ -315,6 +322,22 @@
     "eat": "Comer",
     "fun": "Ocio"
   },
+  "practical": {
+    "title": "Información práctica",
+    "address": "Dirección",
+    "openingHours": "Horario",
+    "closed": "Cerrado",
+    "today": "Hoy",
+    "phone": "Teléfono",
+    "website": "Sitio web",
+    "admission": "Entrada",
+    "mayHaveChanged": "Estos datos pueden haber cambiado. Compruébalos antes de tu visita.",
+    "mustSee": "Imprescindible",
+    "atm": "Cajero automático",
+    "parking": "Aparcamiento",
+    "toilets": "Aseos",
+    "tourist_information": "Información turística"
+  },
   "place": {
     "verified": "Verificado por CITYWALK",
     "verifiedHelp": "Información basada en fuentes y comprobada en las fechas indicadas. Los horarios y las condiciones pueden haber cambiado.",
@@ -341,6 +364,12 @@
     "pauseAudio": "Pausar",
     "replayAudio": "Volver a reproducir",
     "loadingAudio": "Cargando audio…",
+    "skipBackAudio": "Retroceder 15 segundos",
+    "skipForwardAudio": "Avanzar 15 segundos",
+    "audioSpeed": "Velocidad de reproducción {speed}",
+    "audioPosition": "Posición del audio",
+    "openAudioGuide": "Abrir audioguía",
+    "stopAudio": "Detener audio",
     "audioUnavailable": "El audio no está disponible ahora.",
     "audioMissingTitle": "Todavía no hay audioguía en español",
     "audioMissingDescription": "Actualmente no hay una audioguía en español disponible para este lugar.",
@@ -725,7 +754,7 @@
     "benefitAdapt": "Acorta o adapta tu ruta",
     "benefitBackOnTime": "Vuelve a tiempo",
     "benefitAudioAi": "Audio Premium y guía con IA",
-    "subscriptionsDisabled": "Las suscripciones Premium aún no están activadas en esta versión. Tu ruta básica de CITYWALK sigue funcionando.",
+    "subscriptionsDisabled": "CITYWALK Premium no está disponible en este momento. Tu ruta básica de CITYWALK sigue funcionando.",
     "checkingAccount": "Comprobando tu cuenta de CITYWALK…",
     "signInBeforePurchase": "Inicia sesión antes de comprar o restaurar Premium.",
     "continueBasicRoute": "Continuar con la ruta básica",
@@ -749,5 +778,21 @@
     "purchaseUnavailable": "La compra de Premium no está disponible temporalmente.",
     "noVerifiedSubscription": "Aún no hay una suscripción Premium activa verificada para esta cuenta.",
     "restoreUnavailable": "La restauración no está disponible temporalmente."
+  },
+  "draftPreview": {
+    "banner": "Vista previa del borrador",
+    "bannerDetail": "Solo para el equipo de CITYWALK. Los viajeros solo ven el contenido publicado.",
+    "expiredTitle": "Este enlace de vista previa ha caducado",
+    "expiredDescription": "Los enlaces de vista previa funcionan durante 15 minutos. Abre la ficha en CITYWALK Admin y escanea un código nuevo.",
+    "unavailableDescription": "Comprueba tu conexión y vuelve a escanear el código.",
+    "place": "Lugar",
+    "tour": "Paseo",
+    "city": "Ciudad"
+  },
+  "listen": {
+    "fullTour": "Recorrido completo en la app CITYWALK",
+    "moreInApp": "Más en la app CITYWALK",
+    "noAudio": "Todavía no hay audio para este lugar.",
+    "audioLanguage": "Idioma del audio"
   }
 }

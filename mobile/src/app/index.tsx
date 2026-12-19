@@ -1,3 +1,5 @@
+import WelcomeScreen from "./welcome";
+import { onboardingLifecycle } from "../lib/onboardingLifecycle";
 import selectionGradient from "../../assets/images/selection-card-gradient.svg";
 import { CityPhotoCredits } from "../components/CityPhotoCredits";
 import selectionLubeck from "../../assets/images/introduction-holstentor.jpg";
@@ -8,7 +10,13 @@ import { nativeTextStyle } from "../design/rtlPresentation";
 
 import homeHamburg from "../../assets/images/home-hamburg.webp";
 import homeDuesseldorf from "../../assets/images/home-duesseldorf.webp";
+import homeRegensburg from "../../assets/images/home-regensburg.jpg";
+import homeBremen from "../../assets/images/home-bremen.jpg";
+import homeHeidelberg from "../../assets/images/home-heidelberg.jpg";
+import homeNuernberg from "../../assets/images/home-nuernberg.jpg";
 import homeAppMark from "../../assets/images/citywalk-mark.svg";
+import { BRAND_MARK_SIZE } from "../design/brand";
+import { photoCreditsCopy } from "../lib/photoCredits";
 
 import homeCardGradient from "../../assets/images/home-card-gradient.svg";
 import homeHeroSkyGradient from "../../assets/images/home-hero-sky-gradient.svg";
@@ -19,8 +27,8 @@ import { triggerCitywalkHaptic } from "../lib/haptics";
 import { cityLaunches, getLaunchDescription } from "@citywalk/traveler-core/cityAvailability";
 import { calculateDistanceMeters } from "@citywalk/traveler-core";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
-import { Link, router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { Link, router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Platform, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { NativeContentImage } from "../components/NativeContentImage";
 import { CitywalkLoading } from "../components/CitywalkLoading";
@@ -33,7 +41,7 @@ import {
   Screen,
   SectionTitle,
 } from "../components/ui";
-import { motion, radius, spacing } from "../design/tokens";
+import { CHROME_MAX_FONT_SCALE, motion, radius, spacing } from "../design/tokens";
 import { prefetchPublicCity, usePublicCities } from "../hooks/usePublicContent";
 import { selectImageUrl, selectPrimaryImageMedia } from "../lib/releasePhotography";
 import { requestForegroundLocation } from "../lib/location";
@@ -66,6 +74,10 @@ function bundledCityImage(slug: string) {
     case "lubeck": return selectionLubeck;
     case "hamburg": return homeHamburg;
     case "duesseldorf": return homeDuesseldorf;
+    case "regensburg": return homeRegensburg;
+    case "bremen": return homeBremen;
+    case "heidelberg": return homeHeidelberg;
+    case "nuernberg": return homeNuernberg;
     default: return undefined;
   }
 }
@@ -90,6 +102,7 @@ function HomeCityCard({
   comingSoonLabel,
   unavailableLabel,
   exploreLabel,
+  exploreDestination = false,
 }: {
   city: HomeCity;
   locale: ReturnType<typeof useNativeLocale>["locale"];
@@ -98,6 +111,7 @@ function HomeCityCard({
   comingSoonLabel: string;
   unavailableLabel: string;
   exploreLabel: string;
+  exploreDestination?: boolean;
 }) {
   const { fontScale } = useWindowDimensions();
   const selection = size === "selection";
@@ -134,12 +148,21 @@ function HomeCityCard({
         <AppText
           variant={isFeatured ? "heading" : "label"}
           numberOfLines={selection ? undefined : isFeatured ? 2 : 1}
-          style={[styles.destinationName, isFeatured && styles.featuredName, selection && styles.selectionName, selection && fontScale > 2.5 && styles.selectionAccessibleName]}
+        style={[
+          styles.destinationName,
+          isFeatured && styles.featuredName,
+          isFeatured && city.slug === "regensburg" && {
+            fontSize: 18,
+            lineHeight: 23,
+          },
+          selection && styles.selectionName,
+          fontScale > 2.5 && styles.selectionAccessibleName,
+        ]}
         >
           {cityName}
         </AppText>
         {isFeatured && shortDeck ? (
-          <AppText variant="caption" numberOfLines={selection ? undefined : 2} style={[styles.destinationDescription, selection && styles.selectionDescription]}>
+          <AppText variant="caption" style={[styles.destinationDescription, selection && styles.selectionDescription]}>
             {shortDeck}
           </AppText>
         ) : !isFeatured ? (
@@ -157,7 +180,7 @@ function HomeCityCard({
   return (
     <View style={selection ? styles.selectionItem : isFeatured ? styles.featuredItem : styles.smallItem}>
       {city.available ? (
-        <Link href={{ pathname: "/city/[citySlug]", params: { citySlug: city.slug } }} asChild>
+        <Link href={{ pathname: exploreDestination ? "/city/[citySlug]/explore" : "/city/[citySlug]", params: { citySlug: city.slug } }} asChild>
           <PressableSurface
             accessibilityRole="link"
             accessibilityLabel={String(exploreLabel) + ": " + cityName}
@@ -173,13 +196,27 @@ function HomeCityCard({
   );
 }
 
-export default function HomeScreen() {
+export default function LaunchScreen() {
+  const [entered, setEntered] = useState<boolean>();
+  const enteredThisSession = useSyncExternalStore(onboardingLifecycle.subscribe, onboardingLifecycle.getEntered, onboardingLifecycle.getEntered);
+  useFocusEffect(useCallback(() => {
+    let mounted = true;
+    void onboardingLifecycle.hasEntered().then(value => {
+      if (mounted) setEntered(value);
+    });
+    return () => { mounted = false; };
+  }, []));
+  if (enteredThisSession || entered) return <HomeScreen />;
+  return entered === undefined ? null : <WelcomeScreen />;
+}
+
+export function HomeScreen() {
   const { fontScale } = useWindowDimensions();
   const { locale, direction, messages } = useNativeLocale();
   const t = walkCopy(locale);
   const editorial = editorialLabels[locale] ?? editorialLabels.en;
   const cities = usePublicCities(locale);
-  const { section } = useLocalSearchParams<{ section?: string }>();
+  const { section, destination } = useLocalSearchParams<{ section?: string; destination?: string }>();
   const scroll = useRef<ScrollView>(null);
   useEffect(() => {
     if (section === "cities") scroll.current?.scrollTo({ y: 0, animated: true });
@@ -260,9 +297,9 @@ export default function HomeScreen() {
   // A focused presentation of the same discovery state, handlers and availability gates.
   if (section === "cities") {
     const copy = citySelectionCopy[locale];
-    return <Screen key={`selection-${fontScale}`} scrollViewRef={scroll} brand={false} navigation={false}>
+    return <Screen key={`selection-${fontScale}`} scrollViewRef={scroll} brand={false}>
       <View style={[styles.selectionHeader, { direction }]}>
-        <PressableSurface accessibilityRole="button" accessibilityLabel={introductionCopy[locale].back} onPress={() => router.canGoBack() ? router.back() : router.replace("/welcome")} style={styles.selectionBack}>
+        <PressableSurface accessibilityRole="button" accessibilityLabel={introductionCopy[locale].back} onPress={() => destination === "explore" && router.canGoBack() ? router.back() : router.dismissTo("/")} style={styles.selectionBack}>
           <NativeIcon ios={direction === "rtl" ? "chevron.right" : "chevron.left"} android={direction === "rtl" ? "chevron_right" : "chevron_left"} color="#09234D" size={22} />
         </PressableSurface>
         <LocaleSelector welcome />
@@ -284,7 +321,7 @@ export default function HomeScreen() {
         <PrimaryButton label={t.retry} tone="secondary" onPress={cities.retry} />
       </View> : null}
       <View style={styles.selectionList}>
-        {choices.map(city => <HomeCityCard key={city.slug} city={city} locale={locale} size="selection" availableLabel={t.availableNow} comingSoonLabel={t.comingSoon} unavailableLabel={messages.unavailable} exploreLabel={messages.exploreCity} />)}
+        {choices.map(city => <HomeCityCard key={city.slug} city={city} locale={locale} size="selection" exploreDestination={destination === "explore"} availableLabel={t.availableNow} comingSoonLabel={t.comingSoon} unavailableLabel={messages.unavailable} exploreLabel={messages.exploreCity} />)}
       </View>
     </Screen>;
   }
@@ -306,8 +343,8 @@ export default function HomeScreen() {
               accessible={false}
             />
             <View style={styles.brandCopy}>
-              <AppText style={styles.brandName}>CITYWALK</AppText>
-              <AppText variant="caption" numberOfLines={1} style={styles.brandline}>
+              <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.brandName}>CITYWALK</AppText>
+              <AppText variant="caption" numberOfLines={1} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.brandline}>
                 {editorial.brandline}
               </AppText>
             </View>
@@ -428,8 +465,8 @@ export default function HomeScreen() {
         </>
       ) : null}
       <Link href="/photo-credits" asChild>
-        <PressableSurface accessibilityRole="link" accessibilityLabel="Photo credits" style={styles.photoCreditsLink}>
-          <AppText variant="metadata" style={styles.photoCreditsText}>Photo credits</AppText>
+        <PressableSurface accessibilityRole="link" accessibilityLabel={photoCreditsCopy(locale).title} style={styles.photoCreditsLink}>
+          <AppText variant="metadata" style={styles.photoCreditsText}>{photoCreditsCopy(locale).title}</AppText>
           <NativeIcon ios="chevron.right" android="chevron_right" size={14} color="#64748B" />
         </PressableSurface>
       </Link>
@@ -485,7 +522,7 @@ const styles = StyleSheet.create({
     alignItems: "center", gap: 6,
   },
   brandLockup: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 },
-  brandMark: { width: 32, height: 44 },
+  brandMark: BRAND_MARK_SIZE,
   brandCopy: { flex: 1, minWidth: 0, gap: 1 },
   brandName: { color: "#0E2C44", fontSize: 17, fontWeight: "700", letterSpacing: 1.3 },
   brandline: { color: "#39536B", fontSize: 7, lineHeight: 10, fontWeight: "600", letterSpacing: 0.7 },
@@ -523,10 +560,10 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm },
   seeAll: { flexDirection: "row", gap: 4, alignItems: "center", justifyContent: "flex-end", minHeight: 44 },
   seeAllText: { color: "#0E2C44", fontWeight: "700" },
-  featuredGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "flex-start" },
-  featuredItem: { width: "48%", flexGrow: 1, minWidth: 0 },
+  featuredGrid: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
+  featuredItem: { flex: 1, minWidth: 0 },
   destinationCard: { backgroundColor: "#D5E2E9", overflow: "hidden", borderRadius: radius.lg },
-  featuredCard: { height: 236, justifyContent: "flex-end" },
+  featuredCard: { minHeight: 236, justifyContent: "flex-end" },
   smallCard: { height: 180, justifyContent: "flex-end" },
   destinationImage: { ...StyleSheet.absoluteFill },
   imageTint: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0, 25, 37, 0.08)" },
@@ -551,8 +588,8 @@ const styles = StyleSheet.create({
     position: "absolute", bottom: 31, right: 10, width: 30, height: 30,
     alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.20)", borderRadius: 16,
   },
-  smallGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  smallItem: { width: "47%", flexGrow: 0, minWidth: 0 },
+  smallGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: spacing.sm },
+  smallItem: { width: "50%", minWidth: 0, paddingHorizontal: spacing.sm / 2 },
   photoCreditsLink: { alignSelf: "flex-end", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 4 },
   photoCreditsText: { color: "#64748B", fontSize: 12 },
   contentWarning: { minHeight: 48, borderRadius: 12, backgroundColor: "#F0F5F8", paddingHorizontal: 12, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 8 },

@@ -1,3 +1,5 @@
+import type { AppLinkIntent } from "@citywalk/traveler-core";
+
 import {
   appendMarketingAttributionToPath,
   type MarketingAttribution,
@@ -11,12 +13,14 @@ export function buildNativeAppHandoffPath({
   citySlug,
   marketingSlug,
   attribution,
+  intent = "build_walk",
 }: Readonly<{
   citySlug: string;
   marketingSlug: string;
   attribution: MarketingAttribution;
+  intent?: AppLinkIntent;
 }>): string {
-  const path = `/open/${encodeURIComponent(cleanSegment(citySlug))}/${encodeURIComponent(cleanSegment(marketingSlug))}?intent=build_walk`;
+  const path = `/open/${encodeURIComponent(cleanSegment(citySlug))}/${encodeURIComponent(cleanSegment(marketingSlug))}?intent=${intent}`;
   return appendMarketingAttributionToPath(path, attribution);
 }
 
@@ -24,13 +28,26 @@ export function buildCitywalkSchemeUrl({
   citySlug,
   marketingSlug,
   attribution,
+  intent = "build_walk",
 }: Readonly<{
   citySlug: string;
   marketingSlug: string;
   attribution: MarketingAttribution;
+  intent?: AppLinkIntent;
 }>): string {
-  const path = buildNativeAppHandoffPath({ citySlug, marketingSlug, attribution });
+  const path = buildNativeAppHandoffPath({ citySlug, marketingSlug, attribution, intent });
   return `citywalk://${path.replace(/^\//, "")}`;
+}
+
+/** Printed on signs: it always points at production, whatever server made it. */
+export function buildContentQrUrl({ citySlug, slug, intent }: Readonly<{
+  citySlug: string;
+  slug: string;
+  intent: "place" | "tour";
+}>): string {
+  return `https://${CITYWALK_APP_LINK_HOST}${buildNativeAppHandoffPath({
+    citySlug, marketingSlug: slug, intent, attribution: { source: "qr" },
+  })}`;
 }
 
 export function approvedStoreUrl(value: string | undefined): string | undefined {
