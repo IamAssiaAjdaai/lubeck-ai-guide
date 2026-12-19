@@ -1,7 +1,7 @@
-// CITYWALK is mobile-only. The public website exposes only the landing page,
+// CITYWALK is mobile-only. The public website exposes only the landing pages,
 // legal and support pages, account management that the app stores require to
 // be public, the staff CMS and the app-link fallback. Every other page path is
-// redirected to the landing page by `src/proxy.ts`. `/api/*`, framework assets
+// redirected to the traveler page by `src/proxy.ts`. `/api/*`, framework assets
 // and `/.well-known/*` never reach this check (see the proxy matcher).
 //
 // This module stays dependency-free so the proxy bundle does not pull in
@@ -10,6 +10,10 @@
 
 const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set([
   "/",
+  // English homepage (#491) and the traveler page in both languages (#492).
+  "/en",
+  "/reisende",
+  "/en/travelers",
   "/privacy",
   "/terms",
   "/imprint",

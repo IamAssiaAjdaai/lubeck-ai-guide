@@ -9,6 +9,9 @@ import { LOCALE_SEGMENT_PATTERN, isPublicWebPath } from "@/lib/webSurface";
 
 const KEEP = [
   "/",
+  "/en",
+  "/reisende",
+  "/en/travelers",
   "/privacy",
   "/terms",
   "/imprint",
@@ -33,6 +36,10 @@ const KEEP = [
 ];
 
 const REDIRECT = [
+  "/de",
+  "/de/travelers",
+  "/en/reisende",
+  "/en/travelers/lubeck",
   "/explore",
   "/en/lubeck",
   "/en/lubeck/holstentor",
@@ -87,6 +94,9 @@ describe("mobile-only web surface", () => {
 // cannot become public without an explicit decision.
 const PAGE_CLASSIFICATION: Readonly<Record<string, { sample: string; public: boolean }>> = {
   "/": { sample: "/", public: true },
+  "/en": { sample: "/en", public: true },
+  "/reisende": { sample: "/reisende", public: true },
+  "/en/travelers": { sample: "/en/travelers", public: true },
   "/privacy": { sample: "/privacy", public: true },
   "/terms": { sample: "/terms", public: true },
   "/imprint": { sample: "/imprint", public: true },
