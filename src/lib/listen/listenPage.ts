@@ -4,7 +4,7 @@ import { formatMessage, t } from "@citywalk/i18n";
 
 import { getDirection } from "@/lib/i18n";
 import { LISTEN_SCRIPT } from "@/lib/listen/listenScript";
-import { LEGAL_PAGE_PATHS } from "@/lib/legalPages";
+import { legalLinkLabel, legalPagePath } from "@/lib/legalPages";
 import { languageLabel, type ListenStop } from "@/lib/listen/listenStop";
 import { buildNativeAppHandoffPath } from "@/lib/nativeAppHandoff";
 
@@ -94,7 +94,7 @@ ${stop.audioLocales.length > 1 ? `<nav class="langs" aria-labelledby="langs"><h2
       ? `<span aria-current="true" lang="${code}">${e(languageLabel(code))}</span>`
       : `<a href="?lang=${code}" lang="${code}" hreflang="${code}">${e(languageLabel(code))}</a>`).join("")}</div></nav>` : ""}
 <a class="app" href="${e(appPath)}">${label(stop.tourSlug ? "listen.fullTour" : "listen.moreInApp")}</a>
-<footer class="legal"><a href="${LEGAL_PAGE_PATHS.privacy[legalLocale]}">${label("legal.privacy")}</a><a href="${LEGAL_PAGE_PATHS.imprint[legalLocale]}">${label("legal.imprint")}</a></footer>
+<footer class="legal"><a href="${legalPagePath("privacy", legalLocale)}">${legalLinkLabel(label("legal.privacy"), legalLocale)}</a><a href="${legalPagePath("imprint", legalLocale)}">${legalLinkLabel(label("legal.imprint"), legalLocale)}</a></footer>
 </main>
 <script>${LISTEN_SCRIPT}</script>
 </body>`);
