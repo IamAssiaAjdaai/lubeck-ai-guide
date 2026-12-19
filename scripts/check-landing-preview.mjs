@@ -1,7 +1,7 @@
 // CI-only browser check. Uses a loopback server, never the production origin.
 //
 // Since the mobile-only web surface (#469), the design-preview routes
-// (/landing-preview, /landing-next-preview) redirect to the traveler page.
+// (/landing-preview, /landing-next-preview) redirect to the homepage.
 // This check therefore covers the landing page users actually reach, `/`, and
 // verifies that the preview and traveler routes redirect there.
 import assert from "node:assert/strict";
@@ -18,7 +18,7 @@ assert.equal(parsed.protocol, "http:");
 const output = path.resolve(process.env.CITYWALK_PREVIEW_OUTPUT || "artifacts/landing-preview");
 await mkdir(output, { recursive: true });
 
-const LANDING_HEADING = /Ihre Geschichte hört man jetzt auf jedem Handy/;
+const LANDING_HEADING = /Entdecke Deutschlands Städte zu Fuß/;
 
 async function horizontalOverflow(page) {
   return page.evaluate(() => [...document.querySelectorAll("main *, header *, footer *")]
@@ -35,8 +35,8 @@ try {
   for (const route of ["/landing-preview", "/landing-next-preview", "/explore"]) {
     const response = await probe.request.get(`${origin}${route}`, { maxRedirects: 0 });
     assert.equal(response.status(), 307, `${route} redirect status`);
-    assert.equal(new URL(response.headers().location ?? "", origin).pathname, "/en/travelers", `${route} redirect target`);
-    results.push({ route, status: 307, location: "/en/travelers" });
+    assert.equal(new URL(response.headers().location ?? "", origin).pathname, "/en", `${route} redirect target`);
+    results.push({ route, status: 307, location: "/en" });
   }
   await probe.close();
 

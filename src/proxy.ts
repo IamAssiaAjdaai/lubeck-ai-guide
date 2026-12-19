@@ -4,8 +4,8 @@ import { travelerPagePath } from "@/lib/homePages";
 import { unreleasedLegalRedirect } from "@/lib/legalPages";
 import { isPublicWebPath } from "@/lib/webSurface";
 
-// CITYWALK is mobile-only: other web pages redirect to the traveler page,
-// because the homepage speaks to museums and hotels (#491).
+// CITYWALK is mobile-only: other web pages redirect to the homepage
+// in the language of the link.
 // 307 keeps the redirect uncached while the surface is being accepted.
 export function proxy(request: NextRequest) {
   const englishLegalPage = unreleasedLegalRedirect(request.nextUrl.pathname);

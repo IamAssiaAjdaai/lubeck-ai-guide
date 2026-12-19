@@ -16,21 +16,21 @@ const matcher = new RegExp(`^${config.matcher[0]}$`);
 
 describe("mobile-only proxy", () => {
   it("passes kept pages through", () => {
-    for (const pathname of ["/", "/en", "/reisende", "/en/travelers", "/privacy", "/en/account", "/account/reset-password", "/admin/places", "/open/lubeck/winter"]) {
+    for (const pathname of ["/", "/en", "/museen-hotels", "/en/museums-hotels", "/privacy", "/en/account", "/account/reset-password", "/admin/places", "/open/lubeck/winter"]) {
       const response = run(pathname);
       expect(response.headers.get("location"), pathname).toBeNull();
       expect(response.headers.get("x-middleware-next"), pathname).toBe("1");
     }
   });
 
-  it("redirects other pages to the traveler page with 307", () => {
-    for (const pathname of ["/explore", "/en/lubeck/holstentor?from=share", "/en/account/purchases", "/city/lubeck/christmas"]) {
+  it("redirects other pages to the homepage with 307", () => {
+    for (const pathname of ["/explore", "/en/lubeck/holstentor?from=share", "/en/account/purchases", "/city/lubeck/christmas", "/en/travelers"]) {
       const response = run(pathname);
       expect(response.status, pathname).toBe(307);
-      expect(response.headers.get("location"), pathname).toBe(`${ORIGIN}/en/travelers`);
+      expect(response.headers.get("location"), pathname).toBe(`${ORIGIN}/en`);
     }
-    expect(run("/de/lubeck/holstentor").headers.get("location")).toBe(`${ORIGIN}/reisende`);
-    expect(run("/denmark").headers.get("location")).toBe(`${ORIGIN}/en/travelers`);
+    for (const german of ["/de/lubeck/holstentor", "/reisende", "/reisende/"]) expect(run(german).headers.get("location"), german).toBe(`${ORIGIN}/`);
+    expect(run("/denmark").headers.get("location")).toBe(`${ORIGIN}/en`);
   });
 
   it("sends the unreviewed German legal pages to the English ones", () => {

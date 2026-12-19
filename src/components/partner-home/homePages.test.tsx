@@ -6,11 +6,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/server", () => ({ connection: vi.fn(async () => undefined) }));
 vi.mock("next/font/google", () => ({ Plus_Jakarta_Sans: () => ({ className: "jakarta" }) }));
 
-import EnglishHomePage, { metadata as englishMetadata } from "@/app/en/page";
-import TravelersPage, { metadata as travelersMetadata } from "@/app/en/travelers/page";
-import HomePage from "@/app/page";
-import ReisendePage, { metadata as reisendeMetadata } from "@/app/reisende/page";
+import EnglishHomePage, { metadata as englishHomeMetadata } from "@/app/en/page";
+import MuseumsHotelsPage, { metadata as englishPartnerMetadata } from "@/app/en/museums-hotels/page";
+import HomePage, { metadata as homeMetadata } from "@/app/page";
+import MuseenHotelsPage, { metadata as partnerMetadata } from "@/app/museen-hotels/page";
 import { PARTNER_HOME_COPY } from "@/components/partner-home/partnerHomeCopy";
+import { HOME_PHOTO_CREDITS } from "@/components/traveler-home/photoCredits";
+import { TRAVELER_HOME_COPY } from "@/components/traveler-home/travelerHomeCopy";
 import { isPublicWebPath } from "@/lib/webSurface";
 
 const hrefs = () => [...document.querySelectorAll("a[href]")].map((link) => link.getAttribute("href")!);
@@ -21,10 +23,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("partner homepage (#491)", () => {
+describe("page for museums and hotels (#491)", () => {
   it.each([
-    ["de", HomePage, "Demo vereinbaren"],
-    ["en", EnglishHomePage, "Book a demo"],
+    ["de", MuseenHotelsPage, "Demo vereinbaren"],
+    ["en", MuseumsHotelsPage, "Book a demo"],
   ] as const)("renders the approved %s page", (locale, Page, cta) => {
     render(<Page />);
     expect(document.querySelector("#top")!.getAttribute("lang")).toBe(locale);
@@ -35,7 +37,7 @@ describe("partner homepage (#491)", () => {
   });
 
   it("labels the sample report and adds it up", () => {
-    render(<HomePage />);
+    render(<MuseenHotelsPage />);
     const table = screen.getByRole("table", { name: "Beispieldaten, kein echter Partner" });
     expect(within(table).getAllByRole("row").at(-1)!.textContent).toBe("Gesamt17111077");
   });
@@ -51,7 +53,7 @@ describe("partner homepage (#491)", () => {
 
   it("switches text and recording together and never mixes languages", () => {
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
-    render(<HomePage />);
+    render(<MuseenHotelsPage />);
     const audio = () => document.querySelector("audio")!;
     expect(audio().getAttribute("src")).toBe("/audio/holstentor-de.mp3");
     expect(audio().getAttribute("preload")).toBe("none");
@@ -68,19 +70,65 @@ describe("partner homepage (#491)", () => {
 
   it("says so when the recording does not play", async () => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(new DOMException("blocked", "NotSupportedError"));
-    render(<HomePage />);
+    render(<MuseenHotelsPage />);
     fireEvent.click(screen.getByRole("button", { name: "Abspielen" }));
     expect(await screen.findByText("Die Aufnahme lässt sich gerade nicht abspielen.")).toBeTruthy();
   });
 });
 
-describe("traveler page (#492)", () => {
-  it.each([["de", ReisendePage, "bald"], ["en", TravelersPage, "coming soon"]] as const)(
+describe("homepage for travelers", () => {
+  it.each([["de", HomePage], ["en", EnglishHomePage]] as const)("renders the %s page with existing files", async (locale, Page) => {
+    const { container } = render(await Page());
+    expect(container.querySelector("#top")!.getAttribute("lang")).toBe(locale);
+    expect(screen.getAllByRole("heading", { level: 1 }).map((node) => node.textContent)).toEqual([TRAVELER_HOME_COPY[locale].title]);
+    expect(container.querySelector("audio")!.getAttribute("src")).toBe(`/audio/holstentor-${locale}.mp3`);
+    const files = [...container.querySelectorAll("[src], source")].map((node) => node.getAttribute("src") ?? node.getAttribute("srcset")!);
+    expect(files.length).toBeGreaterThan(10);
+    for (const file of files) expect(existsSync(`public${file}`), file).toBe(true);
+  });
+
+  it("shows only cities from the launch configuration, with their real status", async () => {
+    render(await HomePage());
+    const tabs = within(screen.getByRole("group", { name: "Stadt auswählen" })).getAllByRole("button");
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "RegensburgKommt bald", "LübeckJetzt verfügbar", "BremenKommt bald", "HeidelbergKommt bald", "NürnbergKommt bald",
+    ]);
+    expect(document.body.textContent).not.toMatch(/Hamburg|Düsseldorf/);
+  });
+
+  it("loads a city photo when the city is chosen", async () => {
+    const { container } = render(await HomePage());
+    const photos = () => [...container.querySelectorAll("picture")].map((node) => [node.querySelector("img")!.getAttribute("src"), node.dataset.active]);
+    expect(photos()).toEqual([["/images/home/regensburg-1800.webp", "true"]]);
+    const bremen = screen.getByRole("button", { name: /Bremen/ });
+    fireEvent.click(bremen);
+    expect(bremen.getAttribute("aria-pressed")).toBe("true");
+    expect(photos()).toEqual([["/images/home/regensburg-1800.webp", "false"], ["/images/home/bremen-1800.webp", "true"]]);
+    for (const city of ["lubeck", "regensburg", "bremen", "heidelberg", "nuernberg"]) {
+      for (const width of [900, 1800]) expect(existsSync(`public/images/home/${city}-${width}.webp`)).toBe(true);
+    }
+  });
+
+  it("credits every photo with its source", async () => {
+    render(await EnglishHomePage());
+    for (const { photo, source, license } of HOME_PHOTO_CREDITS) {
+      expect(screen.getByRole("link", { name: photo }).getAttribute("href")).toBe(source);
+      if (license) expect(hrefs()).toContain(license.url);
+    }
+  });
+
+  it("has the same content in both languages", () => {
+    const keys = (value: unknown): unknown => value && typeof value === "object"
+      ? Object.entries(value).map(([key, item]) => [key, keys(item)]) : typeof value;
+    expect(keys(TRAVELER_HOME_COPY.en)).toEqual(keys(TRAVELER_HOME_COPY.de));
+  });
+
+  it.each([["de", HomePage, "bald (im|bei)"], ["en", EnglishHomePage, "coming soon to"]] as const)(
     "shows %s store links only for approved listings",
     async (_locale, Page, soon) => {
       vi.stubEnv("CITYWALK_STORE_LINKS_APPROVED", "");
       render(await Page());
-      expect(hrefs().filter((href) => /apple|google/.test(href))).toEqual([]);
+      expect(hrefs().filter((href) => /apps\.apple|play\.google/.test(href))).toEqual([]);
       expect(screen.getAllByText(new RegExp(soon))).toHaveLength(2);
       cleanup();
 
@@ -88,7 +136,7 @@ describe("traveler page (#492)", () => {
       vi.stubEnv("CITYWALK_IOS_APP_STORE_URL", "https://apps.apple.com/de/app/citywalk/id1234567890");
       vi.stubEnv("CITYWALK_ANDROID_PLAY_STORE_URL", "");
       render(await Page());
-      expect(hrefs().filter((href) => /apple|google/.test(href))).toEqual(["https://apps.apple.com/de/app/citywalk/id1234567890"]);
+      expect(hrefs().filter((href) => /apps\.apple|play\.google/.test(href))).toEqual(["https://apps.apple.com/de/app/citywalk/id1234567890"]);
       expect(screen.getAllByText(new RegExp(soon))).toHaveLength(1);
     },
   );
@@ -96,10 +144,10 @@ describe("traveler page (#492)", () => {
 
 describe("links and languages", () => {
   it.each([
-    ["/", HomePage, "/en", "/reisende"],
-    ["/en", EnglishHomePage, "/", "/en/travelers"],
-    ["/reisende", ReisendePage, "/en/travelers", "/"],
-    ["/en/travelers", TravelersPage, "/reisende", "/en"],
+    ["/", HomePage, "/en", "/museen-hotels"],
+    ["/en", EnglishHomePage, "/", "/en/museums-hotels"],
+    ["/museen-hotels", MuseenHotelsPage, "/en/museums-hotels", "/"],
+    ["/en/museums-hotels", MuseumsHotelsPage, "/museen-hotels", "/en"],
   ] as const)("%s links only to pages that exist", async (_path, Page, otherLanguage, otherPage) => {
     render(await Page());
     for (const region of ["banner", "contentinfo"]) {
@@ -114,9 +162,11 @@ describe("links and languages", () => {
   });
 
   it("tells search engines about both languages", () => {
-    expect(englishMetadata.alternates).toMatchObject({ canonical: "https://getcitywalk.com/en", languages: { de: "https://getcitywalk.com/" } });
-    const languages = { de: "https://getcitywalk.com/reisende", en: "https://getcitywalk.com/en/travelers", "x-default": "https://getcitywalk.com/en/travelers" };
-    expect(reisendeMetadata.alternates).toEqual({ canonical: languages.de, languages });
-    expect(travelersMetadata.alternates).toEqual({ canonical: languages.en, languages });
+    const home = { de: "https://getcitywalk.com/", en: "https://getcitywalk.com/en", "x-default": "https://getcitywalk.com/en" };
+    expect(homeMetadata.alternates).toEqual({ canonical: home.de, languages: home });
+    expect(englishHomeMetadata.alternates).toEqual({ canonical: home.en, languages: home });
+    const partner = { de: "https://getcitywalk.com/museen-hotels", en: "https://getcitywalk.com/en/museums-hotels", "x-default": "https://getcitywalk.com/museen-hotels" };
+    expect(partnerMetadata.alternates).toEqual({ canonical: partner.de, languages: partner });
+    expect(englishPartnerMetadata.alternates).toEqual({ canonical: partner.en, languages: partner });
   });
 });

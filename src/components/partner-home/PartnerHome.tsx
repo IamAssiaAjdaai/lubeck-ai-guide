@@ -41,7 +41,6 @@ export function PartnerHome({ locale }: { locale: LegalLocale }) {
   return (
     <HomeShell
       locale={locale}
-      page="partner"
       sections={copy.nav}
       credit={copy.photoCredit}
       closing={
