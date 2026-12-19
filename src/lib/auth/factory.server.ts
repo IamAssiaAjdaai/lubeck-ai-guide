@@ -9,6 +9,7 @@ import * as authSchema from "@/db/authSchema";
 import { getDb } from "@/db/client";
 import { getBetterAuthEnvironment } from "@/lib/auth/env";
 import { getCitywalkSocialAuthConfiguration } from "@/lib/auth/socialProviders.server";
+import { getStaffHosts } from "@/lib/staffHosts";
 
 export const AUTH_ROUTE_PATH = "/api/auth";
 export const PUBLIC_EMAIL_SIGN_UP_ENABLED = true;
@@ -25,6 +26,9 @@ export function createCitywalkAuth(
   options: CreateAuthOptions = {},
 ) {
   const environment = getBetterAuthEnvironment();
+  // Sign-in also runs on the admin and partner addresses. Cookies stay per
+  // address; emailed links keep using the canonical baseURL.
+  const staffHosts = getStaffHosts();
   const socialAuth = getCitywalkSocialAuthConfiguration();
   const hasSocialProviders =
     Boolean(socialAuth.socialProviders.google) ||
@@ -38,6 +42,7 @@ export function createCitywalkAuth(
     trustedOrigins: [
       ...NATIVE_AUTH_TRUSTED_ORIGINS,
       ...socialAuth.trustedOrigins,
+      ...(staffHosts ? [staffHosts.admin, staffHosts.partner] : []),
     ],
     plugins: [expo()],
     ...(hasSocialProviders

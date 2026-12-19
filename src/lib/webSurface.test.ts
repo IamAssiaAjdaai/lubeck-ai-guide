@@ -110,6 +110,9 @@ const PAGE_CLASSIFICATION: Readonly<Record<string, { sample: string; public: boo
   "/account-deletion": { sample: "/account-deletion", public: true },
   // Partner portal (#488): reachable, every page checks the partner membership.
   "/partner": { sample: "/partner", public: true },
+  // Partner sign-in and invitation: reachable without a session, like /admin/login.
+  "/partner/login": { sample: "/partner/login", public: true },
+  "/partner/invite": { sample: "/partner/invite", public: true },
   "/partner/report": { sample: "/partner/report", public: true },
   "/partner/places/new": { sample: "/partner/places/new", public: true },
   "/partner/places/[id]": { sample: "/partner/places/42", public: true },

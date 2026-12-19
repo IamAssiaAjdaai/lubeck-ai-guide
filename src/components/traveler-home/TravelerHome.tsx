@@ -157,7 +157,9 @@ export function TravelerHome({ locale }: { locale: LegalLocale }) {
             <div>
               <h2>{copy.footerPartner}</h2>
               <Link href={HOME_PAGE_PATHS.partner[locale]} prefetch={false}>{copy.partner}</Link>
-              <Link href="/partner" prefetch={false}>{copy.partnerLogin}</Link>
+              {/* A full page load: the portal can live on its own address. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/partner">{copy.partnerLogin}</a>
             </div>
             <div>
               <h2>{copy.footerLegal}</h2>

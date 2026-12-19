@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/admin/AdminContentUi";
 import { PartnerPhotoForm } from "@/components/partner/PartnerPhotoForm";
 import { PortalField, portalInputClass, PortalNotice, PortalPhotos, ReviewState } from "@/components/partner/PartnerPortalUi";
 import { QrCodeDetails } from "@/components/partner/QrCodeDetails";
-import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
+import { withPartnerPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { formatOpeningHours } from "@/lib/content/practicalInfo";
 import { getPortalOverview } from "@/lib/partners/portal.server";
 import { loadPartnerQrCodes } from "@/lib/partners/qrCodes.server";
@@ -14,7 +14,7 @@ import { loadPartnerQrCodes } from "@/lib/partners/qrCodes.server";
 export default async function PartnerHomePage({ searchParams }: {
   searchParams: Promise<{ error?: string; saved?: string; sent?: string }>;
 }) {
-  const [overview, query] = await Promise.all([withAdminPageAccess(getPortalOverview()), searchParams]);
+  const [overview, query] = await Promise.all([withPartnerPageAccess(getPortalOverview()), searchParams]);
   const { canEdit, live, logoOptions, partner, photos, places, role, tours } = overview;
   const qrCodes = await loadPartnerQrCodes(partner.id);
   const editor = role === "partner_editor";

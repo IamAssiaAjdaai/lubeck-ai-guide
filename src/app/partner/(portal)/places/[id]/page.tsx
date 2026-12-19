@@ -7,7 +7,7 @@ import { PartnerPhotoForm } from "@/components/partner/PartnerPhotoForm";
 import { PartnerPlaceFields } from "@/components/partner/PartnerPlaceFields";
 import { PortalNotice, PortalPhotos, ReviewState } from "@/components/partner/PartnerPortalUi";
 import { CmsContentNotFoundError } from "@/lib/admin/content/repository.server";
-import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
+import { withPartnerPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { locales, type Locale } from "@/lib/i18n";
 import { getPortalPlace } from "@/lib/partners/portal.server";
 
@@ -20,7 +20,7 @@ export default async function PartnerPlacePage({ params, searchParams }: {
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
   if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) notFound();
-  const { canAddPhotos, canEdit, missing, photos, place } = await withAdminPageAccess(getPortalPlace(id)).catch((error: unknown) => {
+  const { canAddPhotos, canEdit, missing, photos, place } = await withPartnerPageAccess(getPortalPlace(id)).catch((error: unknown) => {
     if (error instanceof CmsContentNotFoundError) notFound();
     throw error;
   });

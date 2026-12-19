@@ -18,6 +18,7 @@ vi.mock("@/lib/admin/authorization.server", () => ({
   getAdminAccessOutcome: mocks.outcome,
 }));
 
+vi.mock("@/lib/auth/env", () => ({ getBetterAuthEnvironment: () => ({ baseURL: "https://citywalk.example" }) }));
 vi.mock("@/lib/partners/access.server", () => ({ isPartnerSession: mocks.partner }));
 
 import AdminUnauthorizedPage from "./page";

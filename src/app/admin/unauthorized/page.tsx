@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { AdminLogoutButton } from "@/components/admin/AdminLogoutButton";
 import { getAdminAccessOutcome } from "@/lib/admin/authorization.server";
+import { getBetterAuthEnvironment } from "@/lib/auth/env";
 import { isPartnerSession } from "@/lib/partners/access.server";
 
 export const metadata = { title: "Access denied | CITYWALK" };
@@ -54,9 +55,10 @@ export default async function AdminUnauthorizedPage({
               Back to Admin
             </Link>
           ) : null}
-          <Link className="button-secondary" href="/">
+          {/* Absolute: on the admin address "/" is the console, not the website. */}
+          <a className="button-secondary" href={getBetterAuthEnvironment().baseURL}>
             Return to CITYWALK
-          </Link>
+          </a>
           <AdminLogoutButton />
         </div>
       </section>

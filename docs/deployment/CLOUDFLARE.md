@@ -60,6 +60,8 @@ Every deployed server runtime must set `BETTER_AUTH_URL` explicitly. Auth and ch
 
 For production, CITYWALK uses one canonical HTTPS web/API origin. Configure that same origin as `BETTER_AUTH_URL` on the Worker and as `EXPO_PUBLIC_CITYWALK_API_ORIGIN` for mobile production builds.
 
+The staff console and the partner portal can additionally answer on `admin.` and `partner.` of that origin. They are derived from it, never configured as a second canonical origin: see [STAFF-HOSTS.md](STAFF-HOSTS.md).
+
 Preview and store-beta mobile builds must receive `EXPO_PUBLIC_CITYWALK_API_ORIGIN` from the EAS Preview environment. It must be an explicitly approved public HTTPS Cloudflare preview/temporary Worker origin backed by isolated preview data. Do not commit a temporary preview hostname into `mobile/eas.json`, and never point preview builds at production data by default.
 
 ## Database migrations
