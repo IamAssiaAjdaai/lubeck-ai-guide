@@ -2,7 +2,7 @@
 
 `/datenschutz`, `/agb`, `/impressum` and `/hilfe` are translations of `/privacy`, `/terms`, `/imprint` and `/support`. They describe the implemented behavior. They are drafts and not legal advice; a qualified person must review both languages before release.
 
-They use the existing publication gate: when `CITYWALK_LEGAL_PUBLICATION_APPROVED=1` and the operator identity are set, a deployment publishes the German pages together with the English ones. `cloudflare.config.ts` already sets that approval for production.
+**The German pages are hidden.** They redirect to the English pages, German links lead to the English pages and say "(Englisch)", and the sitemap leaves them out. After the review, set `GERMAN_LEGAL_PAGES_PUBLISHED` to `true` in `src/lib/germanLegalRelease.ts` and update the tests that cover the hidden state. `CITYWALK_LEGAL_PUBLICATION_APPROVED` still controls both languages.
 
 Open questions:
 

@@ -33,7 +33,7 @@ afterEach(() => {
 describe("analytics consent controls (#494)", () => {
   it.each([
     ["/privacy", "Decline", "Accept", "/privacy"],
-    ["/impressum", "Ablehnen", "Akzeptieren", "/datenschutz"],
+    ["/impressum", "Ablehnen", "Akzeptieren", "/privacy"],
   ])("gives both answers the same weight on %s", (pathname, decline, accept, privacy) => {
     path.value = pathname;
     render(<AnalyticsConsentBanner />);

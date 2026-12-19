@@ -69,7 +69,7 @@ describe("renderListenPage", () => {
     expect(LISTEN_HEADERS["Content-Security-Policy"]).not.toContain("unsafe-inline");
   });
 
-  it.each([["en", "/privacy", "/imprint"], ["de", "/datenschutz", "/impressum"]])("links the %s legal pages", (lang, privacy, imprint) => {
+  it.each([["en", "/privacy", "/imprint"], ["de", "/privacy", "/imprint"]])("links the %s legal pages", (lang, privacy, imprint) => {
     const page = renderListenPage(resolveListenStop(snapshot, "hall", { lang })!, { showLogo: false });
     expect(page).toContain(`<a href="${privacy}">`);
     expect(page).toContain(`<a href="${imprint}">`);

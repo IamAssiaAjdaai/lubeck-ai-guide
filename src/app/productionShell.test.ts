@@ -66,11 +66,6 @@ describe("production landing shell", () => {
         priority: 0.5,
       },
       {
-        url: citywalkPublicUrl("/hilfe"),
-        changeFrequency: "monthly",
-        priority: 0.5,
-      },
-      {
         url: citywalkPublicUrl("/account-deletion"),
         changeFrequency: "monthly",
         priority: 0.5,

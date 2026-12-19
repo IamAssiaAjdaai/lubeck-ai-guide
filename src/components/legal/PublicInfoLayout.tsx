@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CitywalkLogo } from "@/components/brand/CitywalkLogo";
 import { CITYWALK_BRAND } from "@/lib/brand";
 import { HOME_PAGE_PATHS } from "@/lib/homePages";
+import { GERMAN_LEGAL_PAGES_PUBLISHED } from "@/lib/germanLegalRelease";
 import { LEGAL_PAGE_PATHS, type LegalLocale, type LegalPageKey } from "@/lib/legalPages";
 
 import styles from "./public-info.module.css";
@@ -48,7 +49,7 @@ export function PublicInfoLayout({ children, locale = "en", page }: {
             ))}
             <Link href="/account-deletion">{copy.deletion}</Link>
           </nav>
-          {page ? (
+          {page && GERMAN_LEGAL_PAGES_PUBLISHED ? (
             <Link href={LEGAL_PAGE_PATHS[page][other]} lang={other} hrefLang={other} className={styles.language}>
               {other === "de" ? "Deutsch" : "English"}
             </Link>
