@@ -5,6 +5,10 @@ on:
     branches: [develop]
     paths:
       - "src/app/page.tsx"
+      - "src/app/en/**"
+      - "src/app/museen-hotels/**"
+      - "src/components/traveler-home/**"
+      - "src/components/partner-home/**"
       - "src/app/privacy/**"
       - "src/app/terms/**"
       - "src/app/imprint/**"

@@ -40,7 +40,7 @@ export function PublicInfoLayout({ children, locale = "en", page }: {
       <a href="#public-info-content" className={styles.skip}>{copy.skip}</a>
       <header className={styles.header}>
         <div className={styles.bar}>
-          <Link href={HOME_PAGE_PATHS.partner[locale]} aria-label={copy.home} className={styles.logo}>
+          <Link href={HOME_PAGE_PATHS.traveler[locale]} aria-label={copy.home} className={styles.logo}>
             <CitywalkLogo className={styles.lockup} markClassName={styles.mark} />
           </Link>
           <nav className={styles.nav} aria-label={copy.nav}>
@@ -62,7 +62,7 @@ export function PublicInfoLayout({ children, locale = "en", page }: {
       <footer className={styles.footer}>
         <div className={styles.bar}>
           <span>© 2026 CITYWALK</span>
-          <Link href={HOME_PAGE_PATHS.partner[locale]}>{copy.back}</Link>
+          <Link href={HOME_PAGE_PATHS.traveler[locale]}>{copy.back}</Link>
         </div>
       </footer>
     </div>

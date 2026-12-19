@@ -3,17 +3,17 @@ import type { Metadata } from "next";
 import type { LegalLocale } from "@/lib/legalPages";
 import { citywalkPublicUrl } from "@/lib/site";
 
-/** The partner homepage (#491) and the traveler page (#492) in both languages. */
+/** The homepage for travelers and the page for museums and hotels, in both languages. */
 export const HOME_PAGE_PATHS = {
-  partner: { de: "/", en: "/en" },
-  traveler: { de: "/reisende", en: "/en/travelers" },
+  traveler: { de: "/", en: "/en" },
+  partner: { de: "/museen-hotels", en: "/en/museums-hotels" },
 } as const satisfies Readonly<Record<string, Readonly<Record<LegalLocale, string>>>>;
 
 export type HomePageKey = keyof typeof HOME_PAGE_PATHS;
 
-/** Where a traveler link that has no web page any more should land. */
+/** Where a traveler link that has no web page any more should land, including the former /reisende. */
 export function travelerPagePath(pathname: string): string {
-  return HOME_PAGE_PATHS.traveler[/^\/de(?:\/|$)/i.test(pathname) ? "de" : "en"];
+  return HOME_PAGE_PATHS.traveler[/^\/(?:de|reisende)(?:\/|$)/i.test(pathname) ? "de" : "en"];
 }
 
 export function homePageMetadata({ page, locale, title, description, image }: Readonly<{

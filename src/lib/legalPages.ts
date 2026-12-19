@@ -39,7 +39,7 @@ export function consentLocale(pathname: string, browserLanguage: string | undefi
     if (pathname === paths.de) return "de";
     if (pathname === paths.en) return "en";
   }
-  if (pathname === "/" || pathname === "/reisende") return "de";
+  if (pathname === "/" || pathname === "/museen-hotels") return "de";
   const pageLanguage = /^\/([a-z]{2})(?:\/|$)/.exec(pathname)?.[1] ?? browserLanguage ?? "";
   return /^de\b/i.test(pageLanguage) ? "de" : "en";
 }
