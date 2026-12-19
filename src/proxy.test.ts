@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { config, proxy } from "@/proxy";
 
@@ -13,6 +13,32 @@ function run(pathname: string) {
 // Next matchers wrap a path-to-regexp pattern; this single pattern is a plain
 // regex group, so anchoring it reproduces the match decision.
 const matcher = new RegExp(`^${config.matcher[0]}$`);
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("staff and partner addresses", () => {
+  const open = (url: string) => proxy(new NextRequest(url, { headers: { host: new URL(url).host } }));
+
+  it("serves them by Host header without letting them be indexed", () => {
+    vi.stubEnv("BETTER_AUTH_URL", ORIGIN);
+    vi.stubEnv("CITYWALK_STAFF_HOSTS", "available");
+    const served = open("https://admin.getcitywalk.com/admin/login");
+    expect(served.headers.get("x-middleware-next")).toBe("1");
+    expect(served.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(open("https://partner.getcitywalk.com/").headers.get("location")).toBe("https://partner.getcitywalk.com/partner");
+    expect(open(`${ORIGIN}/admin`).headers.get("x-middleware-next")).toBe("1");
+    expect(open(`${ORIGIN}/`).headers.get("x-robots-tag")).toBeNull();
+  });
+
+  it("hands the site's staff pages over once primary", () => {
+    vi.stubEnv("BETTER_AUTH_URL", ORIGIN);
+    vi.stubEnv("CITYWALK_STAFF_HOSTS", "primary");
+    const moved = open(`${ORIGIN}/admin/invite`);
+    expect(moved.status).toBe(307);
+    expect(moved.headers.get("location")).toBe("https://admin.getcitywalk.com/admin/invite");
+    expect(open(`${ORIGIN}/privacy`).headers.get("x-middleware-next")).toBe("1");
+  });
+});
 
 describe("mobile-only proxy", () => {
   it("passes kept pages through", () => {

@@ -9,7 +9,7 @@ import { authClient } from "@/lib/auth/client";
 const GENERIC_LOGIN_ERROR =
   "Sign-in failed. Check your details and try again.";
 
-export function AdminLoginForm() {
+export function AdminLoginForm({ destination = "/admin" }: Readonly<{ destination?: "/admin" | "/partner" }> = {}) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function AdminLoginForm() {
         return;
       }
 
-      router.replace("/admin");
+      router.replace(destination);
       router.refresh();
     } catch {
       setError(GENERIC_LOGIN_ERROR);

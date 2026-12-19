@@ -2,6 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { isSharedLocale, t } from "@citywalk/i18n";
 import { getBetterAuthEnvironment } from "../env";
+import { staffLinkOrigin } from "@/lib/staffHosts";
 import { LifecycleError } from "./rateLimit.server";
 
 type AuthEmailInput = Readonly<{
@@ -187,7 +188,8 @@ export async function deliverStaffInvitationEmail(
   input: Readonly<{ email: string; token: string; role: string; expiresAt: Date }>,
 ) {
   const { key, from, origin } = authEmailConfiguration();
-  const link = new URL("/admin/invite", origin);
+  const area = input.role.startsWith("partner_") ? "partner" : "admin";
+  const link = new URL(`/${area}/invite`, staffLinkOrigin(area, origin));
   // Fragment: the token never reaches request logs; the page posts it in a body.
   link.hash = new URLSearchParams({ token: input.token }).toString();
   const role = INVITED_AS[input.role] ?? "content editor";
@@ -219,7 +221,7 @@ export async function sendCityRequestEmail(input: CityRequestEmailInput) {
 
 export async function deliverCityRequestEmail(input: CityRequestEmailInput) {
   const { key, from, origin } = authEmailConfiguration();
-  const link = new URL("/admin/cities/new", origin);
+  const link = new URL("/admin/cities/new", staffLinkOrigin("admin", origin));
   const lines = [
     `${input.requesterName} (${input.requesterEmail}) asked for a new city workspace in the CITYWALK Control Center.`,
     "",

@@ -3,13 +3,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AdminLogoutButton } from "@/components/admin/AdminLogoutButton";
-import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
+import { withPartnerPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { requirePartner } from "@/lib/partners/access.server";
 
 export const metadata: Metadata = { title: "Partner page | CITYWALK", robots: { index: false, follow: false } };
 
 export default async function PartnerLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const { partner, user } = await withAdminPageAccess(requirePartner());
+  const { partner, user } = await withPartnerPageAccess(requirePartner());
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
       <header className="border-b border-border bg-white">
@@ -20,7 +20,7 @@ export default async function PartnerLayout({ children }: Readonly<{ children: R
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm break-all text-text-secondary">{user.email}</span>
-            <AdminLogoutButton />
+            <AdminLogoutButton signInPath="/partner/login" />
           </div>
         </div>
       </header>
