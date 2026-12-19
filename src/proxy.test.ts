@@ -33,6 +33,14 @@ describe("mobile-only proxy", () => {
     expect(run("/denmark").headers.get("location")).toBe(`${ORIGIN}/en/travelers`);
   });
 
+  it("sends the unreviewed German legal pages to the English ones", () => {
+    for (const [german, english] of [["/datenschutz", "/privacy"], ["/agb", "/terms"], ["/impressum", "/imprint"], ["/hilfe/", "/support"]]) {
+      const response = run(german);
+      expect(response.status, german).toBe(307);
+      expect(response.headers.get("location"), german).toBe(`${ORIGIN}${english}`);
+    }
+  });
+
   it("never runs for the mobile API, framework assets, app links or files", () => {
     for (const pathname of [
       "/api/guide",
