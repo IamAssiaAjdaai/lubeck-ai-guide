@@ -174,18 +174,16 @@ it("keeps bounded single-line tab labels that shrink to fit, in the bar below th
     expect(text.dataset.maxScale).toBe(String(CHROME_MAX_FONT_SCALE));
   }
 });
-it.each([["/", {}], ["/saved", {}], ["/profile", {}], ["/city/lubeck/explore", { citySlug: "lubeck" }]] as const)("opens the guide of the traveler's city from %s", (path, params) => {
-  state.path = path; state.params = params;
+it("leaves the floating guide button off tab screens, where the Guide tab replaces it", () => {
+  state.path = "/saved"; state.params = {};
   render(<Screen>Content</Screen>);
+  expect(screen.queryByRole("button", { name: walkCopy("en").ask })).toBeNull();
+});
+it("shows the floating guide button on full-screen steps that ask for it", () => {
+  state.path = "/city/lubeck/tour/x"; state.params = { citySlug: "lubeck" };
+  render(<Screen navigation={false} ask>Step</Screen>);
   fireEvent.click(screen.getByRole("button", { name: walkCopy("en").ask }));
   expect(state.navigate).toHaveBeenCalledExactlyOnceWith({ pathname: "/city/[citySlug]/assistant", params: { citySlug: "lubeck" } });
-});
-it("leaves account forms and full-screen steps without the guide button", () => {
-  state.path = "/account"; state.params = {};
-  const view = render(<Screen>Form</Screen>);
-  expect(screen.queryByRole("button", { name: walkCopy("en").ask })).toBeNull();
-  state.path = "/"; view.rerender(<Screen navigation={false}>Step</Screen>);
-  expect(screen.queryByRole("button", { name: walkCopy("en").ask })).toBeNull();
 });
 it("bounds tab label growth by default and lets a screen choose its own bound", () => {
   state.path = "/city/lubeck"; state.params = { citySlug: "lubeck" };
