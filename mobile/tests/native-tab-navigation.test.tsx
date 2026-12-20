@@ -23,27 +23,28 @@ vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: state.locale, direction: state.locale === "ar" ? "rtl" : "ltr" }) }));
 import { NativeBottomNavigation } from "../src/components/NativeChrome";
 import { NativeTabScrollProvider, useRootTabScroll } from "../src/lib/tabNavigation";
+import { locationFirstCopy } from "../src/lib/locationFirstCopy";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 function Root({ scroll }: { scroll: () => void }) { useRootTabScroll(scroll); return <NativeBottomNavigation onScrollToTop={scroll} />; }
 afterEach(() => { cleanup(); vi.clearAllMocks(); state.locale = "en"; });
 describe("native active-tab reselection", () => {
   it.each([
-    ["/", {}, "home"], ["/city/lubeck/explore", { citySlug: "lubeck" }, "explore"],
-    ["/saved", { view: "trips" }, "trips"], ["/saved", {}, "saved"], ["/profile", {}, "profile"],
+    ["/", {}, "explore"], ["/city/lubeck/explore", { citySlug: "lubeck", view: "map" }, "map"],
+    ["/saved", {}, "saved"], ["/profile", {}, "profile"],
   ] as const)("scrolls %s (%s) to top without replacing navigation history", (path, params, tab) => {
     state.path = path; state.params = params;
     const scroll = vi.fn();
     render(<NativeTabScrollProvider><Root scroll={scroll} /></NativeTabScrollProvider>);
-    fireEvent.click(screen.getByRole("tab", { name: walkCopy("en")[tab] }));
+    fireEvent.click(screen.getByRole("tab", { name: tab === "map" ? locationFirstCopy.en.map : tab === "explore" ? locationFirstCopy.en.explore : walkCopy("en")[tab] }));
     expect(scroll).toHaveBeenCalledOnce();
     expect(state.navigate).not.toHaveBeenCalled();
     expect(state.dismissTo).not.toHaveBeenCalled();
   });
-  it("opens Lübeck places directly from Home", () => {
+  it("opens the Lübeck map from Home", () => {
     state.path = "/"; state.params = {};
     render(<NativeTabScrollProvider><Root scroll={vi.fn()} /></NativeTabScrollProvider>);
-    fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
-    expect(state.navigate).toHaveBeenCalledWith({ pathname: "/city/[citySlug]/explore", params: { citySlug: "lubeck" } });
+    fireEvent.click(screen.getByRole("tab", { name: locationFirstCopy.en.map }));
+    expect(state.navigate).toHaveBeenCalledWith({ pathname: "/city/[citySlug]/explore", params: { citySlug: "lubeck", view: "map" } });
   });
 
   it("retains the city after returning Home and changing language", () => {
@@ -52,8 +53,8 @@ describe("native active-tab reselection", () => {
     const { rerender } = render(tabs());
     state.path = "/"; state.params = {}; state.locale = "de";
     rerender(tabs());
-    fireEvent.click(screen.getByRole("tab", { name: walkCopy("de").explore }));
-    expect(state.navigate).toHaveBeenCalledWith({ pathname: "/city/[citySlug]/explore", params: { citySlug: "sample-city" } });
+    fireEvent.click(screen.getByRole("tab", { name: locationFirstCopy.de.map }));
+    expect(state.navigate).toHaveBeenCalledWith({ pathname: "/city/[citySlug]/explore", params: { citySlug: "sample-city", view: "map" } });
   });
 
   it("navigates normally to a different tab", () => {
@@ -63,21 +64,6 @@ describe("native active-tab reselection", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Saved" }));
     expect(state.navigate).toHaveBeenCalledWith("/saved");
     expect(scroll).not.toHaveBeenCalled();
-  });
-  it("dismisses nested Explore to the dedicated Explore root and scrolls when the root focuses", () => {
-    state.path = "/city/lubeck/place/holstentor"; state.params = { citySlug: "lubeck" };
-    const scroll = vi.fn();
-    const { rerender } = render(<NativeTabScrollProvider><Root scroll={scroll} /></NativeTabScrollProvider>);
-    fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
-    expect(state.dismissTo).toHaveBeenCalledWith({ pathname: "/city/[citySlug]/explore", params: { citySlug: "lubeck" } });
-    expect(scroll).not.toHaveBeenCalled();
-    state.path = "/city/lubeck/explore";
-    rerender(<NativeTabScrollProvider><Root scroll={scroll} /></NativeTabScrollProvider>);
-    expect(scroll).not.toHaveBeenCalled();
-    state.transitionEnd?.();
-    expect(scroll).toHaveBeenCalledOnce();
-    state.transitionEnd?.();
-    expect(scroll).toHaveBeenCalledOnce();
   });
   it("returns nested account settings to Profile root before scrolling", () => {
     state.path = "/account"; state.params = {};
@@ -95,7 +81,7 @@ describe("native active-tab reselection", () => {
     state.path = "/"; state.params = {}; state.locale = "ar";
     render(<NativeTabScrollProvider><Root scroll={vi.fn()} /></NativeTabScrollProvider>);
     const t = walkCopy("ar");
-    expect(screen.getAllByRole("tab").map(el => el.getAttribute("aria-label"))).toEqual([t.home, t.explore, t.trips, t.saved, t.profile]);
+    expect(screen.getAllByRole("tab").map(el => el.getAttribute("aria-label"))).toEqual([locationFirstCopy.ar.explore, locationFirstCopy.ar.map, locationFirstCopy.ar.guide, t.saved, t.profile]);
     expect(screen.getByRole("tablist").dataset.style).toContain('"direction":"rtl"');
   });
 });

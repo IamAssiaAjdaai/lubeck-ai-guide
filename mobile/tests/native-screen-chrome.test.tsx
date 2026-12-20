@@ -57,21 +57,22 @@ import AccountScreen from "../src/app/account";
 import { HomeScreen } from "../src/app/index";
 import { AppText, EmptyState, Screen, VirtualizedScreen } from "../src/components/ui";
 import { CHROME_MAX_FONT_SCALE } from "../src/components/NativeChrome";
+import { locationFirstCopy } from "../src/lib/locationFirstCopy";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 beforeEach(() => { vi.stubGlobal("require", () => 1); vi.stubGlobal("__DEV__", true); vi.stubEnv("EXPO_PUBLIC_CITYWALK_QA_LOGS", "1"); vi.spyOn(console, "info").mockImplementation(state.log); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); state.locale = "en"; });
 describe("actual native screen/chrome wiring (native view refs mocked)", () => {
-  it.each([["/", {}, "home"], ["/saved", {}, "saved"], ["/saved", { view: "trips" }, "trips"], ["/profile", {}, "profile"]] as const)("one tap reaches the %s ScrollView ref", (path, params, tab) => {
+  it.each([["/", {}, "explore", "home"], ["/saved", {}, "saved", "saved"], ["/profile", {}, "profile", "profile"]] as const)("one tap reaches the %s ScrollView ref", (path, params, label, tab) => {
     state.path = path; state.params = params;
     render(<Screen><span>Content</span></Screen>);
-    fireEvent.click(screen.getByRole("tab", { name: walkCopy("en")[tab] }));
+    fireEvent.click(screen.getByRole("tab", { name: (label === "explore" ? locationFirstCopy.en.explore : walkCopy("en")[label]) }));
     expect(state.scroll).toHaveBeenCalledExactlyOnceWith({ y: 0, animated: true });
     expect(state.log).toHaveBeenCalledExactlyOnceWith(`[TAB_PRESS] ${tab} active=true action=scroll-top`);
   });
   it("one Explore press reaches the dedicated Explore FlatList ref", () => {
-    state.path = "/city/lubeck/explore"; state.params = { citySlug: "lubeck" };
+    state.path = "/city/lubeck/explore"; state.params = { citySlug: "lubeck", view: "map" };
     render(<VirtualizedScreen data={[]} renderItem={() => null} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Map" }));
     expect(state.offset).toHaveBeenCalledExactlyOnceWith({ offset: 0, animated: true });
     expect(state.log).toHaveBeenCalledOnce();
   });
@@ -109,7 +110,7 @@ it.each(["en", "ar"])("wires the real %s Home route, its forwarded ref and one a
   expect(screen.getByRole("heading", { name: walkCopy(locale).homeTitle })).toBeTruthy();
   expect(screen.getAllByTestId("scroll-content")).toHaveLength(1);
   state.scroll.mockClear();
-  fireEvent.click(screen.getByRole("tab", { name: walkCopy(locale).home }));
+  fireEvent.click(screen.getByRole("tab", { name: locationFirstCopy[locale as "en"].explore }));
   expect(state.scroll).toHaveBeenCalledExactlyOnceWith({ y: 0, animated: true });
   expect(state.log).toHaveBeenCalledWith("[TAB_PRESS] home active=true action=scroll-top");
 });
@@ -119,7 +120,7 @@ it("keeps Arabic Home direction and all five bottom labels on single-line tabs",
   render(<HomeScreen />);
   expect(screen.getByTestId("safe-area").dataset.style).toContain('\"direction\":\"rtl\"');
   const t = walkCopy("ar");
-  expect(screen.getAllByRole("tab").map(tab => tab.getAttribute("aria-label"))).toEqual([t.home, t.explore, t.trips, t.saved, t.profile]);
+  expect(screen.getAllByRole("tab").map(tab => tab.getAttribute("aria-label"))).toEqual([locationFirstCopy.ar.explore, locationFirstCopy.ar.map, locationFirstCopy.ar.guide, t.saved, t.profile]);
   for (const tab of screen.getAllByRole("tab")) expect((tab.querySelector("[data-lines]") as HTMLElement).dataset.lines).toBe("1");
   expect(screen.getByText("لوبيك")).toBeTruthy();
   for (const name of ["Regensburg", "Heidelberg", "Nürnberg", "Bremen"]) {
@@ -195,12 +196,9 @@ it("bounds tab label growth by default and lets a screen choose its own bound", 
   expect(screen.getAllByRole("tab")).toHaveLength(5);
 });
 
-it.each(["/city/lubeck", "/city/lubeck/place/holstentor", "/city/lubeck/walk"])("routes the Explore tab from %s to the existing city-scoped destination", path => {
+it.each(["/city/lubeck", "/city/lubeck/place/holstentor", "/city/lubeck/walk"])("routes the Map tab from %s to the city map", path => {
   state.path = path; state.params = { citySlug: "lubeck" };
   render(<Screen>Current screen</Screen>);
-  fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
-  const route = { pathname: "/city/[citySlug]/explore", params: { citySlug: "lubeck" } };
-  // Store build (#496): the city hub belongs to the Home tab, so Explore is a tab switch there too.
-  if (path.endsWith("/walk") || path === "/city/lubeck") expect(state.navigate).toHaveBeenCalledWith(route);
-  else expect(state.dismissTo).toHaveBeenCalledWith(route);
+  fireEvent.click(screen.getByRole("tab", { name: "Map" }));
+  expect(state.navigate).toHaveBeenCalledWith({ pathname: "/city/[citySlug]/explore", params: { citySlug: "lubeck", view: "map" } });
 });

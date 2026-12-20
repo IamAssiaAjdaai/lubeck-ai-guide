@@ -1,4 +1,5 @@
 import WelcomeScreen from "./welcome";
+import { LocationFirst } from "../components/LocationFirst";
 import { onboardingLifecycle } from "../lib/onboardingLifecycle";
 import selectionGradient from "../../assets/images/selection-card-gradient.svg";
 import { CityPhotoCredits } from "../components/CityPhotoCredits";
@@ -24,10 +25,10 @@ import { Image } from "expo-image";
 import { LocaleSelector } from "../components/LocaleSelector";
 import { nativeCityName } from "../lib/displayNames";
 import { triggerCitywalkHaptic } from "../lib/haptics";
-import { cityLaunches, getLaunchDescription } from "@citywalk/traveler-core/cityAvailability";
+import { cityLaunches, getLaunchDescription, isCityLaunched } from "@citywalk/traveler-core/cityAvailability";
 import { calculateDistanceMeters } from "@citywalk/traveler-core";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
-import { Link, router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Link, Redirect, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Platform, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { NativeContentImage } from "../components/NativeContentImage";
@@ -184,7 +185,7 @@ function HomeCityCard({
           <PressableSurface
             accessibilityRole="link"
             accessibilityLabel={String(exploreLabel) + ": " + cityName}
-            onPress={() => void triggerCitywalkHaptic("medium")}
+            onPress={() => { void triggerCitywalkHaptic("medium"); void onboardingLifecycle.setCity(city.slug); }}
             onPressIn={() => void prefetchPublicCity(city.slug, locale).catch(() => undefined)}
           >
             {card}
@@ -198,16 +199,24 @@ function HomeCityCard({
 
 export default function LaunchScreen() {
   const [entered, setEntered] = useState<boolean>();
+  const [homeCity, setHomeCity] = useState<string | null>();
+  const [pickCity, setPickCity] = useState(false);
+  const { section } = useLocalSearchParams<{ section?: string }>();
   const enteredThisSession = useSyncExternalStore(onboardingLifecycle.subscribe, onboardingLifecycle.getEntered, onboardingLifecycle.getEntered);
   useFocusEffect(useCallback(() => {
     let mounted = true;
     void onboardingLifecycle.hasEntered().then(value => {
       if (mounted) setEntered(value);
     });
+    void onboardingLifecycle.getCity().then(value => { if (mounted) setHomeCity(value); });
     return () => { mounted = false; };
   }, []));
-  if (enteredThisSession || entered) return <HomeScreen />;
-  return entered === undefined ? null : <WelcomeScreen />;
+  if (!(enteredThisSession || entered)) return entered === undefined ? null : <WelcomeScreen />;
+  if (section === "cities" || pickCity) return <HomeScreen />;
+  if (homeCity === undefined) return null;
+  // Entdecken is the traveler's own city; the city list stays one tap away.
+  if (homeCity && isCityLaunched(homeCity)) return <Redirect href={{ pathname: "/city/[citySlug]", params: { citySlug: homeCity } }} />;
+  return <LocationFirst onChooseCity={() => setPickCity(true)} />;
 }
 
 export function HomeScreen() {

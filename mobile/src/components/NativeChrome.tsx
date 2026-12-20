@@ -12,6 +12,8 @@ import { BRAND_MARK_SIZE, citywalkBrand } from "../design/brand";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { LocaleSelector } from "./LocaleSelector";
 import { NativeIcon } from "./NativeIcon";
+import { locationFirstCopy } from "../lib/locationFirstCopy";
+import { cityAssistantRoute } from "../lib/cityAssistant";
 import { activeNativeTab, tabRootKey, useTabScrollCoordinator, useSelectedCity, logTabPress } from "../lib/tabNavigation";
 
 export function NativeBrand({ onBack, variant }: { onBack?: () => void; variant?: "city-hub" }) {
@@ -55,35 +57,12 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
   const active = activeNativeTab(path, { section, view });
   const scrollCoordinator = useTabScrollCoordinator();
   const items = [
-    { key: "home", label: t.home, ios: "house", android: "home", href: "/" },
-    {
-      key: "explore",
-      label: t.explore,
-      ios: "safari",
-      android: "explore",
-      href: { pathname: "/city/[citySlug]/explore", params: { citySlug: selectedCity } },
-    },
-    {
-      key: "trips",
-      label: t.trips,
-      ios: "suitcase.rolling",
-      android: "luggage",
-      href: "/saved?view=trips",
-    },
-    {
-      key: "saved",
-      label: t.saved,
-      ios: "heart",
-      android: "favorite_border",
-      href: "/saved",
-    },
-    {
-      key: "profile",
-      label: t.profile,
-      ios: "person.crop.circle",
-      android: "person_outline",
-      href: "/profile",
-    },
+    { key: "home", label: locationFirstCopy[locale].explore, ios: "safari", android: "explore", href: "/" },
+    { key: "map", label: locationFirstCopy[locale].map, ios: "map", android: "map",
+      href: { pathname: "/city/[citySlug]/explore", params: { citySlug: selectedCity, view: "map" } } },
+    { key: "guide", label: locationFirstCopy[locale].guide, ios: "sparkles", android: "auto_awesome", href: cityAssistantRoute(selectedCity) },
+    { key: "saved", label: t.saved, ios: "heart", android: "favorite_border", href: "/saved" },
+    { key: "profile", label: t.profile, ios: "person.crop.circle", android: "person_outline", href: "/profile" },
   ] as const;
   return (
     <View style={[styles.navigation, { direction }]} accessibilityRole="tablist">
@@ -100,8 +79,8 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
               router.navigate(item.href as Href);
               return;
             }
-            const root = item.key === "explore"
-              ? `/city/${selectedCity}/explore`
+            const root = item.key === "map" ? `/city/${selectedCity}/explore`
+              : item.key === "guide" ? `/city/${selectedCity}/assistant`
               : item.key === "profile" ? "/profile"
               : item.key === "home" ? `/:${item.key}`
               : `/saved:${item.key}`;

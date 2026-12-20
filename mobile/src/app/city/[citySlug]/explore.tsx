@@ -45,7 +45,7 @@ import { parseCityRouteIdentity } from "../../../lib/routing";
 import { useNativeLocale } from "../../../localization/LocaleProvider";
 
 export default function ExploreScreen() {
-  const params = useLocalSearchParams<{ citySlug?: string | string[]; seasonal?: string }>();
+  const params = useLocalSearchParams<{ citySlug?: string | string[]; seasonal?: string; view?: string }>();
   const identity = parseCityRouteIdentity(params.citySlug);
   const { locale, messages } = useNativeLocale();
   const cityState = usePublicCity(identity?.citySlug ?? "invalid", locale);
@@ -72,16 +72,16 @@ export default function ExploreScreen() {
     );
   }
 
-  return <ExploreContent key={cityState.data.city.slug} data={cityState.data} seasonalOnly={params.seasonal === "1"} />;
+  return <ExploreContent key={`${cityState.data.city.slug}:${params.view === "map" ? "map" : "list"}`} data={cityState.data} seasonalOnly={params.seasonal === "1"} initialView={params.view === "map" ? "map" : "list"} />;
 }
 
-function ExploreContent({ data: { city, places, seasonalExperiences = [] }, seasonalOnly }: { data: PublicCitySummaryResponse; seasonalOnly: boolean }) {
+function ExploreContent({ data: { city, places, seasonalExperiences = [] }, seasonalOnly, initialView }: { data: PublicCitySummaryResponse; seasonalOnly: boolean; initialView: "list" | "map" }) {
   const { direction, locale, messages } = useNativeLocale();
   const labels = discoveryCopy(locale), t = walkCopy(locale), searchLabels = searchCopy(locale);
   const { expanded } = useResponsiveTextLayout();
   const { fontScale } = useWindowDimensions();
   const [category, setCategory] = useState<"all" | "see" | "eat" | "fun">("all");
-  const [view, setView] = useState<"list" | "map">("list");
+  const [view, setView] = useState<"list" | "map">(initialView);
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [saveReady, setSaveReady] = useState(false);
   const [saveError, setSaveError] = useState(false);
