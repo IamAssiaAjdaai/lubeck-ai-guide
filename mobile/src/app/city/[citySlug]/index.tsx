@@ -6,6 +6,7 @@ import { practicalKindIcons } from "../../../lib/practicalPresentation";
 import { PlacePhotoCredit } from "../../../components/PlacePhotoCredit";
 import { nativeTextBlock, nativeContentTextStyle, nativeRowStyle } from "../../../design/rtlPresentation";
 import { nativeArabicDisplayText, nativeCategoryLabel } from "../../../lib/contentLabels";
+import { CityPassCard } from "../../../components/CityPassCard";
 import { ContentRecovery } from "../../../components/ContentRecovery";
 import { WalkMembershipControl } from "../../../components/WalkMembershipControl";
 import { nativeCityName, nativePlaceName } from "../../../lib/displayNames";
@@ -265,6 +266,7 @@ export default function CityScreen() {
             {locationMessage ? (
               <StatusMessage>{locationMessage}</StatusMessage>
             ) : null}
+            <CityPassCard citySlug={city.slug} cityName={nativeCityName(city.slug, city.content.name, locale)} />
             <SeasonalCityLinks data={cityState.data} locale={locale} />
             {tours.length > 0 ? (
               <View style={styles.section}>
@@ -313,7 +315,7 @@ export default function CityScreen() {
               }}
             >
               <AppText accessibilityRole="header" style={styles.sectionTitle}>{messages.places}</AppText>
-              <View style={[styles.placeControls, !textLayout.expanded && styles.inlineControls]}>
+              <View style={styles.placeControls}>
                 <View style={styles.categoryControls}>
                 <WalkChoices
                   label={messages.places}
@@ -636,9 +638,8 @@ const styles = StyleSheet.create({
   aboutTitle: { color: colors.text },
   aboutBody: { color: colors.textMuted, lineHeight: 23, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   placeControls: { gap: spacing.sm },
-  inlineControls: { flexDirection: "row", alignItems: "center" },
-  categoryControls: { flex: 1.3, minWidth: 0 },
-  mapControls: { flex: 1, minWidth: 0 },
+  categoryControls: { minWidth: 0 },
+  mapControls: { minWidth: 0 },
   placeImage: {
     width: "37%",
     minHeight: 150,

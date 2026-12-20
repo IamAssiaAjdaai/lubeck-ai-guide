@@ -29,6 +29,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from "react-native";
+import { ASK_BUTTON_CLEARANCE, AskCitywalkButton } from "./AskCitywalkButton";
 import { NativeBrand, NativeBottomNavigation } from "./NativeChrome";
 import { useRootTabScroll } from "../lib/tabNavigation";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -58,6 +59,7 @@ export function Screen({
   scrollViewRef,
   footer,
   navigation = true,
+  ask = navigation,
   brand = true,
   onBack,
   scrollDiagnostics,
@@ -66,6 +68,8 @@ export function Screen({
   scrollViewRef?: Ref<ScrollView>;
   footer?: ReactNode;
   navigation?: boolean;
+  /** Shows the Ask CITYWALK button. On for every screen with the tab bar. */
+  ask?: boolean;
   brand?: boolean;
   onBack?: () => void;
   scrollDiagnostics?: string;
@@ -89,12 +93,14 @@ export function Screen({
       edges={getScreenSafeAreaEdges(includeTopSafeArea)}
     >
       {brand ? <NativeBrand onBack={onBack} /> : null}
+      <View style={styles.scrollArea}>
       <ScrollView
         ref={scroll}
         style={{ direction }}
         contentContainerStyle={[
           styles.screenContent,
           width <= layout.smallPhone && styles.smallScreen,
+          ask && { paddingBottom: ASK_BUTTON_CLEARANCE },
         ]}
         onScroll={scrollDiagnostics && __DEV__ && process.env.EXPO_PUBLIC_CITYWALK_QA_LOGS === "1" ? event => {
           scrollProbe.current.y = event.nativeEvent.contentOffset.y;
@@ -109,6 +115,8 @@ export function Screen({
       >
         {children}
       </ScrollView>
+      {ask ? <AskCitywalkButton /> : null}
+      </View>
       {footer ? (
         <View
           style={[
@@ -150,6 +158,7 @@ export function VirtualizedScreen<T>({
       edges={getScreenSafeAreaEdges(includeTopSafeArea)}
     >
       <NativeBrand variant={brandVariant} />
+      <View style={styles.scrollArea}>
       <FlatList
         {...props}
         ref={list}
@@ -167,9 +176,12 @@ export function VirtualizedScreen<T>({
           styles.screenContent,
           width <= layout.smallPhone && styles.smallScreen,
           contentContainerStyle,
+          { paddingBottom: ASK_BUTTON_CLEARANCE },
         ]}
         keyboardShouldPersistTaps="handled"
       />
+      <AskCitywalkButton />
+      </View>
       <NativeBottomNavigation onScrollToTop={scrollToTop} labelMaxFontSizeMultiplier={navigationLabelMaxFontSizeMultiplier} labelFontScale={fontScale} />
     </SafeAreaView>
   );
@@ -470,6 +482,7 @@ export function StatusMessage({
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
+  scrollArea: { flex: 1 },
   screenContent: {
     width: "100%",
     maxWidth: layout.contentWidth,

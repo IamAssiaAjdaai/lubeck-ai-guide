@@ -34,10 +34,10 @@ describe("automated guide acceptance contract", () => {
           id: `a${index}`, text: `Verified answer ${index}`, sources: [source],
         })];
       }
-      await store.save("lubeck", "holstentor", messages);
+      await store.save("traveler-1", "lubeck", "holstentor", messages);
 
       // A new store instance represents leaving/reopening or normal app restart.
-      const restored = await createGuideConversationStore(storage).load("lubeck", "holstentor");
+      const restored = await createGuideConversationStore(storage).load("traveler-1", "lubeck", "holstentor");
       const turn = startGuideTurn([createGuideWelcome("Restored welcome"), ...restored], "Unique current question", "current")!;
       expect(turn.history).toHaveLength(6);
       expect(turn.history.map(({ role }) => role)).toEqual([
@@ -70,7 +70,7 @@ describe("automated guide acceptance contract", () => {
     const answered = appendGuideAnswer(startGuideTurn([], "Earlier question", "u1")!.messages, {
       id: "a1", text: "Verified answer", sources: [source],
     });
-    await store.save("lubeck", "holstentor", answered);
+    await store.save("traveler-1", "lubeck", "holstentor", answered);
     const daily = { kind: "daily_guide", tier: "free", limit: 3, remaining: 0, resetAt: 1_800_000_000_000 } as const;
     const failure = classifyGuideFailure(new CitywalkApiError(429, "limit", "guide_daily_allowance_reached", daily));
     expect(failure).toBe("daily_allowance");
@@ -81,7 +81,7 @@ describe("automated guide acceptance contract", () => {
       }
     }
     expect(visible).toEqual(answered);
-    expect(await createGuideConversationStore(storage).load("lubeck", "holstentor")).toEqual(answered);
+    expect(await createGuideConversationStore(storage).load("traveler-1", "lubeck", "holstentor")).toEqual(answered);
     expect(guideScreenSource).toContain("conversation.map");
     expect(guideScreenSource).toContain("styles.limitCard");
     expect(guideScreenSource).toContain("const sendDisabled = !canSend;");
