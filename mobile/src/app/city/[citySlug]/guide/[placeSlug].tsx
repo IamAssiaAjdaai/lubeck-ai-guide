@@ -2,7 +2,7 @@ import { t as translate } from "@citywalk/i18n";
 import { ContentRecovery } from "../../../../components/ContentRecovery";
 import { uxCopy } from "../../../../design/uxCopy";
 import { nativePlaceName } from "../../../../lib/displayNames";
-import { NativeBrand } from "../../../../components/NativeChrome";
+import { NativeBottomNavigation, NativeBrand } from "../../../../components/NativeChrome";
 import { buildWalkGuideContext } from "@citywalk/traveler-core/walkGuideContext";
 import { nativeAuthClient } from "../../../../lib/auth/client";
 import { CityUnlockGate } from "../../../../components/CityUnlockGate";
@@ -395,6 +395,7 @@ function OwnedGuideConversation({ owner, authorize, citySlug, placeSlug, title, 
           </Pressable>
         </View>
       </KeyboardAvoidingView>
+      {placeSlug ? null : <NativeBottomNavigation onScrollToTop={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />}
     </SafeAreaView>
   );
 }
