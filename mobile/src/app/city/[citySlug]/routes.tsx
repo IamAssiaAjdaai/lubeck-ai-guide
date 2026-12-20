@@ -1,8 +1,9 @@
-import { publishedRouteTiming, publishedVisitTimeLabel } from "../../../lib/publishedRouteTiming";
+import { publishedRouteSize, publishedVisitTimeLabel } from "../../../lib/publishedRouteTiming";
 import { useState } from "react";
 import { Link, useLocalSearchParams } from "expo-router";
 import { Platform, StyleSheet, View } from "react-native";
 import type { TourTimeBudget } from "@citywalk/traveler-core";
+import { CityPassBadge, cityPassLabel } from "../../../components/CityPassBadge";
 import type { PublicCitySummaryResponse, PublicTour } from "../../../lib/api/contracts";
 import { AppText, EmptyState, PressableSurface, PrimaryButton, Screen, StatusMessage } from "../../../components/ui";
 import { CitywalkLoading } from "../../../components/CitywalkLoading";
@@ -65,13 +66,14 @@ function RoutesContent({ data }: { data: PublicCitySummaryResponse }) {
 function PublishedRouteCard({ tour, data }: { tour: PublicTour; data: PublicCitySummaryResponse }) {
   const { locale, direction, messages } = useNativeLocale();
   const copy = routesCopy(locale), { expanded } = useResponsiveTextLayout();
-  const visitTime = publishedVisitTimeLabel(publishedRouteTiming(tour).visitMinutes, locale);
+  const size = publishedRouteSize(tour);
+  const visitTime = publishedVisitTimeLabel(size.visitMinutes, locale);
   const { photo, photoPlace, themes } = publishedRoutePresentation(data.city.slug, tour, data.places);
   const centralCredit = photo?.credit ? photoCreditEntries.find(entry => entry.source === photo.credit?.source) : undefined;
   const textStyle = nativeContentTextStyle(locale, tour.resolvedLocale);
   return <View style={styles.card}>
     <Link href={{ pathname: "/city/[citySlug]/tour/[tourSlug]", params: { citySlug: data.city.slug, tourSlug: tour.slug } }} asChild>
-      <PressableSurface accessibilityRole="link" accessibilityLabel={`${copy.preview}: ${tour.content.title} · ${visitTime} · ${tour.stops.length} ${messages.stops}${themes.length ? ` · ${themes.map(theme => nativeCategoryLabel(theme, locale)).join(" · ")}` : ""}`} style={styles.routeLink}>
+      <PressableSurface accessibilityRole="link" accessibilityLabel={`${copy.preview}: ${tour.content.title} · ${visitTime} · ${size.stopCount} ${messages.stops}${tour.cityPass ? ` · ${cityPassLabel}` : ""}${themes.length ? ` · ${themes.map(theme => nativeCategoryLabel(theme, locale)).join(" · ")}` : ""}`} style={styles.routeLink}>
         {photo ? <NativeContentImage source={photo.uri ? { uri: citywalkApi.resolveUrl(photo.uri) } : photo.source} style={styles.photo} contentFit="cover" cachePolicy="memory-disk"
           accessibilityLabel={photoPlace ? copy.photoStop.replace("{place}", nativePlaceName(data.city.slug, photoPlace.slug, photoPlace.content.name, locale)) : tour.content.title} />
           : <View style={[styles.photo, styles.placeholder]}><NativeIcon ios="map" android="map" size={42} /><AppText style={styles.muted}>{copy.noPhoto}</AppText></View>}
@@ -79,8 +81,9 @@ function PublishedRouteCard({ tour, data }: { tour: PublicTour; data: PublicCity
           <AppText accessibilityRole="header" style={[styles.routeTitle, textStyle]}>{tour.content.title}</AppText>
           <View style={[styles.metadata, nativeRowStyle(direction)]}>
             <NativeIcon ios="clock" android="schedule" size={16} color={colors.primary} />
-            <AppText variant="metadata" style={styles.muted}>{visitTime} · {tour.stops.length} {messages.stops}</AppText>
+            <AppText variant="metadata" style={styles.muted}>{visitTime} · {size.stopCount} {messages.stops}</AppText>
           </View>
+          {tour.cityPass ? <CityPassBadge /> : null}
           {themes.length ? <View style={[styles.themes, nativeRowStyle(direction)]}>{themes.slice(0, 3).map(theme => <AppText key={theme} variant="caption" style={styles.theme}>{nativeCategoryLabel(theme, locale)}</AppText>)}</View> : null}
           {tour.content.shortDescription ? <AppText numberOfLines={expanded ? undefined : 3} variant="metadata" style={[styles.muted, textStyle]}>{tour.content.shortDescription}</AppText> : null}
           {tour.didFallback ? <AppText variant="caption" style={styles.muted}>{messages.fallbackContent}</AppText> : null}

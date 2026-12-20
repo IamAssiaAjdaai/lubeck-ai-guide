@@ -615,6 +615,9 @@
     "expires": "Expires"
   },
   "cityPass": {
+    "walkLocked": "This walk is part of the City Pass.",
+    "audioLocked": "Audio for this place is part of the City Pass.",
+    "get": "Get the City Pass",
     "premiumLabel": "Premium narration",
     "unlock": "Unlock for {price}",
     "signInToUnlock": "Sign in to unlock",

@@ -615,6 +615,9 @@
     "expires": "Caduca"
   },
   "cityPass": {
+    "walkLocked": "Este paseo forma parte del City Pass.",
+    "audioLocked": "El audio de este lugar forma parte del City Pass.",
+    "get": "Obtener el City Pass",
     "premiumLabel": "Narración premium",
     "unlock": "Activar por {price}",
     "signInToUnlock": "Inicia sesión para activar",

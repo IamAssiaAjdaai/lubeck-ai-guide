@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   cityInputFromFormData,
   placeInputFromFormData,
+  tourInputFromFormData,
 } from "@/lib/admin/content/formData";
 
 function validPlaceFormData() {
@@ -36,6 +37,17 @@ function validPlaceFormData() {
 }
 
 describe("CMS form payload parsing", () => {
+  it("reads who can use a walk", () => {
+    const read = (access?: string) => {
+      const data = new FormData();
+      for (const [name, value] of Object.entries({ cityId: "7", slug: "walk", publicationStatus: "draft", locale: "en", title: "Walk", shortDescription: "", description: "", estimatedDurationMinutes: "", stopPlaceIds: "1 2" })) data.set(name, value);
+      if (access !== undefined) data.set("access", access);
+      return tourInputFromFormData(data).requiresCityPass;
+    };
+    expect([read("city_pass"), read("free"), read()]).toEqual([true, false, undefined]);
+    expect(() => read("premium")).toThrow("Choose who can use this walk.");
+  });
+
   it("keeps the full traveler-facing city introduction", () => {
     const formData = new FormData();
     for (const [name, value] of Object.entries({

@@ -1,6 +1,6 @@
 import { SeasonalCityLinks } from "../../../components/SeasonalCityLinks";
 import { approvedLubeckPlaceArtwork } from "../../../lib/lubeckPlaceArtwork";
-import { publishedRouteTiming, publishedVisitTimeLabel } from "../../../lib/publishedRouteTiming";
+import { publishedRouteSize, publishedVisitTimeLabel } from "../../../lib/publishedRouteTiming";
 import { PlaceBadges } from "../../../components/PlaceBadges";
 import { practicalKindIcons } from "../../../lib/practicalPresentation";
 import { PlacePhotoCredit } from "../../../components/PlacePhotoCredit";
@@ -47,6 +47,7 @@ import {
   prefetchPublicPlace,
   usePublicCity,
 } from "../../../hooks/usePublicContent";
+import { CityPassBadge, cityPassLabel } from "../../../components/CityPassBadge";
 import type { PublicPlaceCard, PublicTour } from "../../../lib/api/contracts";
 import { citywalkApi } from "../../../lib/api/instance";
 import {
@@ -391,7 +392,8 @@ function TourCard({
   const bundled = !image ? cityHubBundledPhoto(citySlug, firstPlace?.slug ?? "") : undefined;
   const { locale: uiLocale } = useNativeLocale();
   const textStyle = nativeContentTextStyle(uiLocale, tour.resolvedLocale);
-  const visitTime = publishedVisitTimeLabel(publishedRouteTiming(tour).visitMinutes, uiLocale);
+  const size = publishedRouteSize(tour);
+  const visitTime = publishedVisitTimeLabel(size.visitMinutes, uiLocale);
   const stopNames = [...tour.stops]
     .sort((first, second) => first.position - second.position)
     .flatMap((stop) => {
@@ -409,7 +411,7 @@ function TourCard({
       >
         <PressableSurface
           accessibilityRole="link"
-          accessibilityLabel={`${nativeArabicDisplayText(tour.content.title, uiLocale)} · ${visitTime} · ${tour.stops.length} ${messages.stops} · ${stopNames.join(" · ")}`}
+          accessibilityLabel={`${nativeArabicDisplayText(tour.content.title, uiLocale)} · ${visitTime} · ${size.stopCount} ${messages.stops} · ${tour.cityPass ? cityPassLabel : stopNames.join(" · ")}`}
           onPress={() => {
             void triggerCitywalkHaptic("medium");
           }}
@@ -430,8 +432,9 @@ function TourCard({
               {nativeArabicDisplayText(tour.content.title, uiLocale)}
             </AppText>
             <AppText variant="metadata" style={styles.metadata}>
-              {visitTime} · {tour.stops.length} {messages.stops}
+              {visitTime} · {size.stopCount} {messages.stops}
             </AppText>
+            {tour.cityPass ? <CityPassBadge /> : null}
             <View style={styles.chips}>
               {[
                 ...new Set(

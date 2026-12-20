@@ -341,6 +341,13 @@ export function TourFields({
         <Field label="Estimated duration (minutes)">
           <input className={inputClass} defaultValue={tour?.estimatedDurationMinutes ?? ""} max={1440} min={1} name="estimatedDurationMinutes" type="number" />
         </Field>
+        <Field label="Who can use this walk?">
+          <select className={inputClass} defaultValue={tour?.requiresCityPass ? "city_pass" : "free"} name="access">
+            <option value="free">Everyone (free)</option>
+            <option value="city_pass">City Pass only</option>
+          </select>
+          <span className="text-xs font-normal text-text-secondary">Audio at the stops of a free walk is free too. Walks of an active partner are always free.</span>
+        </Field>
       </div>
       <LocalizationFields
         editingLocale={editingLocale}

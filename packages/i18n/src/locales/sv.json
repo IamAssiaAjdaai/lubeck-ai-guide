@@ -615,6 +615,9 @@
     "expires": "Går ut"
   },
   "cityPass": {
+    "walkLocked": "Den här promenaden ingår i City Pass.",
+    "audioLocked": "Ljudet för den här platsen ingår i City Pass.",
+    "get": "Skaffa City Pass",
     "premiumLabel": "Premiumberättelser",
     "unlock": "Lås upp för {price}",
     "signInToUnlock": "Logga in för att låsa upp",

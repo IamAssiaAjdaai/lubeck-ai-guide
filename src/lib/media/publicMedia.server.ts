@@ -19,7 +19,7 @@ import {
   type MediaAssetRow,
 } from "@/db/schema";
 import { isLocale, type Locale } from "@/lib/i18n";
-import { freePlaceCondition, freeTourCondition } from "@/lib/partners/freeAccess.server";
+import { freePlaceAudioCondition, freeTourAudioCondition } from "@/lib/partners/freeAccess.server";
 import { isMediaRightsCleared } from "@/lib/media/rights";
 import { publicMediaImageVariants } from "@/lib/media/imageVariants";
 import type { MediaEntityType, MediaPurpose, PublicMedia } from "@/lib/media/types";
@@ -84,8 +84,8 @@ export type PublicMediaDeliveryAsset = Readonly<{
   kind: MediaAssetRow["kind"];
   mimeType: string;
   sizeBytes: number;
-  /** #499: premium file that is free only while its partnership is active. */
-  partnerFree?: true;
+  /** Premium file that is free only while its walk or partnership makes it so. */
+  freePremium?: true;
 }>;
 
 export async function getPublicMediaDeliveryAsset(
@@ -116,8 +116,8 @@ export async function getPublicMediaDeliveryAsset(
   if (!asset?.objectKey || !asset.sizeBytes || asset.sizeBytes <= 0) {
     return undefined;
   }
-  // Premium files stay behind the entitlement route, except audio of an active
-  // partner. Only place and walk usages can make one free.
+  // Premium files stay behind the entitlement route, except audio of an
+  // active partner or a free walk. Only place and walk usages can make one free.
   const premium = asset.accessLevel !== "public";
   if (premium && asset.kind !== "audio") return undefined;
 
@@ -153,7 +153,7 @@ export async function getPublicMediaDeliveryAsset(
           ),
           publicPlaceCondition(db),
           eq(citiesTable.publicationStatus, "published"),
-          ...(premium ? [eq(placeMediaTable.purpose, "audio"), freePlaceCondition(db)] : []),
+          ...(premium ? [eq(placeMediaTable.purpose, "audio"), freePlaceAudioCondition(db)] : []),
         ),
       )
       .limit(1),
@@ -172,7 +172,7 @@ export async function getPublicMediaDeliveryAsset(
           ),
           eq(toursTable.publicationStatus, "published"),
           eq(citiesTable.publicationStatus, "published"),
-          ...(premium ? [eq(tourMediaTable.purpose, "audio"), freeTourCondition(db)] : []),
+          ...(premium ? [eq(tourMediaTable.purpose, "audio"), freeTourAudioCondition(db)] : []),
         ),
       )
       .limit(1),
@@ -197,7 +197,7 @@ export async function getPublicMediaDeliveryAsset(
     kind: asset.kind,
     mimeType: asset.mimeType,
     sizeBytes: asset.sizeBytes,
-    ...(premium ? { partnerFree: true as const } : {}),
+    ...(premium ? { freePremium: true as const } : {}),
   };
 }
 

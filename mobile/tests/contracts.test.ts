@@ -175,6 +175,12 @@ describe("public content contracts", () => {
     });
   });
 
+  it("reads a City Pass walk whose route the server keeps", () => {
+    const payload = cityPayload();
+    payload.tours = [{ slug: "walk", content: { title: "Walk" }, stops: [], cityPass: { stopCount: 5, visitMinutes: 90 }, media: [], requestedLocale: "en", resolvedLocale: "en", didFallback: false }] as never;
+    expect(parseCityResponse(payload).tours[0]).toMatchObject({ stops: [], cityPass: { stopCount: 5, visitMinutes: 90 } });
+  });
+
   it("parses the published tour contract and fails closed for malformed stops", () => {
     const payload = cityPayload();
     payload.tours = [{

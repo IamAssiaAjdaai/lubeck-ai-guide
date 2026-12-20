@@ -92,6 +92,10 @@ export function placeInputFromFormData(formData: FormData): PlaceInput {
 }
 
 export function tourInputFromFormData(formData: FormData): TourInput {
+  const access = formData.get("access");
+  if (access !== null && access !== "free" && access !== "city_pass") {
+    throw new CmsValidationError(["Choose who can use this walk."]);
+  }
   const stopIds = field(formData, "stopPlaceIds")
     .split(/[\s,]+/)
     .filter(Boolean)
@@ -104,6 +108,7 @@ export function tourInputFromFormData(formData: FormData): TourInput {
       formData,
       "estimatedDurationMinutes",
     ),
+    ...(access === null ? {} : { requiresCityPass: access === "city_pass" }),
     localizations: [{
       locale: field(formData, "locale") as TourInput["localizations"][number]["locale"],
       title: field(formData, "title"),

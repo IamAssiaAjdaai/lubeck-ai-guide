@@ -49,7 +49,7 @@ describe("public media delivery", () => {
 
   it("never lets a shared cache keep partner audio past the end of the partnership (#499)", async () => {
     getPublicMediaDeliveryAsset.mockResolvedValue({
-      objectKey: "private/partner.mp3", mimeType: "audio/mpeg", sizeBytes: 3, partnerFree: true,
+      objectKey: "private/partner.mp3", mimeType: "audio/mpeg", sizeBytes: 3, freePremium: true,
     });
     getMediaObjectStore.mockReturnValue({
       readObject: vi.fn().mockResolvedValue({ body: byteStream([1, 2, 3]), contentLength: 3 }),

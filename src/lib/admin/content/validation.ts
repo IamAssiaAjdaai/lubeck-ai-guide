@@ -89,6 +89,8 @@ export type TourInput = Readonly<{
   slug: string;
   publicationStatus: PublicationStatus;
   estimatedDurationMinutes?: number;
+  /** Omitted keeps the stored setting. */
+  requiresCityPass?: boolean;
   localizations: readonly TourLocalizationInput[];
   stops: readonly TourStopInput[];
 }>;
@@ -293,6 +295,9 @@ export function validateTourInput(value: TourInput): TourInput {
       "Tour stop positions must be contiguous and start at 1.",
     ]);
   }
+  if (value.requiresCityPass !== undefined && typeof value.requiresCityPass !== "boolean") {
+    throw new CmsValidationError(["requiresCityPass must be true or false."]);
+  }
   const result: TourInput = {
     cityId: requirePositiveInteger(value.cityId, "cityId"),
     slug: validateSlug(value.slug),
@@ -302,6 +307,7 @@ export function validateTourInput(value: TourInput): TourInput {
       "estimatedDurationMinutes",
       true,
     ),
+    ...(value.requiresCityPass === undefined ? {} : { requiresCityPass: value.requiresCityPass }),
     localizations: validateUniqueLocalizations(
       value.localizations,
       (localization) => ({

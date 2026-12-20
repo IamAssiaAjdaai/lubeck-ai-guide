@@ -615,6 +615,9 @@
     "expires": "Udløber"
   },
   "cityPass": {
+    "walkLocked": "Denne gåtur er en del af City Pass.",
+    "audioLocked": "Lyden til dette sted er en del af City Pass.",
+    "get": "Få City Pass",
     "premiumLabel": "Premiumfortællinger",
     "unlock": "Få adgang for {price}",
     "signInToUnlock": "Log ind for at få adgang",
