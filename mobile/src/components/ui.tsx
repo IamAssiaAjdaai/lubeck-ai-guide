@@ -59,7 +59,7 @@ export function Screen({
   scrollViewRef,
   footer,
   navigation = true,
-  ask = navigation,
+  ask = false,
   brand = true,
   onBack,
   scrollDiagnostics,
@@ -68,7 +68,7 @@ export function Screen({
   scrollViewRef?: Ref<ScrollView>;
   footer?: ReactNode;
   navigation?: boolean;
-  /** Shows the Ask CITYWALK button. On for every screen with the tab bar. */
+  /** Floating Ask CITYWALK button for screens without the tab bar (the Guide tab covers the rest). */
   ask?: boolean;
   brand?: boolean;
   onBack?: () => void;
@@ -176,11 +176,9 @@ export function VirtualizedScreen<T>({
           styles.screenContent,
           width <= layout.smallPhone && styles.smallScreen,
           contentContainerStyle,
-          { paddingBottom: ASK_BUTTON_CLEARANCE },
         ]}
         keyboardShouldPersistTaps="handled"
       />
-      <AskCitywalkButton />
       </View>
       <NativeBottomNavigation onScrollToTop={scrollToTop} labelMaxFontSizeMultiplier={navigationLabelMaxFontSizeMultiplier} labelFontScale={fontScale} />
     </SafeAreaView>

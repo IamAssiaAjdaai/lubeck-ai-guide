@@ -3,6 +3,7 @@ import { useNavigation, type NativeStackNavigationProp } from "expo-router";
 import { useRef } from "react";
 
 export const ONBOARDING_KEY = "citywalk:onboarding:v1";
+export const HOME_CITY_KEY = "citywalk:home-city:v1";
 
 type OnboardingStorage = Pick<typeof AsyncStorage, "getItem" | "setItem">;
 
@@ -31,6 +32,9 @@ export function createOnboardingLifecycle(storage: OnboardingStorage) {
   }
 
   return {
+    /** The city the traveler's location (or choice) opened; Entdecken returns here. */
+    async setCity(slug: string) { try { await storage.setItem(HOME_CITY_KEY, slug); } catch { /* optional */ } },
+    async getCity() { try { return await storage.getItem(HOME_CITY_KEY); } catch { return null; } },
     complete,
     getEntered: () => entered,
     subscribe(listener: () => void) {
