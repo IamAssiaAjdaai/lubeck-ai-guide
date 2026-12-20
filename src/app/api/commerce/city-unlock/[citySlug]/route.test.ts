@@ -1,11 +1,15 @@
 import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-const mocks = vi.hoisted(() => ({ session: vi.fn(), access: vi.fn(), pass: vi.fn() }));
+const mocks = vi.hoisted(() => ({ session: vi.fn(), access: vi.fn(), pass: vi.fn(), storeLibraries: vi.fn() }));
 vi.mock("@/lib/auth/server", () => ({getAuth: () => ({api: {getSession: mocks.session}})}));
 vi.mock("@/lib/commerce/premiumAccess.server", () => ({resolveCitywalkPaidAccess: mocks.access}));
 vi.mock("@/lib/commerce/cityPassAccess.server", () => ({getCityPassAccessState: mocks.pass}));
+vi.mock("@/lib/commerce/native/service.server", () => { mocks.storeLibraries(); return {verifyAndDeliver: vi.fn()}; });
 import { GET, POST } from "./route";
 const params = { params: Promise.resolve({citySlug: "lubeck"}) };
+it("does not load the store libraries with the route, because a Worker refuses them", () => {
+ expect(mocks.storeLibraries).not.toHaveBeenCalled();
+});
 beforeEach(() => { vi.resetAllMocks(); mocks.session.mockResolvedValue({user:{id:"owner"}}); mocks.access.mockResolvedValue({tier:"free",premium:false,cityPass:false}); mocks.pass.mockResolvedValue({status:"active",active:true,expiresAt:new Date("2026-12-23T10:00:00Z")}); });
 it("uses the authenticated owner regardless of forged query/flags", async () => {
  const r=await GET(new Request("https://preview.test/api/commerce/city-unlock/lubeck?userId=other&premium=true",{headers:{"X-Citywalk-Account":"owner"}}),params);

@@ -45,6 +45,11 @@ export default defineConfig({
       // the Sign in with Apple configuration.
       CITYWALK_APPLE_APP_LINK_TEAM_ID: bindings.secret(),
       CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS: bindings.secret(),
+      // City Pass purchases; see docs/agent/REVENUECAT.md. Use "none" when no
+      // account may use store test purchases.
+      COMMERCE_REVENUECAT_WEBHOOK_AUTHORIZATION: bindings.secret(),
+      COMMERCE_REVENUECAT_WEBHOOK_SIGNING_SECRET: bindings.secret(),
+      COMMERCE_REVENUECAT_SANDBOX_USER_IDS: bindings.secret(),
     },
   }),
 });
