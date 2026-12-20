@@ -8,7 +8,8 @@
 // CITYWALK_STAFF_HOSTS:
 //   unset        both addresses are unknown; everything stays on the site
 //   "available"  both addresses work, the site still serves /admin and /partner
-//   "primary"    additionally the site sends /admin and /partner there
+//   "primary"    additionally the site sends /partner there and /admin to its
+//                homepage: staff open the admin address directly
 //
 // Dependency-free: the proxy imports it.
 
@@ -16,7 +17,7 @@ export type StaffHosts = Readonly<{
   site: string;
   admin: string;
   partner: string;
-  /** The site hands /admin and /partner over to the two addresses. */
+  /** The site no longer serves /admin and /partner itself. */
   primary: boolean;
 }>;
 
@@ -79,7 +80,12 @@ export function staffHostDecision(
     return { kind: "redirect", url: url.toString() };
   };
 
-  if (!current) return area && hosts.primary ? redirect(hosts[area]) : { kind: "site" };
+  if (!current) {
+    if (!area || !hosts.primary) return { kind: "site" };
+    // Invitations already sent link to the site; their token is in the fragment.
+    if (area === "admin" && pathname !== "/admin/invite") return { kind: "redirect", url: `${hosts.site}/` };
+    return redirect(hosts[area]);
+  }
   if (area === current) return { kind: "serve" };
   if (pathname === "/") return redirect(hosts[current], `/${current}`);
   return redirect(area ? hosts[area] : hosts.site);

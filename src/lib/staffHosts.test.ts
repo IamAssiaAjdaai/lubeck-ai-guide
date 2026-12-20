@@ -61,7 +61,9 @@ describe("staff host routing", () => {
   it("moves the site's staff pages only when the addresses are primary", () => {
     expect(decide("available", "https://getcitywalk.com/admin/login")).toBe("site");
     expect(decide("available", "https://getcitywalk.com/partner")).toBe("site");
-    expect(decide("primary", "https://getcitywalk.com/admin/places?city=lubeck")).toBe("https://admin.getcitywalk.com/admin/places?city=lubeck");
+    expect(decide("primary", "https://getcitywalk.com/admin/places?city=lubeck")).toBe("https://getcitywalk.com/");
+    expect(decide("primary", "https://getcitywalk.com/admin")).toBe("https://getcitywalk.com/");
+    expect(decide("primary", "https://getcitywalk.com/admin/invite")).toBe("https://admin.getcitywalk.com/admin/invite");
     expect(decide("primary", "https://getcitywalk.com/partner")).toBe("https://partner.getcitywalk.com/partner");
   });
 
