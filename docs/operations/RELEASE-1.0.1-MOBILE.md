@@ -23,7 +23,9 @@ This page is a checklist. It does not authorize any build, submission or store c
 
 ## Build and internal test (owner)
 
-The `store-beta` profile extends `production`: production API, billing disabled, Google and Apple sign-in on, OTA channel `store-beta`.
+The `store-beta` profile extends `production`: production API, direct store billing disabled, City Pass purchase through RevenueCat on, Google and Apple sign-in on, OTA channel `store-beta`. The `production` profile keeps City Pass purchase off until the purchase test passes.
+
+The build needs `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY` (`appl_…`) and `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` (`goog_…`) in the EAS **production** environment. These are RevenueCat's public app keys. The build stops if one is missing. Never use an `sk_` key.
 
 ```bash
 cd mobile
@@ -46,6 +48,7 @@ Record iOS and Android separately, with device, OS version, build number and dat
 | C5: Welcome → Home directly; Lübeck first; DE and EN; normal and largest text size (no words cut mid-letter, tab bar on one line); German location prompt | ☐ | ☐ |
 | C5: distances and times in the device language ("2,3 km" / "115 Min." in German) | ☐ | ☐ |
 | C6: OTA on the internal build (below) | ☐ | ☐ |
+| City Pass: store price shown, test purchase by an account in `COMMERCE_REVENUECAT_SANDBOX_USER_IDS` opens for 72 hours, end date shown on the profile, restore works, an account not on the list stays locked | ☐ | ☐ |
 | Smoke: sign in and out, save a walk, delete-account page opens, no crash on cold start offline | ☐ | ☐ |
 
 ### OTA acceptance (C6, owner)
