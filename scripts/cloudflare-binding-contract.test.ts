@@ -101,3 +101,11 @@ describe("legal publication approval", () => {
     expect(() => checkBindingContract(c, baseline)).toThrow("Text binding changed: CITYWALK_LEGAL_PUBLICATION_APPROVED");
   });
 });
+
+describe("staff and partner addresses", () => {
+  it("makes them primary in the production Worker config and the reviewed baseline", () => {
+    const binding = { type: "text", value: "primary" };
+    expect((config.worker.env as Record<string, unknown>).CITYWALK_STAFF_HOSTS).toEqual(binding);
+    expect(baseline.reviewedAdditions).toHaveProperty("CITYWALK_STAFF_HOSTS", binding);
+  });
+});

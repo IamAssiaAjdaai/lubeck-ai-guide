@@ -79,7 +79,7 @@
     },
     "CITYWALK_STAFF_HOSTS": {
       "type": "text",
-      "value": "available"
+      "value": "primary"
     },
     "CITYWALK_LEGAL_ENTITY_TYPE": {
       "type": "text",
