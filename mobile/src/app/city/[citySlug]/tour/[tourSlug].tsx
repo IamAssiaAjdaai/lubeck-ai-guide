@@ -1,6 +1,9 @@
 import { exteriorOnlyLabel } from "../../../../components/SeasonalCityLinks";
 import { PlacePhotoCredit } from "../../../../components/PlacePhotoCredit";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { CityPassLock } from "../../../../components/CityPassLock";
+import { useCityPassContent } from "../../../../hooks/useCityPassContent";
+import { loadCityPassStops } from "../../../../lib/cityPassContent";
 import { Link, Stack, useLocalSearchParams } from "expo-router";
 import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 import type { PublicCitySummaryResponse, PublicTour, PublicPlaceCard } from "../../../../lib/api/contracts";
@@ -19,7 +22,7 @@ import { citywalkApi } from "../../../../lib/api/instance";
 import { explorePhotography } from "../../../../lib/explorePhotography";
 import { photoCreditEntries, photoCreditsCopy } from "../../../../lib/photoCredits";
 import { routesCopy } from "../../../../lib/publishedRoutes";
-import { publishedRouteTiming, publishedVisitTimeLabel } from "../../../../lib/publishedRouteTiming";
+import { publishedRouteSize, publishedRouteTiming, publishedVisitTimeLabel } from "../../../../lib/publishedRouteTiming";
 import { routePreviewCopy } from "../../../../lib/routePreviewCopy";
 import { parseTourRouteIdentity, resolveTourForRoute } from "../../../../lib/routing";
 import { CuratedTourControls } from "../../../../components/CuratedTourControls";
@@ -35,7 +38,29 @@ export default function TourScreen() {
   if (state.status === "error") return <Screen navigation={false}><ContentRecovery retry={state.retry} cityUnavailable={state.removed} citySlug={identity.citySlug} /></Screen>;
   const tour = resolveTourForRoute(state.data, identity);
   if (!tour) return <Screen navigation={false}><StatusMessage>{messages.unavailable}</StatusMessage></Screen>;
-  return <RoutePreview key={`${identity.citySlug}:${tour.slug}`} data={state.data} tour={tour} />;
+  const key = `${identity.citySlug}:${tour.slug}`;
+  return tour.cityPass
+    ? <CityPassRoutePreview key={key} data={state.data} tour={tour} />
+    : <RoutePreview key={key} data={state.data} tour={tour} />;
+}
+
+function CityPassRoutePreview({ data, tour }: { data: PublicCitySummaryResponse; tour: PublicTour }) {
+  const { locale, messages } = useNativeLocale();
+  const citySlug = data.city.slug, tourSlug = tour.slug;
+  const { state, refresh } = useCityPassContent(useCallback(() => loadCityPassStops(citySlug, tourSlug), [citySlug, tourSlug]));
+  if (state.status === "ready") return <RoutePreview data={data} tour={{ ...tour, stops: state.content }} />;
+  const size = publishedRouteSize(tour), textStyle = nativeContentTextStyle(locale, tour.resolvedLocale);
+  return <Screen navigation={false}>
+    <Stack.Screen options={{ title: tour.content.title }} />
+    <View style={styles.headingBlock}>
+      <AppText variant="caption" style={styles.city}>{nativeCityName(citySlug, data.city.content.name, locale)} · {routePreviewCopy(locale).walking}</AppText>
+      <AppText accessibilityRole="header" maxFontSizeMultiplier={2} style={[styles.title, textStyle]}>{tour.content.title}</AppText>
+      <AppText variant="metadata" style={styles.muted}>{publishedVisitTimeLabel(size.visitMinutes, locale)} · {size.stopCount} {messages.stops}</AppText>
+    </View>
+    {tour.content.shortDescription ? <AppText style={[styles.muted, textStyle]}>{tour.content.shortDescription}</AppText> : null}
+    <CityPassLock citySlug={citySlug} cityName={data.city.content.name} kind="walk" status={state.status} onRefresh={refresh} />
+    <Link href={{ pathname: "/city/[citySlug]/routes", params: { citySlug } }} dismissTo asChild><PrimaryButton tone="secondary" label={routesCopy(locale).more} /></Link>
+  </Screen>;
 }
 
 function RoutePreview({ data, tour }: { data: PublicCitySummaryResponse; tour: PublicTour }) {

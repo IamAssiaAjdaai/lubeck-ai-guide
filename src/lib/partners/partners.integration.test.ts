@@ -24,6 +24,7 @@ import {
   toLocalizedPublicCitySummaryResponse,
   toLocalizedPublicPlaceResponse,
 } from "@/lib/content/publicRepository.server";
+import { getPremiumPlaceAudio } from "@/lib/commerce/premiumMedia.server";
 import { countListenEvent, findPartnerStop } from "@/lib/listen/partnerStop.server";
 import { getPublicMediaDeliveryAsset } from "@/lib/media/publicMedia.server";
 import { listMediaUsages, setMediaLifecycle } from "@/lib/media/repository.server";
@@ -176,7 +177,8 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integ
   it("opens premium audio of a partner's places and walk stops, and locks it again at the end (#499)", async () => {
     const db = getDb();
     // Earlier cases leave the tour with their own partner.
-    await db.update(toursTable).set({ partnerId: null, updatedAt: sql`updated_at` }).where(eq(toursTable.id, tourId));
+    // A City Pass walk, so that only the partnership can open its audio.
+    await db.update(toursTable).set({ partnerId: null, requiresCityPass: true, updatedAt: sql`updated_at` }).where(eq(toursTable.id, tourId));
     const stops = await db.select({ id: placesTable.id, slug: placesTable.slug }).from(tourStopsTable)
       .innerJoin(placesTable, eq(tourStopsTable.placeId, placesTable.id)).where(eq(tourStopsTable.tourId, tourId));
     const stop = stops.find(({ id }) => id !== placeId)!;
@@ -205,7 +207,7 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integ
       expect(await state()).toEqual(locked);
       partner = await submitPartner(partner.id, actor);
       await publishPartner(partner.id, actor, partner.updatedAt.toISOString());
-      const open = { free: true, listed: true, file: expect.objectContaining({ kind: "audio", partnerFree: true }) };
+      const open = { free: true, listed: true, file: expect.objectContaining({ kind: "audio", freePremium: true }) };
       expect(await state()).toEqual({ ...open, freePlaces: stops.length });
 
       await setPartnershipEnded(partner.id, true, actor);
@@ -219,7 +221,18 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integ
       expect(await state()).toEqual({ ...open, freePlaces: 1 });
       await setPartnershipEnded(partner.id, true, actor);
       expect(await state()).toEqual(locked);
+
+      // City Pass: the public answer names the walk and its size, never its route.
+      const walk = async () => toLocalizedPublicCitySummaryResponse(await getPublicCitySnapshot("lubeck", "database"), "en").tours[0]!;
+      expect(await walk()).toMatchObject({ stops: [], cityPass: { stopCount: stops.length } });
+      expect(await getPremiumPlaceAudio("lubeck", stop.slug, "sv")).toMatchObject({ assetKey: audioKey });
+      // A free walk opens the audio of its stops, without the partner's AI allowance.
+      await db.update(toursTable).set({ requiresCityPass: false, updatedAt: sql`updated_at` }).where(eq(toursTable.id, tourId));
+      expect(await state()).toEqual({ ...open, free: false, freePlaces: 0 });
+      expect((await walk()).stops).toHaveLength(stops.length);
+      expect(await walk()).not.toHaveProperty("cityPass");
     } finally {
+      await db.update(toursTable).set({ requiresCityPass: false, updatedAt: sql`updated_at` }).where(eq(toursTable.id, tourId));
       await db.delete(placeMediaTable).where(eq(placeMediaTable.mediaAssetId, audio!.id));
     }
   });
@@ -259,6 +272,10 @@ describe.runIf(process.env.CMS_DB_INTEGRATION === "1")("partner PostgreSQL integ
     const walk = await createCmsTour(draft("partner-it-walk"), actor);
     const rename = async (slug: string) =>
       updateCmsTour(walk.id, draft(slug), actor, (await getCmsTour(walk.id))!.updatedAt.toISOString());
+    // The setting survives a save that does not mention it.
+    await updateCmsTour(walk.id, { ...draft("partner-it-walk"), requiresCityPass: true }, actor, (await getCmsTour(walk.id))!.updatedAt.toISOString());
+    await rename("partner-it-walk");
+    expect((await getCmsTour(walk.id))!.requiresCityPass).toBe(true);
     const partner = await createPartner(input({ slug: "partner-it-walks" }), actor);
     try {
       await attachPartnerContent(partner.id, "tour", walk.id, actor);

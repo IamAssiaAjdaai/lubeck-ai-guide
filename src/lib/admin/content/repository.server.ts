@@ -599,6 +599,7 @@ export async function createCmsTour(input: TourInput, actorId: string) {
         slug: input.slug,
         publicationStatus: input.publicationStatus,
         estimatedDurationMinutes: input.estimatedDurationMinutes,
+        requiresCityPass: input.requiresCityPass,
         createdByUserId: actorId,
         updatedByUserId: actorId,
         createdAt: now,
@@ -637,6 +638,7 @@ export async function updateCmsTour(
         slug: input.slug,
         publicationStatus,
         estimatedDurationMinutes: input.estimatedDurationMinutes,
+        requiresCityPass: input.requiresCityPass,
         updatedByUserId: actorId,
         updatedAt: now,
       })

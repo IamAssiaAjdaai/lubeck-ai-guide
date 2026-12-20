@@ -1,13 +1,13 @@
 import { TOUR_TIME_BUDGETS, type TourTimeBudget } from "@citywalk/traveler-core";
 import type { PublicPlaceCard, PublicTour } from "./api/contracts";
 import { selectImageUrl, selectPrimaryImageMedia } from "./releasePhotography";
-import { publishedRouteTiming } from "./publishedRouteTiming";
+import { publishedRouteSize } from "./publishedRouteTiming";
 import { explorePhotography } from "./explorePhotography";
 
 export const routeTimeBudgets = TOUR_TIME_BUDGETS.filter(minutes => minutes !== 90);
 export function filterPublishedRoutes(tours: readonly PublicTour[], budget?: TourTimeBudget) {
   return budget === undefined ? tours : tours.filter(tour => {
-    const { visitMinutes } = publishedRouteTiming(tour);
+    const { visitMinutes } = publishedRouteSize(tour);
     return visitMinutes !== undefined && visitMinutes <= budget;
   });
 }

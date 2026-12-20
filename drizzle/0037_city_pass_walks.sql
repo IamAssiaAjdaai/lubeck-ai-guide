@@ -1,0 +1,1 @@
+ALTER TABLE "tours" ADD COLUMN "requires_city_pass" boolean DEFAULT false NOT NULL;

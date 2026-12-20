@@ -15,24 +15,36 @@ type Database = ReturnType<typeof getDb>;
  */
 const active = () => and(isNotNull(partnersTable.publishedProfile), isNull(partnersTable.endedAt));
 
-/** For a query that already reads `tours`. */
-export function freeTourCondition(db: Database): SQL {
-  return exists(db.select({ id: partnersTable.id }).from(partnersTable)
-    .where(and(eq(partnersTable.id, toursTable.partnerId), active())));
+/** A published walk anybody may use: not part of the City Pass, or a partner's. */
+const freeWalk = () => or(
+  eq(toursTable.requiresCityPass, false),
+  and(isNotNull(partnersTable.id), active()),
+)!;
+
+/** Premium audio of a walk is free when the walk is. For a query that already reads `tours`. */
+export function freeTourAudioCondition(db: Database): SQL {
+  return or(
+    eq(toursTable.requiresCityPass, false),
+    exists(db.select({ id: partnersTable.id }).from(partnersTable)
+      .where(and(eq(partnersTable.id, toursTable.partnerId), active()))),
+  )!;
 }
 
-/** For a query that already reads `places`. */
-export function freePlaceCondition(db: Database): SQL {
+/**
+ * Premium audio of a place is free for an active partner's place and for every
+ * stop of a free published walk. For a query that already reads `places`.
+ */
+export function freePlaceAudioCondition(db: Database): SQL {
   return or(
     exists(db.select({ id: partnersTable.id }).from(partnersTable)
       .where(and(eq(partnersTable.id, placesTable.partnerId), active()))),
     exists(db.select({ id: tourStopsTable.placeId }).from(tourStopsTable)
       .innerJoin(toursTable, eq(tourStopsTable.tourId, toursTable.id))
-      .innerJoin(partnersTable, eq(toursTable.partnerId, partnersTable.id))
+      .leftJoin(partnersTable, eq(toursTable.partnerId, partnersTable.id))
       .where(and(
         eq(tourStopsTable.placeId, placesTable.id),
         eq(toursTable.publicationStatus, "published"),
-        active(),
+        freeWalk(),
       ))),
   )!;
 }

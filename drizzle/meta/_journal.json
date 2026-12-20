@@ -260,6 +260,13 @@
       "when": 1797628952418,
       "tag": "0036_partner_listen_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797731821786,
+      "tag": "0037_city_pass_walks",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,7 @@ import React from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createCuratedProgress } from "@citywalk/traveler-core";
 import { afterEach, expect, it, vi } from "vitest";
-const state = vi.hoisted(() => ({ locale: "en", city: "test-city", status: "available", missing: false, estimate: 45, retry: vi.fn(), push: vi.fn() }));
+const state = vi.hoisted(() => ({ locale: "en", city: "test-city", status: "available", missing: false, cityPass: false, stops: vi.fn(), estimate: 45, retry: vi.fn(), push: vi.fn() }));
 vi.mock("react-native", () => ({ Platform: { OS: "ios" }, useWindowDimensions:()=>({fontScale:1}), StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown[]) => Object.assign({}, ...s.filter(Boolean)) }, View: ({children}:React.PropsWithChildren) => <div>{children}</div> }));
 vi.mock("expo-router", () => ({ useRouter:()=>({push:state.push}), useFocusEffect:(callback:()=>void)=>React.useEffect(callback,[callback]), Stack:{Screen:()=>null}, useLocalSearchParams:()=>({citySlug:"test-city",tourSlug:"published-tour"}), Link:({children,href,asChild}:React.PropsWithChildren<{href:unknown;asChild?:boolean}>)=>{
   if(asChild && Array.isArray((React.Children.only(children) as React.ReactElement<{style?:unknown}>).props.style)) throw new Error("Expo Slot cannot accept array styles");
@@ -22,10 +22,12 @@ vi.mock("../src/components/NativeIcon",()=>({NativeIcon:()=>null}));
 vi.mock("../src/components/MediaAttribution",()=>({MediaAttribution:()=>null}));
 vi.mock("../src/components/CitywalkLoading",()=>({CitywalkLoading:()=> <p>Loading</p>}));
 vi.mock("../src/components/ContentRecovery",()=>({ContentRecovery:({retry}:{retry():void})=><button onClick={retry}>Retry content</button>}));
+vi.mock("../src/components/CityPassLock",()=>({CityPassLock:({status}:{status:string})=><p>{`City Pass ${status}`}</p>}));
+vi.mock("../src/lib/cityPassContent",()=>({loadCityPassStops:state.stops}));
 vi.mock("../src/lib/explorePhotography",()=>({explorePhotography:()=>undefined}));
 vi.mock("../src/lib/api/instance",()=>({citywalkApi:{resolveUrl:(url:string)=>url}}));
 vi.mock("../src/localization/LocaleProvider",()=>({useNativeLocale:()=>({locale:state.locale,direction:"ltr",messages:{minutes:"min",stops:"stops",visitMinutes:"min visit",unavailable:"Unavailable",fallbackContent:"Fallback"}})}));
-vi.mock("../src/hooks/usePublicContent",()=>({usePublicCity:()=>({status:state.status,retry:state.retry,data:{city:{slug:state.city,content:{name:"Selected city"}},places:(state.missing?["first"]:["first","second"]).map(slug=>({slug,content:{name:slug},resolvedLocale:"en",coordinates:{lat:53.8,lng:10.7},media:[]})),tours:[{slug:"published-tour",content:{title:"Real published title",shortDescription:"Published description"},resolvedLocale:"en",estimatedDurationMinutes:state.estimate,media:[],stops:[{placeSlug:"second",position:2,visitDurationMinutes:10},{placeSlug:"first",position:1,visitDurationMinutes:20}]}]}})}));
+vi.mock("../src/hooks/usePublicContent",()=>({usePublicCity:()=>({status:state.status,retry:state.retry,data:{city:{slug:state.city,content:{name:"Selected city"}},places:(state.missing?["first"]:["first","second"]).map(slug=>({slug,content:{name:slug},resolvedLocale:"en",coordinates:{lat:53.8,lng:10.7},media:[]})),tours:[{slug:"published-tour",content:{title:"Real published title",shortDescription:"Published description"},resolvedLocale:"en",estimatedDurationMinutes:state.estimate,media:[],...(state.cityPass?{cityPass:{stopCount:2,visitMinutes:30}}:{}),stops:state.cityPass?[]:[{placeSlug:"second",position:2,visitDurationMinutes:10},{placeSlug:"first",position:1,visitDurationMinutes:20}]}]}})}));
 const progressStore = vi.hoisted(() => {
   const values = new Map<string, string>();
   return { values, getItem: vi.fn(async (key: string) => values.get(key) ?? null),
@@ -33,7 +35,18 @@ const progressStore = vi.hoisted(() => {
 });
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: progressStore }));
 import TourScreen from "../src/app/city/[citySlug]/tour/[tourSlug]";
-afterEach(()=>{cleanup();progressStore.values.clear();state.locale="en";state.city="test-city";state.status="available";state.missing=false;state.estimate=45;vi.clearAllMocks();});
+afterEach(()=>{cleanup();progressStore.values.clear();state.locale="en";state.city="test-city";state.status="available";state.missing=false;state.cityPass=false;state.estimate=45;vi.clearAllMocks();});
+it("shows the size of a City Pass walk but not its route",async()=>{
+  state.cityPass=true;state.stops.mockResolvedValue(undefined);render(<TourScreen/>);
+  expect(await screen.findByText("City Pass locked")).toBeTruthy();
+  expect(screen.getByText("30 min at stops · 2 stops")).toBeTruthy();
+  expect(screen.queryByText("first")).toBeNull();expect(screen.queryByRole("button",{name:"Start Walk"})).toBeNull();
+});
+it("opens the route of a City Pass walk for a pass holder",async()=>{
+  state.cityPass=true;state.stops.mockResolvedValue([{placeSlug:"first",position:1,visitDurationMinutes:20}]);render(<TourScreen/>);
+  expect(await screen.findByRole("button",{name:"Start Walk"})).toBeTruthy();
+  expect(screen.getByText("first")).toBeTruthy();expect(state.stops).toHaveBeenCalledWith("test-city","published-tour");
+});
 it.each(["en","de"])("keeps %s guest browsing outside trip execution until Start Walk",async locale=>{
   state.locale=locale;render(<TourScreen/>);
   expect(screen.getByText("Real published title")).toBeTruthy();expect(screen.getByText(locale==="de"?"30 Min. an den Stopps · 2 stops":"30 min at stops · 2 stops")).toBeTruthy();
