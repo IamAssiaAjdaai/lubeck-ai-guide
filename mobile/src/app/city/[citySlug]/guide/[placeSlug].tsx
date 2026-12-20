@@ -4,6 +4,7 @@ import { uxCopy } from "../../../../design/uxCopy";
 import { nativePlaceName } from "../../../../lib/displayNames";
 import { NativeBrand } from "../../../../components/NativeChrome";
 import { buildWalkGuideContext } from "@citywalk/traveler-core/walkGuideContext";
+import { CityUnlockGate } from "../../../../components/CityUnlockGate";
 import { revenueCatCityPassEnabled } from "../../../../lib/cityUnlock";
 import { remainingWalkBudget } from "@citywalk/traveler-core/walkJourney";
 import { loadActiveWalk } from "../../../../lib/walkStorage";
@@ -218,8 +219,8 @@ export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFre
   }
 
   const limitReached = isGuideAllowanceExhausted(allowance) || failure === "daily_allowance";
-  // Premium has the same daily limit as partner content, so it is not offered there.
-  const showPremiumUpgrade = limitReached && allowance?.tier === "free" && revenueCatCityPassEnabled() && !partnerFree;
+  // The City Pass has the same daily limit as partner content, so it is not offered there.
+  const showCityPass = limitReached && allowance?.tier === "free" && revenueCatCityPassEnabled() && citySlug === "lubeck" && !partnerFree;
   const sendDisabled = !canSend;
   const hasTravelerMessage = conversation.some((message) => message.role === "user");
   const suggestions = [
@@ -317,19 +318,19 @@ export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFre
                 <AppText style={styles.limitDescription}>
                   {allowance?.tier === "premium"
                     ? messages.guidePremiumLimitBody.replace("{count}", String(allowance.limit))
-                    : allowance && showPremiumUpgrade
+                    : allowance && showCityPass
                       ? messages.guideFreeLimitBody.replace("{count}", String(allowance.limit))
                       : messages.guideRateLimited}
                 </AppText>
-                {showPremiumUpgrade ? (
+                {showCityPass ? <CityUnlockGate citySlug={citySlug} cityName="Lübeck">{(authorize) => (
                   <Pressable
                     accessibilityRole="link"
-                    onPress={() => router.navigate("/premium")}
+                    onPress={() => void authorize().then((allowed) => { if (allowed) { setAllowance(undefined); setFailure(undefined); } })}
                     style={({ pressed }) => [styles.upgradeButton, pressed && styles.sendButtonPressed]}
                   >
                     <AppText variant="label" style={styles.upgradeText}>{messages.guideUnlockPass}</AppText>
                   </Pressable>
-                ) : null}
+                )}</CityUnlockGate> : null}
                 <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.maybeLaterButton}>
                   <AppText variant="caption" style={styles.limitFootnote}>{messages.guideMaybeLater}</AppText>
                 </Pressable>

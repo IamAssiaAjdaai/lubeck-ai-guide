@@ -52,7 +52,7 @@ describe("native conversational guide experience", () => {
     expect(guideSource).toContain('failure === "daily_allowance"');
     expect(guideSource).toContain("styles.limitCard");
     expect(guideSource).toContain("messages.guideUnlockPass");
-    expect(guideSource).toContain('router.navigate("/premium")');
+    expect(guideSource).not.toContain('"/premium"');
     expect(guideSource).not.toContain("guideUpgradePath(citySlug, locale)");
     expect(guideSource).toContain("messages.guideAbuseLimited");
     expect(guideSource).toContain("messages.guideError");

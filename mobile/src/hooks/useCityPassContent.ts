@@ -9,19 +9,23 @@ export type CityPassContentState<T> =
 export function useCityPassContent<T>(load: () => Promise<T | undefined>) {
   const [state, setState] = useState<CityPassContentState<T>>({ status: "loading" });
   const request = useRef(0);
-  const refresh = useCallback(async () => {
+  const read = useCallback(async (onFocus: boolean) => {
     const current = ++request.current;
-    setState((previous) => previous.status === "ready" ? previous : { status: "loading" });
+    // A locked screen stays as it is while it checks again: the open purchase sheet
+    // lives inside it and must survive the trip to the sign-in screen.
+    setState((previous) => previous.status === "error" ? { status: "loading" } : previous);
     let next: CityPassContentState<T>;
     try {
       const content = await load();
       next = content === undefined ? { status: "locked" } : { status: "ready", content };
     } catch { next = { status: "error" }; }
-    if (current === request.current) setState(next);
+    if (current !== request.current) return;
+    setState((previous) => onFocus && next.status === "error" && previous.status === "locked" ? previous : next);
   }, [load]);
+  const refresh = useCallback(() => read(false), [read]);
   useFocusEffect(useCallback(() => {
-    void refresh();
+    void read(true);
     return () => { request.current += 1; };
-  }, [refresh]));
+  }, [read]));
   return { state, refresh };
 }
