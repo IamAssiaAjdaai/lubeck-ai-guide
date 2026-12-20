@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getApprovedStoreLinks } from "@/app/landing-next-preview/storeLinks";
 import { CitywalkLogo } from "@/components/brand/CitywalkLogo";
 import { cityLaunches } from "@/data/cityAvailability";
-import { HOME_PAGE_PATHS } from "@/lib/homePages";
+import { HOLSTENTOR_SAMPLES, HOME_PAGE_PATHS } from "@/lib/homePages";
 import { legalLinkLabel, legalPageLanguage, legalPagePath, type LegalLocale } from "@/lib/legalPages";
 
 import { AudioSample } from "./AudioSample";
@@ -109,7 +109,7 @@ export function TravelerHome({ locale }: { locale: LegalLocale }) {
             <div>
               <h2>{copy.audioTitle}</h2>
               <p>{copy.audioText}</p>
-              <AudioSample src={`/audio/holstentor-${locale}.mp3`} labels={copy.player} />
+              <AudioSample src={HOLSTENTOR_SAMPLES[locale]} labels={copy.player} />
             </div>
           </div>
         </section>
