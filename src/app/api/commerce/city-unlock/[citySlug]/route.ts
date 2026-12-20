@@ -4,7 +4,6 @@ import { getCityPassAccessState } from "@/lib/commerce/cityPassAccess.server";
 import { resolveCitywalkPaidAccess } from "@/lib/commerce/premiumAccess.server";
 import { NativeBillingError } from "@/lib/commerce/native/config.server";
 import { nativeBody, nativeFailure, nativeJson, nativeUser, limitNativeVerification } from "@/lib/commerce/native/http.server";
-import { verifyAndDeliver } from "@/lib/commerce/native/service.server";
 export const dynamic = "force-dynamic";
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 export async function GET(request: Request, { params }: { params: Promise<{ citySlug: string }> }) {
@@ -35,6 +34,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ cit
     await limitNativeVerification(userId);
     const body = await nativeBody(request);
     if (Object.keys(body).some(key => key !== "store" && key !== "proof") || (body.store !== "apple" && body.store !== "google") || typeof body.proof !== "string" || !body.proof.length || body.proof.length > 24000) throw new NativeBillingError("INVALID_PURCHASE", 400);
+    // The Apple and Google libraries do I/O while loading, which a Cloudflare Worker refuses.
+    // Loading them here keeps the access check above working.
+    const { verifyAndDeliver } = await import("@/lib/commerce/native/service.server");
     return nativeJson(await verifyAndDeliver(userId, body.store, body.proof));
   } catch (error) { return nativeFailure(error); }
 }

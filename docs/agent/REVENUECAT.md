@@ -55,7 +55,8 @@ signatures fail before any commerce DB mutation.
 App Review and TestFlight builds purchase in the store sandbox, free of charge, while
 talking to the production backend. Sandbox events are ignored there, except for accounts
 listed in the server-only variable `COMMERCE_REVENUECAT_SANDBOX_USER_IDS`: CITYWALK
-`user.id` values separated by commas. Unset or empty means no account. The same
+`user.id` values separated by commas. Unset, empty or `none`
+means no account. The same
 authorization, signature, product and 72-hour rules apply.
 
 List only the store review account and the team's own test accounts, and remove test
