@@ -55,6 +55,7 @@ import {
   selectImageUrl,
   selectPrimaryImageMedia,
 } from "../../../lib/releasePhotography";
+import { formatWalkDistance } from "../../../lib/units";
 import { triggerCitywalkHaptic } from "../../../lib/haptics";
 import { getNativeDirection } from "../../../lib/localization";
 import { parseCityRouteIdentity } from "../../../lib/routing";
@@ -356,6 +357,7 @@ export default function CityScreen() {
             locale={locale}
             place={item}
             visitMinutes={messages.visitMinutes}
+            distanceMeters={near ? calculateDistanceMeters(near, item.coordinates) : undefined}
           />
         )}
       />
@@ -492,11 +494,13 @@ function PlaceCard({
   locale,
   place,
   visitMinutes,
+  distanceMeters,
 }: Readonly<{
   citySlug: string;
   locale: Parameters<typeof prefetchPublicPlace>[2];
   place: PublicPlaceCard;
   visitMinutes: string;
+  distanceMeters?: number;
 }>) {
   const imageMedia = selectPrimaryImageMedia(place.media);
   const image = selectImageUrl(
@@ -554,6 +558,7 @@ function PlaceCard({
             </AppText> : null}
             {direction === "rtl" && place.didFallback ? <AppText variant="caption">{messages.fallbackContent}</AppText> : null}
             <PlaceBadges mustSee={place.mustSee} practicalKind={place.practicalKind} />
+            {distanceMeters !== undefined ? <AppText variant="label" style={styles.distance}>{formatWalkDistance(distanceMeters, locale)}</AppText> : null}
             <AppText variant="caption" style={styles.metadata}>
               {place.practicalKind ? "" : `${discoveryCopy(locale)[place.category]} · `}{place.durationMinutes}{" "}
               {visitMinutes}
@@ -673,6 +678,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   metadata: { color: colors.textMuted, marginTop: spacing.xs },
+  distance: { color: colors.primary },
   muted: { color: colors.textMuted },
   description: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
   tourCard: {
