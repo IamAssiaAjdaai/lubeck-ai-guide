@@ -21,6 +21,7 @@ import { resolveMapStyleUrl } from "../lib/mapStyle";
 import { triggerCitywalkHaptic } from "../lib/haptics";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
+import { clusterPins } from "../lib/mapClusters";
 import { explorePhotography } from "../lib/explorePhotography";
 import { citywalkApi } from "../lib/api/instance";
 import { AppText, PrimaryButton } from "./ui";
@@ -53,6 +54,7 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
   const [mapFailed, setMapFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [zoom, setZoom] = useState(13);
   const line = [...(routeStart ? [routeStart] : []), ...places.map(p => p.coordinates), ...(routeFinish ? [routeFinish] : [])].map(p => [p.lng, p.lat]);
   useEffect(() => {
     if (loaded || mapFailed) return;
@@ -161,13 +163,21 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
           style={[styles.map, routeOverview && styles.overviewMap, compact && styles.compactMap, liveFocus && styles.liveMap]}
           compass
           attribution
+          onRegionDidChange={photoPins ? event => setZoom(event.nativeEvent.zoom) : undefined}
           onDidFailLoadingMap={() => setMapFailed(true)}
         >
           <Camera ref={cameraRef} initialViewState={routeOverview && bounds ? { bounds, padding: { top: 48, bottom: 48, left: 48, right: 48 } } : { center: initialCenter, zoom: 13 }} />
           {routeStart && line.length > 1 ? <GeoJSONSource id="walk-route" data={{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } }}><Layer id="walk-route-line" type="line" paint={{ "line-color": colors.primary, "line-width": 4 }} /></GeoJSONSource> : null}
           {routeOverview && line.length > 1 ? <GeoJSONSource id="published-stop-order" data={{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: places.map(p => [p.coordinates.lng, p.coordinates.lat]) } }}><Layer id="published-stop-order-line" type="line" paint={{ "line-color": colors.primary, "line-width": 3, "line-dasharray": [2, 2] }} /></GeoJSONSource> : null}
           {routeFinish ? <Marker id="walk-finish" lngLat={[routeFinish.lng, routeFinish.lat]}><AppText accessibilityLabel={walkCopy(locale).end}>⚑</AppText></Marker> : null}
-          {places.map((place, index) => (
+          {photoPins && citySlug ? clusterPins(places, zoom).filter(group => group.items.length > 1).map(group => (
+            <Marker key={`cluster-${group.key}`} id={`cluster-${group.key}`} lngLat={[group.lng, group.lat]}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${group.items.length}`}
+                onPress={() => cameraRef.current?.easeTo({ center: [group.lng, group.lat], zoom: Math.min(zoom + 2, 19), duration: 300 })} style={styles.photoPin}>
+                <View style={[styles.photoPinImage, styles.photoPinFallback]}><Text style={{ color: "white", fontSize: 14, fontWeight: "700" }}>{group.items.length}</Text></View>
+              </Pressable>
+            </Marker>)) : null}
+          {(photoPins && citySlug ? places.filter(place => clusterPins(places, zoom).some(group => group.items.length === 1 && group.items[0].slug === place.slug)) : places).map((place, index) => (
             <Marker
               key={place.slug}
               id={`place-${place.slug}`}
