@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { CITYWALK_CITY_PASS_72H } from "@citywalk/traveler-core";
+import { CITYWALK_CITY_PASS_72H, storeProductIdentifier } from "@citywalk/traveler-core";
 import { and, eq, sql } from "drizzle-orm";
 
 import { user } from "@/db/authSchema";
@@ -39,6 +39,7 @@ type RevenueCatEvent = Readonly<{
   transaction_id?: string | null;
   original_transaction_id?: string | null;
   store?: string | null;
+  period_type?: string | null;
   environment?: string | null;
   cancel_reason?: string | null;
   expiration_reason?: string | null;
@@ -247,9 +248,10 @@ export async function processRevenueCatWebhookEvent(
     if (!insertedEvent) return "duplicate" as const;
 
     const policy = revenueCatEventPolicy(event);
-    const providerProductId = event.type === "PRODUCT_CHANGE"
+    const storeProductId = event.type === "PRODUCT_CHANGE"
       ? event.new_product_id ?? event.product_id
       : event.product_id;
+    const providerProductId = storeProductId && storeProductIdentifier(storeProductId);
     if (!policy || !knownProduct(providerProductId)) return "ignored" as const;
 
     const userId = citywalkUserId(event);
@@ -311,8 +313,11 @@ export async function processRevenueCatWebhookEvent(
     const isCityPass = providerProductId === cityPass.productIdentifier;
     let passExpiresAt: Date | undefined;
     if (isCityPass && !policy.revokeImmediately && !updatesBillingStatusOnly) {
-      // The pass is non-renewing. Refund reversal restores the original window.
-      if (event.type !== "NON_RENEWING_PURCHASE" && event.type !== "REFUND_REVERSED") return "ignored";
+      // The pass never renews by itself. Google sells it as a prepaid plan, where each
+      // purchase is a subscription period. Refund reversal restores the original window.
+      const prepaidPurchase = event.period_type === "PREPAID" &&
+        (event.type === "INITIAL_PURCHASE" || event.type === "RENEWAL");
+      if (event.type !== "NON_RENEWING_PURCHASE" && event.type !== "REFUND_REVERSED" && !prepaidPurchase) return "ignored";
       const purchasedAt = toDate(event.purchased_at_ms);
       if (!purchasedAt || purchasedAt > eventAt) return "ignored";
       passExpiresAt = new Date(purchasedAt.getTime() + cityPass.durationHours * 60 * 60 * 1000);
@@ -437,6 +442,16 @@ export async function processRevenueCatWebhookEvent(
   });
 }
 
+/**
+ * Store reviewers and TestFlight builds buy in the store sandbox, where a purchase costs
+ * nothing. Production accepts those only for accounts named here by CITYWALK user id.
+ */
+function isSandboxTestAccount(event: RevenueCatEvent): boolean {
+  const userId = citywalkUserId(event);
+  return Boolean(userId) && (process.env.COMMERCE_REVENUECAT_SANDBOX_USER_IDS ?? "")
+    .split(",").some((listed) => listed.trim() === userId);
+}
+
 export async function handleRevenueCatWebhookRequest(input: Readonly<{
   headers: Headers;
   rawBody: string;
@@ -445,7 +460,9 @@ export async function handleRevenueCatWebhookRequest(input: Readonly<{
   const sandbox = process.env.CITYWALK_NATIVE_BILLING_MODE === "sandbox" &&
     process.env.VERCEL_ENV !== "production" &&
     (process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview");
-  if (normalizedEnvironment(event.event.environment) !== (sandbox ? "sandbox" : "production")) {
+  const environment = normalizedEnvironment(event.event.environment);
+  if (environment !== (sandbox ? "sandbox" : "production") &&
+    !(environment === "sandbox" && isSandboxTestAccount(event.event))) {
     return "ignored";
   }
   return processRevenueCatWebhookEvent(event);
