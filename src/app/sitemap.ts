@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
     },
-    ...[HOME_PAGE_PATHS.partner.en, HOME_PAGE_PATHS.traveler.de, HOME_PAGE_PATHS.traveler.en].map((path) => ({
+    ...[HOME_PAGE_PATHS.traveler.en, HOME_PAGE_PATHS.partner.de, HOME_PAGE_PATHS.partner.en].map((path) => ({
       url: citywalkPublicUrl(path),
       changeFrequency: "weekly" as const,
       priority: 0.8,

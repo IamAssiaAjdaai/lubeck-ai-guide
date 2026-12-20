@@ -6,7 +6,10 @@ import { useState } from "react";
 
 import { authClient } from "@/lib/auth/client";
 
-export function AdminLogoutButton({ tone = "light" }: Readonly<{ tone?: "light" | "dark" }> = {}) {
+export function AdminLogoutButton({ signInPath = "/admin/login", tone = "light" }: Readonly<{
+  signInPath?: "/admin/login" | "/partner/login";
+  tone?: "light" | "dark";
+}> = {}) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -15,7 +18,7 @@ export function AdminLogoutButton({ tone = "light" }: Readonly<{ tone?: "light" 
     try {
       await authClient.signOut();
     } finally {
-      router.replace("/admin/login");
+      router.replace(signInPath);
       router.refresh();
     }
   }

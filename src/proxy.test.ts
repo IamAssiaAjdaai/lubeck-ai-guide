@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { config, proxy } from "@/proxy";
 
@@ -14,23 +14,49 @@ function run(pathname: string) {
 // regex group, so anchoring it reproduces the match decision.
 const matcher = new RegExp(`^${config.matcher[0]}$`);
 
+afterEach(() => vi.unstubAllEnvs());
+
+describe("staff and partner addresses", () => {
+  const open = (url: string) => proxy(new NextRequest(url, { headers: { host: new URL(url).host } }));
+
+  it("serves them by Host header without letting them be indexed", () => {
+    vi.stubEnv("BETTER_AUTH_URL", ORIGIN);
+    vi.stubEnv("CITYWALK_STAFF_HOSTS", "available");
+    const served = open("https://admin.getcitywalk.com/admin/login");
+    expect(served.headers.get("x-middleware-next")).toBe("1");
+    expect(served.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(open("https://partner.getcitywalk.com/").headers.get("location")).toBe("https://partner.getcitywalk.com/partner");
+    expect(open(`${ORIGIN}/admin`).headers.get("x-middleware-next")).toBe("1");
+    expect(open(`${ORIGIN}/`).headers.get("x-robots-tag")).toBeNull();
+  });
+
+  it("hands the site's staff pages over once primary", () => {
+    vi.stubEnv("BETTER_AUTH_URL", ORIGIN);
+    vi.stubEnv("CITYWALK_STAFF_HOSTS", "primary");
+    const moved = open(`${ORIGIN}/admin/invite`);
+    expect(moved.status).toBe(307);
+    expect(moved.headers.get("location")).toBe("https://admin.getcitywalk.com/admin/invite");
+    expect(open(`${ORIGIN}/privacy`).headers.get("x-middleware-next")).toBe("1");
+  });
+});
+
 describe("mobile-only proxy", () => {
   it("passes kept pages through", () => {
-    for (const pathname of ["/", "/en", "/reisende", "/en/travelers", "/privacy", "/en/account", "/account/reset-password", "/admin/places", "/open/lubeck/winter"]) {
+    for (const pathname of ["/", "/en", "/museen-hotels", "/en/museums-hotels", "/privacy", "/en/account", "/account/reset-password", "/admin/places", "/open/lubeck/winter"]) {
       const response = run(pathname);
       expect(response.headers.get("location"), pathname).toBeNull();
       expect(response.headers.get("x-middleware-next"), pathname).toBe("1");
     }
   });
 
-  it("redirects other pages to the traveler page with 307", () => {
-    for (const pathname of ["/explore", "/en/lubeck/holstentor?from=share", "/en/account/purchases", "/city/lubeck/christmas"]) {
+  it("redirects other pages to the homepage with 307", () => {
+    for (const pathname of ["/explore", "/en/lubeck/holstentor?from=share", "/en/account/purchases", "/city/lubeck/christmas", "/en/travelers"]) {
       const response = run(pathname);
       expect(response.status, pathname).toBe(307);
-      expect(response.headers.get("location"), pathname).toBe(`${ORIGIN}/en/travelers`);
+      expect(response.headers.get("location"), pathname).toBe(`${ORIGIN}/en`);
     }
-    expect(run("/de/lubeck/holstentor").headers.get("location")).toBe(`${ORIGIN}/reisende`);
-    expect(run("/denmark").headers.get("location")).toBe(`${ORIGIN}/en/travelers`);
+    for (const german of ["/de/lubeck/holstentor", "/reisende", "/reisende/"]) expect(run(german).headers.get("location"), german).toBe(`${ORIGIN}/`);
+    expect(run("/denmark").headers.get("location")).toBe(`${ORIGIN}/en`);
   });
 
   it("sends the unreviewed German legal pages to the English ones", () => {

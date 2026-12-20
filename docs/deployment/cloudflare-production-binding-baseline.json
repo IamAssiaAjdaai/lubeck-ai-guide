@@ -77,6 +77,10 @@
       "type": "text",
       "value": "production"
     },
+    "CITYWALK_STAFF_HOSTS": {
+      "type": "text",
+      "value": "available"
+    },
     "CITYWALK_LEGAL_ENTITY_TYPE": {
       "type": "text",
       "value": "individual"

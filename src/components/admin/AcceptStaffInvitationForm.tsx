@@ -17,7 +17,9 @@ const MESSAGES = {
 const inputClass =
   "min-h-12 w-full rounded-xl border border-border bg-white px-4 text-base shadow-sm outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/15";
 
-export function AcceptStaffInvitationForm() {
+export function AcceptStaffInvitationForm({ signInPath = "/admin/login" }: Readonly<{
+  signInPath?: "/admin/login" | "/partner/login";
+}> = {}) {
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<keyof typeof MESSAGES | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -58,7 +60,7 @@ export function AcceptStaffInvitationForm() {
     return (
       <div className="mt-8 space-y-4" role="status">
         <p className="text-sm leading-6">Your staff account is ready.</p>
-        <Link className="button-primary min-h-12 w-full justify-center" href="/admin/login">Sign in</Link>
+        <Link className="button-primary min-h-12 w-full justify-center" href={signInPath}>Sign in</Link>
       </div>
     );
   }

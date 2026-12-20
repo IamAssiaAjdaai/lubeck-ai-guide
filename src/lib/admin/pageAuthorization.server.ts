@@ -29,13 +29,27 @@ export function adminAuthorizationRedirectPath(
  * Next.js `forbidden()`/`unauthorized()` would need the experimental
  * `authInterrupts` flag, so this keeps the existing redirect convention.
  */
-export async function withAdminPageAccess<T>(load: Promise<T>): Promise<T> {
+export function withAdminPageAccess<T>(load: Promise<T>): Promise<T> {
+  return withPageAccess(load, adminAuthorizationRedirectPath);
+}
+
+/**
+ * The same for the partner portal. Its sign-in page also explains a session
+ * without partner membership; a missing capability returns to the overview.
+ */
+export function withPartnerPageAccess<T>(load: Promise<T>): Promise<T> {
+  return withPageAccess(load, (error) =>
+    error.status === 401 || error.reason === "membership" ? "/partner/login" : "/partner");
+}
+
+async function withPageAccess<T>(
+  load: Promise<T>,
+  refusalPath: (error: AdminAuthorizationError) => string,
+): Promise<T> {
   try {
     return await load;
   } catch (error) {
-    if (error instanceof AdminAuthorizationError) {
-      redirect(adminAuthorizationRedirectPath(error));
-    }
+    if (error instanceof AdminAuthorizationError) redirect(refusalPath(error));
     throw error;
   }
 }

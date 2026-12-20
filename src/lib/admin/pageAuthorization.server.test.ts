@@ -10,6 +10,7 @@ import { AdminAuthorizationError } from "@/lib/admin/authorization.server";
 import {
   adminAuthorizationRedirectPath,
   withAdminPageAccess,
+  withPartnerPageAccess,
 } from "@/lib/admin/pageAuthorization.server";
 
 describe("admin page authorization redirects", () => {
@@ -55,5 +56,19 @@ describe("admin page authorization redirects", () => {
     await expect(
       withAdminPageAccess(Promise.reject(new Error("database unavailable"))),
     ).rejects.toThrow("database unavailable");
+  });
+});
+
+describe("partner page authorization redirects", () => {
+  it.each([
+    [new AdminAuthorizationError(401, "UNAUTHENTICATED"), "/partner/login"],
+    [new AdminAuthorizationError(403, "FORBIDDEN", "membership"), "/partner/login"],
+    [new AdminAuthorizationError(403, "FORBIDDEN", "capability"), "/partner"],
+  ])("maps %o to %s", async (error, href) => {
+    await expect(withPartnerPageAccess(Promise.reject(error))).rejects.toThrow(new Error(`redirect:${href}`));
+  });
+
+  it("propagates non-authorization failures", async () => {
+    await expect(withPartnerPageAccess(Promise.reject(new Error("database unavailable")))).rejects.toThrow("database unavailable");
   });
 });

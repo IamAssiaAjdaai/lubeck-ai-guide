@@ -19,8 +19,8 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   for (const [route, heading] of [
-    ["/", "Ihre Geschichte hört man jetzt auf jedem Handy"], ["/en", /Your story, now on every/],
-    ["/reisende", "Ein Stadtrundgang, der in Ihre Zeit passt"], ["/en/travelers", "A city walk that fits the time you have"], ["/en/account", /.+/],
+    ["/", "Entdecke Deutschlands Städte zu Fuß"], ["/en", "Discover Germany’s cities on foot"],
+    ["/museen-hotels", "Ihre Geschichte hört man jetzt auf jedem Handy"], ["/en/museums-hotels", /Your story, now on every/], ["/en/account", /.+/],
     ["/privacy", "Privacy notice"], ["/terms", "Terms of use"],
     ["/imprint", "Imprint"], ["/support", "Need help with CITYWALK?"],
     ["/account-deletion", "Delete your CITYWALK account"],
@@ -45,16 +45,16 @@ try {
     results.push({ route, status: 200 });
   }
   // Mobile-only web surface (#469): traveler and design-preview pages must
-  // redirect to the traveler page. Check the redirect itself without following
+  // redirect to the homepage. Check the redirect itself without following
   // it, so a page that answers 200 again cannot pass by accident.
   for (const route of [
-    "/explore", "/en/lubeck", "/en/lubeck/holstentor", "/en/walks",
+    "/explore", "/en/travelers", "/en/lubeck", "/en/lubeck/holstentor", "/en/walks",
     "/account", "/landing-preview", "/landing-next-preview",
   ]) {
     const response = await page.request.get(origin + route, { maxRedirects: 0 });
     assert.equal(response.status(), 307, `${route} redirect status`);
-    assert.equal(new URL(response.headers().location ?? "", origin).pathname, "/en/travelers", `${route} redirect target`);
-    results.push({ route, status: 307, location: "/en/travelers" });
+    assert.equal(new URL(response.headers().location ?? "", origin).pathname, "/en", `${route} redirect target`);
+    results.push({ route, status: 307, location: "/en" });
   }
   for (const [route, english] of hiddenGermanRoutes) {
     const response = await page.request.get(origin + route, { maxRedirects: 0 });

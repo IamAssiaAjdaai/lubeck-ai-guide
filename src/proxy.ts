@@ -2,16 +2,22 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { travelerPagePath } from "@/lib/homePages";
 import { unreleasedLegalRedirect } from "@/lib/legalPages";
+import { staffHostDecision } from "@/lib/staffHosts";
 import { isPublicWebPath } from "@/lib/webSurface";
 
-// CITYWALK is mobile-only: other web pages redirect to the traveler page,
-// because the homepage speaks to museums and hotels (#491).
+// CITYWALK is mobile-only: other web pages redirect to the homepage
+// in the language of the link.
 // 307 keeps the redirect uncached while the surface is being accepted.
 export function proxy(request: NextRequest) {
-  const englishLegalPage = unreleasedLegalRedirect(request.nextUrl.pathname);
+  const { pathname, search } = request.nextUrl;
+  const decision = staffHostDecision(request.headers.get("host") ?? request.nextUrl.host, pathname, search);
+  if (decision.kind === "redirect") return NextResponse.redirect(decision.url, 307);
+  if (decision.kind === "serve") return NextResponse.next({ headers: { "X-Robots-Tag": "noindex, nofollow" } });
+
+  const englishLegalPage = unreleasedLegalRedirect(pathname);
   if (englishLegalPage) return NextResponse.redirect(new URL(englishLegalPage, request.url), 307);
-  if (isPublicWebPath(request.nextUrl.pathname)) return NextResponse.next();
-  return NextResponse.redirect(new URL(travelerPagePath(request.nextUrl.pathname), request.url), 307);
+  if (isPublicWebPath(pathname)) return NextResponse.next();
+  return NextResponse.redirect(new URL(travelerPagePath(pathname), request.url), 307);
 }
 
 export const config = {
