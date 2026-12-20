@@ -13,9 +13,9 @@ export default defineConfig({
       CITYWALK_MEDIA_STORAGE: bindings.text("s3"),
       CITYWALK_DATABASE_RUNTIME: bindings.text("hyperdrive"),
       CITYWALK_RUNTIME_ENV: bindings.text("production"),
-      // admin.<site> and partner.<site>; see docs/deployment/STAFF-HOSTS.md
-      // before changing this to "primary".
-      CITYWALK_STAFF_HOSTS: bindings.text("available"),
+      // admin.<site> and partner.<site>; see docs/deployment/STAFF-HOSTS.md.
+      // "available" is the way back.
+      CITYWALK_STAFF_HOSTS: bindings.text("primary"),
       CITYWALK_LEGAL_ENTITY_TYPE: bindings.text("individual"),
       CITYWALK_LEGAL_OPERATOR_COUNTRY: bindings.text("Germany"),
       CITYWALK_LEGAL_PUBLICATION_APPROVED: bindings.text("1"),

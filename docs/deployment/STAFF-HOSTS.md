@@ -24,7 +24,8 @@ all three addresses.
 | `primary` | additionally `getcitywalk.com/admin` and `/partner` redirect to the new addresses, and invitation and city-request emails link there |
 
 It is a reviewed text binding in `cloudflare.config.ts` and
-`cloudflare-production-binding-baseline.json`. Production starts as `available`.
+`cloudflare-production-binding-baseline.json`. Production is
+`primary` since the release after 2026-12-20; both addresses answered before that.
 
 ## Turning it on
 
