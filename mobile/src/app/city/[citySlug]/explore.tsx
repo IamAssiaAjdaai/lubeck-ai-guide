@@ -36,6 +36,7 @@ import {
 import { colors, motion, shadows } from "../../../design/tokens";
 import { prefetchPublicPlace, usePublicCity } from "../../../hooks/usePublicContent";
 import { citywalkApi } from "../../../lib/api/instance";
+import { CityPassMapButton } from "../../../components/CityPassMapButton";
 import { explorePhotography } from "../../../lib/explorePhotography";
 import { loadSavedPlaces, toggleSavedPlace } from "../../../lib/walkStorage";
 import { useResponsiveTextLayout } from "../../../design/responsiveText";
@@ -149,7 +150,8 @@ function ExploreContent({ data: { city, places, seasonalExperiences = [] }, seas
           selected={[view]} onSelect={setView} /></View>
       </View>
       {saveError ? <View style={styles.header}><StatusMessage tone="error">{messages.tripSaveFailed}</StatusMessage>{!saveReady ? <PrimaryButton tone="secondary" label={messages.retry} onPress={reloadSaved} /> : null}</View> : null}
-      {view === "map" ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} /> : null}
+      {view === "map" ? <CityPassMapButton citySlug={city.slug} cityName={nativeCityName(city.slug, city.content.name, locale)} /> : null}
+      {view === "map" ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} photoPins /> : null}
     </View>}
     ListEmptyComponent={view === "list" ? <EmptyState title={messages.places} description={t.noEligible} icon={<NativeIcon ios="magnifyingglass" android="search" />} /> : null}
     renderItem={({ item: place }) => <ExplorePlaceRow citySlug={city.slug} locale={locale} place={place} visitMinutes={messages.visitMinutes} timezone={city.timezone}
