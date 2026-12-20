@@ -21,7 +21,7 @@ all three addresses.
 | --- | --- |
 | unset | off; previews and local development by default |
 | `available` | both addresses work if someone opens them; `getcitywalk.com/admin` and `/partner` keep working as before |
-| `primary` | additionally `getcitywalk.com/admin` and `/partner` redirect to the new addresses, and invitation and city-request emails link there |
+| `primary` | additionally `getcitywalk.com/partner` redirects to the partner address, `getcitywalk.com/admin` goes to the homepage (staff open the admin address directly; `/admin/invite` links already sent still arrive), and invitation and city-request emails link there |
 
 It is a reviewed text binding in `cloudflare.config.ts` and
 `cloudflare-production-binding-baseline.json`. Production is
@@ -41,8 +41,8 @@ It is a reviewed text binding in `cloudflare.config.ts` and
 5. Only then change the value to `primary` in both files in a small pull request
    and deploy it.
 
-Never set `primary` before step 4 works: staff and partners would be redirected
-to an address that does not answer.
+Never set `primary` before step 4 works: staff and partners would have
+no address that answers.
 
 **Going back:** set `available` again and deploy. Links in emails that were
 already sent need the custom domains to stay in place.
