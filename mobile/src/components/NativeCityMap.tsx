@@ -1,7 +1,7 @@
 import { uxCopy } from "../design/uxCopy";
 import { nativePlaceName } from "../lib/displayNames";
 import { Camera, Map, Marker, GeoJSONSource, Layer, type CameraRef } from "@maplibre/maplibre-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, radius, spacing, typography } from "../design/tokens";
@@ -24,7 +24,11 @@ import { NativeIcon } from "./NativeIcon";
 
 const MAP_STYLE_URL = resolveMapStyleUrl();
 
-export function NativeCityMap({ citySlug, places, routeStart, routeFinish, currentSlug, onLocation, followUserLocation = false, compact = false, previewCompact = false, liveFocus = false, routeOverview, onSelectPlace }: Readonly<{
+export function NativeCityMap({ citySlug, places, routeStart, routeFinish, currentSlug, onLocation, followUserLocation = false, compact = false, previewCompact = false, liveFocus = false, photoPins = false, renderPin, routeOverview, onSelectPlace }: Readonly<{
+  /** Browsing map: each place is a round photo that opens its page. */
+  photoPins?: boolean;
+  /** Draws one place as a pin; used with `photoPins`. */
+  renderPin?: (place: PublicPlaceCard, index: number) => ReactNode;
   /** Opt-in published stop-order diagram; never street-level walking directions. */
   routeOverview?: { fitLabel: string; stopLabel: string };
   onSelectPlace?: (slug: string) => void;
@@ -173,7 +177,7 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
               accessibilityActions={onSelectPlace ? [{ name: "activate" }] : undefined}
               onAccessibilityAction={onSelectPlace ? event => { if (event.nativeEvent.actionName === "activate") onSelectPlace(place.slug); } : undefined}
             >
-              {routeOverview ? <Pressable
+              {photoPins && renderPin ? <>{renderPin(place, index)}</> : routeOverview ? <Pressable
                 accessible
                 accessibilityRole={onSelectPlace ? "button" : undefined}
                 accessibilityState={onSelectPlace ? { selected: place.slug === currentSlug } : undefined}
@@ -256,6 +260,10 @@ function getLocationStatusMessage(
 }
 
 const styles = StyleSheet.create({
+  photoPin: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  photoPinImage: { width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: colors.surface, backgroundColor: colors.primarySoft, overflow: "hidden" },
+  photoPinFallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.mapMarker },
+
   overviewMap: { height: 240 }, overviewLoadingOverlay: { bottom: undefined, height: 240 }, overviewLocationButton: { width: 44, minHeight: 44 },
   fitButton: { position: "absolute", top: 12, start: 12, width: 44, minHeight: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
   overviewMarkerTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
