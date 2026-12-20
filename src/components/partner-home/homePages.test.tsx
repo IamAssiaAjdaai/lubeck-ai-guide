@@ -13,6 +13,7 @@ import MuseenHotelsPage, { metadata as partnerMetadata } from "@/app/museen-hote
 import { PARTNER_HOME_COPY } from "@/components/partner-home/partnerHomeCopy";
 import { HOME_PHOTO_CREDITS } from "@/components/traveler-home/photoCredits";
 import { TRAVELER_HOME_COPY } from "@/components/traveler-home/travelerHomeCopy";
+import { HOLSTENTOR_SAMPLES } from "@/lib/homePages";
 import { isPublicWebPath } from "@/lib/webSurface";
 
 const hrefs = () => [...document.querySelectorAll("a[href]")].map((link) => link.getAttribute("href")!);
@@ -55,13 +56,13 @@ describe("page for museums and hotels (#491)", () => {
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
     render(<MuseenHotelsPage />);
     const audio = () => document.querySelector("audio")!;
-    expect(audio().getAttribute("src")).toBe("/audio/holstentor-de.mp3");
+    expect(audio().getAttribute("src")).toBe(HOLSTENTOR_SAMPLES.de);
     expect(audio().getAttribute("preload")).toBe("none");
     for (const [name, locale] of [["English", "en"], ["Français", "fr"], ["Deutsch", "de"]] as const) {
       const button = screen.getByRole("button", { name });
       fireEvent.click(button);
       expect(button.getAttribute("aria-pressed")).toBe("true");
-      const src = `/audio/holstentor-${locale}.mp3`;
+      const src = HOLSTENTOR_SAMPLES[locale];
       expect(audio().getAttribute("src")).toBe(src);
       expect(existsSync(`public${src}`)).toBe(true);
       expect(audio().previousElementSibling!.getAttribute("lang")).toBe(locale);
@@ -81,7 +82,8 @@ describe("homepage for travelers", () => {
     const { container } = render(await Page());
     expect(container.querySelector("#top")!.getAttribute("lang")).toBe(locale);
     expect(screen.getAllByRole("heading", { level: 1 }).map((node) => node.textContent)).toEqual([TRAVELER_HOME_COPY[locale].title]);
-    expect(container.querySelector("audio")!.getAttribute("src")).toBe(`/audio/holstentor-${locale}.mp3`);
+    expect(container.querySelector("audio")!.getAttribute("src")).toBe(HOLSTENTOR_SAMPLES[locale]);
+    expect(container.textContent).toMatch(/KI-Stimme|AI voice/);
     const files = [...container.querySelectorAll("[src], source")].map((node) => node.getAttribute("src") ?? node.getAttribute("srcset")!);
     expect(files.length).toBeGreaterThan(10);
     for (const file of files) expect(existsSync(`public${file}`), file).toBe(true);

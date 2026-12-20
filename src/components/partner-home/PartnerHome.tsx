@@ -2,7 +2,7 @@ import Image from "next/image";
 import QRCode from "qrcode";
 
 import { landmarks } from "@/data/landmarks";
-import { HOME_PAGE_PATHS } from "@/lib/homePages";
+import { HOLSTENTOR_SAMPLES, HOME_PAGE_PATHS } from "@/lib/homePages";
 import type { LegalLocale } from "@/lib/legalPages";
 import { citywalkPublicUrl } from "@/lib/site";
 
@@ -16,7 +16,7 @@ const DEMO_LANGUAGES = [["de", "Deutsch"], ["en", "English"], ["fr", "Français"
 /** Text and recording of the same place in the same language; nothing is borrowed across languages. */
 const demoTracks: readonly ListenDemoTrack[] = DEMO_LANGUAGES.map(([locale, language]) => {
   const content = landmarks.find(({ slug }) => slug === "holstentor")!.content[locale];
-  return { locale, language, src: `/audio/holstentor-${locale}.mp3`, name: content.name, text: content.description };
+  return { locale, language, src: HOLSTENTOR_SAMPLES[locale], name: content.name, text: content.description };
 });
 
 function SampleQrCode({ locale }: { locale: LegalLocale }) {

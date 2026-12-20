@@ -12,7 +12,7 @@ export const PARTNER_HOME_COPY = {
     lead: "Wir machen aus Ihren Räumen, Objekten und Lieblingsorten kurze Hörstationen. Ihre Gäste scannen einen QR-Code und hören zu, ohne App und ohne Anmeldung.",
     howCta: "So funktioniert es",
     sign: { title: "Hören Sie rein", place: "Holstentor", hint: "Mit der Handykamera scannen. Keine App nötig." },
-    player: { partner: "Ihr Logo, Ihr Name", caption: "Hörbeispiel. Wählen Sie eine Sprache und drücken Sie auf Abspielen.", play: "Abspielen", pause: "Pause", back: "15 Sekunden zurück", forward: "15 Sekunden vor", position: "Position in der Aufnahme", language: "Sprache", error: "Die Aufnahme lässt sich gerade nicht abspielen." },
+    player: { partner: "Ihr Logo, Ihr Name", caption: "Hörbeispiel. Wählen Sie eine Sprache und drücken Sie auf Abspielen. Deutsch und Englisch spricht eine KI-Stimme.", play: "Abspielen", pause: "Pause", back: "15 Sekunden zurück", forward: "15 Sekunden vor", position: "Position in der Aufnahme", language: "Sprache", error: "Die Aufnahme lässt sich gerade nicht abspielen." },
     howTitle: "Vom Schild zur Geschichte",
     steps: [
       { title: "Scannen", text: "Ihr Gast hält die Kamera auf das Schild am Objekt, an der Rezeption oder im Zimmer." },
@@ -69,7 +69,7 @@ export const PARTNER_HOME_COPY = {
     lead: "We turn your rooms, objects and favorite places into short audio stops. Guests scan a QR code and listen, with no app and no account.",
     howCta: "How it works",
     sign: { title: "Listen in", place: "Holstentor", hint: "Scan with your phone camera. No app needed." },
-    player: { partner: "Your logo, your name", caption: "Audio example. Choose a language and press play.", play: "Play", pause: "Pause", back: "Back 15 seconds", forward: "Forward 15 seconds", position: "Position in the recording", language: "Language", error: "The recording cannot be played right now." },
+    player: { partner: "Your logo, your name", caption: "Audio example. Choose a language and press play. German and English are spoken by an AI voice.", play: "Play", pause: "Pause", back: "Back 15 seconds", forward: "Forward 15 seconds", position: "Position in the recording", language: "Language", error: "The recording cannot be played right now." },
     howTitle: "From the sign to the story",
     steps: [
       { title: "Scan", text: "Your guest points the camera at the sign by the object, at reception or in the room." },
