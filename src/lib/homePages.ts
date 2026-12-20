@@ -4,6 +4,17 @@ import type { LegalLocale } from "@/lib/legalPages";
 import { citywalkPublicUrl } from "@/lib/site";
 
 /** The homepage for travelers and the page for museums and hotels, in both languages. */
+/**
+ * The Holstentor sample on both homepages. German and English are AI voices
+ * (ElevenLabs, marked in the files) and the pages say so; French is spoken by a
+ * person. The app and the place pages keep their own recordings.
+ */
+export const HOLSTENTOR_SAMPLES = {
+  de: "/audio/home/holstentor-de.mp3",
+  en: "/audio/home/holstentor-en.mp3",
+  fr: "/audio/holstentor-fr.mp3",
+} as const;
+
 export const HOME_PAGE_PATHS = {
   traveler: { de: "/", en: "/en" },
   partner: { de: "/museen-hotels", en: "/en/museums-hotels" },
