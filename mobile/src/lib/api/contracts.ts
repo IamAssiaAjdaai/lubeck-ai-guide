@@ -66,6 +66,8 @@ export type PublicPlace = LocalizedContent<Readonly<{
   season?: SeasonalWindow;
   practicalInfo?: PlacePracticalInfo;
   practicalInfoVerifiedAt?: string;
+  /** Audio in this language exists for City Pass holders only. */
+  cityPassAudio?: true;
   mustSee?: boolean;
   practicalKind?: PracticalKind;
   partner?: PublicPartner;
@@ -81,7 +83,7 @@ export type PublicPlace = LocalizedContent<Readonly<{
 export type PublicPlaceCard = LocalizedContent<Readonly<{
   name: string;
   shortDescription: string;
-}>> & Omit<PublicPlace, keyof LocalizedContent<unknown> | "content" | "practicalInfo" | "practicalInfoVerifiedAt">;
+}>> & Omit<PublicPlace, keyof LocalizedContent<unknown> | "content" | "cityPassAudio" | "practicalInfo" | "practicalInfoVerifiedAt">;
 
 export type PublicFact = Readonly<{
   label: string;
@@ -102,6 +104,8 @@ export type PublicTour = LocalizedContent<Readonly<{
   slug: string;
   estimatedDurationMinutes?: number;
   stops: readonly PublicTourStop[];
+  /** Part of the City Pass: `stops` is empty until the pass is verified. */
+  cityPass?: Readonly<{ stopCount: number; visitMinutes?: number }>;
   partner?: PublicPartner;
   media: readonly PublicMedia[];
 }>;
@@ -286,6 +290,7 @@ function parsePlace(value: unknown): PublicPlace {
   const practicalInfo = readPracticalInfo(object.practicalInfo);
   return {
     ...card,
+    ...(object.cityPassAudio === true ? { cityPassAudio: true as const } : {}),
     ...(practicalInfo ? { practicalInfo } : {}),
     ...(practicalInfo && typeof object.practicalInfoVerifiedAt === "string" && !Number.isNaN(Date.parse(object.practicalInfoVerifiedAt))
       ? { practicalInfoVerifiedAt: object.practicalInfoVerifiedAt } : {}),
@@ -360,6 +365,7 @@ function parseTour(value: unknown): PublicTour {
           ),
         }),
     stops: object.stops.map(parseTourStop),
+    ...(object.cityPass === undefined ? {} : { cityPass: parseTourCityPass(object.cityPass) }),
     ...(partner ? { partner } : {}),
     media: parseMediaArray(object.media),
     ...localized,
@@ -373,6 +379,19 @@ function parseTour(value: unknown): PublicTour {
         : {}),
     },
   };
+}
+
+function parseTourCityPass(value: unknown): NonNullable<PublicTour["cityPass"]> {
+  const object = asObject(value, "tour city pass");
+  return {
+    stopCount: asFiniteNumber(object.stopCount, "tour stop count"),
+    ...(object.visitMinutes === undefined ? {} : { visitMinutes: asPositiveNumber(object.visitMinutes, "tour visit time") }),
+  };
+}
+
+export function parseTourStops(value: unknown): readonly PublicTourStop[] {
+  if (!Array.isArray(value)) throw new Error("Invalid tour stops.");
+  return value.map(parseTourStop);
 }
 
 function parseTourStop(value: unknown): PublicTourStop {

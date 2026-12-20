@@ -44,7 +44,7 @@ export default async function EditTourPage({ params, searchParams }: { params: P
 
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <StatusBadge status={tour.publicationStatus} />
-      <span className="text-sm text-text-secondary">{tour.stops.length} stops{tour.estimatedDurationMinutes ? ` · ${tour.estimatedDurationMinutes} min` : ""}</span>
+      <span className="text-sm text-text-secondary">{tour.stops.length} stops{tour.estimatedDurationMinutes ? ` · ${tour.estimatedDurationMinutes} min` : ""}{tour.requiresCityPass ? " · City Pass" : " · Free"}</span>
     </div>
 
     <div className="surface-card mt-6 p-5">

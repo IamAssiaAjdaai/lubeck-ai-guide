@@ -25,7 +25,7 @@ import { triggerCitywalkHaptic } from "../../lib/haptics";
 import { useNativeLocale } from "../../localization/LocaleProvider";
 import { nativeCityName } from "../../lib/displayNames";
 import { useAccountWalks } from "../../hooks/useAccountWalks";
-import { readCityUnlock } from "../../lib/cityUnlockAccess";
+import { cityPassEndLabel, readCityUnlockAccess } from "../../lib/cityUnlockAccess";
 import { loadLocalTrips } from "../../lib/tripStorage";
 import { loadSavedPlaces, loadSavedWalks } from "../../lib/walkStorage";
 import { createCitywalkApiClient } from "../../lib/api/client";
@@ -79,6 +79,7 @@ export default function AccountScreen() {
     error: boolean;
   }>({ walkKeys: [], citySlugs: [], savedPlaces: 0, loading: true, error: false });
   const [passState, setPassState] = useState<"loading" | "free" | "active" | "unavailable">("loading");
+  const [passEnd, setPassEnd] = useState<number>();
   const [apiDiagnostic, setApiDiagnostic] = useState<"idle" | "running" | string>("idle");
   const [travelerStyle, setTravelerStyle] = useState<TravelerStyle>(DEFAULT_TRAVELER_STYLE);
   const [styleDraft, setStyleDraft] = useState<TravelerStyle>(DEFAULT_TRAVELER_STYLE);
@@ -143,8 +144,8 @@ export default function AccountScreen() {
   useEffect(() => {
     if (!userId) return;
     let active = true;
-    void readCityUnlock("lubeck", userId)
-      .then((unlocked) => { if (active) setPassState(unlocked ? "active" : "free"); })
+    void readCityUnlockAccess("lubeck", userId)
+      .then((access) => { if (active) { setPassState(access.active ? "active" : "free"); setPassEnd(access.expiresAt); } })
       .catch(() => { if (active) setPassState("unavailable"); });
     return () => { active = false; };
   }, [userId]);
@@ -539,11 +540,11 @@ export default function AccountScreen() {
         {passState === "loading" ? <CitywalkLoading compact label={uxCopy(locale).account} /> : <>
           <AppText variant="label">{passState === "active" ? label("profile.cityExplorerPass").replace("{city}", lubeckName) : passState === "free" ? label("profile.freePlan") : label("profile.passUnavailable")}</AppText>
           <AppText variant="metadata" style={styles.muted}>
-            {passState === "active" ? label("profile.passActiveDescription") : passState === "free" ? label("profile.passFreeDescription") : label("profile.passUnavailableDescription")}
+            {passState === "active" ? passEnd === undefined ? label("profile.passActiveDescription") : cityPassEndLabel(passEnd, locale) : passState === "free" ? label("profile.passFreeDescription") : label("profile.passUnavailableDescription")}
           </AppText>
           {passState !== "unavailable" ? (
             <Link href={{ pathname: "/city/[citySlug]", params: { citySlug: "lubeck" } }} asChild>
-              <PrimaryButton tone="secondary" label={passState === "active" ? label("profile.openCity").replace("{city}", lubeckName) : label("profile.explorePass")} />
+              <PrimaryButton tone="secondary" label={label("profile.openCity").replace("{city}", lubeckName)} />
             </Link>
           ) : null}
         </>}

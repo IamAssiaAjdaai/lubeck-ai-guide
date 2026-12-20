@@ -50,6 +50,18 @@ Verification order:
 If either webhook secret is missing, the endpoint fails closed with 503. Invalid auth or
 signatures fail before any commerce DB mutation.
 
+### Sandbox purchases on the production backend
+
+App Review and TestFlight builds purchase in the store sandbox, free of charge, while
+talking to the production backend. Sandbox events are ignored there, except for accounts
+listed in the server-only variable `COMMERCE_REVENUECAT_SANDBOX_USER_IDS`: CITYWALK
+`user.id` values separated by commas. Unset or empty means no account. The same
+authorization, signature, product and 72-hour rules apply.
+
+List only the store review account and the team's own test accounts, and remove test
+accounts once acceptance is done. Keep the review account listed, because every app
+update is reviewed again. The RevenueCat webhook must be set to send sandbox events too.
+
 ## Identity
 
 CITYWALK is guest-first. The mobile SDK can begin with a RevenueCat anonymous customer.
@@ -62,6 +74,12 @@ mutable profile fields are never identities. If an account has been deleted, a l
 webhook cannot recreate or reattach that account.
 
 ## Product contract
+
+Google Play identifiers arrive as `<subscription_id>:<base_plan_id>`. The app's City Pass
+adapter and the webhook compare the part before the colon. Google sells the City Pass as a
+prepaid plan: a purchase is accepted as `INITIAL_PURCHASE` or `RENEWAL` only with
+`period_type` `PREPAID`. RevenueCat's docs do not state which event a prepaid purchase
+sends, so confirm it with a Google license-test purchase.
 
 RevenueCat mobile packages:
 

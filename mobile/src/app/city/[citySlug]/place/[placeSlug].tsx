@@ -49,6 +49,7 @@ import {
 } from "../../../../hooks/usePublicContent";
 import { citywalkApi } from "../../../../lib/api/instance";
 import { localEditorialPreview } from "../../../../lib/api/editorialPreview";
+import { CityPassAudio } from "../../../../components/CityPassLock";
 import { usePremiumAccess } from "../../../../hooks/usePremiumAccess";
 import { premiumEnabled } from "../../../../lib/revenueCatPremiumCore";
 import {
@@ -495,6 +496,13 @@ function PlaceContent() {
                 </Link>
               ) : null}
             </View>
+          ) : place.cityPassAudio && !preview ? (
+            <CityPassAudio
+              citySlug={identity.citySlug}
+              cityName={placeState.data.city.content.name}
+              placeSlug={place.slug}
+              title={`${nativePlaceName(identity.citySlug, place.slug, place.content.name, locale)} ${messages.audioGuide}`}
+            />
           ) : (
             <View style={[styles.audioNotice, nativeTextBlock(direction)]}>
               <AppText variant="label">{messages.audioGuide}</AppText>

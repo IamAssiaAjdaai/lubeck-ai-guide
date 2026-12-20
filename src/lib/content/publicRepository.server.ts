@@ -1,4 +1,5 @@
 import { resolveLocalizedContent } from "@citywalk/i18n/content";
+import { publishedRouteTiming } from "@citywalk/traveler-core";
 import { getLubeckEditorial, lubeckEditorialLocales } from "@/data/lubeckEditorial";
 import "server-only";
 import { seasonalStatus } from "../../../packages/traveler-core/src/seasonalWindow";
@@ -62,6 +63,8 @@ export type PublicTour = Readonly<{
     position: number;
     visitDurationMinutes?: number;
   }>[];
+  /** Part of the City Pass. Its stops must never reach a public response. */
+  requiresCityPass?: true;
 }>;
 
 export type PublicCitySnapshot = Readonly<{
@@ -280,7 +283,7 @@ export function toLocalizedPublicCityResponse(
       return [{
         slug: tour.slug,
         estimatedDurationMinutes: tour.estimatedDurationMinutes,
-        stops: tour.stops,
+        ...publicStops(tour),
         ...partnerBranding(snapshot.partners?.tours, tour.slug),
         media: publicMediaForLocale(
           snapshot.media?.tours[tour.slug] ?? [],
@@ -507,11 +510,18 @@ async function loadPublishedDatabaseSnapshot(
     ...publishedPlaces.filter(ownedByPartner).map(({ id }) => id),
     ...stopRows.filter(({ tourId }) => freeTourIds.has(tourId)).map(({ placeId }) => placeId),
   ]);
+  // Audio is also free along every walk that is not part of the City Pass.
+  const freeAudioTourIds = new Set(publishedTourRows
+    .filter(({ id, requiresCityPass }) => !requiresCityPass || freeTourIds.has(id)).map(({ id }) => id));
+  const freeAudioPlaceIds = new Set([
+    ...freePlaceIds,
+    ...stopRows.filter(({ tourId }) => freeAudioTourIds.has(tourId)).map(({ placeId }) => placeId),
+  ]);
   const mediaSnapshot = await getPublicMediaSnapshot(
     city.id,
     publishedPlaces.map(({ id }) => id),
     publishedTourRows.map(({ id }) => id),
-    { placeIds: freePlaceIds, tourIds: freeTourIds },
+    { placeIds: freeAudioPlaceIds, tourIds: freeAudioTourIds },
   );
   const partnersBySlug = (rows: readonly Readonly<{ slug: string; partnerId: number | null }>[]) =>
     Object.fromEntries(rows.flatMap(({ slug, partnerId }) => {
@@ -620,6 +630,7 @@ async function loadPublishedDatabaseSnapshot(
       ...(tour.estimatedDurationMinutes
         ? { estimatedDurationMinutes: tour.estimatedDurationMinutes }
         : {}),
+      ...(tour.requiresCityPass && !freeTourIds.has(tour.id) ? { requiresCityPass: true as const } : {}),
       content: Object.fromEntries(
         tourLocalizations
           .filter(({ tourId, locale }) => tourId === tour.id && isLocale(locale))
@@ -908,6 +919,16 @@ function publicMediaForLocale(
 }
 
 /** #499: no sign-in, purchase or Premium needed for this place. */
+/** A City Pass walk shows its size, not its route. Pass holders get the stops from the commerce API. */
+function publicStops(tour: PublicTour) {
+  if (!tour.requiresCityPass) return { stops: tour.stops };
+  const { visitMinutes } = publishedRouteTiming(tour);
+  return {
+    stops: [],
+    cityPass: { stopCount: tour.stops.length, ...(visitMinutes === undefined ? {} : { visitMinutes }) },
+  };
+}
+
 export function isFreePlace(snapshot: PublicCitySnapshot, slug: string): boolean {
   return snapshot.partners?.freePlaces.includes(slug) ?? false;
 }

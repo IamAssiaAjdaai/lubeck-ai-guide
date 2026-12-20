@@ -30,8 +30,8 @@ export async function GET(
       request,
       asset,
       "Public media",
-      // A shared cache would keep serving it after the partnership ends.
-      asset.partnerFree ? "private, no-store" : PUBLIC_MEDIA_CACHE_CONTROL,
+      // A shared cache would keep serving it after it stops being free.
+      asset.freePremium ? "private, no-store" : PUBLIC_MEDIA_CACHE_CONTROL,
     );
   } catch {
     emitOperationalFailure({

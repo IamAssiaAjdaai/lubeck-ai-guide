@@ -20,6 +20,17 @@ Native subscription UI must display the localized price returned by the store / 
 purchase SDK. Do not hard-code the monthly or yearly EUR target into purchase UI or use
 it to validate provider evidence.
 
+### Launch scope (owner decision, 20 December 2026)
+
+Only the Lübeck City Pass (€4.99, one-time, 72h) is sold at launch. Monthly and yearly
+Premium and offline use come later and must not be advertised before they exist.
+
+- Each walk has a setting in Admin: free, or City Pass only. New walks are free.
+- A City Pass walk shows its title, time and number of stops publicly. Its stops come
+  only from `/api/commerce/city-pass/[citySlug]/walks/[tourSlug]`, after the entitlement check.
+- Audio marked "City Pass premium" is free at the stops of a free published walk and for
+  active partners. Otherwise it needs the pass.
+
 ## Access tiers
 
 CITYWALK has three authorization outcomes:

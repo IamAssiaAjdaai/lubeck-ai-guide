@@ -14,6 +14,14 @@ export const CITYWALK_CITY_PASS_72H = Object.freeze({
   }),
 });
 
+/**
+ * Google Play subscriptions reach the app and the webhook as "<product>:<base plan>".
+ * Apple products carry no suffix. Both name the same CITYWALK product.
+ */
+export function storeProductIdentifier(identifier: string): string {
+  return identifier.split(":", 1)[0];
+}
+
 export const CITYWALK_ACCESS_LEVELS = [
   "free",
   "city_pass",

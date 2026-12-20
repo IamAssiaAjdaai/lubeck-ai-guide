@@ -286,6 +286,8 @@ function resolveTours(
   );
 
   return snapshot.tours.flatMap((tour): ResolvedTour[] => {
+    // City Pass walks are used in the app; the website must not show their route.
+    if (tour.requiresCityPass) return [];
     const content = resolvePublicLocalization(tour.content, locale);
     const orderedStops = [...tour.stops].sort(
       (first, second) => first.position - second.position,
@@ -338,8 +340,9 @@ export function resolveCityPlannerOrigin(
   const placesBySlug = new Map(
     snapshot.places.map((place) => [place.slug, place] as const),
   );
-  const firstTourStop = snapshot.tours[0]
-    ? [...snapshot.tours[0].stops].sort(
+  const firstTour = snapshot.tours.find((tour) => !tour.requiresCityPass);
+  const firstTourStop = firstTour
+    ? [...firstTour.stops].sort(
         (first, second) => first.position - second.position,
       )[0]
     : undefined;

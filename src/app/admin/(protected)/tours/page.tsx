@@ -37,7 +37,7 @@ export default async function ToursPage({ searchParams }: { searchParams: Promis
       key: tour.id,
       href: `/admin/tours/${tour.id}`,
       title,
-      subtitle: query.city ? tour.slug : `${tour.slug} · ${tour.city?.slug ?? ""}`,
+      subtitle: `${tour.slug}${query.city ? "" : ` · ${tour.city?.slug ?? ""}`}${tour.requiresCityPass ? " · City Pass" : ""}`,
       status: tour.publicationStatus,
       updatedAt: tour.updatedAt,
       cells: [

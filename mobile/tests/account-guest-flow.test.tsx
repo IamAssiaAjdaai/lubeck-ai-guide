@@ -30,7 +30,7 @@ vi.mock("../src/lib/api/client", () => ({
   }),
 }));
 vi.mock("../src/lib/auth/lifecycle", () => ({ deleteNativeAccount: mocks.deleteAccount }));
-vi.mock("../src/lib/cityUnlockAccess", () => ({ readCityUnlock: mocks.readCityUnlock }));
+vi.mock("../src/lib/cityUnlockAccess", () => ({ readCityUnlockAccess: mocks.readCityUnlock, cityPassEndLabel: () => "Pass active until Wed" }));
 vi.mock("../src/hooks/useAccountWalks", () => ({ useAccountWalks: () => ({
   userId: mocks.session?.user.id, walks: mocks.accountWalks, loading: false, error: false, refresh: vi.fn(),
 }) }));
@@ -87,7 +87,7 @@ beforeEach(() => {
   mocks.deleteAccount.mockResolvedValue({}); mocks.requestPasswordReset.mockResolvedValue({ data: { status: true } });
   mocks.sendVerificationEmail.mockResolvedValue({ data: { status: true } });
   mocks.updateUser.mockResolvedValue({}); mocks.changePassword.mockResolvedValue({});
-  mocks.readCityUnlock.mockResolvedValue(false); mocks.getCities.mockResolvedValue({ cities: [{ slug: "lubeck" }] }); mocks.accountWalks = []; mocks.savedWalks = []; mocks.localTrips = []; mocks.savedPlaces = [];
+  mocks.readCityUnlock.mockResolvedValue({ active: false, tier: "free" }); mocks.getCities.mockResolvedValue({ cities: [{ slug: "lubeck" }] }); mocks.accountWalks = []; mocks.savedWalks = []; mocks.localTrips = []; mocks.savedPlaces = [];
   mocks.signIn.mockResolvedValue({}); mocks.socialSignIn.mockResolvedValue({}); mocks.linkSocial.mockResolvedValue({});
   mocks.signUp.mockResolvedValue({}); mocks.signOut.mockResolvedValue({});
   mocks.data = new Map(["citywalk:native:v2:saved", "citywalk:native:v2:places", "citywalk:native:v2:active:lubeck", "citywalk:local-trips:v2", "citywalk:native:locale:v1", "citywalk:native:public-review:v1"].map(key => [key, `existing-${key}`]));
@@ -229,7 +229,7 @@ describe("account management with real capability boundaries", () => {
       { citySlug: "lubeck", slug: "holstentor", name: "Holstentor" },
       { citySlug: "hamburg", slug: "speicherstadt", name: "Speicherstadt" },
     ];
-    mocks.readCityUnlock.mockResolvedValue(true);
+    mocks.readCityUnlock.mockResolvedValue({ active: true, tier: "city_pass", expiresAt: 1 });
     render(<AccountScreen />);
     expect(await screen.findByText(copy("profile.explorerTitle"))).toBeTruthy();
     expect(screen.getByText(copy("profile.travelStyle"))).toBeTruthy();

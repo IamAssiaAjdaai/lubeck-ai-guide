@@ -1,4 +1,5 @@
 import { getWalkVerifiedSources } from "@/lib/walk/verifiedSources.server";
+import { getPremiumPlaceAudio } from "@/lib/commerce/premiumMedia.server";
 import { getContentSource } from "@/lib/content/source";
 import { PublicContentNotFoundError } from "@/lib/content/errors";
 import {
@@ -25,10 +26,20 @@ export async function GET(
     const snapshot = await getPublicCitySnapshot(citySlug);
     // Resolve publication first; source verification never grants publication.
     const detail = toLocalizedPublicPlaceResponse(snapshot, placeSlug, requestedLocale);
-    const verifiedSources = await getWalkVerifiedSources(citySlug, placeSlug, getContentSource());
+    const source = getContentSource();
+    const hasAudio = detail.place.media.some(({ kind, purpose }) => kind === "audio" && purpose === "audio");
+    const [verifiedSources, lockedAudio] = await Promise.all([
+      getWalkVerifiedSources(citySlug, placeSlug, source),
+      // Only says that City Pass audio exists; the file stays behind the commerce API.
+      source === "code" || hasAudio ? undefined : getPremiumPlaceAudio(citySlug, placeSlug, requestedLocale),
+    ]);
     return publicContentJsonResponse(
       request,
-      { ...detail, verifiedSources },
+      {
+        ...detail,
+        place: { ...detail.place, ...(lockedAudio ? { cityPassAudio: true as const } : {}) },
+        verifiedSources,
+      },
       performance.now() - startedAt,
       detail.place.status === "seasonal",
     );

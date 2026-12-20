@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -15,6 +15,7 @@ import {
   commerceSubscriptions,
 } from "@/db/commerceSchema";
 import {
+  handleRevenueCatWebhookRequest,
   processRevenueCatWebhookEvent,
   type RevenueCatWebhookEnvelope,
 } from "@/lib/commerce/revenueCatWebhook.server";
@@ -322,11 +323,59 @@ describe.skipIf(!runIntegration)("RevenueCat PostgreSQL reconciliation", () => {
       expect(entitlement).toMatchObject({
         userId, scopeType: "city", scopeKey: "lubeck", status: "active", expiresAt: new Date(purchasedAt + 3 * DAY),
       });
+
+      const onGoogle = (id: string, type: string, eventAt: number, period?: string) => {
+        const { api_version, event } = envelope({
+          id, type, eventAt, productId: "com.citywalk.lubeck.pass72h:prepaid-3d",
+          originalTransactionId: suffix + "-google", expirationAt: eventAt + 30 * DAY,
+        });
+        return processRevenueCatWebhookEvent({ api_version, event: { ...event, store: "PLAY_STORE", period_type: period } });
+      };
+      const again = purchasedAt + 10 * DAY;
+      await expect(onGoogle("google-normal", "INITIAL_PURCHASE", purchasedAt, "NORMAL")).resolves.toBe("ignored");
+      await expect(onGoogle("google-first", "INITIAL_PURCHASE", purchasedAt, "PREPAID")).resolves.toBe("processed");
+      await expect(onGoogle("google-expired", "EXPIRATION", purchasedAt + 3 * DAY, "PREPAID")).resolves.toBe("processed");
+      await expect(onGoogle("google-again", "RENEWAL", again, "PREPAID")).resolves.toBe("processed");
+      const google = await db.select().from(commerceEntitlements)
+        .where(eq(commerceEntitlements.sourceSubscriptionId, `rc:play_store:${suffix}-google`));
+      expect(google).toHaveLength(1);
+      expect(google[0]).toMatchObject({ status: "active", expiresAt: new Date(again + 3 * DAY) });
+      const [googleSubscription] = await db.select().from(commerceSubscriptions)
+        .where(eq(commerceSubscriptions.id, `rc:play_store:${suffix}-google`));
+      expect(googleSubscription).toMatchObject({ willRenew: false, providerProductId: "com.citywalk.lubeck.pass72h" });
     } finally {
       await db.delete(commerceEntitlements).where(eq(commerceEntitlements.productId, pass.id));
       await db.delete(commerceSubscriptions).where(eq(commerceSubscriptions.productId, pass.id));
       await db.delete(commerceProductGrants).where(eq(commerceProductGrants.productId, pass.id));
       await db.delete(commerceProducts).where(eq(commerceProducts.id, pass.id));
+    }
+  });
+
+  it("accepts a sandbox purchase on production only for a listed test account", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("COMMERCE_REVENUECAT_WEBHOOK_AUTHORIZATION", "test-authorization");
+    vi.stubEnv("COMMERCE_REVENUECAT_WEBHOOK_SIGNING_SECRET", "test-signing");
+    const deliver = (id: string, app_user_id: string) => {
+      const { api_version, event } = envelope({
+        id, type: "INITIAL_PURCHASE", eventAt: Date.parse("2033-01-01T00:00:00Z"),
+        originalTransactionId: `${suffix}-${id}`,
+      });
+      const rawBody = JSON.stringify({ api_version, event: { ...event, app_user_id } });
+      const t = Math.floor(Date.now() / 1000);
+      const v1 = createHmac("sha256", "test-signing").update(`${t}.${rawBody}`).digest("hex");
+      return handleRevenueCatWebhookRequest({ rawBody, headers: new Headers({
+        authorization: "test-authorization", "x-revenuecat-webhook-signature": `t=${t},v1=${v1}`,
+      }) });
+    };
+    try {
+      vi.stubEnv("COMMERCE_REVENUECAT_SANDBOX_USER_IDS", "");
+      await expect(deliver("sandbox-unset", userId)).resolves.toBe("ignored");
+      vi.stubEnv("COMMERCE_REVENUECAT_SANDBOX_USER_IDS", `someone-else, ${userId}`);
+      await expect(deliver("sandbox-unlisted", deletedUserId)).resolves.toBe("ignored");
+      await expect(deliver("sandbox-part", userId.slice(0, -1))).resolves.toBe("ignored");
+      await expect(deliver("sandbox-listed", userId)).resolves.toBe("processed");
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 

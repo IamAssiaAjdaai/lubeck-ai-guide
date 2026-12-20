@@ -393,6 +393,7 @@ export const toursTable = pgTable(
       .default("draft")
       .notNull(),
     estimatedDurationMinutes: integer("estimated_duration_minutes"),
+    requiresCityPass: boolean("requires_city_pass").default(false).notNull(),
     partnerId: integer("partner_id"),
     ...actorColumns(),
     ...contentTimestamps(),
