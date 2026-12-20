@@ -4,6 +4,7 @@ import { uxCopy } from "../../../../design/uxCopy";
 import { nativePlaceName } from "../../../../lib/displayNames";
 import { NativeBrand } from "../../../../components/NativeChrome";
 import { buildWalkGuideContext } from "@citywalk/traveler-core/walkGuideContext";
+import { nativeAuthClient } from "../../../../lib/auth/client";
 import { CityUnlockGate } from "../../../../components/CityUnlockGate";
 import { revenueCatCityPassEnabled } from "../../../../lib/cityUnlock";
 import { remainingWalkBudget } from "@citywalk/traveler-core/walkJourney";
@@ -36,7 +37,7 @@ import {
   startGuideTurn,
   type GuideConversationMessage,
 } from "../../../../lib/guideConversation";
-import { guideConversationStore } from "../../../../lib/guideConversationStorage";
+import { GUEST_CONVERSATION_OWNER, guideConversationStore } from "../../../../lib/guideConversationStorage";
 import { canSubmitGuideQuestion, classifyGuideFailure, isGuideAllowanceExhausted, type GuideFailure } from "../../../../lib/guideFailure";
 import { parsePlaceRouteIdentity } from "../../../../lib/routing";
 import { triggerCitywalkHaptic } from "../../../../lib/haptics";
@@ -91,9 +92,21 @@ export default function GuideScreen() {
   />;
 }
 
-export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFree = false }: {
-  citySlug: string; placeSlug?: string; title: string; partnerFree?: boolean;
-}) {
+type GuideConversationProps = { citySlug: string; placeSlug?: string; title: string; partnerFree?: boolean };
+
+/** One conversation per account: signing in, out or to another account opens that traveler's own. */
+export function GuideConversationScreen(props: GuideConversationProps) {
+  const { locale, messages } = useNativeLocale();
+  const { data: session, isPending } = nativeAuthClient.useSession();
+  const owner = session?.user.id ?? GUEST_CONVERSATION_OWNER;
+  // The City Pass sheet sits outside the conversation, so signing in from it keeps it open.
+  return <CityUnlockGate citySlug={props.citySlug} cityName="Lübeck">{(authorize) => isPending && !session
+    ? <Screen navigation={false}><AppText variant="screenTitle">{messages.askGuideTitle}</AppText><AppText accessibilityLiveRegion="polite">{uxCopy(locale).assistant}</AppText><InlineLoadingDots /></Screen>
+    : <OwnedGuideConversation key={owner} owner={owner} authorize={authorize} {...props} />
+  }</CityUnlockGate>;
+}
+
+function OwnedGuideConversation({ owner, authorize, citySlug, placeSlug, title, partnerFree = false }: GuideConversationProps & { owner: string; authorize(): Promise<boolean> }) {
   const router = useRouter();
   const { direction, locale, messages } = useNativeLocale();
   const welcome = placeSlug ? messages.guideWelcome : translate(locale, "assistant.cityGuideWelcome", { city: title });
@@ -117,7 +130,7 @@ export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFre
   useEffect(() => {
     let active = true;
     if (!identityCitySlug || !identityPlaceSlug) return () => { active = false; };
-    void guideConversationStore.load(identityCitySlug, identityPlaceSlug).then((stored) => {
+    void guideConversationStore.load(owner, identityCitySlug, identityPlaceSlug).then((stored) => {
       if (!active) return;
       setAllowance(undefined);
       setFailure(undefined);
@@ -126,7 +139,7 @@ export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFre
       setHydratedKey(`${identityCitySlug}:${identityPlaceSlug}`);
     });
     return () => { active = false; };
-  }, [identityCitySlug, identityPlaceSlug, welcome]);
+  }, [owner, identityCitySlug, identityPlaceSlug, welcome]);
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: conversation.length > 1 });
@@ -204,7 +217,7 @@ export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFre
         sources: result.sources,
       });
       setConversation(completed);
-      void guideConversationStore.save(citySlug, identityPlaceSlug, completed);
+      void guideConversationStore.save(owner, citySlug, identityPlaceSlug, completed);
     } catch (requestError) {
       const apiError = requestError instanceof CitywalkApiError ? requestError : undefined;
       if (apiError?.allowance) setAllowance(apiError.allowance);
@@ -223,10 +236,14 @@ export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFre
   const showCityPass = limitReached && allowance?.tier === "free" && revenueCatCityPassEnabled() && citySlug === "lubeck" && !partnerFree;
   const sendDisabled = !canSend;
   const hasTravelerMessage = conversation.some((message) => message.role === "user");
-  const suggestions = [
+  const suggestions = placeSlug ? [
     messages.guideSuggestionImportant,
     messages.guideSuggestionNotice,
     messages.guideSuggestionOneMinute,
+  ] : [
+    translate(locale, "assistant.citySuggestionFirst", { city: title }),
+    translate(locale, "assistant.citySuggestionTwoHours"),
+    translate(locale, "assistant.citySuggestionRain"),
   ];
 
   return (
@@ -322,7 +339,7 @@ export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFre
                       ? messages.guideFreeLimitBody.replace("{count}", String(allowance.limit))
                       : messages.guideRateLimited}
                 </AppText>
-                {showCityPass ? <CityUnlockGate citySlug={citySlug} cityName="Lübeck">{(authorize) => (
+                {showCityPass ? (
                   <Pressable
                     accessibilityRole="link"
                     onPress={() => void authorize().then((allowed) => { if (allowed) { setAllowance(undefined); setFailure(undefined); } })}
@@ -330,7 +347,7 @@ export function GuideConversationScreen({ citySlug, placeSlug, title, partnerFre
                   >
                     <AppText variant="label" style={styles.upgradeText}>{messages.guideUnlockPass}</AppText>
                   </Pressable>
-                )}</CityUnlockGate> : null}
+                ) : null}
                 <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.maybeLaterButton}>
                   <AppText variant="caption" style={styles.limitFootnote}>{messages.guideMaybeLater}</AppText>
                 </Pressable>

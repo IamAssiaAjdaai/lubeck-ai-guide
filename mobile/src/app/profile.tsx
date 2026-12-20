@@ -1,3 +1,4 @@
+import { nativeCityName } from "../lib/displayNames";
 import { photoCreditsCopy } from "../lib/photoCredits";
 import { t, type TranslationKey } from "@citywalk/i18n";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
@@ -5,6 +6,7 @@ import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { CityPassCard } from "../components/CityPassCard";
 import { NativeIcon } from "../components/NativeIcon";
 import { AppText, PrimaryButton, PressableSurface, Screen } from "../components/ui";
 import { CitywalkLoading } from "../components/CitywalkLoading";
@@ -141,6 +143,8 @@ export default function ProfileScreen() {
           </View>
         </View>
       ) : null}
+
+      {isPending ? null : <CityPassCard citySlug="lubeck" cityName={nativeCityName("lubeck", "Lübeck", locale)} />}
 
       {session ? (
         <>

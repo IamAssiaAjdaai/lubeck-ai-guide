@@ -43,8 +43,8 @@ describe("native conversational guide experience", () => {
   });
 
   it("restores and persists only completed place-scoped answers", () => {
-    expect(guideSource).toContain("guideConversationStore.load(identityCitySlug, identityPlaceSlug)");
-    expect(guideSource).toContain("guideConversationStore.save(citySlug, identityPlaceSlug, completed)");
+    expect(guideSource).toContain("guideConversationStore.load(owner, identityCitySlug, identityPlaceSlug)");
+    expect(guideSource).toContain("guideConversationStore.save(owner, citySlug, identityPlaceSlug, completed)");
     expect(guideSource).toContain("!hydrated");
   });
 

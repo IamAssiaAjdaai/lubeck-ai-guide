@@ -165,13 +165,26 @@ it("keeps bounded single-line tab labels that shrink to fit, in the bar below th
   const bar = screen.getByRole("tablist");
   expect(bar.dataset.style).toContain('\"flexShrink\":0');
   expect(bar.parentElement).toBe(screen.getByTestId("safe-area"));
-  expect(screen.getByTestId("scroll-content").nextElementSibling).toBe(bar);
+  expect(screen.getByTestId("scroll-content").parentElement!.nextElementSibling).toBe(bar);
   for (const tab of screen.getAllByRole("tab")) {
     const text = tab.querySelector('[data-fit]') as HTMLElement;
     expect(text.dataset.fit).toBe("true");
     expect(text.dataset.lines).toBe("1");
     expect(text.dataset.maxScale).toBe(String(CHROME_MAX_FONT_SCALE));
   }
+});
+it.each([["/", {}], ["/saved", {}], ["/profile", {}], ["/city/lubeck/explore", { citySlug: "lubeck" }]] as const)("opens the guide of the traveler's city from %s", (path, params) => {
+  state.path = path; state.params = params;
+  render(<Screen>Content</Screen>);
+  fireEvent.click(screen.getByRole("button", { name: walkCopy("en").ask }));
+  expect(state.navigate).toHaveBeenCalledExactlyOnceWith({ pathname: "/city/[citySlug]/assistant", params: { citySlug: "lubeck" } });
+});
+it("leaves account forms and full-screen steps without the guide button", () => {
+  state.path = "/account"; state.params = {};
+  const view = render(<Screen>Form</Screen>);
+  expect(screen.queryByRole("button", { name: walkCopy("en").ask })).toBeNull();
+  state.path = "/"; view.rerender(<Screen navigation={false}>Step</Screen>);
+  expect(screen.queryByRole("button", { name: walkCopy("en").ask })).toBeNull();
 });
 it("bounds tab label growth by default and lets a screen choose its own bound", () => {
   state.path = "/city/lubeck"; state.params = { citySlug: "lubeck" };

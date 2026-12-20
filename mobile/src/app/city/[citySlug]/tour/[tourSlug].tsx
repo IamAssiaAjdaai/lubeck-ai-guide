@@ -50,7 +50,7 @@ function CityPassRoutePreview({ data, tour }: { data: PublicCitySummaryResponse;
   const { state, refresh } = useCityPassContent(useCallback(() => loadCityPassStops(citySlug, tourSlug), [citySlug, tourSlug]));
   if (state.status === "ready") return <RoutePreview data={data} tour={{ ...tour, stops: state.content }} />;
   const size = publishedRouteSize(tour), textStyle = nativeContentTextStyle(locale, tour.resolvedLocale);
-  return <Screen navigation={false}>
+  return <Screen navigation={false} ask>
     <Stack.Screen options={{ title: tour.content.title }} />
     <View style={styles.headingBlock}>
       <AppText variant="caption" style={styles.city}>{nativeCityName(citySlug, data.city.content.name, locale)} · {routePreviewCopy(locale).walking}</AppText>
@@ -82,7 +82,7 @@ function RoutePreview({ data, tour }: { data: PublicCitySummaryResponse; tour: P
   const citySlug = data.city.slug;
   const textStyle = nativeContentTextStyle(locale, tour.resolvedLocale);
   const photoStops = stops.filter(({place}) => explorePhotography(citySlug, place));
-  return <Screen key={`route-preview-${fontScale}`} navigation={false} footer={complete ? <CuratedTourControls citySlug={tripIdentity.citySlug} tourSlug={tour.slug} stopSlugs={tripIdentity.stopSlugs} renderStart={({ busy, disabled, onPress }) => (
+  return <Screen key={`route-preview-${fontScale}`} navigation={false} ask footer={complete ? <CuratedTourControls citySlug={tripIdentity.citySlug} tourSlug={tour.slug} stopSlugs={tripIdentity.stopSlugs} renderStart={({ busy, disabled, onPress }) => (
     <PrimaryButton label={copy.start} busy={busy} disabled={disabled} onPress={onPress} labelStyle={largeText ? { fontSize: 15 * Math.min(fontScale, 2) / fontScale, lineHeight: 22 * Math.min(fontScale, 2) / fontScale } : undefined} haptic="medium" leadingIcon={largeText ? undefined : <NativeIcon ios="figure.walk" android="directions_walk" color="#FFFFFF" size={20} />} />
   )} /> : <PrimaryButton disabled label={copy.start} />}>
     <Stack.Screen options={{ title: tour.content.title }} />
