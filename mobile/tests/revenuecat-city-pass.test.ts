@@ -61,6 +61,17 @@ describe("RevenueCat City Pass adapter", () => {
     await expect(h.billing.product("wrong-product")).resolves.toBeUndefined();
   });
 
+  it("finds the Google product, whose identifier carries its base plan", async () => {
+    const h = fixture();
+    const productIdentifier = `${pass.productIdentifier}:prepaid-3d` as typeof pass.productIdentifier;
+    const google = { identifier: pass.packageIdentifier, product: { identifier: productIdentifier } };
+    h.loadPlans.mockResolvedValue([{ kind: "city_pass_72h", packageIdentifier: pass.packageIdentifier, productIdentifier, localizedPrice: "4,99 €", currencyCode: "EUR", price: 4.99 }]);
+    h.getOfferings.mockResolvedValue({ current: { availablePackages: [google] } });
+    await expect(h.billing.product(pass.productIdentifier)).resolves.toEqual({ id: pass.productIdentifier, localizedPrice: "4,99 €" });
+    await expect(h.billing.purchase(pass.productIdentifier, "user-123")).resolves.toEqual({ status: "purchased" });
+    expect(h.purchasePackage).toHaveBeenCalledWith(google);
+  });
+
   it("synchronizes immutable CITYWALK identity before an explicit purchase", async () => {
     const h = fixture();
     await expect(h.billing.purchase(pass.productIdentifier, "user-123")).resolves.toEqual({ status: "purchased" });
