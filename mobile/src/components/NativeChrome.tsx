@@ -65,6 +65,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
     { key: "profile", label: t.profile, ios: "person.crop.circle", android: "person_outline", href: "/profile" },
   ] as const;
   return (
+    <View style={styles.navigationHolder}>
     <View style={[styles.navigation, { direction }]} accessibilityRole="tablist">
       {items.map((item) => (
         <Pressable
@@ -93,7 +94,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
               router.dismissTo(item.href as Href);
             }
           }}
-          style={styles.tab}
+          style={[styles.tab, active === item.key && styles.tabActive]}
         >
           <NativeIcon
             ios={item.ios}
@@ -118,6 +119,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
           </Text>
         </Pressable>
       ))}
+    </View>
     </View>
   );
 }
@@ -150,18 +152,32 @@ const styles = StyleSheet.create({
   },
   mark: BRAND_MARK_SIZE,
   name: { flexShrink: 1, color: citywalkBrand.colors.navy, fontSize: 18, fontWeight: "600", letterSpacing: 1.8 },
+  navigationHolder: {
+    flexShrink: 0,
+    alignItems: "center",
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+    backgroundColor: "transparent",
+  },
+  // A floating pill: same five tabs and hit areas, lifted off the screen edge.
   navigation: {
     flexShrink: 0,
     width: "100%",
     maxWidth: 576,
-    alignSelf: "center",
     backgroundColor: colors.surface,
-    minHeight: layout.navigationHeight,
-    paddingTop: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    minHeight: layout.navigationHeight + spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.xs,
+    borderRadius: 34,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     flexDirection: "row",
+    shadowColor: colors.text,
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
   },
   tab: {
     flex: 1,
@@ -170,8 +186,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.xs,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.xs,
+    borderRadius: 28,
   },
+  tabActive: { backgroundColor: colors.primarySoft },
   tabLabel: {
     width: "100%",
     ...typography.caption,

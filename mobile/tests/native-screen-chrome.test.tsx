@@ -165,8 +165,10 @@ it("keeps bounded single-line tab labels that shrink to fit, in the bar below th
   render(<HomeScreen />);
   const bar = screen.getByRole("tablist");
   expect(bar.dataset.style).toContain('\"flexShrink\":0');
-  expect(bar.parentElement).toBe(screen.getByTestId("safe-area"));
-  expect(screen.getByTestId("scroll-content").parentElement!.nextElementSibling).toBe(bar);
+  // The bar floats inside a transparent holder that sits last in the screen.
+  const holder = bar.parentElement!;
+  expect(holder.parentElement).toBe(screen.getByTestId("safe-area"));
+  expect(screen.getByTestId("scroll-content").parentElement!.nextElementSibling).toBe(holder);
   for (const tab of screen.getAllByRole("tab")) {
     const text = tab.querySelector('[data-fit]') as HTMLElement;
     expect(text.dataset.fit).toBe("true");
