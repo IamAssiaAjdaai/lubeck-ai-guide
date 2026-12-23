@@ -36,16 +36,19 @@ function OnSaleCityPassCard({ citySlug, cityName }: { citySlug: string; cityName
   const active = pass && pass.userId === userId ? pass : undefined;
   return <View testID="city-pass-card" style={[styles.card, nativeTextBlock(direction)]}>
     <CityPassBadge />
-    <AppText variant="heading">{t(locale, "unlock.title", { city: cityName })}</AppText>
-    <AppText>{active
+    <AppText variant="heading" style={styles.onDark}>{t(locale, "unlock.title", { city: cityName })}</AppText>
+    <AppText style={styles.onDarkMuted}>{active
       ? active.expiresAt === undefined ? t(locale, "profile.passActive") : cityPassEndLabel(active.expiresAt, locale)
       : t(locale, "unlock.subtitle", { city: cityName })}</AppText>
     {active ? null : <CityUnlockGate citySlug={citySlug} cityName={cityName}>{(authorize) =>
-      <PrimaryButton label={t(locale, "cityPass.get")} onPress={() => void authorize().then((allowed) => { if (allowed) setChecks((value) => value + 1); })} />
+      <PrimaryButton tone="secondary" label={t(locale, "cityPass.get")} onPress={() => void authorize().then((allowed) => { if (allowed) setChecks((value) => value + 1); })} />
     }</CityUnlockGate>}
   </View>;
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.sm, borderWidth: 1, borderColor: "#D6E5ED", backgroundColor: colors.surface },
+  // Dark navy card: the pass stands out from the white cards around it.
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: "#0E2D5E" },
+  onDark: { color: colors.surface },
+  onDarkMuted: { color: "#D6E4F7" },
 });
