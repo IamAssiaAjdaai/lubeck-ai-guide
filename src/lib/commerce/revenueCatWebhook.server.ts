@@ -20,7 +20,7 @@ const ANONYMOUS_PREFIX = "$RCAnonymousID:";
 const PRODUCT_SLUG_BY_REVENUECAT_PRODUCT = Object.freeze({
   "com.citywalk.premium.monthly": "citywalk-premium",
   "com.citywalk.premium.annual": "citywalk-premium",
-  "com.citywalk.lubeck.pass72h": "lubeck-digital-guide-pass-72h",
+  "com.citywalk.lubeck.pass72h.v2": "lubeck-digital-guide-pass-72h",
 });
 
 type RevenueCatProductId = keyof typeof PRODUCT_SLUG_BY_REVENUECAT_PRODUCT;

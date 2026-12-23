@@ -298,7 +298,7 @@ describe.skipIf(!runIntegration)("RevenueCat PostgreSQL reconciliation", () => {
       const purchasedAt = Date.parse("2032-01-01T10:00:00Z");
       const purchase = envelope({
         id: "pass-purchase", type: "NON_RENEWING_PURCHASE", eventAt: purchasedAt,
-        productId: "com.citywalk.lubeck.pass72h", originalTransactionId: suffix + "-pass",
+        productId: "com.citywalk.lubeck.pass72h.v2", originalTransactionId: suffix + "-pass",
         expirationAt: purchasedAt + 30 * DAY,
       });
       await expect(processRevenueCatWebhookEvent(purchase)).resolves.toBe("processed");
@@ -326,7 +326,7 @@ describe.skipIf(!runIntegration)("RevenueCat PostgreSQL reconciliation", () => {
 
       const onGoogle = (id: string, type: string, eventAt: number, period?: string) => {
         const { api_version, event } = envelope({
-          id, type, eventAt, productId: "com.citywalk.lubeck.pass72h:prepaid-3d",
+          id, type, eventAt, productId: "com.citywalk.lubeck.pass72h.v2:prepaid-3d",
           originalTransactionId: suffix + "-google", expirationAt: eventAt + 30 * DAY,
         });
         return processRevenueCatWebhookEvent({ api_version, event: { ...event, store: "PLAY_STORE", period_type: period } });
@@ -342,7 +342,7 @@ describe.skipIf(!runIntegration)("RevenueCat PostgreSQL reconciliation", () => {
       expect(google[0]).toMatchObject({ status: "active", expiresAt: new Date(again + 3 * DAY) });
       const [googleSubscription] = await db.select().from(commerceSubscriptions)
         .where(eq(commerceSubscriptions.id, `rc:play_store:${suffix}-google`));
-      expect(googleSubscription).toMatchObject({ willRenew: false, providerProductId: "com.citywalk.lubeck.pass72h" });
+      expect(googleSubscription).toMatchObject({ willRenew: false, providerProductId: "com.citywalk.lubeck.pass72h.v2" });
     } finally {
       await db.delete(commerceEntitlements).where(eq(commerceEntitlements.productId, pass.id));
       await db.delete(commerceSubscriptions).where(eq(commerceSubscriptions.productId, pass.id));

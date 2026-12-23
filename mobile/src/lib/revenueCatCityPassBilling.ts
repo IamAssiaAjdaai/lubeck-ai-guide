@@ -9,7 +9,7 @@ import {
   syncRevenueCatIdentity,
 } from "./revenueCat";
 
-const CITY_PASS_PRODUCT_ID = "com.citywalk.lubeck.pass72h";
+const CITY_PASS_PRODUCT_ID = "com.citywalk.lubeck.pass72h.v2";
 const CITY_PASS_PROOF = "revenuecat:city_pass_72h";
 
 type NativePackage = Parameters<typeof Purchases.purchasePackage>[0];

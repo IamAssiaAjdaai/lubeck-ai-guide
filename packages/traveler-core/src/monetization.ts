@@ -9,7 +9,7 @@ export const CITYWALK_CITY_PASS_72H = Object.freeze({
     scopeType: "city" as const,
     scopeKey: "lubeck",
     packageIdentifier: "city_pass_72h",
-    productIdentifier: "com.citywalk.lubeck.pass72h",
+    productIdentifier: "com.citywalk.lubeck.pass72h.v2",
     durationHours: 72,
   }),
 });
