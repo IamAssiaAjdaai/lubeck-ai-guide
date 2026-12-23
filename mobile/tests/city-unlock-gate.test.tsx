@@ -75,19 +75,19 @@ it("leaves accepted release behavior unchanged even if the preview flag is set",
 it("can opt into the RevenueCat City Pass gate without enabling legacy sandbox billing", async () => {
   vi.stubEnv("EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS", "1");
   mocks.account = "owner";
-  mocks.rcProduct.mockResolvedValue({ id: "com.citywalk.lubeck.pass72h", localizedPrice: "4,99 €" });
+  mocks.rcProduct.mockResolvedValue({ id: "com.citywalk.lubeck.pass72h.v2", localizedPrice: "4,99 €" });
   const completed = vi.fn();
   render(<CityUnlockGate citySlug="lubeck" cityName="Lübeck">{authorize => <button onClick={() => void authorize().then(completed)}>Start RC</button>}</CityUnlockGate>);
   fireEvent.click(screen.getByText("Start RC"));
   await screen.findByRole("dialog");
-  await waitFor(() => expect(mocks.rcProduct).toHaveBeenCalledWith("com.citywalk.lubeck.pass72h"));
+  await waitFor(() => expect(mocks.rcProduct).toHaveBeenCalledWith("com.citywalk.lubeck.pass72h.v2"));
   expect(screen.getByRole("button", { name: /4,99/ })).toBeTruthy();
   expect(completed).not.toHaveBeenCalled();
 });
 it("sells 72 hours once, and shows when the bought pass ends", async () => {
   vi.stubEnv("EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS", "1");
   mocks.account = "owner";
-  mocks.rcProduct.mockResolvedValue({ id: "com.citywalk.lubeck.pass72h", localizedPrice: "4,99 €" });
+  mocks.rcProduct.mockResolvedValue({ id: "com.citywalk.lubeck.pass72h.v2", localizedPrice: "4,99 €" });
   mocks.rcPurchase.mockResolvedValue({ status: "purchased" }); mocks.rcActivate.mockResolvedValue(true);
   mocks.detail.mockResolvedValue({ active: true, tier: "city_pass", expiresAt: 72 });
   const h = fixture();

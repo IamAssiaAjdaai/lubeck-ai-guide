@@ -92,7 +92,7 @@ Store product identifiers:
 
 - `com.citywalk.premium.monthly` → PostgreSQL product slug `citywalk-premium`
 - `com.citywalk.premium.annual` → PostgreSQL product slug `citywalk-premium`
-- `com.citywalk.lubeck.pass72h` → PostgreSQL product slug
+- `com.citywalk.lubeck.pass72h.v2` → PostgreSQL product slug
   `lubeck-digital-guide-pass-72h`
 
 The PostgreSQL product + grant must exist before a webhook for that product can grant
@@ -161,7 +161,7 @@ no local paid-access boolean.
 
 ### City Pass sandbox acceptance
 
-Test `com.citywalk.lubeck.pass72h` in the `city_pass_72h` package using the existing Preview configuration, an independently verified isolated HTTPS API, and a sandbox-only RevenueCat webhook with its own authorization and HMAC secrets. Confirm the existing product can be bought again after expiry on both stores. Use store test identities and two synthetic CITYWALK accounts.
+Test `com.citywalk.lubeck.pass72h.v2` in the `city_pass_72h` package using the existing Preview configuration, an independently verified isolated HTTPS API, and a sandbox-only RevenueCat webhook with its own authorization and HMAC secrets. Confirm the existing product can be bought again after expiry on both stores. Use store test identities and two synthetic CITYWALK accounts.
 
 - Set `EXPO_PUBLIC_CITYWALK_ENV=preview` and `EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS=1`. Keep Premium and the legacy preview-unlock flag at `0`; leave `EXPO_PUBLIC_CITYWALK_BILLING=disabled` so the direct Store verifier is not selected. Use the existing platform-specific RevenueCat public SDK keys for the reviewed sandbox app mapping only.
 - Preflight the backend database and webhook target independently. The current webhook sandbox gate requires an isolated deployment with `VERCEL_ENV=preview` and `CITYWALK_NATIVE_BILLING_MODE=sandbox`, or a local development server in sandbox mode for synthetic testing. Reconciliation expects one `city:lubeck` grant with three days on the mapped City Pass product. The entitlement ends 72 hours after the verified purchase timestamp, regardless of provider-supplied expiration. A refund reversal can restore only that original window.
