@@ -97,8 +97,12 @@ export function PreviewCityUnlockGate({ citySlug, cityName, children }: { citySl
     void readCityUnlockAccess(citySlug, account).then(access => { if (alive) setExpiresAt(access.expiresAt); }, () => undefined);
     return () => { alive = false; };
   }, [owned, citySlug, account]);
+  // The buy button stays pinned at the bottom of the sheet while the benefits scroll.
+  const purchaseBar = account && !owned ? <PrimaryButton label={state.product ? copy("unlock.purchase", { price: state.product.localizedPrice }) : copy("unlock.title")}
+    disabled={!state.product || busy || state.state === "purchase_pending"} busy={busy}
+    onPress={() => void controller.run("purchase")} /> : undefined;
   return <><AuthorizedContent authorize={authorize}>{children}</AuthorizedContent><Modal visible={visible && !authenticating} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => close()}>
-    <Screen navigation={false} onBack={() => close()}>
+    <Screen navigation={false} onBack={() => close()} footer={purchaseBar}>
       <ImageOverlayHero compact title={copy("unlock.title")} subtitle={copy("unlock.subtitle")} />
       <View style={styles.benefits}>
         {benefits.map(({ key, ios, android }) => <View key={key} style={[styles.benefit, nativeRowStyle(direction)]}>
@@ -116,9 +120,7 @@ export function PreviewCityUnlockGate({ citySlug, cityName, children }: { citySl
           <AppText>{copy("unlock.account")}</AppText>
           <PrimaryButton label={t(locale, "profile.signUp")} onPress={() => authenticate("sign-up")} />
           <PrimaryButton label={t(locale, "profile.signIn")} tone="secondary" onPress={() => authenticate("sign-in")} />
-        </> : <PrimaryButton label={state.product ? copy("unlock.purchase", { price: state.product.localizedPrice }) : copy("unlock.title")}
-          disabled={!state.product || busy || state.state === "purchase_pending"} busy={busy}
-          onPress={() => void controller.run("purchase")} />}
+        </> : null}
         <AppText variant="metadata" style={styles.muted}>{copy("unlock.notIncluded")}</AppText>
         {useRevenueCat && premiumEnabled() ? (
           <PrimaryButton label={t(locale, "premium.unlock")} tone="secondary" disabled={busy} onPress={openPremium} />
