@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { CITYWALK_CITY_PASS_72H, storeProductIdentifier } from "@citywalk/traveler-core";
+import { CITYWALK_CITY_PASS_72H, isLubeckCityPassStoreProduct, storeProductIdentifier } from "@citywalk/traveler-core";
 import { and, eq, sql } from "drizzle-orm";
 
 import { user } from "@/db/authSchema";
@@ -21,6 +21,7 @@ const PRODUCT_SLUG_BY_REVENUECAT_PRODUCT = Object.freeze({
   "com.citywalk.premium.monthly": "citywalk-premium",
   "com.citywalk.premium.annual": "citywalk-premium",
   "com.citywalk.lubeck.pass72h.v2": "lubeck-digital-guide-pass-72h",
+  "com.citywalk.lubeck.pass72h": "lubeck-digital-guide-pass-72h",
 });
 
 type RevenueCatProductId = keyof typeof PRODUCT_SLUG_BY_REVENUECAT_PRODUCT;
@@ -310,7 +311,7 @@ export async function processRevenueCatWebhookEvent(
     }
 
     const cityPass = CITYWALK_CITY_PASS_72H.lubeck;
-    const isCityPass = providerProductId === cityPass.productIdentifier;
+    const isCityPass = isLubeckCityPassStoreProduct(providerProductId);
     let passExpiresAt: Date | undefined;
     if (isCityPass && !policy.revokeImmediately && !updatesBillingStatusOnly) {
       // The pass never renews by itself. Google sells it as a prepaid plan, where each

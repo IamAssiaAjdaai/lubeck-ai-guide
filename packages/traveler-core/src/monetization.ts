@@ -9,7 +9,10 @@ export const CITYWALK_CITY_PASS_72H = Object.freeze({
     scopeType: "city" as const,
     scopeKey: "lubeck",
     packageIdentifier: "city_pass_72h",
+    /** The id the app and server use for the pass. */
     productIdentifier: "com.citywalk.lubeck.pass72h.v2",
+    /** Store ids: iOS sells the v2 product (the dev app owns the original id at Apple); Android keeps the original. */
+    storeProductIdentifiers: Object.freeze(["com.citywalk.lubeck.pass72h.v2", "com.citywalk.lubeck.pass72h"]),
     durationHours: 72,
   }),
 });
@@ -20,6 +23,11 @@ export const CITYWALK_CITY_PASS_72H = Object.freeze({
  */
 export function storeProductIdentifier(identifier: string): string {
   return identifier.split(":", 1)[0];
+}
+
+/** True when a store or RevenueCat product id (with or without a Google base plan) is the Lübeck City Pass. */
+export function isLubeckCityPassStoreProduct(identifier: string): boolean {
+  return (CITYWALK_CITY_PASS_72H.lubeck.storeProductIdentifiers as readonly string[]).includes(storeProductIdentifier(identifier));
 }
 
 export const CITYWALK_ACCESS_LEVELS = [

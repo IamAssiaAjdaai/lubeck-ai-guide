@@ -1,6 +1,6 @@
 import Purchases from "react-native-purchases";
 
-import { getCityUnlockProduct, storeProductIdentifier } from "@citywalk/traveler-core";
+import { getCityUnlockProduct, isLubeckCityPassStoreProduct } from "@citywalk/traveler-core";
 
 import type { PurchaseResult, StoreProduct } from "./cityUnlock";
 import {
@@ -97,7 +97,7 @@ export class RevenueCatCityPassBilling {
     if (!this.dependencies.configured()) return undefined;
     return (await this.dependencies.packages()).find(pkg =>
       pkg.identifier === CITYWALK_REVENUECAT_PACKAGE_IDS.cityPass72h &&
-      storeProductIdentifier(pkg.product.identifier) === CITY_PASS_PRODUCT_ID,
+      isLubeckCityPassStoreProduct(pkg.product.identifier),
     );
   }
 
@@ -140,7 +140,7 @@ export class RevenueCatCityPassBilling {
     if (!(await this.dependencies.syncIdentity(account))) throw new RevenueCatBillingFailure();
     const info = await this.dependencies.restore();
     await this.assertAccount(account);
-    return info.allPurchasedProductIdentifiers.some(id => storeProductIdentifier(id) === CITY_PASS_PRODUCT_ID)
+    return info.allPurchasedProductIdentifiers.some(id => isLubeckCityPassStoreProduct(id))
       ? [CITY_PASS_PROOF]
       : [];
   }

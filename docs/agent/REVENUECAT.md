@@ -92,7 +92,7 @@ Store product identifiers:
 
 - `com.citywalk.premium.monthly` → PostgreSQL product slug `citywalk-premium`
 - `com.citywalk.premium.annual` → PostgreSQL product slug `citywalk-premium`
-- `com.citywalk.lubeck.pass72h.v2` → PostgreSQL product slug
+- `com.citywalk.lubeck.pass72h.v2` (iOS) and `com.citywalk.lubeck.pass72h` (Android) → PostgreSQL product slug
   `lubeck-digital-guide-pass-72h`
 
 The PostgreSQL product + grant must exist before a webhook for that product can grant
