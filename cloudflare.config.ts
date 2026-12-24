@@ -7,6 +7,11 @@ export default defineConfig({
     compatibilityDate: "2026-10-03",
     compatibilityFlags: ["nodejs_compat"],
     assets: { notFoundHandling: "none" },
+    // Custom domains already attached to this Worker in the Cloudflare dashboard.
+    // `cf deploy --strict` stops when the config and the Worker disagree, because
+    // uploading a config without them would detach the domains and take the site,
+    // admin and partner addresses offline. See docs/deployment/STAFF-HOSTS.md.
+    domains: ["getcitywalk.com", "admin.getcitywalk.com", "partner.getcitywalk.com"],
     env: {
       ASSETS: bindings.assets(),
       CITYWALK_CONTENT_SOURCE: bindings.text("database"),
