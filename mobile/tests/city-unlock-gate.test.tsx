@@ -16,7 +16,7 @@ vi.mock("../src/components/ImageOverlayHero", () => ({ ImageOverlayHero: ({ titl
 vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
 vi.mock("../src/lib/legalLinks", () => ({ openCitywalkLegalDestination: mocks.legal }));
 vi.mock("../src/components/ui", () => ({
-  Screen: ({ children }: React.PropsWithChildren) => <main>{children}</main>,
+  Screen: ({ children, footer }: React.PropsWithChildren<{ footer?: React.ReactNode }>) => <main>{children}{footer}</main>,
   AppText: ({ children }: React.PropsWithChildren) => <span>{children}</span>,
   StatusMessage: ({ children }: React.PropsWithChildren) => <div role="status">{children}</div>,
   PressableSurface: ({ children, onPress }: React.PropsWithChildren<{ onPress(): void }>) => <a onClick={onPress}>{children}</a>,
