@@ -195,22 +195,6 @@ export default function ProfileScreen() {
           <CityPassCard citySlug="lubeck" cityName={nativeCityName("lubeck", "Lübeck", locale)} />
 
           <View style={styles.menu} testID="profile-menu">
-            <ProfileRow
-              direction={direction}
-              ios="suitcase.rolling"
-              android="luggage"
-              title={copy.trips}
-              detail={`${walkKeys.size} ${label("profile.activityWalks")}`}
-              onPress={() => router.navigate({ pathname: "/saved", params: { view: "trips" } })}
-            />
-            <ProfileRow
-              direction={direction}
-              ios="heart"
-              android="favorite_border"
-              title={copy.saved}
-              detail={`${localActivity.savedPlaces} ${label("profile.activitySavedPlaces")}`}
-              onPress={() => router.navigate("/saved")}
-            />
             {premiumEnabled() ? <ProfileRow
               direction={direction}
               ios={premium.active ? "sparkles" : "lock"}
