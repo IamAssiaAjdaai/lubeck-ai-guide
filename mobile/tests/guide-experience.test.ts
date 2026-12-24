@@ -22,7 +22,7 @@ describe("native conversational guide experience", () => {
   });
 
   it("starts with focused place suggestions; only the city guide (Guide tab) shows the bottom bar", () => {
-    expect(guideSource).toContain("messages.guideSuggestionsTitle");
+    expect(guideSource).toContain('testID="guide-suggestions"');
     expect(guideSource).toContain("messages.guideSuggestionImportant");
     expect(guideSource).toContain("messages.guideSuggestionNotice");
     expect(guideSource).toContain("messages.guideSuggestionOneMinute");
