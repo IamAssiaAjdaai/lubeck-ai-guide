@@ -395,7 +395,7 @@ describe("image-overlay discovery heroes", () => {
     render(<CityScreen />);
     const header = screen.getByTestId("city-hub-header");
     expect(within(header).getByText("Lübeck")).toBeTruthy();
-    expect(within(header).getByRole("heading", { name: /Entdecke\s+Lübeck/ })).toBeTruthy();
+    expect(within(header).queryByRole("heading")).toBeNull();
     expect(within(header).queryByRole("button", { name: walkCopy("de").build })).toBeNull();
     expect(screen.getByRole("button", { name: walkCopy("de").build })).toBeTruthy();
   });

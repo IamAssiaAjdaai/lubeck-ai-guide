@@ -32,7 +32,7 @@ import { NativeIcon } from "../../../components/NativeIcon";
 import { CityPhotoCredits } from "../../../components/CityPhotoCredits";
 import { welcomeCopy } from "../../../lib/welcomeCopy";
 import { cityHubBundledPhoto } from "../../../lib/cityHubPhotography";
-import { CityHubHeader } from "../../../components/CityHubHeader";
+import { CityHubHeader, cityHubHeaderPhoto } from "../../../components/CityHubHeader";
 import { useResponsiveTextLayout } from "../../../design/responsiveText";
 import {
   AppText,
@@ -320,6 +320,14 @@ export default function CityScreen() {
                 ) : null}
               </View>
             ) : null}
+            {(() => {
+              const photo = cityHubHeaderPhoto(city);
+              const cityName = nativeCityName(city.slug, city.content.name, locale);
+              return photo.bundled || photo.attribution ? <View testID="city-hub-header-credit" style={styles.creditRow}>
+                <AppText variant="caption" style={styles.creditText}>{welcomeCopy[locale].photoCredits} · {cityName}</AppText>
+                <CityPhotoCredits cityName={cityName} photo={photo.bundled?.credit} attribution={photo.attribution} />
+              </View> : null;
+            })()}
             {suggestedTours.flatMap(tour => {
               const found = tourBundledPhoto(city.slug, tour, places);
               return found?.bundled ? [<View key={tour.slug} testID="city-hub-photo-credits" style={styles.creditRow}>

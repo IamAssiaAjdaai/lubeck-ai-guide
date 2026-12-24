@@ -22,6 +22,7 @@ vi.mock("../src/lib/travelerStyle", () => ({ loadTravelerStyle: state.interestsL
 vi.mock("../src/components/CityPhotoCredits", () => ({ CityPhotoCredits: () => null }));
 vi.mock("../src/components/LocaleSelector", () => ({ LocaleSelector: () => null }));
 vi.mock("../src/components/CityHubHero", () => ({ CityHubHero: () => null }));
+vi.mock("../src/components/CityHubHeader", () => ({ CityHubHeader: () => null, cityHubHeaderPhoto: () => ({}) }));
 vi.mock("expo-router", () => ({
   useRoute: () => ({ key: "hub-route", params: { citySlug: state.citySlug, returnToPlanner: state.returnToPlanner, ...state.s08ReturnParams } }),
   useNavigation: () => ({ isFocused: () => state.focused, getState: () => state.nativeStack, dispatch: state.dispatch, setParams: state.setParams }),
