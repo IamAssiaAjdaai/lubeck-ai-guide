@@ -27,6 +27,7 @@ vi.mock("expo-router", () => ({
 vi.mock("react-native", () => ({
   useWindowDimensions: () => ({ width: 390, fontScale: 1 }),
   StyleSheet: { create: (styles: unknown) => styles, flatten: (styles: unknown) => Array.isArray(styles) ? Object.assign({}, ...styles.flat(Infinity).filter(Boolean)) : styles },
+  ScrollView: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
   View: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
   Platform: { OS: "ios" },
   Linking: { openURL: state.openURL },

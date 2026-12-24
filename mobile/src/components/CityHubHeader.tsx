@@ -39,7 +39,7 @@ export function CityHubHeader({ city }: { city: PublicCity }) {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 6, paddingTop: 4 },
+  header: { gap: 10, paddingTop: 4, paddingBottom: 6 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   pill: { minHeight: 44, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.surface, boxShadow: "0px 2px 10px rgba(9,35,77,0.10)" },
   city: { color: colors.text, fontSize: 16, lineHeight: 21, fontWeight: "600", flexShrink: 1 },

@@ -25,3 +25,12 @@ describe("Explore reference look", () => {
     expect(hub).toContain('testID="city-hub-more-walks"');
   });
 });
+
+describe("Explore round 3", () => {
+  it("moves the walk photo credit under About, shows places as a swipeable row, and drops List/Map", () => {
+    expect(hub).toContain('testID="city-hub-photo-credits"');
+    expect(hub).not.toContain("styles.tourPhotoCredit");
+    expect(hub).toContain('testID="city-hub-places-carousel"');
+    expect(hub).not.toContain("setMapVisible");
+  });
+});

@@ -28,9 +28,9 @@ import { discoveryCopy } from "../../../design/discoveryCopy";
 import { WalkChoices } from "../../../components/WalkControls";
 import { CitywalkLoading } from "../../../components/CitywalkLoading";
 import { MediaAttribution } from "../../../components/MediaAttribution";
-import { NativeCityMap } from "../../../components/NativeCityMap";
 import { NativeIcon } from "../../../components/NativeIcon";
 import { CityPhotoCredits } from "../../../components/CityPhotoCredits";
+import { welcomeCopy } from "../../../lib/welcomeCopy";
 import { cityHubBundledPhoto } from "../../../lib/cityHubPhotography";
 import { CityHubHeader } from "../../../components/CityHubHeader";
 import { useResponsiveTextLayout } from "../../../design/responsiveText";
@@ -110,7 +110,6 @@ export default function CityScreen() {
   const [measuredPlacesOffset, setMeasuredPlacesOffset] = useState<number>();
   const headerOffset = useRef(0);
   const [category, setCategory] = useState("all");
-  const [mapVisible, setMapVisible] = useState(false);
   const [aboutExpanded, setAboutExpanded] = useState(false);
   const aboutLabel = { de: "Über", en: "About", da: "Om", es: "Sobre", nl: "Over", sv: "Om", ar: "عن" }[locale];
   const searchLabel = { de: "Was möchtest du sehen?", en: "What do you want to see?", da: "Hvad vil du se?", es: "¿Qué quieres ver?", nl: "Wat wil je zien?", sv: "Vad vill du se?", ar: "ماذا تريد أن ترى؟" }[locale];
@@ -181,7 +180,7 @@ export default function CityScreen() {
         brandVariant="city-hub"
         contentContainerStyle={styles.hubContent}
         ref={list}
-        data={visiblePlaces}
+        data={textLayout.expanded ? visiblePlaces : []}
         keyExtractor={(place) => place.slug}
         initialNumToRender={4}
         maxToRenderPerBatch={5}
@@ -321,6 +320,13 @@ export default function CityScreen() {
                 ) : null}
               </View>
             ) : null}
+            {suggestedTours.flatMap(tour => {
+              const found = tourBundledPhoto(city.slug, tour, places);
+              return found?.bundled ? [<View key={tour.slug} testID="city-hub-photo-credits" style={styles.creditRow}>
+                <AppText variant="caption" style={styles.creditText}>{welcomeCopy[locale].photoCredits} · {nativePlaceName(city.slug, found.place.slug, found.place.content.name, locale)}</AppText>
+                <CityPhotoCredits cityName={nativePlaceName(city.slug, found.place.slug, found.place.content.name, locale)} photo={found.bundled.credit} />
+              </View>] : [];
+            })}
             <View
               style={styles.section}
               onLayout={(event) => {
@@ -345,23 +351,19 @@ export default function CityScreen() {
                   onSelect={setCategory}
                 />
                 </View>
-                <View style={styles.mapControls}>
-                <WalkChoices
-                  label={messages.map}
-                  showHeading={false}
-                  variant="segment"
-                  compact
-                  cityHub
-                  options={[
-                    { value: "list", label: labels.list },
-                    { value: "map", label: labels.map },
-                  ]}
-                  selected={[mapVisible ? "map" : "list"]}
-                  onSelect={(value) => setMapVisible(value === "map")}
-                />
-                </View>
               </View>
-              {mapVisible ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} /> : null}
+              {textLayout.expanded ? null : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="city-hub-places-carousel"
+                  snapToInterval={carouselCardWidth + spacing.sm} decelerationRate="fast"
+                  contentContainerStyle={styles.carousel} style={{ direction: appDirection }}>
+                  {visiblePlaces.map(place => (
+                    <View key={place.slug} style={{ width: carouselCardWidth }}>
+                      <PlaceCard citySlug={city.slug} locale={locale} place={place} visitMinutes={messages.visitMinutes}
+                        distanceMeters={near ? calculateDistanceMeters(near, place.coordinates) : undefined} />
+                    </View>
+                  ))}
+                </ScrollView>
+              )}
             </View>
           </MotionView>
         }
@@ -391,6 +393,13 @@ function RoundShortcut({ label, ios, android, tint, background, busy, ...rest }:
       <AppText numberOfLines={2} style={styles.roundLabel}>{label}</AppText>
     </PressableSurface>
   );
+}
+
+/** Licensed bundled photo shown on a walk card (when the walk has no published image). */
+function tourBundledPhoto(citySlug: string, tour: PublicTour, places: readonly PublicPlaceCard[]) {
+  const firstPlace = places.find(place => place.slug === [...tour.stops].sort((a, b) => a.position - b.position)[0]?.placeSlug);
+  const image = selectPrimaryImageMedia(tour.media) ?? (firstPlace ? selectPrimaryImageMedia(firstPlace.media) : undefined);
+  return !image && firstPlace ? { place: firstPlace, bundled: cityHubBundledPhoto(citySlug, firstPlace.slug) } : undefined;
 }
 
 function TourCard({
@@ -509,7 +518,6 @@ function TourCard({
           </View>
         </PressableSurface>
       </Link>
-      {bundled ? <View pointerEvents="box-none" style={[styles.tourPhotoCredit, expanded && { width: "100%" }]}><CityPhotoCredits cityName={nativePlaceName(citySlug, firstPlace!.slug, firstPlace!.content.name, uiLocale)} photo={bundled.credit} /></View> : null}
       {image?.attribution ? <View style={styles.cardAttribution}>
         <MediaAttribution attribution={image.attribution} />
       </View> : null}
@@ -650,6 +658,8 @@ const styles = StyleSheet.create({
   searchPill: { minHeight: 56, alignItems: "center", gap: spacing.xs, paddingStart: spacing.md, paddingEnd: 6, borderRadius: 28, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: "#DCE6F0", boxShadow: "0px 4px 14px rgba(9,35,77,0.10)" },
   moreWalks: { minHeight: 180, alignItems: "center", justifyContent: "center", gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: colors.primarySoft },
   moreWalksText: { textAlign: "center", color: colors.primary, fontWeight: "600" },
+  creditRow: { minHeight: 56, justifyContent: "center", paddingStart: 4, paddingEnd: 64 },
+  creditText: { color: colors.textMuted },
   searchTap: { flex: 1, minWidth: 0, minHeight: 44, alignItems: "center", gap: spacing.sm },
   planChip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.primarySoft, maxWidth: "36%" },
   planChipText: { color: colors.primary, fontWeight: "700" },

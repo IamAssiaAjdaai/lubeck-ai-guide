@@ -129,6 +129,12 @@ function measurePlaces() {
     state.placesLayout?.({ nativeEvent: { layout: { y: 320 } } });
   });
 }
+// Places now sit in a swipeable row; read their order from the links they open.
+function placeOrder() {
+  const slugs = Array.from(screen.getByTestId("city-hub-places-carousel").querySelectorAll("[data-route]"))
+    .map(node => JSON.parse(node.getAttribute("data-route")!)?.params?.placeSlug as string | undefined).filter((slug): slug is string => !!slug);
+  return Array.from(new Set(slugs)).join(",");
+}
 function routeFor(button: HTMLElement) {
   return JSON.parse(button.closest("[data-route]")!.getAttribute("data-route")!);
 }
@@ -209,14 +215,14 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     let resolveLocation!: (value: unknown) => void;
     state.requestLocation.mockImplementationOnce(() => new Promise(resolve => { resolveLocation = resolve; }));
     render(<CityScreen />); measurePlaces();
-    expect(screen.getByTestId("visible-places").dataset.order).toBe("far-place,near-place");
+    expect(placeOrder()).toBe("far-place,near-place");
     const near = screen.getByRole("button", { name: walkCopy("en").near });
     fireEvent.click(near); fireEvent.click(near);
     expect(state.requestLocation).toHaveBeenCalledTimes(1);
     expect((near as HTMLButtonElement).disabled).toBe(true);
     await act(async () => resolveLocation({ status: "available", location: { latitude: 53.86, longitude: 10.68 } }));
     expect((near as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByTestId("visible-places").dataset.order).toBe("near-place,far-place");
+    expect(placeOrder()).toBe("near-place,far-place");
     expect(screen.getByRole("status").textContent).toBe(walkCopy("en").nearest);
     expect(state.scrollToOffset).toHaveBeenCalledWith({ offset: 340, animated: true });
   });
@@ -225,7 +231,7 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     render(<CityScreen />);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: walkCopy("en").near })));
     expect(screen.getByRole("status").textContent).toBe(walkCopy("en").gpsHelp);
-    expect(screen.getByTestId("visible-places").dataset.order).toBe("far-place,near-place");
+    expect(placeOrder()).toBe("far-place,near-place");
     expect(state.scrollToOffset).not.toHaveBeenCalled();
     expect((screen.getByRole("button", { name: walkCopy("en").near }) as HTMLButtonElement).disabled).toBe(false);
   });

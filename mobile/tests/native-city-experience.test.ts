@@ -14,7 +14,7 @@ describe("native city experience parity", () => {
   it("keeps Places filters compact without a redundant Map heading", () => {
     expect(citySource).toContain("styles.placeControls");
     const hiddenHeadings = citySource.match(/showHeading=\{false\}/g) ?? [];
-    expect(hiddenHeadings.length).toBeGreaterThanOrEqual(2);
+    expect(hiddenHeadings.length).toBeGreaterThanOrEqual(1);
     expect(citySource).toContain("placeControls: { gap: spacing.sm }");
   });
 

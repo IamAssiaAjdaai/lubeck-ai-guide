@@ -431,15 +431,11 @@ it.each([1.1, 1.3, 2.5])("opens directly with larger text (%s) using stacked tou
   expect(JSON.parse(screen.getByText(getNativeMessages("en").startTour).closest("a")!.dataset.childStyle!).flexDirection).toBe("column");
 });
 
-it("keeps the chosen category when switching full-width List/Map", () => {
+it("keeps the chosen category when filtering places", () => {
   render(<CityScreen />);
   const t = discoveryCopy("en");
   expect(screen.getByText("holstentor")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: t.eat }));
-  expect(screen.queryByText("holstentor")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: t.map }));
-  expect(screen.queryByText("holstentor")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: t.list }));
   expect(screen.queryByText("holstentor")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: t.see }));
   expect(screen.getByText("holstentor")).toBeTruthy();
