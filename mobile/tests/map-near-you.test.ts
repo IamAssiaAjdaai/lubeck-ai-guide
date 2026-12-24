@@ -10,11 +10,12 @@ describe("Map 'Near you' card", () => {
   });
   it("shows only after the traveler shares the location from the map button", () => {
     expect(explore).toContain("onLocation={setHere}");
-    expect(explore).toContain('view === "map" && nearest');
+    expect(explore).toContain("{nearest ? <View testID=\"map-near-you\"");
     expect(explore).toContain("const nearest = here ?");
   });
   it("opens the nearest place and can switch to the list", () => {
     expect(explore).toContain('placeSlug: nearest.slug');
-    expect(explore).toContain('onPress={() => setView("list")}');
+    expect(explore).toContain("onPress={onSeeAll}");
+    expect(explore).toContain('onSeeAll={() => setView("list")}');
   });
 });

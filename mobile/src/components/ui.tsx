@@ -53,6 +53,18 @@ import {
 } from "../lib/screenLayout";
 import { useNativeLocale } from "../localization/LocaleProvider";
 
+/** A screen whose content fills the space above the floating tab bar (no scrolling, no logo bar), e.g. the full map. */
+export function FullBleedScreen({ children }: PropsWithChildren) {
+  const { direction } = useNativeLocale();
+  const noScroll = useCallback(() => undefined, []);
+  return (
+    <SafeAreaView style={[styles.safeArea, { direction }]} edges={getScreenSafeAreaEdges(true)}>
+      <View style={styles.scrollArea}>{children}</View>
+      <NativeBottomNavigation onScrollToTop={noScroll} />
+    </SafeAreaView>
+  );
+}
+
 export function Screen({
   children,
   includeTopSafeArea = true,

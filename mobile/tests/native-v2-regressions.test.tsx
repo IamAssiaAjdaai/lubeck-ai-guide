@@ -508,13 +508,10 @@ it("offers retry when existing saved-place storage cannot be read", async () => 
   fireEvent.click(retry);
   await waitFor(() => expect(screen.queryByRole("button", { name: getNativeMessages("en").retry })).toBeNull());
 });
-it("retains Explore's category when switching List/Map", async () => {
+it("retains Explore's category while filtering the list", async () => {
   render(<ExploreScreen />);
   await act(async () => {});
   fireEvent.click(screen.getByRole("button", { name: discoveryCopy("en").eat }));
-  expect(screen.queryByText("holstentor")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: discoveryCopy("en").map }));
-  fireEvent.click(screen.getByRole("button", { name: discoveryCopy("en").list }));
   expect(screen.queryByText("holstentor")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: discoveryCopy("en").see }));
   expect(screen.getByText("holstentor")).toBeTruthy();
