@@ -160,6 +160,34 @@ describe("POST /api/guide generic CMS place", () => {
     expect(body.sources).toEqual([expect.objectContaining({ url: chunk.source.url })]);
   });
 
+  it.each([
+    ["en", "What should I see first?"],
+    ["de", "Was sollte ich in Lübeck zuerst sehen?"],
+    ["de", "Empfiehl mir etwas"],
+    ["de", "Was schaffe ich in zwei Stunden?"],
+    ["en", "What can I do in 2 hours?"],
+    ["da", "Hvad skal jeg se først?"],
+    ["es", "¿Qué debería ver primero?"],
+    ["nl", "Wat moet ik eerst zien?"],
+    ["sv", "Vad ska jag se först?"],
+    ["ar", "ماذا يجب أن أزور أولا؟"],
+  ])("answers the broad suggested question in %s: %s", async (locale, question) => {
+    mocks.listVerifiedChunks.mockResolvedValue([chunk]);
+    const response = await POST(new Request("http://localhost/api/guide", {
+      method: "POST", body: JSON.stringify({ citySlug: "sample-city", scope: "city", locale, question }),
+    }));
+    expect(response.status).toBe(200);
+    expect((await response.json()).answer).toContain("Sample Place");
+  });
+
+  it.each(["Warum", "Are okay?", "Omg"])("still refuses an unrelated message: %s", async question => {
+    mocks.listVerifiedChunks.mockResolvedValue([chunk]);
+    const response = await POST(new Request("http://localhost/api/guide", {
+      method: "POST", body: JSON.stringify({ citySlug: "sample-city", scope: "city", locale: "en", question }),
+    }));
+    expect((await response.json()).answer).not.toContain("Sample Place");
+  });
+
   it("rejects generated claims and returns only server-validated recommendations", async () => {
     mocks.listVerifiedChunks.mockResolvedValue([chunk]);
     const completion = (answer: string, groundingStatus: string, usedChunkIds: string[]) => ({
