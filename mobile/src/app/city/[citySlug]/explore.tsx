@@ -3,6 +3,7 @@ import { exteriorOnlyLabel, seasonalLabel, seasonalOpeningLabel } from "../../..
 import { useCallback, useRef, useState } from "react";
 import { t as translate } from "@citywalk/i18n";
 import { Link, router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { calculateDistanceMeters } from "@citywalk/traveler-core";
 import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
@@ -84,6 +85,14 @@ function ExploreContent({ data: { city, places, seasonalExperiences = [] }, seas
   const { fontScale } = useWindowDimensions();
   const [category, setCategory] = useState<"all" | "see" | "eat" | "fun">("all");
   const [view, setView] = useState<"list" | "map">(initialView);
+  // Set only after the traveler presses the map's location button; never asked silently.
+  const [here, setHere] = useState<{ lat: number; lng: number }>();
+  const nearCopy = {
+    de: { title: "In deiner Nähe", all: "Alle {n} ansehen" }, en: { title: "Near you", all: "See all {n}" },
+    da: { title: "Tæt på dig", all: "Se alle {n}" }, es: { title: "Cerca de ti", all: "Ver los {n}" },
+    nl: { title: "In je buurt", all: "Bekijk alle {n}" }, sv: { title: "Nära dig", all: "Visa alla {n}" },
+    ar: { title: "بالقرب منك", all: "عرض الكل ({n})" },
+  }[locale];
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [saveReady, setSaveReady] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -117,6 +126,7 @@ function ExploreContent({ data: { city, places, seasonalExperiences = [] }, seas
   const seasonalSlugs = new Set(seasonalExperiences.map(place => place.slug));
   const visiblePlaces = (seasonalOnly ? seasonalExperiences : [...seasonalExperiences, ...places.filter(place => !seasonalSlugs.has(place.slug))])
     .filter(place => category === "all" || place.category === category);
+  const nearest = here ? [...visiblePlaces].sort((a, b) => (calculateDistanceMeters(here, a.coordinates) ?? Infinity) - (calculateDistanceMeters(here, b.coordinates) ?? Infinity))[0] : undefined;
   return <VirtualizedScreen
     key={`explore-${fontScale}`}
     navigationLabelMaxFontSizeMultiplier={1.4}
@@ -152,7 +162,19 @@ function ExploreContent({ data: { city, places, seasonalExperiences = [] }, seas
       </View>
       {saveError ? <View style={styles.header}><StatusMessage tone="error">{messages.tripSaveFailed}</StatusMessage>{!saveReady ? <PrimaryButton tone="secondary" label={messages.retry} onPress={reloadSaved} /> : null}</View> : null}
       {view === "map" ? <CityPassMapButton citySlug={city.slug} cityName={nativeCityName(city.slug, city.content.name, locale)} /> : null}
-      {view === "map" ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} tall photoPins renderPin={(place, index) => <MapPhotoPin citySlug={city.slug} place={place} index={index} locale={locale} onOpen={slug => router.navigate({ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug: city.slug, placeSlug: slug } })} />} /> : null}
+      {view === "map" ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} tall onLocation={setHere} photoPins renderPin={(place, index) => <MapPhotoPin citySlug={city.slug} place={place} index={index} locale={locale} onOpen={slug => router.navigate({ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug: city.slug, placeSlug: slug } })} />} /> : null}
+      {view === "map" && nearest ? <View testID="map-near-you" style={styles.nearCard}>
+        <AppText variant="label" style={styles.muted}>{nearCopy.title}</AppText>
+        <Link href={{ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug: city.slug, placeSlug: nearest.slug } }} asChild>
+          <PressableSurface accessibilityRole="link" accessibilityLabel={`${nearCopy.title}: ${nativePlaceName(city.slug, nearest.slug, nearest.content.name, locale)}`} style={StyleSheet.flatten([styles.nearRow, nativeRowStyle(direction)])}>
+            <AppText style={styles.nearName} numberOfLines={2}>{nativePlaceName(city.slug, nearest.slug, nearest.content.name, locale)}</AppText>
+            <NativeIcon ios={direction === "rtl" ? "chevron.left" : "chevron.right"} android={direction === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={16} />
+          </PressableSurface>
+        </Link>
+        <PressableSurface accessibilityRole="button" onPress={() => setView("list")} style={styles.nearAll}>
+          <AppText variant="label" style={styles.nearAllText}>{nearCopy.all.replace("{n}", String(visiblePlaces.length))}</AppText>
+        </PressableSurface>
+      </View> : null}
     </View>}
     ListEmptyComponent={view === "list" ? <EmptyState title={messages.places} description={t.noEligible} icon={<NativeIcon ios="magnifyingglass" android="search" />} /> : null}
     renderItem={({ item: place }) => <ExplorePlaceRow citySlug={city.slug} locale={locale} place={place} visitMinutes={messages.visitMinutes} timezone={city.timezone}
@@ -292,6 +314,11 @@ const styles = StyleSheet.create({
   resultControls: { alignItems: "center", justifyContent: "space-between", gap: 8 },
   viewSwitch: { minWidth: 176 },
   stacked: { flexDirection: "column", alignItems: "stretch" },
+  nearCard: { ...shadows.card, backgroundColor: colors.surface, borderRadius: 22, padding: 14, gap: 6 },
+  nearRow: { minHeight: 44, alignItems: "center", justifyContent: "space-between", gap: 8 },
+  nearName: { flex: 1, minWidth: 0, color: colors.text, fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 20, lineHeight: 25, fontWeight: "700" },
+  nearAll: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.primarySoft },
+  nearAllText: { color: colors.primary },
   placeShell: { ...shadows.card, backgroundColor: colors.surface, borderRadius: 22, padding: 12, gap: 10 },
   placeLink: { minWidth: 0, minHeight: 128, flexDirection: "row", alignItems: "center", gap: 14 },
   thumbnail: { width: 100, height: 132, flexShrink: 0, borderRadius: 15, backgroundColor: colors.primarySoft, overflow: "hidden" },
