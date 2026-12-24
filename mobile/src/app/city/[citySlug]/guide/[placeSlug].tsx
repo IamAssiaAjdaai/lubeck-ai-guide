@@ -271,7 +271,7 @@ function OwnedGuideConversation({ owner, authorize, citySlug, placeSlug, title, 
                   <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.allowance}>
                     {(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free) === 1
                       ? messages.guideQuestionRemaining
-                      : messages.guideQuestionsRemaining.replace("{count}", String(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free))}
+                      : freeQuestions[locale].replace("{count}", String(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free))}
                   </AppText>
                 </View>
               ) : null}
@@ -469,6 +469,7 @@ function GuideSourceLink({ source }: Readonly<{ source: GuideSource }>) {
   );
 }
 
+const freeQuestions = { de: "{count} kostenlose Fragen", en: "{count} free questions", da: "{count} gratis spørgsmål", es: "{count} preguntas gratis", nl: "{count} gratis vragen", sv: "{count} gratis frågor", ar: "{count} أسئلة مجانية" } as const;
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   keyboardView: { flex: 1 },
