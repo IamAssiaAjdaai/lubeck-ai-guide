@@ -111,7 +111,7 @@ export function PreviewCityUnlockGate({ citySlug, cityName, children }: { citySl
       <AppText variant="caption" style={styles.muted}>{payOnce}</AppText>
     </View>
     <PrimaryButton label={state.product || !account ? t(locale, "cityPass.get") : copy("unlock.title")}
-      disabled={account ? !state.product || busy || state.state === "purchase_pending" : false} busy={busy}
+      disabled={account ? !state.product || busy || state.state === "purchase_pending" : false} busy={account ? busy : false}
       onPress={() => account ? void controller.run("purchase") : authenticate("sign-up")} />
     <View style={[styles.barLinks, nativeRowStyle(direction)]}>
       {account ? <PressableSurface accessibilityRole="button" accessibilityLabel={copy("unlock.restore")} disabled={busy} style={styles.barLink} onPress={() => void controller.run("restore")}>
