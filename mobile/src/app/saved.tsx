@@ -496,10 +496,9 @@ const styles = StyleSheet.create({
   },
   savedGroup: {
     overflow: "hidden",
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    boxShadow: "0px 2px 10px rgba(9,35,77,0.08)",
   },
   savedRow: {
     minHeight: 72,
@@ -512,9 +511,9 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   savedIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.sm,
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
@@ -530,10 +529,9 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    boxShadow: "0px 2px 10px rgba(9,35,77,0.08)",
   },
   savedEmptyIcon: {
     width: 36,
