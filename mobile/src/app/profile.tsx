@@ -119,6 +119,11 @@ export default function ProfileScreen() {
 
       <View style={styles.titleRow}>
         <AppText variant="screenTitle" style={styles.bigTitle}>{label("navigation.profile")}</AppText>
+        {session ? (
+          <View style={styles.titleAvatar} testID="profile-title-avatar">
+            <NativeIcon ios="person.crop.circle.fill" android="account_circle" color={colors.primary} size={34} />
+          </View>
+        ) : null}
       </View>
 
       {isPending ? <CitywalkLoading compact label={label("navigation.profile")} /> : null}
@@ -149,9 +154,6 @@ export default function ProfileScreen() {
       {session ? (
         <>
           <View style={styles.identity} testID="profile-identity">
-            <View style={styles.avatar}>
-              <NativeIcon ios="person.crop.circle.fill" android="account_circle" color={colors.primary} size={48} />
-            </View>
             <View style={styles.identityText}>
               <AppText variant="title" numberOfLines={1}>{session.user.name}</AppText>
               <AppText variant="metadata" style={styles.explorer}>{label("profile.explorerTitle")}</AppText>
@@ -296,7 +298,8 @@ function ProfileRow({
 }
 
 const styles = StyleSheet.create({
-  titleRow: { paddingTop: spacing.xs },
+  titleRow: { paddingTop: spacing.xs, flexDirection: "row", alignItems: "center", gap: spacing.md },
+  titleAvatar: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
   bigTitle: { color: "#09234D", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 36, lineHeight: 42, fontWeight: "700" },
   guest: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xl },
   guestActions: { alignSelf: "stretch", gap: spacing.sm, paddingTop: spacing.sm },
