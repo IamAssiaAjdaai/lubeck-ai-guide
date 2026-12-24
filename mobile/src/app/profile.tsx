@@ -4,7 +4,7 @@ import { t, type TranslationKey } from "@citywalk/i18n";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import { CityPassCard } from "../components/CityPassCard";
 import { NativeIcon } from "../components/NativeIcon";
@@ -114,11 +114,11 @@ export default function ProfileScreen() {
   const activityLoading = accountWalks.loading || localActivity.loading;
 
   return (
-    <Screen>
+    <Screen brand={false}>
       <Stack.Screen options={{ title: label("navigation.profile") }} />
 
       <View style={styles.titleRow}>
-        <AppText variant="screenTitle">{label("navigation.profile")}</AppText>
+        <AppText variant="screenTitle" style={styles.bigTitle}>{label("navigation.profile")}</AppText>
       </View>
 
       {isPending ? <CitywalkLoading compact label={label("navigation.profile")} /> : null}
@@ -144,7 +144,7 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
-      {isPending ? null : <CityPassCard citySlug="lubeck" cityName={nativeCityName("lubeck", "Lübeck", locale)} />}
+      {isPending || session ? null : <CityPassCard citySlug="lubeck" cityName={nativeCityName("lubeck", "Lübeck", locale)} />}
 
       {session ? (
         <>
@@ -158,14 +158,6 @@ export default function ProfileScreen() {
               <AppText variant="metadata" style={styles.secondary} numberOfLines={1}>{session.user.email}</AppText>
             </View>
           </View>
-
-          {activityLoading ? <CitywalkLoading compact label={label("profile.yourActivity")} /> : (
-            <View style={styles.metrics} testID="profile-activity">
-              <Metric value={citySlugs.size} label={label("profile.activityCities")} />
-              <Metric value={walkKeys.size} label={label("profile.activityWalks")} />
-              <Metric value={localActivity.savedPlaces} label={label("profile.activitySavedPlaces")} />
-            </View>
-          )}
 
           <View style={styles.section} testID="profile-travel-style">
             <View style={styles.sectionHeading}>
@@ -184,6 +176,16 @@ export default function ProfileScreen() {
               ))}
             </View>
           </View>
+
+          {activityLoading ? <CitywalkLoading compact label={label("profile.yourActivity")} /> : (
+            <View style={styles.metrics} testID="profile-activity">
+              <Metric value={citySlugs.size} label={label("profile.activityCities")} />
+              <Metric value={walkKeys.size} label={label("profile.activityWalks")} />
+              <Metric value={localActivity.savedPlaces} label={label("profile.activitySavedPlaces")} />
+            </View>
+          )}
+
+          <CityPassCard citySlug="lubeck" cityName={nativeCityName("lubeck", "Lübeck", locale)} />
 
           <View style={styles.menu} testID="profile-menu">
             <ProfileRow
@@ -295,6 +297,7 @@ function ProfileRow({
 
 const styles = StyleSheet.create({
   titleRow: { paddingTop: spacing.xs },
+  bigTitle: { color: "#09234D", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 36, lineHeight: 42, fontWeight: "700" },
   guest: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xl },
   guestActions: { alignSelf: "stretch", gap: spacing.sm, paddingTop: spacing.sm },
   identity: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm },
@@ -304,7 +307,7 @@ const styles = StyleSheet.create({
   secondary: { color: colors.textMuted },
   metrics: { flexDirection: "row", gap: spacing.sm },
   metric: { flex: 1, minWidth: 0, alignItems: "center", gap: spacing.xs, paddingVertical: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, boxShadow: "0px 2px 10px rgba(9,35,77,0.08)" },
-  section: { gap: spacing.sm, paddingVertical: spacing.md },
+  section: { gap: spacing.sm, padding: spacing.md, borderRadius: 24, backgroundColor: colors.surface, boxShadow: "0px 2px 12px rgba(9,35,77,0.10)" },
   sectionHeading: { gap: spacing.xs },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   chip: { borderRadius: radius.pill, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
