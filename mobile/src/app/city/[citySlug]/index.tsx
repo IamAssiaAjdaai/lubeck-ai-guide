@@ -21,7 +21,7 @@ import { requestForegroundLocation } from "../../../lib/location";
 import { expoForegroundLocationAdapter } from "../../../lib/location.expo";
 import { NativeContentImage as Image } from "../../../components/NativeContentImage";
 import { Link, Stack, useLocalSearchParams, useNavigation, useRoute, type NativeStackNavigationProp } from "expo-router";
-import { FlatList, Platform, StyleSheet, View, useWindowDimensions } from "react-native";
+import { FlatList, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { cityAssistantRoute } from "../../../lib/cityAssistant";
 import { discoveryCopy } from "../../../design/discoveryCopy";
@@ -77,7 +77,8 @@ export default function CityScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<Record<string, object | undefined>>>();
   const route = useRoute();
   const returned = useRef(false);
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width: windowWidth } = useWindowDimensions();
+  const carouselCardWidth = Math.min(windowWidth * 0.86, 340);
   const textLayout = useResponsiveTextLayout(2);
   const { data: session } = nativeAuthClient.useSession();
   const userId = session?.user.id;
@@ -111,6 +112,7 @@ export default function CityScreen() {
   const [mapVisible, setMapVisible] = useState(false);
   const [aboutExpanded, setAboutExpanded] = useState(false);
   const aboutLabel = { de: "Über", en: "About", da: "Om", es: "Sobre", nl: "Over", sv: "Om", ar: "عن" }[locale];
+  const searchLabel = { de: "Was möchtest du sehen?", en: "What do you want to see?", da: "Hvad vil du se?", es: "¿Qué quieres ver?", nl: "Wat wil je zien?", sv: "Vad vill du se?", ar: "ماذا تريد أن ترى؟" }[locale];
   const labels = discoveryCopy(locale);
   const [near, setNear] = useState<{ lat: number; lng: number }>();
   const [locationMessage, setLocationMessage] = useState("");
@@ -177,6 +179,16 @@ export default function CityScreen() {
             }}
           >
             <CityHubHero city={city} />
+            <PressableSurface
+              accessibilityRole="search"
+              accessibilityLabel={searchLabel}
+              testID="city-hub-search-pill"
+              onPress={() => list.current?.scrollToOffset({ offset: placesOffset.current, animated: true })}
+              style={StyleSheet.flatten([styles.searchPill, nativeRowStyle(appDirection)])}
+            >
+              <NativeIcon ios="magnifyingglass" android="search" size={20} color={colors.textMuted} />
+              <AppText style={styles.searchText} numberOfLines={1}>{searchLabel}</AppText>
+            </PressableSurface>
             <View style={styles.primaryShell}>
             <View pointerEvents="none" style={StyleSheet.absoluteFill}><Image accessible={false} source={require("../../../../assets/images/city-hub-blue-fill.svg")} contentFit="fill" style={StyleSheet.absoluteFill} /></View>
             <Link
@@ -272,16 +284,20 @@ export default function CityScreen() {
             {tours.length > 0 ? (
               <View style={styles.section}>
                 <AppText accessibilityRole="header" style={styles.sectionTitle}>{t.suggested}</AppText>
-                {suggestedTours.map((tour) => (
-                  <TourCard
-                    key={tour.slug}
-                    citySlug={city.slug}
-                    tour={tour}
-                    places={places}
-                    messages={messages}
-                    appDirection={appDirection}
-                  />
-                ))}
+                {textLayout.expanded ? suggestedTours.map((tour) => (
+                  <TourCard key={tour.slug} citySlug={city.slug} tour={tour} places={places} messages={messages} appDirection={appDirection} />
+                )) : (
+                  // Cards slide sideways; the next one peeks in so travelers see there is more.
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="city-hub-tour-carousel"
+                    snapToInterval={carouselCardWidth + spacing.sm} decelerationRate="fast"
+                    contentContainerStyle={styles.carousel} style={{ direction: appDirection }}>
+                    {suggestedTours.map((tour) => (
+                      <View key={tour.slug} style={{ width: carouselCardWidth }}>
+                        <TourCard citySlug={city.slug} tour={tour} places={places} messages={messages} appDirection={appDirection} />
+                      </View>
+                    ))}
+                  </ScrollView>
+                )}
               </View>
             ) : null}
 
@@ -619,6 +635,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     boxShadow: "0px 5px 18px rgba(9,35,77,0.035)",
   },
+  searchPill: { minHeight: 52, alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: 26, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: "#DCE6F0", boxShadow: "0px 4px 14px rgba(9,35,77,0.10)" },
+  searchText: { flex: 1, minWidth: 0, color: colors.textMuted },
+  carousel: { gap: spacing.sm, paddingEnd: spacing.lg },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   chip: {
     color: colors.primary,

@@ -24,6 +24,7 @@ vi.mock("react-native", () => ({
       return <div data-testid={testID} role={accessibilityRole} aria-label={accessibilityLabel} data-style={JSON.stringify(style)}>{children}</div>;
     },
   },
+  ScrollView: ({ children, testID }: React.PropsWithChildren<{ testID?: string }>) => <div data-testid={testID}>{children}</div>,
   View: ({ children, accessibilityRole, accessibilityLabel, testID, style, onLayout }: React.PropsWithChildren<{ accessibilityRole?: string; accessibilityLabel?: string; testID?: string; style?: unknown; onLayout?: (event: unknown) => void }>) =>
     <div role={accessibilityRole} aria-label={accessibilityLabel} data-testid={testID} data-style={JSON.stringify(style)}>{children}{onLayout && testID ? <button onClick={() => onLayout({ nativeEvent: { layout: { y: testID === "place-story-section" ? 120 : 800, width: 342, height: 244 } } })}>Measure {testID}</button> : null}</div>,
 }));
