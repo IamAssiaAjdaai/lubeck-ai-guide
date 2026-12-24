@@ -15,3 +15,11 @@ describe("Explore search pill and walk carousel", () => {
     expect(hub).toContain("textLayout.expanded ? suggestedTours.map");
   });
 });
+
+describe("Explore round shortcuts", () => {
+  it("shows round shortcuts at normal text size and the card shortcuts for larger text", () => {
+    expect(hub).toContain('testID="city-hub-round-shortcuts"');
+    expect(hub).toContain("{textLayout.expanded ? null : (");
+    expect(hub).toContain("{textLayout.expanded ? <View testID=\"city-hub-quick-actions\"");
+  });
+});

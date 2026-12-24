@@ -407,12 +407,18 @@ it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("adapts quick actio
   const view = render(<CityScreen />);
   for (const scale of [1, 1.1, 1.12, 1.3, 2, 3, 1]) {
     state.fontScale = scale; view.rerender(<CityScreen />);
-    const quick = screen.getByRole("button", { name: t.places });
-    const style = JSON.parse(quick.dataset.style!);
-    // Store build (#496): two shortcuts share a row (one 8-point gap); the third spans the row below.
-    expect(style.width).toBeCloseTo(scale === 3 ? 342 : (342 - 8) / 2);
-    expect(within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button")).toHaveLength(3);
-    expect(style.height).toBeUndefined();
+    if (scale <= 1.05) {
+      // Normal text: three round shortcuts. Larger text keeps the card shortcuts below.
+      expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(3);
+      expect(screen.queryByTestId("city-hub-quick-actions")).toBeNull();
+    } else {
+      const quick = screen.getByRole("button", { name: t.places });
+      const style = JSON.parse(quick.dataset.style!);
+      // Store build (#496): two shortcuts share a row (one 8-point gap); the third spans the row below.
+      expect(style.width).toBeCloseTo(scale === 3 ? 342 : (342 - 8) / 2);
+      expect(within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button")).toHaveLength(3);
+      expect(style.height).toBeUndefined();
+    }
     const start = screen.getByText(getNativeMessages(locale).startTour);
     const linkStyle = JSON.parse(start.closest("a")!.dataset.childStyle!);
     expect(linkStyle.flexDirection).toBe(scale === 1 ? "row" : "column");
