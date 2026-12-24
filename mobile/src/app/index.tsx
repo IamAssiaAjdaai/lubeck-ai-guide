@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
   selectionInput: { minHeight: 52, flex: 1, fontSize: 16, color: "#09234D" },
   selectionList: { gap: 18 },
   selectionItem: { width: "100%", position: "relative" },
-  selectionCard: { width: "100%", height: 190, minHeight: 190, justifyContent: "space-between", borderRadius: 20, backgroundColor: "#09234D" },
+  selectionCard: { width: "100%", height: 168, minHeight: 168, justifyContent: "space-between", borderRadius: 20, backgroundColor: "#09234D" },
   selectionFlexibleCard: { height: undefined, minHeight: 174 },
   selectionGradient: { height: "100%" },
   selectionUnavailableTint: { backgroundColor: "rgba(9,35,77,0.24)" },
