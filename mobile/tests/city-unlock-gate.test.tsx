@@ -55,7 +55,7 @@ it("fails closed with recoverable messaging when the server is unavailable", asy
   const h = fixture(); await screen.findByText(t("en", "unlock.states.access_unavailable"));
   expect(screen.getByRole("button", { name: t("en", "unlock.title", { city: "Lübeck" }) }).hasAttribute("disabled")).toBe(true);
   expect(h.completed).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: t("en", "unlock.notNow") }));
+  fireEvent.click(screen.getByText(t("en", "unlock.notNow")));
   await waitFor(() => expect(h.completed).toHaveBeenCalledWith(false));
 });
 it("takes a guest to account creation without granting or discarding the pending Start intent", async () => {
@@ -81,7 +81,7 @@ it("can opt into the RevenueCat City Pass gate without enabling legacy sandbox b
   fireEvent.click(screen.getByText("Start RC"));
   await screen.findByRole("dialog");
   await waitFor(() => expect(mocks.rcProduct).toHaveBeenCalledWith("com.citywalk.lubeck.pass72h.v2"));
-  expect(screen.getByRole("button", { name: /4,99/ })).toBeTruthy();
+  expect(screen.getByText("4,99 €")).toBeTruthy();
   expect(completed).not.toHaveBeenCalled();
 });
 it("sells 72 hours once, and shows when the bought pass ends", async () => {
@@ -91,7 +91,7 @@ it("sells 72 hours once, and shows when the bought pass ends", async () => {
   mocks.rcPurchase.mockResolvedValue({ status: "purchased" }); mocks.rcActivate.mockResolvedValue(true);
   mocks.detail.mockResolvedValue({ active: true, tier: "city_pass", expiresAt: 72 });
   const h = fixture();
-  const buy = await screen.findByRole("button", { name: "City Pass — 4,99 €" });
+  const buy = await screen.findByRole("button", { name: t("en", "cityPass.get") });
   const sheet = screen.getByRole("dialog").textContent;
   for (const text of ["72 hours, starting when you buy", "One-time payment, no subscription", "Up to 20 AI guide questions in 24 hours instead of 3", "Admission tickets and public transport are not included."]) expect(sheet).toContain(text);
   fireEvent.click(screen.getByText(t("en", "legal.terms"))); expect(mocks.legal).toHaveBeenCalledWith("terms");

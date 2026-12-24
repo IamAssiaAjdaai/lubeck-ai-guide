@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Modal, StyleSheet, View } from "react-native";
+import { Modal, Platform, StyleSheet, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { t } from "@citywalk/i18n";
 import { CITYWALK_GUIDE_DAILY_LIMITS, getCityUnlockProduct } from "@citywalk/traveler-core";
@@ -10,7 +10,6 @@ import { nativeCityName } from "../lib/displayNames";
 import { cityPassEndLabel, readCityUnlock, readCityUnlockAccess } from "../lib/cityUnlockAccess";
 import { premiumEnabled } from "../lib/revenueCatPremiumCore";
 import { useNativeLocale } from "../localization/LocaleProvider";
-import { ImageOverlayHero } from "./ImageOverlayHero";
 import { NativeIcon } from "./NativeIcon";
 import { AppText, PressableSurface, PrimaryButton, Screen, StatusMessage } from "./ui";
 import { colors } from "../design/tokens";
@@ -97,19 +96,48 @@ export function PreviewCityUnlockGate({ citySlug, cityName, children }: { citySl
     void readCityUnlockAccess(citySlug, account).then(access => { if (alive) setExpiresAt(access.expiresAt); }, () => undefined);
     return () => { alive = false; };
   }, [owned, citySlug, account]);
-  // The buy button stays pinned at the bottom of the sheet while the benefits scroll.
-  const purchaseBar = account && !owned ? <PrimaryButton label={state.product ? copy("unlock.purchase", { price: state.product.localizedPrice }) : copy("unlock.title")}
-    disabled={!state.product || busy || state.state === "purchase_pending"} busy={busy}
-    onPress={() => void controller.run("purchase")} /> : undefined;
+  const payOnce = { de: "72 Stunden · einmal zahlen", en: "72 hours · pay once", da: "72 timer · betal én gang", es: "72 horas · pago único", nl: "72 uur · eenmalig betalen", sv: "72 timmar · betala en gång", ar: "72 ساعة · دفعة واحدة" }[locale];
+  const legalRow = <View style={[styles.legal, nativeRowStyle(direction)]}>
+    {(["terms", "privacy"] as const).map(key => <PressableSurface key={key} accessibilityRole="link" style={styles.legalLink}
+      onPress={() => void openCitywalkLegalDestination(key).catch(() => undefined)}>
+      <AppText variant="caption" style={styles.legalText}>{t(locale, `legal.${key}`)}</AppText>
+    </PressableSurface>)}
+  </View>;
+  const buying = account && !owned;
+  // Price, buy button, restore / not now and legal links stay pinned at the bottom while the benefits scroll.
+  const purchaseBar = buying ? <View testID="city-pass-purchase-bar" style={styles.bar}>
+    <View style={[styles.priceRow, nativeRowStyle(direction)]}>
+      {state.product ? <AppText style={styles.price}>{state.product.localizedPrice}</AppText> : <View />}
+      <AppText variant="caption" style={styles.muted}>{payOnce}</AppText>
+    </View>
+    <PrimaryButton label={state.product ? t(locale, "cityPass.get") : copy("unlock.title")}
+      disabled={!state.product || busy || state.state === "purchase_pending"} busy={busy}
+      onPress={() => void controller.run("purchase")} />
+    <View style={[styles.barLinks, nativeRowStyle(direction)]}>
+      <PressableSurface accessibilityRole="button" accessibilityLabel={copy("unlock.restore")} disabled={busy} style={styles.barLink} onPress={() => void controller.run("restore")}>
+        <AppText variant="label" style={styles.legalText}>{copy("unlock.restore")}</AppText>
+      </PressableSurface>
+      <PressableSurface accessibilityRole="button" accessibilityLabel={copy("unlock.notNow")} style={styles.barLink} onPress={() => close()}>
+        <AppText variant="label" style={styles.legalText}>{copy("unlock.notNow")}</AppText>
+      </PressableSurface>
+    </View>
+    {legalRow}
+  </View> : undefined;
   return <><AuthorizedContent authorize={authorize}>{children}</AuthorizedContent><Modal visible={visible && !authenticating} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => close()}>
     <Screen navigation={false} onBack={() => close()} footer={purchaseBar}>
-      <ImageOverlayHero compact title={copy("unlock.title")} subtitle={copy("unlock.subtitle")} />
+      <View testID="city-pass-title-card" style={styles.titleCard}>
+        <AppText accessibilityRole="header" style={styles.titleText}>{copy("unlock.title")}</AppText>
+        <AppText style={styles.titleSub}>{copy("unlock.subtitle")}</AppText>
+      </View>
       <View style={styles.benefits}>
         {benefits.map(({ key, ios, android }) => <View key={key} style={[styles.benefit, nativeRowStyle(direction)]}>
-          <NativeIcon ios={ios} android={android} size={20} color={colors.primary} />
+          <View style={[styles.benefitIcon, key === "once" && styles.benefitIconDone]}>
+            <NativeIcon ios={ios} android={android} size={20} color={key === "once" ? "#008875" : colors.primary} />
+          </View>
           <AppText style={styles.benefitText}>{copy(`unlock.benefits.${key}`, limits)}</AppText>
         </View>)}
       </View>
+      <AppText variant="metadata" style={styles.muted}>{copy("unlock.notIncluded")}</AppText>
       {state.state === "ready" ? null : <StatusMessage><AppText accessibilityLiveRegion="polite">{copy(`unlock.states.${state.state}`)}</AppText></StatusMessage>}
       {owned ? <>
         {expiresAt === undefined ? null : <AppText variant="label">{cityPassEndLabel(expiresAt, locale)}</AppText>}
@@ -121,20 +149,19 @@ export function PreviewCityUnlockGate({ citySlug, cityName, children }: { citySl
           <PrimaryButton label={t(locale, "profile.signUp")} onPress={() => authenticate("sign-up")} />
           <PrimaryButton label={t(locale, "profile.signIn")} tone="secondary" onPress={() => authenticate("sign-in")} />
         </> : null}
-        <AppText variant="metadata" style={styles.muted}>{copy("unlock.notIncluded")}</AppText>
         {useRevenueCat && premiumEnabled() ? (
           <PrimaryButton label={t(locale, "premium.unlock")} tone="secondary" disabled={busy} onPress={openPremium} />
         ) : null}
-        {account ? <PrimaryButton compact label={copy("unlock.restore")} tone="secondary" disabled={busy} onPress={() => void controller.run("restore")} /> : null}
+        {account && !buying ? <PrimaryButton compact label={copy("unlock.restore")} tone="secondary" disabled={busy} onPress={() => void controller.run("restore")} /> : null}
         {state.state === "ready" || busy ? null : <PrimaryButton compact label={copy("unlock.retry")} tone="secondary" onPress={() => void controller.load()} />}
       </>}
-      <PrimaryButton compact label={copy("unlock.notNow")} tone="secondary" onPress={() => close()} />
-      <View style={[styles.legal, nativeRowStyle(direction)]}>
+      {buying ? null : <PrimaryButton compact label={copy("unlock.notNow")} tone="secondary" onPress={() => close()} />}
+      {buying ? null : <View style={[styles.legal, nativeRowStyle(direction)]}>
         {(["terms", "privacy"] as const).map(key => <PressableSurface key={key} accessibilityRole="link" style={styles.legalLink}
           onPress={() => void openCitywalkLegalDestination(key).catch(() => undefined)}>
           <AppText variant="caption" style={styles.legalText}>{t(locale, `legal.${key}`)}</AppText>
         </PressableSurface>)}
-      </View>
+      </View>}
     </Screen>
   </Modal></>;
 }
@@ -148,6 +175,16 @@ const benefits = [
 ] as const;
 const limits = { paid: String(CITYWALK_GUIDE_DAILY_LIMITS.paid), free: String(CITYWALK_GUIDE_DAILY_LIMITS.free) };
 const styles = StyleSheet.create({
+  titleCard: { gap: 6, padding: 20, borderRadius: 24, backgroundColor: "#0E2D5E" },
+  titleText: { color: "#FFFFFF", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 30, lineHeight: 36, fontWeight: "700" },
+  titleSub: { color: "#D6E4F7" },
+  benefitIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
+  benefitIconDone: { backgroundColor: "#E5F7F3" },
+  bar: { gap: 10 },
+  priceRow: { alignItems: "center", justifyContent: "space-between", gap: 8 },
+  price: { color: "#09234D", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 30, lineHeight: 36, fontWeight: "700" },
+  barLinks: { justifyContent: "space-between", gap: 12 },
+  barLink: { minHeight: 44, justifyContent: "center" },
   benefits: { gap: 14 }, benefit: { alignItems: "center", gap: 12 }, benefitText: { flex: 1, minWidth: 0 },
   muted: { color: colors.textMuted },
   legal: { justifyContent: "center", gap: 20 }, legalLink: { minHeight: 44, justifyContent: "center" }, legalText: { color: colors.primary },
