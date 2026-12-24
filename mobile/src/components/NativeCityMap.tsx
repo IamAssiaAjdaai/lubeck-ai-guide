@@ -25,7 +25,7 @@ import { NativeIcon } from "./NativeIcon";
 
 const MAP_STYLE_URL = resolveMapStyleUrl();
 
-export function NativeCityMap({ citySlug, places, routeStart, routeFinish, currentSlug, onLocation, followUserLocation = false, compact = false, previewCompact = false, liveFocus = false, tall = false, photoPins = false, renderPin, routeOverview, onSelectPlace }: Readonly<{
+export function NativeCityMap({ citySlug, places, routeStart, routeFinish, currentSlug, onLocation, followUserLocation = false, compact = false, previewCompact = false, liveFocus = false, tall = false, fill = false, photoPins = false, renderPin, routeOverview, onSelectPlace }: Readonly<{
   /** Browsing map: each place is a round photo that opens its page. */
   photoPins?: boolean;
   /** Draws one place as a pin; used with `photoPins`. */
@@ -45,6 +45,8 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
   liveFocus?: boolean;
   /** Browsing map that takes most of the screen height. */
   tall?: boolean;
+  /** Map fills its parent (full-screen map); controls sit on top of it. */
+  fill?: boolean;
 }>) {
   const { height: windowHeight } = useWindowDimensions();
   const tallHeight = { height: Math.max(420, Math.round(windowHeight * 0.58)) };
@@ -150,9 +152,9 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
   }
 
   return (
-    <View style={styles.shell}>
+    <View style={[styles.shell, fill && styles.fillShell]}>
       {mapFailed ? (
-        <View accessibilityRole="alert" style={[styles.fallback, routeOverview && styles.overviewMap, compact && styles.compactMap, previewCompact && styles.previewCompactMap, liveFocus && styles.liveMap, tall && tallHeight]}>
+        <View accessibilityRole="alert" style={[styles.fallback, routeOverview && styles.overviewMap, compact && styles.compactMap, previewCompact && styles.previewCompactMap, liveFocus && styles.liveMap, tall && tallHeight, fill && styles.fillMap]}>
           <AppText variant="caption" style={styles.statusText}>{walkCopy(locale).mapUnavailable}</AppText>
           <AppText>{walkCopy(locale).mapFallbackHelp}</AppText>
           <PrimaryButton label={walkCopy(locale).retry} onPress={() => { setLoaded(false); setMapFailed(false); setAttempt(v => v + 1); }} />
@@ -162,7 +164,7 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
           key={attempt}
           mapStyle={MAP_STYLE_URL}
           onDidFinishRenderingMapFully={() => { if (!loaded && routeOverview) fitOverview(); setLoaded(true); }}
-          style={[styles.map, routeOverview && styles.overviewMap, compact && styles.compactMap, liveFocus && styles.liveMap, tall && tallHeight]}
+          style={[styles.map, routeOverview && styles.overviewMap, compact && styles.compactMap, liveFocus && styles.liveMap, tall && tallHeight, fill && styles.fillMap]}
           compass
           attribution
           onRegionDidChange={photoPins ? event => setZoom(event.nativeEvent.zoom) : undefined}
@@ -226,13 +228,14 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
         onPress={() => void handleLocationRequest()}
         style={({ pressed }) => [
           styles.locationButton,
-          (compact || previewCompact || routeOverview) && styles.compactLocationButton,
+          (compact || previewCompact || routeOverview || fill) && styles.compactLocationButton,
+          fill && styles.fillLocationButton,
           routeOverview && styles.overviewLocationButton,
           pressed && styles.locationButtonPressed,
         ]}
       >
         <NativeIcon ios="location.fill" android="my_location" color={colors.primary} size={18} />
-        {!compact && !previewCompact && !routeOverview ? (
+        {!compact && !previewCompact && !routeOverview && !fill ? (
           <Text style={styles.locationButtonText} numberOfLines={1} adjustsFontSizeToFit>
             {locationStatus === "requesting" ? messages.locationRequesting : messages.useLocation}
           </Text>
@@ -283,6 +286,9 @@ const styles = StyleSheet.create({
   overviewMarkerTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   serviceMarker: { alignItems: "center", justifyContent: "center", backgroundColor: colors.tealSoft, borderColor: colors.teal },
   overviewMarker: { width: 24, height: 24, borderRadius: 12 },
+  fillShell: { flex: 1, gap: 0 },
+  fillMap: { flex: 1, height: undefined, borderRadius: 0 },
+  fillLocationButton: { top: 76, end: 12, width: 44, minHeight: 44, boxShadow: "0px 2px 10px rgba(9,35,77,0.18)" },
   shell: { gap: spacing.sm, position: "relative" },
   map: { height: 320, borderRadius: radius.lg, overflow: "hidden" },
   compactMap: { height: 380, borderRadius: radius.lg },
