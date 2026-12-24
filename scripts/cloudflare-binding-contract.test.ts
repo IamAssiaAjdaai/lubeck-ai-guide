@@ -32,6 +32,13 @@ describe("production Cloudflare custom domains", () => {
   });
 });
 
+describe("production Cloudflare workers.dev settings", () => {
+  it("keeps workers.dev and preview URLs as they are live", () => {
+    expect(config.worker.workersDev).toBe(true);
+    expect(config.worker.previewUrls).toBe(true);
+  });
+});
+
 describe("production Cloudflare binding preservation", () => {
   it("checks the real proposed configuration against all active bindings", () => {
     expect(checkBindingContract(config.worker, baseline)).toEqual({

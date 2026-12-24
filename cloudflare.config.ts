@@ -11,6 +11,10 @@ export default defineConfig({
     // `cf deploy --strict` stops when the config and the Worker disagree, because
     // uploading a config without them would detach the domains and take the site,
     // admin and partner addresses offline. See docs/deployment/STAFF-HOSTS.md.
+    // Match the live Worker so `cf deploy --strict` sees no difference. Turning
+    // either off is a separate decision: check nothing still uses those URLs.
+    workersDev: true,
+    previewUrls: true,
     domains: ["getcitywalk.com", "admin.getcitywalk.com", "partner.getcitywalk.com"],
     env: {
       ASSETS: bindings.assets(),
