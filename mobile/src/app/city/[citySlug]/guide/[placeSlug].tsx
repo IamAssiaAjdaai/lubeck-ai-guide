@@ -256,29 +256,28 @@ function OwnedGuideConversation({ owner, authorize, citySlug, placeSlug, title, 
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardView}
       >
+        <View testID="guide-header" style={styles.guideHeader}>
+          <View style={[styles.guideTitleRow, nativeRowStyle(direction)]}>
+            <AppText accessibilityRole="header" style={styles.guideTitle}>Guide</AppText>
+            {allowance?.tier === "free" || (!allowance && !partnerFree) ? (
+              <View style={[styles.allowancePill, nativeRowStyle(direction)]}>
+                <NativeIcon ios="sparkles" android="auto_awesome" color={colors.primary} size={14} />
+                <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.allowance}>
+                  {(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free) === 1
+                    ? messages.guideQuestionRemaining
+                    : freeQuestions[locale].replace("{count}", String(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free))}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
+          <AppText style={styles.placeName}>{title}</AppText>
+        </View>
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.conversation}
           keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
         >
-          <View testID="guide-header" style={styles.guideHeader}>
-            <View style={[styles.guideTitleRow, nativeRowStyle(direction)]}>
-              <AppText accessibilityRole="header" style={styles.guideTitle}>Guide</AppText>
-              {allowance?.tier === "free" || (!allowance && !partnerFree) ? (
-                <View style={[styles.allowancePill, nativeRowStyle(direction)]}>
-                  <NativeIcon ios="sparkles" android="auto_awesome" color={colors.primary} size={14} />
-                  <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.allowance}>
-                    {(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free) === 1
-                      ? messages.guideQuestionRemaining
-                      : freeQuestions[locale].replace("{count}", String(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free))}
-                  </AppText>
-                </View>
-              ) : null}
-            </View>
-            <AppText style={styles.placeName}>{title}</AppText>
-          </View>
-
           {!hasTravelerMessage && !busy && !limitReached ? (
             <View style={styles.suggestionSection}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="guide-suggestions" contentContainerStyle={styles.suggestionList}>
@@ -481,7 +480,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: SCREEN_TOP_SPACING,
   },
-  guideHeader: { gap: 4 },
+  guideHeader: { gap: 4, width: "100%", maxWidth: 480, alignSelf: "center", paddingHorizontal: spacing.lg, paddingTop: SCREEN_TOP_SPACING, paddingBottom: spacing.sm, backgroundColor: colors.background },
   guideTitleRow: { alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   guideTitle: { color: "#09234D", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 36, lineHeight: 42, fontWeight: "700" },
   allowancePill: { alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: colors.surface, boxShadow: "0px 2px 10px rgba(9,35,77,0.12)" },
