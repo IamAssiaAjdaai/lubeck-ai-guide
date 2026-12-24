@@ -21,7 +21,7 @@ import { requestForegroundLocation } from "../../../lib/location";
 import { expoForegroundLocationAdapter } from "../../../lib/location.expo";
 import { NativeContentImage as Image } from "../../../components/NativeContentImage";
 import { Link, Stack, useLocalSearchParams, useNavigation, useRoute, type NativeStackNavigationProp } from "expo-router";
-import { FlatList, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { FlatList, Platform, ScrollView, type PressableProps, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { cityAssistantRoute } from "../../../lib/cityAssistant";
 import { discoveryCopy } from "../../../design/discoveryCopy";
@@ -62,6 +62,7 @@ import { parseCityRouteIdentity } from "../../../lib/routing";
 import { useNativeLocale } from "../../../localization/LocaleProvider";
 
 import { parsePlannerReturnEnvelope, plannerReturnIntents, type PlannerReturnContext } from "../../../lib/plannerReturnIntent";
+type NativeIconProps = React.ComponentProps<typeof NativeIcon>;
 
 // The helper resolves identity only. This native adapter revalidates at the dispatch boundary.
 export function returnToRetainedPlanner(read: () => PlannerReturnContext, dispatch: (action: { type: "POP"; payload: { count: number }; source: string; target: string }) => void): boolean {
@@ -117,6 +118,18 @@ export default function CityScreen() {
   const [near, setNear] = useState<{ lat: number; lng: number }>();
   const [locationMessage, setLocationMessage] = useState("");
   const [locating, setLocating] = useState(false);
+  const openPlaces = () => list.current?.scrollToOffset({ offset: placesOffset.current, animated: true });
+  const findNear = () => {
+    setLocating(true);
+    void requestForegroundLocation(expoForegroundLocationAdapter).then((result) => {
+      setLocating(false);
+      if (result.status === "available") {
+        setNear({ lat: result.location.latitude, lng: result.location.longitude });
+        setLocationMessage(t.nearest);
+        openPlaces();
+      } else setLocationMessage(t.gpsHelp);
+    });
+  };
   const cityState = usePublicCity(identity?.citySlug ?? "invalid", locale);
   useEffect(() => {
     if (params.section !== "places" || cityState.status !== "available") return;
@@ -222,7 +235,16 @@ export default function CityScreen() {
               />
             </Link>
             </View>
-            <View testID="city-hub-quick-actions" style={[styles.quickActions, { direction: appDirection }]}>
+            {textLayout.expanded ? null : (
+              <View testID="city-hub-round-shortcuts" style={[styles.roundRow, { direction: appDirection }]}>
+                <RoundShortcut label={t.places} ios="map" android="map" tint={colors.primary} background="#E6F2FF" onPress={openPlaces} />
+                <RoundShortcut label={t.near} ios="mappin.and.ellipse" android="place" tint="#008875" background="#E5F7F3" busy={locating} onPress={findNear} />
+                <Link href={guideRoute} asChild>
+                  <RoundShortcut label={t.ask} ios="bubble.left" android="chat_bubble_outline" tint={colors.primary} background="#E6F2FF" />
+                </Link>
+              </View>
+            )}
+            {textLayout.expanded ? <View testID="city-hub-quick-actions" style={[styles.quickActions, { direction: appDirection }]}>
               <PrimaryButton
                 compact
                 style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: textLayout.quickWidth }])}
@@ -230,12 +252,7 @@ export default function CityScreen() {
                 label={t.places}
                 labelStyle={[styles.quickLabel, appDirection === "rtl" && { textAlign: "right" }]} contentStyle={styles.quickContent}
                 wrapLabel
-                onPress={() =>
-                  list.current?.scrollToOffset({
-                    offset: placesOffset.current,
-                    animated: true,
-                  })
-                }
+                onPress={openPlaces}
                 leadingIcon={
                   <View style={styles.quickIconRow}><View style={styles.quickIcon}><NativeIcon ios="map" android="map" color={colors.primary} size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>
                 }
@@ -250,32 +267,14 @@ export default function CityScreen() {
                 busy={locating}
                 leadingIcon={<View style={styles.quickIconRow}><View style={[styles.quickIcon, styles.nearIcon]}><NativeIcon ios="mappin.and.ellipse" android="place" color="#008875" size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>}
 
-                onPress={() => {
-                  setLocating(true);
-                  void requestForegroundLocation(
-                    expoForegroundLocationAdapter,
-                  ).then((result) => {
-                    setLocating(false);
-                    if (result.status === "available") {
-                      setNear({
-                        lat: result.location.latitude,
-                        lng: result.location.longitude,
-                      });
-                      setLocationMessage(t.nearest);
-                      list.current?.scrollToOffset({
-                        offset: placesOffset.current,
-                        animated: true,
-                      });
-                    } else setLocationMessage(t.gpsHelp);
-                  });
-                }}
+                onPress={findNear}
               />
               <Link href={guideRoute} asChild>
                 <PrimaryButton compact style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: "100%" }])} tone="secondary"
                   label={t.ask} labelStyle={[styles.quickLabel, appDirection === "rtl" && { textAlign: "right" }]} contentStyle={styles.quickContent} wrapLabel
                   leadingIcon={<View style={styles.quickIconRow}><View style={styles.quickIcon}><NativeIcon ios="bubble.left" android="chat_bubble_outline" color={colors.primary} size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>} />
               </Link>
-            </View>
+            </View> : null}
             {locationMessage ? (
               <StatusMessage>{locationMessage}</StatusMessage>
             ) : null}
@@ -378,6 +377,20 @@ export default function CityScreen() {
         )}
       />
     </>
+  );
+}
+
+// A round icon with its label underneath: the quick shortcuts at normal text size.
+function RoundShortcut({ label, ios, android, tint, background, busy, ...rest }: Omit<PressableProps, "style"> & {
+  label: string; ios: NativeIconProps["ios"]; android: NativeIconProps["android"]; tint: string; background: string; busy?: boolean;
+}) {
+  return (
+    <PressableSurface accessibilityRole="button" accessibilityLabel={label} disabled={busy} {...rest} style={styles.roundItem}>
+      <View style={[styles.roundIcon, { backgroundColor: background }]}>
+        <NativeIcon ios={ios} android={android} color={tint} size={26} />
+      </View>
+      <AppText numberOfLines={2} style={styles.roundLabel}>{label}</AppText>
+    </PressableSurface>
   );
 }
 
@@ -638,6 +651,10 @@ const styles = StyleSheet.create({
   searchPill: { minHeight: 52, alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: 26, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: "#DCE6F0", boxShadow: "0px 4px 14px rgba(9,35,77,0.10)" },
   searchText: { flex: 1, minWidth: 0, color: colors.textMuted },
   carousel: { gap: spacing.sm, paddingEnd: spacing.lg },
+  roundRow: { flexDirection: "row", justifyContent: "space-around", paddingVertical: spacing.xs },
+  roundItem: { flex: 1, alignItems: "center", gap: 6, minHeight: 44 },
+  roundIcon: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", boxShadow: "0px 3px 10px rgba(9,35,77,0.10)" },
+  roundLabel: { textAlign: "center", fontSize: 12, lineHeight: 16, fontWeight: "600", color: "#09234D" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   chip: {
     color: colors.primary,

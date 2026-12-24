@@ -52,7 +52,9 @@ vi.mock("../src/components/ui", () => ({
     if (onLayout) state.headerLayout = onLayout;
     return <div>{children}</div>;
   },
-  PressableSurface: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  PressableSurface: ({ children, accessibilityLabel, accessibilityRole, disabled, onPress }: React.PropsWithChildren<{ accessibilityLabel?: string; accessibilityRole?: string; disabled?: boolean; onPress?: () => void }>) =>
+    accessibilityRole === "button" && accessibilityLabel
+      ? <button aria-label={accessibilityLabel} disabled={disabled} onClick={onPress}>{children}</button> : <div>{children}</div>,
   PrimaryButton: ({ label, tone = "primary", style, compact, wrapLabel, busy, disabled, onPress }: {
     label: string; tone?: string; style?: unknown; compact?: boolean; wrapLabel?: boolean;
     busy?: boolean; disabled?: boolean; onPress?: () => void;
@@ -131,27 +133,36 @@ function routeFor(button: HTMLElement) {
 }
 
 describe("focused native City Hub actions (native bridges mocked)", () => {
-  it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("offers three secondary shortcuts and one primary builder in %s", locale => {
+  it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("offers three round shortcuts and one primary builder in %s", locale => {
     state.locale = locale;
     render(<CityScreen />);
     const t = walkCopy(locale);
-    const group = screen.getByTestId("city-hub-quick-actions");
+    const group = screen.getByTestId("city-hub-round-shortcuts");
     const actions = within(group).getAllByRole("button");
-    expect(actions.map(action => action.textContent)).toEqual([t.places, t.near, t.ask]);
-    expect(JSON.parse(group.dataset.style!)).toMatchObject({ direction: locale === "ar" ? "rtl" : "ltr", flexWrap: "wrap" });
-    for (const action of actions) {
-      expect(action.dataset.tone).toBe("secondary");
-      expect(action.dataset.compact).toBe("true");
-      expect(action.dataset.wrap).toBe("true");
-      expect(JSON.parse(action.dataset.style!)).toMatchObject({ minHeight: 64 });
-    }
+    expect(actions.map(action => action.getAttribute("aria-label"))).toEqual([t.places, t.near, t.ask]);
+    expect(JSON.parse(group.dataset.style!)).toMatchObject({ direction: locale === "ar" ? "rtl" : "ltr" });
     const builder = screen.getByRole("button", { name: t.build });
     expect(builder.dataset.tone).toBe("primary");
     expect(screen.getAllByRole("button").filter(button => button.dataset.tone === "primary")).toEqual([builder]);
     expect(routeFor(builder)).toEqual({ pathname: "/city/[citySlug]/walk", params: { citySlug: "lubeck" } });
     expect(routeFor(within(group).getByRole("button", { name: t.ask }))).toEqual({ pathname: "/city/[citySlug]/assistant", params: { citySlug: "lubeck" } });
     expect(within(group).queryByRole("button", { name: t.saved })).toBeNull();
+    expect(screen.queryByTestId("city-hub-quick-actions")).toBeNull();
     expect(state.requestLocation).not.toHaveBeenCalled();
+  });
+
+  it.each(["en", "de", "ar"] as const)("keeps the three card shortcuts with larger text in %s", locale => {
+    state.locale = locale; state.fontScale = 1.3;
+    render(<CityScreen />);
+    const t = walkCopy(locale);
+    const group = screen.getByTestId("city-hub-quick-actions");
+    const actions = within(group).getAllByRole("button");
+    expect(actions.map(action => action.textContent)).toEqual([t.places, t.near, t.ask]);
+    for (const action of actions) {
+      expect(action.dataset.tone).toBe("secondary");
+      expect(JSON.parse(action.dataset.style!)).toMatchObject({ minHeight: 64 });
+    }
+    expect(screen.queryByTestId("city-hub-round-shortcuts")).toBeNull();
   });
 
   it.each([320, 390, 430])("adapts three actions live to larger text at width %s without clamping labels", width => {
@@ -159,6 +170,7 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     const view = render(<CityScreen />);
     for (const scale of [1, 1.1, 1.3, 2, 3, 1]) {
       state.fontScale = scale; view.rerender(<CityScreen />);
+      if (scale <= 1.05) { expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(3); continue; }
       const actions = within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button");
       expect(actions).toHaveLength(3);
       for (const [index, action] of actions.entries()) {
