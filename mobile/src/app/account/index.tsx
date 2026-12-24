@@ -513,15 +513,17 @@ export default function AccountScreen() {
           <AppText variant="metadata" style={[styles.muted, styles.accountEmail]} numberOfLines={1}>{session.user.email}</AppText>
         </View>
         {hasCredential ? <PrimaryButton label={label("profile.changePassword")} tone="secondary" onPress={() => open("change-password")} /> : null}
-        <AppText variant="metadata" style={styles.muted}>{label("profile.dataExportHelp")}</AppText>
-        <PrimaryButton
-          label={label("profile.exportData")}
-          tone="secondary"
-          busy={busy === "export"}
+        <PrimaryButton label={messages.signOut} busy={busy === "sign-out"} onPress={() => void perform("sign-out", () => nativeAuthClient.signOut(), () => setEntry(undefined))} tone="secondary" />
+        <PressableSurface
+          accessibilityRole="button"
+          accessibilityLabel={label("profile.exportData")}
+          accessibilityHint={label("profile.dataExportHelp")}
           disabled={Boolean(busy)}
           onPress={exportAccountData}
-        />
-        <PrimaryButton label={messages.signOut} busy={busy === "sign-out"} onPress={() => void perform("sign-out", () => nativeAuthClient.signOut(), () => setEntry(undefined))} tone="secondary" />
+          style={styles.deleteAction}
+        >
+          <AppText variant="label" style={styles.actionText}>{busy === "export" ? "…" : label("profile.exportData")}</AppText>
+        </PressableSurface>
         <PressableSurface accessibilityRole="button" onPress={() => open("delete")} style={styles.deleteAction}>
           <AppText variant="label" style={styles.destructive}>{label("profile.deleteAccount")}</AppText>
         </PressableSurface>
