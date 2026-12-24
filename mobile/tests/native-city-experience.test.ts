@@ -25,8 +25,8 @@ describe("native city experience parity", () => {
     expect(citySource).not.toContain("tour.content.shortDescription ?? tour.content.description");
   });
 
-  it("renders city hero, published tour stops, and the personalized planner", () => {
-    expect(citySource).toContain("<CityHubHero");
+  it("renders city header, published tour stops, and the personalized planner", () => {
+    expect(citySource).toContain("<CityHubHeader");
     expect(citySource).toContain('stopNames.join(" · ")');
     expect(citySource).toContain("messages.startTour");
     expect(citySource).toContain('pathname: "/city/[citySlug]/walk"');

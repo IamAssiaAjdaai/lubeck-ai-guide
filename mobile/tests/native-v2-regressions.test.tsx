@@ -389,14 +389,13 @@ describe("image-overlay discovery heroes", () => {
     expect((width - crop.left) / scale).toBeLessThanOrEqual(1200 + 1e-8);
     expect((height - crop.top) / scale).toBeLessThanOrEqual(760 + 1e-8);
   });
-  it("keeps the city identity inside the hero and its planner CTA outside", () => {
+  it("keeps the city identity inside the header and its planner chip outside", () => {
     state.locale = "de";
     render(<CityScreen />);
-    const hero = screen.getByTestId("city-hub-hero");
-    expect(within(hero).getByText("Lübeck")).toBeTruthy();
-    // Lübeck now uses localized editorial copy; other cities retain hubSubtitle.
-    expect(within(hero).getByRole("heading", { name: /Entdecke\s+Lübeck/ })).toBeTruthy();
-    expect(within(hero).queryByRole("button", { name: walkCopy("de").build })).toBeNull();
+    const header = screen.getByTestId("city-hub-header");
+    expect(within(header).getByText("Lübeck")).toBeTruthy();
+    expect(within(header).getByRole("heading", { name: /Entdecke\s+Lübeck/ })).toBeTruthy();
+    expect(within(header).queryByRole("button", { name: walkCopy("de").build })).toBeNull();
     expect(screen.getByRole("button", { name: walkCopy("de").build })).toBeTruthy();
   });
 });
@@ -408,8 +407,8 @@ it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("adapts quick actio
   for (const scale of [1, 1.1, 1.12, 1.3, 2, 3, 1]) {
     state.fontScale = scale; view.rerender(<CityScreen />);
     if (scale <= 1.05) {
-      // Normal text: three round shortcuts. Larger text keeps the card shortcuts below.
-      expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(3);
+      // Normal text: four round shortcuts. Larger text keeps the card shortcuts below.
+      expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(4);
       expect(screen.queryByTestId("city-hub-quick-actions")).toBeNull();
     } else {
       const quick = screen.getByRole("button", { name: t.places });
@@ -422,7 +421,7 @@ it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("adapts quick actio
     const start = screen.getByText(getNativeMessages(locale).startTour);
     const linkStyle = JSON.parse(start.closest("a")!.dataset.childStyle!);
     expect(linkStyle.flexDirection).toBe(scale === 1 ? "row" : "column");
-    expect(screen.getByRole("button", { name: t.build }).textContent).toBe(t.build);
+    expect(screen.getByRole("button", { name: t.build })).toBeTruthy();
   }
 });
 it.each([1.1, 1.3, 2.5])("opens directly with larger text (%s) using stacked tour content", scale => {

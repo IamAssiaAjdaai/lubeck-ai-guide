@@ -133,17 +133,19 @@ function routeFor(button: HTMLElement) {
 }
 
 describe("focused native City Hub actions (native bridges mocked)", () => {
-  it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("offers three round shortcuts and one primary builder in %s", locale => {
+  it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("offers four round shortcuts and a Plan a walk chip in %s", locale => {
     state.locale = locale;
     render(<CityScreen />);
     const t = walkCopy(locale);
     const group = screen.getByTestId("city-hub-round-shortcuts");
     const actions = within(group).getAllByRole("button");
-    expect(actions.map(action => action.getAttribute("aria-label"))).toEqual([t.places, t.near, t.ask]);
+    const labels = actions.map(action => action.getAttribute("aria-label"));
+    expect(labels).toHaveLength(4);
+    expect([labels[0], labels[1], labels[3]]).toEqual([t.places, t.near, t.ask]);
+    expect(routeFor(actions[2])).toEqual({ pathname: "/city/[citySlug]/routes", params: { citySlug: "lubeck" } });
     expect(JSON.parse(group.dataset.style!)).toMatchObject({ direction: locale === "ar" ? "rtl" : "ltr" });
     const builder = screen.getByRole("button", { name: t.build });
-    expect(builder.dataset.tone).toBe("primary");
-    expect(screen.getAllByRole("button").filter(button => button.dataset.tone === "primary")).toEqual([builder]);
+    expect(screen.getAllByRole("button").filter(button => button.dataset.tone === "primary")).toEqual([]);
     expect(routeFor(builder)).toEqual({ pathname: "/city/[citySlug]/walk", params: { citySlug: "lubeck" } });
     expect(routeFor(within(group).getByRole("button", { name: t.ask }))).toEqual({ pathname: "/city/[citySlug]/assistant", params: { citySlug: "lubeck" } });
     expect(within(group).queryByRole("button", { name: t.saved })).toBeNull();
@@ -170,7 +172,7 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     const view = render(<CityScreen />);
     for (const scale of [1, 1.1, 1.3, 2, 3, 1]) {
       state.fontScale = scale; view.rerender(<CityScreen />);
-      if (scale <= 1.05) { expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(3); continue; }
+      if (scale <= 1.05) { expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(4); continue; }
       const actions = within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button");
       expect(actions).toHaveLength(3);
       for (const [index, action] of actions.entries()) {

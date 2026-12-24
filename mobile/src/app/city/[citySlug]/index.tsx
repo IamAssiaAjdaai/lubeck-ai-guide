@@ -32,7 +32,7 @@ import { NativeCityMap } from "../../../components/NativeCityMap";
 import { NativeIcon } from "../../../components/NativeIcon";
 import { CityPhotoCredits } from "../../../components/CityPhotoCredits";
 import { cityHubBundledPhoto } from "../../../lib/cityHubPhotography";
-import { CityHubHero } from "../../../components/CityHubHero";
+import { CityHubHeader } from "../../../components/CityHubHeader";
 import { useResponsiveTextLayout } from "../../../design/responsiveText";
 import {
   AppText,
@@ -114,6 +114,8 @@ export default function CityScreen() {
   const [aboutExpanded, setAboutExpanded] = useState(false);
   const aboutLabel = { de: "Über", en: "About", da: "Om", es: "Sobre", nl: "Over", sv: "Om", ar: "عن" }[locale];
   const searchLabel = { de: "Was möchtest du sehen?", en: "What do you want to see?", da: "Hvad vil du se?", es: "¿Qué quieres ver?", nl: "Wat wil je zien?", sv: "Vad vill du se?", ar: "ماذا تريد أن ترى؟" }[locale];
+  const walksLabel = { de: "Spaziergänge", en: "Walks", da: "Gåture", es: "Paseos", nl: "Wandelingen", sv: "Promenader", ar: "مسارات" }[locale];
+  const planChip = { de: "Planen", en: "Plan", da: "Planlæg", es: "Planear", nl: "Plannen", sv: "Planera", ar: "خطّط" }[locale];
   const labels = discoveryCopy(locale);
   const [near, setNear] = useState<{ lat: number; lng: number }>();
   const [locationMessage, setLocationMessage] = useState("");
@@ -191,19 +193,18 @@ export default function CityScreen() {
               headerOffset.current = event.nativeEvent.layout.y;
             }}
           >
-            <CityHubHero city={city} />
-            <PressableSurface
-              accessibilityRole="search"
-              accessibilityLabel={searchLabel}
-              testID="city-hub-search-pill"
-              onPress={() => list.current?.scrollToOffset({ offset: placesOffset.current, animated: true })}
-              style={StyleSheet.flatten([styles.searchPill, nativeRowStyle(appDirection)])}
-            >
-              <NativeIcon ios="magnifyingglass" android="search" size={20} color={colors.textMuted} />
-              <AppText style={styles.searchText} numberOfLines={1}>{searchLabel}</AppText>
-            </PressableSurface>
-            <View style={styles.primaryShell}>
-            <View pointerEvents="none" style={StyleSheet.absoluteFill}><Image accessible={false} source={require("../../../../assets/images/city-hub-blue-fill.svg")} contentFit="fill" style={StyleSheet.absoluteFill} /></View>
+            <CityHubHeader city={city} />
+            <View style={StyleSheet.flatten([styles.searchPill, nativeRowStyle(appDirection)])}>
+              <PressableSurface
+                accessibilityRole="search"
+                accessibilityLabel={searchLabel}
+                testID="city-hub-search-pill"
+                onPress={() => list.current?.scrollToOffset({ offset: placesOffset.current, animated: true })}
+                style={StyleSheet.flatten([styles.searchTap, nativeRowStyle(appDirection)])}
+              >
+                <NativeIcon ios="magnifyingglass" android="search" size={20} color={colors.textMuted} />
+                <AppText style={styles.searchText} numberOfLines={textLayout.expanded ? 3 : 1}>{searchLabel}</AppText>
+              </PressableSurface>
             <Link
               onPress={event => {
                 if (!navigation.isFocused() || returned.current) { event.preventDefault(); return; }
@@ -220,25 +221,18 @@ export default function CityScreen() {
               }}
               asChild
             >
-              <PrimaryButton
-                style={styles.buildMyWalk}
-                label={t.build}
-                labelStyle={fontScale > 2.5 ? { fontSize: 12, lineHeight: 18 } : undefined}
-                trailingIcon={textLayout.expanded ? undefined : <NativeIcon ios={appDirection === "rtl" ? "arrow.left" : "arrow.right"} android={appDirection === "rtl" ? "arrow_back" : "arrow_forward"} size={19} color="#FFFFFF" />}
-                leadingIcon={textLayout.expanded ? undefined :
-                  <NativeIcon
-                    ios="location.fill"
-                    android="near_me"
-                    color={colors.surface}
-                  />
-                }
-              />
+              <PressableSurface testID="city-hub-plan-chip" accessibilityRole="button" accessibilityLabel={t.build} style={styles.planChip}>
+                <AppText variant="label" style={styles.planChipText} numberOfLines={textLayout.expanded ? 2 : 1}>{planChip}</AppText>
+              </PressableSurface>
             </Link>
             </View>
             {textLayout.expanded ? null : (
               <View testID="city-hub-round-shortcuts" style={[styles.roundRow, { direction: appDirection }]}>
                 <RoundShortcut label={t.places} ios="map" android="map" tint={colors.primary} background="#E6F2FF" onPress={openPlaces} />
                 <RoundShortcut label={t.near} ios="mappin.and.ellipse" android="place" tint="#008875" background="#E5F7F3" busy={locating} onPress={findNear} />
+                <Link href={{ pathname: "/city/[citySlug]/routes", params: { citySlug: city.slug } }} asChild>
+                  <RoundShortcut label={walksLabel} ios="figure.walk" android="directions_walk" tint={colors.primary} background="#E6F2FF" />
+                </Link>
                 <Link href={guideRoute} asChild>
                   <RoundShortcut label={t.ask} ios="bubble.left" android="chat_bubble_outline" tint={colors.primary} background="#E6F2FF" />
                 </Link>
@@ -282,7 +276,12 @@ export default function CityScreen() {
             <SeasonalCityLinks data={cityState.data} locale={locale} />
             {tours.length > 0 ? (
               <View style={styles.section}>
-                <AppText accessibilityRole="header" style={styles.sectionTitle}>{t.suggested}</AppText>
+                <Link href={{ pathname: "/city/[citySlug]/routes", params: { citySlug: city.slug } }} asChild>
+                  <PressableSurface accessibilityRole="link" accessibilityLabel={t.suggested} testID="city-hub-suggested-link" style={StyleSheet.flatten([styles.sectionLink, nativeRowStyle(appDirection)])}>
+                    <AppText accessibilityRole="header" style={styles.sectionTitle}>{t.suggested}</AppText>
+                    <NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} size={20} color="#09234D" />
+                  </PressableSurface>
+                </Link>
                 {textLayout.expanded ? suggestedTours.map((tour) => (
                   <TourCard key={tour.slug} citySlug={city.slug} tour={tour} places={places} messages={messages} appDirection={appDirection} />
                 )) : (
@@ -648,13 +647,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     boxShadow: "0px 5px 18px rgba(9,35,77,0.035)",
   },
-  searchPill: { minHeight: 52, alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: 26, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: "#DCE6F0", boxShadow: "0px 4px 14px rgba(9,35,77,0.10)" },
+  searchPill: { minHeight: 56, alignItems: "center", gap: spacing.xs, paddingStart: spacing.md, paddingEnd: 6, borderRadius: 28, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: "#DCE6F0", boxShadow: "0px 4px 14px rgba(9,35,77,0.10)" },
+  sectionLink: { minHeight: 44, alignItems: "center", gap: 6, alignSelf: "flex-start" },
+  searchTap: { flex: 1, minWidth: 0, minHeight: 44, alignItems: "center", gap: spacing.sm },
+  planChip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.primarySoft, maxWidth: "36%" },
+  planChipText: { color: colors.primary, fontWeight: "700" },
   searchText: { flex: 1, minWidth: 0, color: colors.textMuted },
   carousel: { gap: spacing.sm, paddingEnd: spacing.lg },
   roundRow: { flexDirection: "row", justifyContent: "space-around", paddingVertical: spacing.xs },
-  roundItem: { flex: 1, alignItems: "center", gap: 6, minHeight: 44 },
+  roundItem: { flex: 1, minWidth: 0, alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 2 },
   roundIcon: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", boxShadow: "0px 3px 10px rgba(9,35,77,0.10)" },
-  roundLabel: { textAlign: "center", fontSize: 12, lineHeight: 16, fontWeight: "600", color: "#09234D" },
+  roundLabel: { alignSelf: "stretch", textAlign: "center", fontSize: 12, lineHeight: 16, fontWeight: "600", color: "#09234D" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   chip: {
     color: colors.primary,
