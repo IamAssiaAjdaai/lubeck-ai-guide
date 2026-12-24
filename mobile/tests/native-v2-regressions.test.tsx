@@ -447,6 +447,7 @@ it("keeps explicit removal available for historical zero-stop saved records", as
   vi.mocked(removeNativeWalk).mockClear();
   state.saved = true; state.emptySaved = true;
   render(<SavedScreen />);
+  fireEvent.click(await screen.findByText(/^Walks · /));
   const remove = await screen.findByRole("button", { name: `${walkCopy("en").removeWalk}: Lübeck` });
   expect(screen.getByText(`0 ${walkCopy("en").stops} · ${walkCopy("en").preview}`)).toBeTruthy();
   expect(removeNativeWalk).not.toHaveBeenCalled();
@@ -457,6 +458,7 @@ it("keeps explicit removal available for historical zero-stop saved records", as
 it("separates account and historical local copies without duplicate rows or automatic upload", async () => {
   state.saved = true; state.account = true; render(<SavedScreen />);
   await screen.findByText(t("en", "saved.accountDescription"));
+  fireEvent.click(await screen.findByText(/^Walks · /));
   expect(screen.getAllByRole("button", { name: `${walkCopy("en").removeWalk}: Lübeck` })).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: t("en", "saved.localWalks") }));
   await screen.findByText(t("en", "saved.localDescription"));
