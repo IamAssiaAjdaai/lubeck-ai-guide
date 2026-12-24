@@ -103,20 +103,22 @@ export function PreviewCityUnlockGate({ citySlug, cityName, children }: { citySl
       <AppText variant="caption" style={styles.legalText}>{t(locale, `legal.${key}`)}</AppText>
     </PressableSurface>)}
   </View>;
-  const buying = account && !owned;
+  const buying = !owned;
   // Price, buy button, restore / not now and legal links stay pinned at the bottom while the benefits scroll.
   const purchaseBar = buying ? <View testID="city-pass-purchase-bar" style={styles.bar}>
     <View style={[styles.priceRow, nativeRowStyle(direction)]}>
-      {state.product ? <AppText style={styles.price}>{state.product.localizedPrice}</AppText> : <View />}
+      <AppText style={styles.price}>{state.product?.localizedPrice ?? new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(4.99)}</AppText>
       <AppText variant="caption" style={styles.muted}>{payOnce}</AppText>
     </View>
-    <PrimaryButton label={state.product ? t(locale, "cityPass.get") : copy("unlock.title")}
-      disabled={!state.product || busy || state.state === "purchase_pending"} busy={busy}
-      onPress={() => void controller.run("purchase")} />
+    <PrimaryButton label={state.product || !account ? t(locale, "cityPass.get") : copy("unlock.title")}
+      disabled={account ? !state.product || busy || state.state === "purchase_pending" : false} busy={busy}
+      onPress={() => account ? void controller.run("purchase") : authenticate("sign-up")} />
     <View style={[styles.barLinks, nativeRowStyle(direction)]}>
-      <PressableSurface accessibilityRole="button" accessibilityLabel={copy("unlock.restore")} disabled={busy} style={styles.barLink} onPress={() => void controller.run("restore")}>
+      {account ? <PressableSurface accessibilityRole="button" accessibilityLabel={copy("unlock.restore")} disabled={busy} style={styles.barLink} onPress={() => void controller.run("restore")}>
         <AppText variant="label" style={styles.legalText}>{copy("unlock.restore")}</AppText>
-      </PressableSurface>
+      </PressableSurface> : <PressableSurface accessibilityRole="button" accessibilityLabel={t(locale, "profile.signIn")} style={styles.barLink} onPress={() => authenticate("sign-in")}>
+        <AppText variant="label" style={styles.legalText}>{t(locale, "profile.signIn")}</AppText>
+      </PressableSurface>}
       <PressableSurface accessibilityRole="button" accessibilityLabel={copy("unlock.notNow")} style={styles.barLink} onPress={() => close()}>
         <AppText variant="label" style={styles.legalText}>{copy("unlock.notNow")}</AppText>
       </PressableSurface>
@@ -146,8 +148,6 @@ export function PreviewCityUnlockGate({ citySlug, cityName, children }: { citySl
         {!account ? <>
           {state.product ? <AppText variant="heading">{copy("unlock.purchase", { price: state.product.localizedPrice })}</AppText> : null}
           <AppText>{copy("unlock.account")}</AppText>
-          <PrimaryButton label={t(locale, "profile.signUp")} onPress={() => authenticate("sign-up")} />
-          <PrimaryButton label={t(locale, "profile.signIn")} tone="secondary" onPress={() => authenticate("sign-in")} />
         </> : null}
         {useRevenueCat && premiumEnabled() ? (
           <PrimaryButton label={t(locale, "premium.unlock")} tone="secondary" disabled={busy} onPress={openPremium} />

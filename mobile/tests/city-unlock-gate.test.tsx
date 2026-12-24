@@ -38,10 +38,10 @@ it.each(sharedLocales)("renders translated guest paywall and preserves a dismiss
   await screen.findByRole("dialog");
   await waitFor(() => expect(screen.getByRole("status").textContent).toBe(t(locale, "unlock.states.store_product_unavailable")));
   expect(screen.getByText(t(locale, "unlock.title", { city: locale === "ar" ? "لوبيك" : "Lübeck" }))).toBeTruthy();
-  expect(screen.getByRole("button", { name: t(locale, "profile.signUp") })).toBeTruthy();
+  expect(screen.getByRole("button", { name: t(locale, "cityPass.get") })).toBeTruthy();
   expect(screen.getByRole("dialog").textContent).not.toContain("unlock.");
   expect(screen.getByRole("dialog").textContent).not.toContain("{city}");
-  fireEvent.click(screen.getByRole("button", { name: t(locale, "unlock.notNow") }));
+  fireEvent.click(screen.getByText(t(locale, "unlock.notNow")));
   await waitFor(() => expect(h.completed).toHaveBeenCalledWith(false));
   expect(screen.queryByRole("dialog")).toBeNull();
 });
@@ -60,7 +60,7 @@ it("fails closed with recoverable messaging when the server is unavailable", asy
 });
 it("takes a guest to account creation without granting or discarding the pending Start intent", async () => {
   const h = fixture(); await screen.findByRole("dialog");
-  fireEvent.click(screen.getByRole("button", { name: t("en", "profile.signUp") }));
+  fireEvent.click(screen.getByRole("button", { name: t("en", "cityPass.get") }));
   expect(mocks.push).toHaveBeenCalledWith({ pathname: "/account", params: { entry: "sign-up", returnToWalk: "1" } });
   expect(h.completed).not.toHaveBeenCalled();
   h.unmount(); await waitFor(() => expect(h.completed).toHaveBeenCalledWith(false));
