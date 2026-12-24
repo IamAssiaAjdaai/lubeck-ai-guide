@@ -2,6 +2,8 @@ import { t as translate } from "@citywalk/i18n";
 import { ContentRecovery } from "../../../../components/ContentRecovery";
 import { uxCopy } from "../../../../design/uxCopy";
 import { nativePlaceName } from "../../../../lib/displayNames";
+import { CITYWALK_GUIDE_DAILY_LIMITS } from "@citywalk/traveler-core";
+import { nativeRowStyle } from "../../../../design/rtlPresentation";
 import { NativeBottomNavigation, NativeBrand } from "../../../../components/NativeChrome";
 import { buildWalkGuideContext } from "@citywalk/traveler-core/walkGuideContext";
 import { nativeAuthClient } from "../../../../lib/auth/client";
@@ -249,42 +251,36 @@ function OwnedGuideConversation({ owner, authorize, citySlug, placeSlug, title, 
   return (
     <SafeAreaView edges={getScreenSafeAreaEdges(true)} style={[styles.safeArea, { direction }]}>
       <Stack.Screen options={{ title: messages.askGuideTitle }} />
-      <NativeBrand />
+      {placeSlug ? <NativeBrand /> : null}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardView}
       >
+        <View testID="guide-header" style={styles.guideHeader}>
+          <View style={[styles.guideTitleRow, nativeRowStyle(direction)]}>
+            <AppText accessibilityRole="header" style={styles.guideTitle}>Guide</AppText>
+            {allowance?.tier === "free" || (!allowance && !partnerFree) ? (
+              <View style={[styles.allowancePill, nativeRowStyle(direction)]}>
+                <NativeIcon ios="sparkles" android="auto_awesome" color={colors.primary} size={14} />
+                <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.allowance}>
+                  {(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free) === 1
+                    ? messages.guideQuestionRemaining
+                    : freeQuestions[locale].replace("{count}", String(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free))}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
+          <AppText style={styles.placeName}>{title}</AppText>
+        </View>
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.conversation}
           keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
         >
-          <View style={styles.guideHeader}>
-            <View style={styles.guideIdentity}>
-              <View style={styles.guideIcon}>
-                <NativeIcon ios="sparkles" android="auto_awesome" color={colors.primary} size={18} />
-              </View>
-              <View style={styles.guideHeading}>
-                <AppText variant="heading">{messages.askGuideTitle}</AppText>
-                <AppText variant="caption" style={styles.placeName}>{title}</AppText>
-              </View>
-            </View>
-            {allowance?.tier === "free" ? (
-              <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.allowance}>
-                {allowance.remaining === 1
-                  ? messages.guideQuestionRemaining
-                  : messages.guideQuestionsRemaining.replace("{count}", String(allowance.remaining))}
-              </AppText>
-            ) : null}
-          </View>
-
           {!hasTravelerMessage && !busy && !limitReached ? (
             <View style={styles.suggestionSection}>
-              <AppText variant="label" style={styles.suggestionHeading}>
-                {messages.guideSuggestionsTitle}
-              </AppText>
-              <View style={styles.suggestionList}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="guide-suggestions" contentContainerStyle={styles.suggestionList}>
                 {suggestions.map((suggestion) => (
                   <Pressable
                     accessibilityRole="button"
@@ -300,7 +296,7 @@ function OwnedGuideConversation({ owner, authorize, citySlug, placeSlug, title, 
                     </AppText>
                   </Pressable>
                 ))}
-              </View>
+              </ScrollView>
             </View>
           ) : null}
 
@@ -472,6 +468,7 @@ function GuideSourceLink({ source }: Readonly<{ source: GuideSource }>) {
   );
 }
 
+const freeQuestions = { de: "{count} kostenlose Fragen", en: "{count} free questions", da: "{count} gratis spørgsmål", es: "{count} preguntas gratis", nl: "{count} gratis vragen", sv: "{count} gratis frågor", ar: "{count} أسئلة مجانية" } as const;
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   keyboardView: { flex: 1 },
@@ -483,7 +480,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: SCREEN_TOP_SPACING,
   },
-  guideHeader: { gap: spacing.sm, borderRadius: radius.hero, padding: spacing.md, backgroundColor: colors.surfaceMuted },
+  guideHeader: { gap: 4, width: "100%", maxWidth: 480, alignSelf: "center", paddingHorizontal: spacing.lg, paddingTop: SCREEN_TOP_SPACING, paddingBottom: spacing.sm, backgroundColor: colors.background },
+  guideTitleRow: { alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
+  guideTitle: { color: "#09234D", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 36, lineHeight: 42, fontWeight: "700" },
+  allowancePill: { alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: colors.surface, boxShadow: "0px 2px 10px rgba(9,35,77,0.12)" },
   guideIdentity: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   guideIcon: {
     alignItems: "center", backgroundColor: colors.primarySoft, borderRadius: radius.pill,
@@ -491,10 +491,10 @@ const styles = StyleSheet.create({
   },
   guideHeading: { flex: 1 },
   placeName: { color: colors.textMuted },
-  allowance: { color: colors.teal },
+  allowance: { color: colors.primary, fontWeight: "700" },
   suggestionSection: { gap: spacing.sm },
   suggestionHeading: { color: colors.textMuted },
-  suggestionList: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  suggestionList: { flexDirection: "row", gap: spacing.sm, paddingEnd: spacing.lg },
   suggestionChip: {
     backgroundColor: colors.primarySoft,
     borderRadius: radius.pill,
