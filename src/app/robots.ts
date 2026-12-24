@@ -9,9 +9,11 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [
         "/admin/",
+        "/partner",
         "/api/",
         "/account/",
         "/landing-preview",
+        "/landing-next-preview",
       ],
     },
     sitemap: `${CITYWALK_PUBLIC_ORIGIN}/sitemap.xml`,

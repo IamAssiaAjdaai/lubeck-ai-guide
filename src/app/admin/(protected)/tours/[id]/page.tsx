@@ -1,4 +1,5 @@
 import { CheckCircle2, ImageIcon, ListOrdered, MapPinned, Route } from "lucide-react";
+import { PhonePreviewPanel } from "@/components/admin/PhonePreviewPanel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -6,6 +7,8 @@ import { approveAndPublishAction, changePublicationAction, deleteDraftAction, up
 import { AdminFormShell, AdminNotice, LocaleNavigator, PublicationActions, TourFields } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
 import { MediaAttachmentPanel } from "@/components/admin/MediaAttachmentPanel";
+import { PublishChecklist } from "@/components/admin/PublishChecklist";
+import { loadTourChecklist } from "@/lib/admin/content/checklist.server";
 import { MarketingQaPanel } from "@/components/admin/MarketingQaPanel";
 import { runCmsContentQaAction } from "@/app/admin/(protected)/content-qa-actions";
 import { listMarketingVerifiedPlaces } from "@/lib/admin/marketing/qaEvidence.server";
@@ -13,13 +16,16 @@ import { getAuthorizedTour, listAuthorizedCities, listAuthorizedPlaces } from "@
 import { isLocale } from "@/lib/i18n";
 import { listAuthorizedEntityMedia, listAuthorizedMediaAssets } from "@/lib/media/service.server";
 import { requireStaff } from "@/lib/admin/authorization.server";
-import { hasActiveStaffCapability, hasCityCapability } from "@/lib/admin/permissions";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
+import { hasCityCapability } from "@/lib/admin/permissions";
 
 export default async function EditTourPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string; locale?: string }> }) {
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
   if (!Number.isInteger(id)) notFound();
-  const [tour, cities, places, mediaAssets, mediaAttachments, admin] = await Promise.all([getAuthorizedTour(id), listAuthorizedCities(), listAuthorizedPlaces(), listAuthorizedMediaAssets(), listAuthorizedEntityMedia("tour", id), requireStaff()]);
+  const [tour, cities, places, mediaAssets, mediaAttachments, admin] = await withAdminPageAccess(Promise.all([getAuthorizedTour(id), listAuthorizedCities(), listAuthorizedPlaces(), listAuthorizedMediaAssets(), listAuthorizedEntityMedia("tour", id), requireStaff()]));
+  // Loaded only after getAuthorizedTour has authorized this record.
+  const checklist = await loadTourChecklist(id);
   const editingLocale = isLocale(query.locale) ? query.locale : "en";
   const city = cities.find((candidate) => candidate.id === tour.cityId);
   const cityName = city?.localizations[0]?.name ?? city?.name ?? "City";
@@ -34,11 +40,11 @@ export default async function EditTourPage({ params, searchParams }: { params: P
 
   return <section>
     <Link className="text-sm font-bold text-primary" href={`/admin/tours?city=${city?.slug ?? ""}`}>← Back to {cityName} walks</Link>
-    <AdminPageHeader description="Build the walk step by step: explain the experience, choose the stops, arrange the route, add media, then review it before publishing." eyebrow={`${cityName} · Walk`} title={tour.localizations[0]?.title ?? tour.slug} />
+    <AdminPageHeader description="Build the walk step by step: explain the experience, choose the stops, arrange the route, add media, then review it before publishing." eyebrow={`${cityName} · Walk`} title={(tour.localizations.find(({ locale }) => locale === editingLocale) ?? tour.localizations.find(({ locale }) => locale === "en") ?? tour.localizations[0])?.title ?? tour.slug} />
 
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <StatusBadge status={tour.publicationStatus} />
-      <span className="text-sm text-text-secondary">{tour.stops.length} stops{tour.estimatedDurationMinutes ? ` · ${tour.estimatedDurationMinutes} min` : ""}</span>
+      <span className="text-sm text-text-secondary">{tour.stops.length} stops{tour.estimatedDurationMinutes ? ` · ${tour.estimatedDurationMinutes} min` : ""}{tour.requiresCityPass ? " · City Pass" : " · Free"}</span>
     </div>
 
     <div className="surface-card mt-6 p-5">
@@ -59,13 +65,13 @@ export default async function EditTourPage({ params, searchParams }: { params: P
       <p className="mt-2 text-sm text-text-secondary">Give travelers a clear title, description and expected duration.</p>
       <LocaleNavigator authoredLocales={tour.localizations.map(({ locale }) => locale)} currentLocale={editingLocale} />
       <div id="stops">
-        <AdminFormShell action={updateTourAction.bind(null, id)} submitLabel="Save & continue"><TourFields cities={[...(city ? [city] : cities)]} editingLocale={editingLocale} initialCityId={tour.cityId} places={cityPlaces} tour={tour} /></AdminFormShell>
+        <AdminFormShell action={updateTourAction.bind(null, id)} readOnly={!hasCityCapability(admin.staff, tour.cityId, "tours:manage")} readOnlyReason="Your role reviews and publishes walks but does not edit them." submitLabel="Save & continue"><TourFields cities={[...(city ? [city] : cities)]} editingLocale={editingLocale} initialCityId={tour.cityId} places={cityPlaces} tour={tour} /></AdminFormShell>
       </div>
     </section>
 
     <section id="media" className="mt-10 scroll-mt-6">
       <div className="mb-4"><p className="eyebrow">4 · Media</p><h2 className="mt-1 text-xl font-extrabold">Show the walk</h2><p className="mt-2 text-sm text-text-secondary">Attach approved photos, audio or video from {cityName}.</p></div>
-      <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === tour.cityId)} attachments={mediaAttachments} entityId={id} entityType="tour" readOnly={!hasActiveStaffCapability(admin.staff, "media:manage")} />
+      <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === tour.cityId)} attachments={mediaAttachments} entityId={id} entityType="tour" readOnly={!hasCityCapability(admin.staff, tour.cityId, "media:manage")} />
     </section>
 
     {canRunQa ? (
@@ -81,7 +87,9 @@ export default async function EditTourPage({ params, searchParams }: { params: P
       <p className="eyebrow">5 · Review & publish</p>
       <h2 className="mt-1 text-xl font-extrabold">Ready for travelers?</h2>
       <p className="mt-2 text-sm text-text-secondary">Check the title, description, stop order and media. When the route feels right, move it through review and publishing.</p>
-      <PublicationActions action={changePublicationAction.bind(null, "tour", id)} approveAndPublishAction={approveAndPublishAction.bind(null, "tour", id)} cityId={tour.cityId} deleteAction={deleteDraftAction.bind(null, "tour", id)} entity="tour" id={id} staff={admin.staff} status={tour.publicationStatus} />
+      {tour.publicationStatus === "draft" ? <PublishChecklist checklist={checklist} entity="walk" /> : null}
+      <PhonePreviewPanel entity="tour" id={id} />
+      <PublicationActions submitBlocked={checklist.blocking.length > 0} action={changePublicationAction.bind(null, "tour", id)} approveAndPublishAction={approveAndPublishAction.bind(null, "tour", id)} cityId={tour.cityId} deleteAction={deleteDraftAction.bind(null, "tour", id)} entity="tour" id={id} staff={admin.staff} status={tour.publicationStatus} />
     </section>
   </section>;
 }

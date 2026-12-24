@@ -1,14 +1,18 @@
+import { nativeCityName } from "../lib/displayNames";
+import { photoCreditsCopy } from "../lib/photoCredits";
 import { t, type TranslationKey } from "@citywalk/i18n";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
+import { CityPassCard } from "../components/CityPassCard";
 import { NativeIcon } from "../components/NativeIcon";
 import { AppText, PrimaryButton, PressableSurface, Screen } from "../components/ui";
 import { CitywalkLoading } from "../components/CitywalkLoading";
 import { colors, radius, spacing } from "../design/tokens";
 import { useAccountWalks } from "../hooks/useAccountWalks";
+import { premiumEnabled } from "../lib/revenueCatPremiumCore";
 import { usePremiumAccess, type PremiumAccessState } from "../hooks/usePremiumAccess";
 import { nativeAuthClient } from "../lib/auth/client";
 import { loadLocalTrips } from "../lib/tripStorage";
@@ -110,11 +114,11 @@ export default function ProfileScreen() {
   const activityLoading = accountWalks.loading || localActivity.loading;
 
   return (
-    <Screen>
+    <Screen brand={false}>
       <Stack.Screen options={{ title: label("navigation.profile") }} />
 
       <View style={styles.titleRow}>
-        <AppText variant="screenTitle">{label("navigation.profile")}</AppText>
+        <AppText variant="screenTitle" style={styles.bigTitle}>{label("navigation.profile")}</AppText>
       </View>
 
       {isPending ? <CitywalkLoading compact label={label("navigation.profile")} /> : null}
@@ -140,26 +144,17 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
+      {isPending || session ? null : <CityPassCard citySlug="lubeck" cityName={nativeCityName("lubeck", "Lübeck", locale)} />}
+
       {session ? (
         <>
           <View style={styles.identity} testID="profile-identity">
-            <View style={styles.avatar}>
-              <NativeIcon ios="person.crop.circle.fill" android="account_circle" color={colors.primary} size={48} />
-            </View>
             <View style={styles.identityText}>
               <AppText variant="title" numberOfLines={1}>{session.user.name}</AppText>
               <AppText variant="metadata" style={styles.explorer}>{label("profile.explorerTitle")}</AppText>
               <AppText variant="metadata" style={styles.secondary} numberOfLines={1}>{session.user.email}</AppText>
             </View>
           </View>
-
-          {activityLoading ? <CitywalkLoading compact label={label("profile.yourActivity")} /> : (
-            <View style={styles.metrics} testID="profile-activity">
-              <Metric value={citySlugs.size} label={label("profile.activityCities")} />
-              <Metric value={walkKeys.size} label={label("profile.activityWalks")} />
-              <Metric value={localActivity.savedPlaces} label={label("profile.activitySavedPlaces")} />
-            </View>
-          )}
 
           <View style={styles.section} testID="profile-travel-style">
             <View style={styles.sectionHeading}>
@@ -177,26 +172,25 @@ export default function ProfileScreen() {
                 </View>
               ))}
             </View>
+            <PrimaryButton
+              label={label("profile.editPreferences")}
+              tone="secondary"
+              onPress={() => router.push({ pathname: "/account", params: { entry: "preferences" } })}
+            />
           </View>
 
+          {activityLoading ? <CitywalkLoading compact label={label("profile.yourActivity")} /> : (
+            <View style={styles.metrics} testID="profile-activity">
+              <Metric value={citySlugs.size} label={label("profile.activityCities")} />
+              <Metric value={walkKeys.size} label={copy.trips} />
+              <Metric value={localActivity.savedPlaces} label={messages.places} />
+            </View>
+          )}
+
+          <CityPassCard citySlug="lubeck" cityName={nativeCityName("lubeck", "Lübeck", locale)} />
+
           <View style={styles.menu} testID="profile-menu">
-            <ProfileRow
-              direction={direction}
-              ios="suitcase.rolling"
-              android="luggage"
-              title={copy.trips}
-              detail={`${walkKeys.size} ${label("profile.activityWalks")}`}
-              onPress={() => router.navigate({ pathname: "/saved", params: { view: "trips" } })}
-            />
-            <ProfileRow
-              direction={direction}
-              ios="heart"
-              android="favorite_border"
-              title={copy.saved}
-              detail={`${localActivity.savedPlaces} ${label("profile.activitySavedPlaces")}`}
-              onPress={() => router.navigate("/saved")}
-            />
-            <ProfileRow
+            {premiumEnabled() ? <ProfileRow
               direction={direction}
               ios={premium.active ? "sparkles" : "lock"}
               android={premium.active ? "auto_awesome" : "lock"}
@@ -204,7 +198,7 @@ export default function ProfileScreen() {
               title="CITYWALK Premium"
               detail={premiumPresentation.detail}
               onPress={() => router.navigate("/premium")}
-            />
+            /> : null}
             <ProfileRow
               direction={direction}
               ios="person.crop.circle"
@@ -222,9 +216,17 @@ export default function ProfileScreen() {
         <View style={styles.menu} testID="profile-legal-menu">
           <ProfileRow
             direction={direction}
+            ios="bubble.left"
+            android="chat_bubble_outline"
+            title={label("feedback.rowTitle")}
+            detail={label("feedback.rowDetail")}
+            onPress={() => router.navigate({ pathname: "/feedback", params: { screen: "profile" } })}
+          />
+          <ProfileRow
+            direction={direction}
             ios="doc.text"
             android="description"
-            title={label("legal.profileRow")}
+            title={photoCreditsCopy(locale).legalTitle}
             detail={label("legal.description")}
             onPress={() => router.navigate("/legal")}
             last
@@ -288,7 +290,8 @@ function ProfileRow({
 }
 
 const styles = StyleSheet.create({
-  titleRow: { paddingTop: spacing.xs },
+  titleRow: { paddingTop: spacing.xs, flexDirection: "row", alignItems: "center", gap: spacing.md },
+  bigTitle: { color: "#09234D", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 36, lineHeight: 42, fontWeight: "700" },
   guest: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xl },
   guestActions: { alignSelf: "stretch", gap: spacing.sm, paddingTop: spacing.sm },
   identity: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm },
@@ -297,12 +300,13 @@ const styles = StyleSheet.create({
   explorer: { color: colors.primary, fontWeight: "700" },
   secondary: { color: colors.textMuted },
   metrics: { flexDirection: "row", gap: spacing.sm },
-  metric: { flex: 1, minWidth: 0, alignItems: "center", gap: spacing.xs, paddingVertical: spacing.sm },
-  section: { gap: spacing.sm, paddingVertical: spacing.md },
+  metric: { flex: 1, minWidth: 0, alignItems: "center", gap: spacing.xs, paddingVertical: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, boxShadow: "0px 2px 10px rgba(9,35,77,0.08)" },
+  section: { gap: spacing.sm, padding: spacing.md, borderRadius: 24, backgroundColor: colors.surface, boxShadow: "0px 2px 12px rgba(9,35,77,0.10)" },
   sectionHeading: { gap: spacing.xs },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
-  chip: { borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
-  menu: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  chip: { borderRadius: radius.pill, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
+  // A white rounded card, like the stat tiles above it.
+  menu: { borderRadius: radius.lg, backgroundColor: colors.surface, paddingHorizontal: spacing.md, boxShadow: "0px 2px 10px rgba(9,35,77,0.08)" },
   menuRow: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm },
   menuDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowIcon: { width: 32, alignItems: "center", justifyContent: "center" },

@@ -175,6 +175,12 @@ describe("public content contracts", () => {
     });
   });
 
+  it("reads a City Pass walk whose route the server keeps", () => {
+    const payload = cityPayload();
+    payload.tours = [{ slug: "walk", content: { title: "Walk" }, stops: [], cityPass: { stopCount: 5, visitMinutes: 90 }, media: [], requestedLocale: "en", resolvedLocale: "en", didFallback: false }] as never;
+    expect(parseCityResponse(payload).tours[0]).toMatchObject({ stops: [], cityPass: { stopCount: 5, visitMinutes: 90 } });
+  });
+
   it("parses the published tour contract and fails closed for malformed stops", () => {
     const payload = cityPayload();
     payload.tours = [{
@@ -202,6 +208,29 @@ describe("public content contracts", () => {
     });
     payload.tours[0]!.stops[0]!.position = -1;
     expect(() => parseCityResponse(payload)).toThrow("tour stop position");
+  });
+
+  it("reads free access only from an explicit true (#499)", () => {
+    const read = (value: unknown) => {
+      const payload = cityPayload();
+      Object.assign(payload.places[0]!, { freeAccess: value });
+      return parseCitySummaryResponse(payload).places[0]!.freeAccess;
+    };
+    expect([true, false, "true", 1, undefined].map(read)).toEqual([true, undefined, undefined, undefined, undefined]);
+  });
+
+  it("reads partner branding, and drops bad branding without losing the place or walk", () => {
+    const partner = { slug: "museum", type: "museum", name: "Museum", logo: { url: "/api/media/logo" } };
+    const tour = { slug: "walk", content: { title: "Walk" }, stops: [], media: [], requestedLocale: "en", resolvedLocale: "en", didFallback: false };
+    const read = (value: unknown) => {
+      const payload = cityPayload();
+      Object.assign(payload.places[0]!, { partner: value });
+      Object.assign(payload, { tours: [{ ...tour, partner: value }] });
+      const { places, tours } = parseCitySummaryResponse(payload);
+      return [places, tours].map((items) => items.map((item) => item.partner));
+    };
+    expect(read(partner)).toEqual([[partner], [partner]]);
+    expect(read({ ...partner, type: "spaceport" })).toEqual([[undefined], [undefined]]);
   });
 
   it("parses guide eligibility and source-safe answers", () => {

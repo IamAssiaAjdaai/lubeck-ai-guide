@@ -82,6 +82,19 @@ describe("CITYWALK native API client", () => {
     );
   });
 
+  it("requests city-scope eligibility without a place slug", async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify({ eligible: true })));
+    const client = createCitywalkApiClient({ origin: "https://citywalk.example", fetchImpl });
+
+    await expect(client.getGuideEligibility("lubeck"))
+      .resolves.toEqual({ eligible: true });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      new URL("https://citywalk.example/api/guide/eligibility?citySlug=lubeck&scope=city"),
+      expect.objectContaining({ headers: { Accept: "application/json" } }),
+    );
+  });
+
   it("posts one native question through the existing guide API with an optional auth cookie", async () => {
     const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
       answer: "The gate was completed in 1478.",

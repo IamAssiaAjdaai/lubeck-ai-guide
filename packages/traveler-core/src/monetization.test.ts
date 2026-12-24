@@ -16,6 +16,6 @@ describe("CITYWALK monetization domain", () => {
 
   it("keeps access tiers and AI limits explicit and bounded", () => {
     expect(CITYWALK_ACCESS_LEVELS).toEqual(["free", "city_pass", "premium"]);
-    expect(CITYWALK_GUIDE_DAILY_LIMITS).toEqual({ free: 3, paid: 20 });
+    expect(CITYWALK_GUIDE_DAILY_LIMITS).toEqual({ free: 3, paid: 20, partner: 20 });
   });
 });

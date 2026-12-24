@@ -21,14 +21,14 @@ describe("native conversational guide experience", () => {
     expect(guideSource).toContain("styles.thinkingBubble");
   });
 
-  it("starts with focused place suggestions and no root bottom tabs", () => {
-    expect(guideSource).toContain("messages.guideSuggestionsTitle");
+  it("starts with focused place suggestions; only the city guide (Guide tab) shows the bottom bar", () => {
+    expect(guideSource).toContain('testID="guide-suggestions"');
     expect(guideSource).toContain("messages.guideSuggestionImportant");
     expect(guideSource).toContain("messages.guideSuggestionNotice");
     expect(guideSource).toContain("messages.guideSuggestionOneMinute");
     expect(guideSource).toContain("submitQuestion(suggestion)");
     expect(guideSource).toContain("hasTravelerMessage");
-    expect(guideSource).not.toContain("NativeBottomNavigation");
+    expect(guideSource).toContain("{placeSlug ? null : <NativeBottomNavigation");
     expect(guideSource).toContain("navigation={false}");
   });
 
@@ -43,8 +43,8 @@ describe("native conversational guide experience", () => {
   });
 
   it("restores and persists only completed place-scoped answers", () => {
-    expect(guideSource).toContain("guideConversationStore.load(identityCitySlug, identityPlaceSlug)");
-    expect(guideSource).toContain("guideConversationStore.save(citySlug, placeSlug, completed)");
+    expect(guideSource).toContain("guideConversationStore.load(owner, identityCitySlug, identityPlaceSlug)");
+    expect(guideSource).toContain("guideConversationStore.save(owner, citySlug, identityPlaceSlug, completed)");
     expect(guideSource).toContain("!hydrated");
   });
 
@@ -52,12 +52,12 @@ describe("native conversational guide experience", () => {
     expect(guideSource).toContain('failure === "daily_allowance"');
     expect(guideSource).toContain("styles.limitCard");
     expect(guideSource).toContain("messages.guideUnlockPass");
-    expect(guideSource).toContain('router.navigate("/premium")');
+    expect(guideSource).not.toContain('"/premium"');
     expect(guideSource).not.toContain("guideUpgradePath(citySlug, locale)");
     expect(guideSource).toContain("messages.guideAbuseLimited");
     expect(guideSource).toContain("messages.guideError");
     expect(guideSource).toContain("const canSubmit = canSubmitGuideQuestion");
-    expect(guideSource).toContain("if (!canSubmit) return;");
+    expect(guideSource).toContain("if (!canSubmit || requestInFlight.current) return;");
     expect(guideSource).toContain("const sendDisabled = !canSend;");
     expect(guideSource).toContain("editable={!busy && hydrated && !limitReached}");
   });

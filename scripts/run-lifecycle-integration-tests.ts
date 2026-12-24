@@ -55,6 +55,8 @@ async function main(): Promise<void> {
         "src/lib/auth/lifecycle/externalAccountErasureWorker.integration.test.ts",
         "src/lib/auth/lifecycle/webDeletionRequest.integration.test.ts",
         "src/lib/account/dataExport.integration.test.ts",
+        "src/lib/admin/bootstrap.integration.test.ts",
+        "src/lib/admin/staff/staffInvitations.integration.test.ts",
       ],
       env,
     );

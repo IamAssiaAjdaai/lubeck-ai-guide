@@ -1,85 +1,102 @@
-import { FileAudio, FileImage, FileText, FileVideo, Plus } from "lucide-react";
-
-import { requireStaff } from "@/lib/admin/authorization.server";
-import { AdminNotice } from "@/components/admin/AdminContentForms";
-import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
-import { MediaRowActions } from "@/components/admin/MediaRowActions";
+import { FileImage, Plus } from "lucide-react";
 import Link from "next/link";
-import { hasCityCapability } from "@/lib/admin/permissions";
+
+import { AdminNotice } from "@/components/admin/AdminContentForms";
+import { AdminPageHeader } from "@/components/admin/AdminContentUi";
+import { ContentList, FilterSelect, ListToolbar, ResultCount, type ListRow } from "@/components/admin/AdminListUi";
+import { MediaRowActions } from "@/components/admin/MediaRowActions";
+import { requireStaff } from "@/lib/admin/authorization.server";
+import { listAuthorizedCities } from "@/lib/admin/content/service.server";
+import { matchesListQuery } from "@/lib/admin/listing";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
+import { hasCapabilityInSomeCity, hasCityCapability } from "@/lib/admin/permissions";
 import { isLocale } from "@/lib/i18n";
 import { listAuthorizedMediaAssets } from "@/lib/media/service.server";
-import type { MediaKind } from "@/lib/media/types";
+
+const KIND_OPTIONS = [["", "All kinds"], ["image", "Photos"], ["audio", "Audio"], ["video", "Video"], ["document", "Documents"]] as const;
+const STATUS_OPTIONS = [["", "Any status"], ["uploading", "Uploading"], ["pending_review", "Pending review"], ["approved", "Approved"], ["rejected", "Rejected"], ["archived", "Archived"]] as const;
 
 export default async function MediaLibraryPage({ searchParams }: Readonly<{
   searchParams: Promise<{ error?: string; saved?: string; q?: string; kind?: string; status?: string; locale?: string; city?: string }>;
 }>) {
   const query = await searchParams;
-  const [authorizedAssets, admin] = await Promise.all([
+  const [authorizedAssets, cities, admin] = await withAdminPageAccess(Promise.all([
     listAuthorizedMediaAssets(),
+    listAuthorizedCities(),
     requireStaff(),
-  ]);
-  const assets = authorizedAssets.filter((asset) =>
-    (!query.q || `${asset.originalFilename} ${asset.assetKey}`.toLowerCase().includes(query.q.toLowerCase())) &&
+  ]));
+  const cityScoped = Boolean(query.city);
+  const inCity = authorizedAssets.filter((asset) => !cityScoped || String(asset.cityId) === query.city);
+  const assets = inCity.filter((asset) =>
+    matchesListQuery(query.q, [asset.originalFilename, asset.assetKey]) &&
     (!query.kind || asset.kind === query.kind) &&
     (!query.status || asset.approvalStatus === query.status) &&
-    (!query.locale || asset.locale === query.locale) &&
-    (!query.city || String(asset.cityId) === query.city));
-  const cityScoped = Boolean(query.city);
+    (!query.locale || asset.locale === query.locale));
+  const cityName = (id: number) => {
+    const city = cities.find((candidate) => candidate.id === id);
+    return city?.localizations[0]?.name ?? city?.name ?? `City #${id}`;
+  };
   const uploadHref = cityScoped ? `/admin/media/new?cityId=${query.city}` : "/admin/media/new";
-  const cityIds = [...new Set(authorizedAssets.map(({ cityId }) => cityId))].sort((a, b) => a - b);
+  const canUpload = cityScoped
+    ? hasCityCapability(admin.staff, Number(query.city), "media:manage")
+    : hasCapabilityInSomeCity(admin.staff, "media:manage");
+  const locales = [...new Set(authorizedAssets.flatMap(({ locale }) => isLocale(locale) ? [locale] : []))].sort();
+  const clearHref = cityScoped ? `/admin/media?city=${query.city}` : "/admin/media";
+  const now = new Date();
+
+  const rows: ListRow[] = assets.map((asset) => ({
+    key: asset.id,
+    href: `/admin/media/${asset.id}`,
+    title: asset.originalFilename,
+    subtitle: cityScoped ? undefined : cityName(asset.cityId),
+    status: asset.approvalStatus,
+    updatedAt: asset.updatedAt,
+    cells: [
+      <span className="capitalize" key="kind">{asset.kind}</span>,
+      asset.locale ? asset.locale.toUpperCase() : "Any",
+      asset.usageCount ? `${asset.usageCount}×` : "Unused",
+    ],
+    actions: <MediaRowActions
+      assetId={asset.id}
+      canManage={hasCityCapability(admin.staff, asset.cityId, "media:manage")}
+      canReview={hasCityCapability(admin.staff, asset.cityId, "publishing:review") || hasCityCapability(admin.staff, asset.cityId, "publishing:publish")}
+      hasStoredObject={Boolean(asset.objectKey)}
+      sourceType={asset.sourceType}
+      status={asset.approvalStatus}
+      usageCount={asset.usageCount}
+    />,
+  }));
+
   return <section>
     <AdminPageHeader
-      actionHref={uploadHref}
+      actionHref={canUpload ? uploadHref : undefined}
       actionLabel="Add media"
-      description={cityScoped ? "Photos, audio and video for this city. Add media, review it, then reuse it across places and walks." : "Browse media across all cities. Open a city workspace for the simplest flow."}
-      eyebrow={cityScoped ? "City workspace" : "All cities"}
+      description={cityScoped ? "Photos, audio and video for this city. Add media, review it, then reuse it across places and walks." : "Media across all your cities. Open a city workspace for the simplest flow."}
+      eyebrow={cityScoped ? `${cityName(Number(query.city))} · City workspace` : "All cities"}
       title="Media"
     />
     <AdminNotice error={query.error} saved={query.saved} />
-    {!cityScoped ? (
-      <form className="surface-card mt-6 grid gap-3 p-4 sm:grid-cols-3 xl:grid-cols-6">
-        <input aria-label="Search media" className={inputClass} defaultValue={query.q} name="q" placeholder="Search media" />
-        <select aria-label="Kind filter" className={inputClass} defaultValue={query.kind} name="kind"><option value="">Photos, audio & video</option><option>image</option><option>audio</option><option>video</option><option>document</option></select>
-        <select aria-label="Status filter" className={inputClass} defaultValue={query.status} name="status"><option value="">Any status</option><option>uploading</option><option>pending_review</option><option>approved</option><option>rejected</option><option>archived</option></select>
-        <select aria-label="Locale filter" className={inputClass} defaultValue={query.locale} name="locale"><option value="">Any language</option>{[...new Set(authorizedAssets.flatMap(({ locale }) => isLocale(locale) ? [locale] : []))].map((locale) => <option key={locale}>{locale}</option>)}</select>
-        <select aria-label="City filter" className={inputClass} defaultValue={query.city} name="city"><option value="">All cities</option>{cityIds.map((id) => <option key={id} value={id}>City #{id}</option>)}</select>
-        <button className="button-secondary min-h-11 px-4" type="submit">Filter</button>
-      </form>
-    ) : null}
-    {assets.length === 0 ? (
-      <div className="surface-card mt-6 p-7">
+
+    {inCity.length === 0 ? (
+      <div className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-border bg-white p-7">
         <FileImage aria-hidden="true" className="text-primary" size={24} />
-        <h2 className="mt-4 text-lg font-extrabold">No media yet</h2>
-        <p className="mt-2 text-sm text-text-secondary">Add the first photo, audio clip or video for this city.</p>
-        <Link className="button-primary mt-5 inline-flex min-h-11 items-center gap-2 px-4" href={uploadHref}><Plus size={16} /> Add media</Link>
+        <h2 className="text-lg font-extrabold">No media yet</h2>
+        <p className="text-sm text-text-secondary">{canUpload ? "Add the first photo, audio clip or video for this city." : "Media appear here once an editor uploads them."}</p>
+        {canUpload ? <Link className="button-primary inline-flex min-h-11 items-center gap-2 px-4" href={uploadHref}><Plus aria-hidden="true" size={16} /> Add media</Link> : null}
       </div>
     ) : (
-      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {assets.map((asset) => <article className="surface-card p-5" key={asset.id}>
-          <div className="flex items-start justify-between gap-3"><span className="rounded-xl bg-primary/10 p-2 text-primary">{icon(asset.kind)}</span><StatusBadge status={asset.approvalStatus} /></div>
-          <h2 className="mt-4 truncate font-extrabold">{asset.originalFilename}</h2>
-          <p className="mt-1 text-sm capitalize text-text-secondary">{asset.kind}{asset.locale ? ` · ${asset.locale}` : ""}{asset.usageCount ? ` · used ${asset.usageCount}×` : ""}</p>
-          <div className="mt-4">
-            <MediaRowActions
-              assetId={asset.id}
-              canManage={hasCityCapability(admin.staff, asset.cityId, "media:manage")}
-              canReview={hasCityCapability(admin.staff, asset.cityId, "publishing:review") || hasCityCapability(admin.staff, asset.cityId, "publishing:publish")}
-              hasStoredObject={Boolean(asset.objectKey)}
-              sourceType={asset.sourceType}
-              status={asset.approvalStatus}
-              usageCount={asset.usageCount}
-            />
-          </div>
-        </article>)}
-      </div>
+      <>
+        <ListToolbar active={Boolean(query.q || query.kind || query.status || query.locale)} city={query.city} clearHref={clearHref} query={query.q} searchLabel="Search media">
+          <FilterSelect label="Kind filter" name="kind" options={KIND_OPTIONS} value={query.kind} />
+          <FilterSelect label="Status filter" name="status" options={STATUS_OPTIONS} value={query.status} />
+          {!cityScoped && cities.length > 1 ? <FilterSelect label="City filter" name="city" options={[["", "All cities"], ...cities.map((city) => [String(city.id), cityName(city.id)] as const)]} /> : null}
+          {locales.length > 0 ? <FilterSelect label="Language filter" name="locale" options={[["", "Any language"], ...locales.map((locale) => [locale, locale.toUpperCase()] as const)]} value={query.locale} /> : null}
+        </ListToolbar>
+        <ResultCount noun="media" shown={assets.length} total={inCity.length} />
+        {assets.length === 0
+          ? <p className="mt-3 rounded-2xl border border-border bg-white p-6 text-sm text-text-secondary">No media match these filters. <Link className="font-semibold text-primary" href={clearHref}>Clear filters</Link></p>
+          : <ContentList caption="Media" columns={["Kind", "Language", "Used"]} now={now} rows={rows} />}
+      </>
     )}
   </section>;
 }
-
-function icon(kind: MediaKind) {
-  const Icon = kind === "image" ? FileImage : kind === "audio" ? FileAudio : kind === "video" ? FileVideo : FileText;
-  return <Icon aria-hidden="true" className="shrink-0 text-primary" size={20} />;
-}
-
-const inputClass = "min-h-11 rounded-xl border border-border bg-white px-3 text-sm";
-

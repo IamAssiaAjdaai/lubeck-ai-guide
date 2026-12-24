@@ -1,3 +1,5 @@
+import type { PlacePracticalInfo, PracticalKind } from "@/lib/content/practicalInfo";
+import type { SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import type {
   PlaceCategory,
   PlaceEnvironment,
@@ -13,6 +15,7 @@ export type PlaceRevisionLocalization = Readonly<{
   shortDescription: string;
   description?: string;
   story?: string;
+  narrationScript?: string;
   visitNotes?: string;
   facts: readonly PlaceFact[];
 }>;
@@ -28,7 +31,12 @@ export type PlaceRevisionSnapshot = Readonly<{
   statusVerifiedAt?: string;
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
+  season?: SeasonalWindow;
   image?: string;
+  practicalInfo?: PlacePracticalInfo;
+  practicalInfoVerifiedAt?: string;
+  mustSee?: boolean;
+  practicalKind?: PracticalKind;
   tagSlugs: readonly string[];
   localizations: readonly PlaceRevisionLocalization[];
 }>;

@@ -1,31 +1,19 @@
-import type { Metadata } from "next";
+import { connection } from "next/server";
 
-import { LandingPreview } from "@/components/landing/LandingPreview";
-import { CITYWALK_PUBLIC_ORIGIN } from "@/lib/site";
+import { TravelerHome } from "@/components/traveler-home/TravelerHome";
+import { TRAVELER_HOME_COPY } from "@/components/traveler-home/travelerHomeCopy";
+import { homePageMetadata } from "@/lib/homePages";
 
-const title = "CITYWALK — A better way to walk a city";
-const description =
-  "Build a personal city walk around your time and interests, with local stories, audio and an estimated return time.";
+export const metadata = homePageMetadata({
+  page: "traveler",
+  locale: "de",
+  title: TRAVELER_HOME_COPY.de.metaTitle,
+  description: TRAVELER_HOME_COPY.de.metaDescription,
+  image: "/brand/citywalk-home-og-de.png",
+});
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/" },
-  robots: { index: true, follow: true },
-  openGraph: {
-    type: "website",
-    url: CITYWALK_PUBLIC_ORIGIN,
-    siteName: "CITYWALK",
-    title,
-    description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-  },
-};
-
-export default function HomePage() {
-  return <LandingPreview />;
+export default async function HomePage() {
+  // Store links come from the runtime environment.
+  await connection();
+  return <TravelerHome locale="de" />;
 }

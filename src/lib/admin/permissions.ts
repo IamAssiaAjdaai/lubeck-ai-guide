@@ -7,6 +7,18 @@ export const STAFF_ROLES = [
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
+/**
+ * People who work for a partner (#488). Deliberately not staff roles: they have
+ * no CMS capability, so every Admin page, action and API refuses them. What
+ * they may do lives in `src/lib/partners/portal.server.ts`.
+ */
+export const PARTNER_ROLES = ["partner_editor", "partner_viewer"] as const;
+export type PartnerRole = (typeof PARTNER_ROLES)[number];
+
+export function isPartnerRole(value: unknown): value is PartnerRole {
+  return PARTNER_ROLES.some((role) => role === value);
+}
+
 export const ADMIN_CAPABILITIES = [
   "admin:view",
   "staff:manage",
@@ -26,6 +38,8 @@ export const ADMIN_CAPABILITIES = [
   "translations:manage",
   "marketing:view",
   "marketing:manage",
+  "partners:view",
+  "partners:manage",
   "publishing:review",
   "publishing:publish",
 ] as const;
@@ -56,6 +70,8 @@ export const ROLE_CAPABILITIES: Readonly<
     "translations:manage",
     "marketing:view",
     "marketing:manage",
+    "partners:view",
+    "partners:manage",
     "publishing:review",
     "publishing:publish",
   ]),
@@ -74,6 +90,7 @@ export const ROLE_CAPABILITIES: Readonly<
     "translations:manage",
     "marketing:view",
     "marketing:manage",
+    "partners:view",
   ]),
   reviewer_publisher: new Set([
     "admin:view",
@@ -84,6 +101,7 @@ export const ROLE_CAPABILITIES: Readonly<
     "sources:view",
     "translations:view",
     "marketing:view",
+    "partners:view",
     "publishing:review",
     "publishing:publish",
   ]),
@@ -131,6 +149,26 @@ export function hasCityCapability(
   }
 
   return staff?.cityIds.includes(cityId) ?? false;
+}
+
+/**
+ * Mirrors the server rule for creating a city: `cities:manage` plus global
+ * access. UI only; `createAuthorizedCity` stays authoritative.
+ */
+export function canCreateCity(staff: StaffAccess | null | undefined): boolean {
+  return (
+    hasActiveStaffCapability(staff, "cities:manage") &&
+    (staff?.role === "super_admin" || Boolean(staff?.globalAccess))
+  );
+}
+
+/** Whether `staff` may use `capability` in at least one city it can reach. */
+export function hasCapabilityInSomeCity(
+  staff: StaffAccess | null | undefined,
+  capability: AdminCapability,
+): boolean {
+  if (!hasActiveStaffCapability(staff, capability)) return false;
+  return staff?.role === "super_admin" || Boolean(staff?.globalAccess) || (staff?.cityIds.length ?? 0) > 0;
 }
 
 export function canManageStaffRole(

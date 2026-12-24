@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { readAppLinkIntent } from "@citywalk/traveler-core";
 
 import { CitywalkLoading } from "../../../components/CitywalkLoading";
 import { Screen } from "../../../components/ui";
@@ -7,9 +8,14 @@ import {
   persistNativeMarketingAttribution,
   readNativeMarketingAttribution,
 } from "../../../lib/marketingAttribution";
+import { countPartnerListen } from "../../../lib/partnerListenCounts";
+import { useNativeLocale } from "../../../localization/LocaleProvider";
+import { parsePlaceRouteIdentity, placeRoute, tourRoute } from "../../../lib/routing";
 
 export default function NativeMarketingHandoffScreen() {
   const router = useRouter();
+  const { locale } = useNativeLocale();
+  const scanCounted = useRef(false);
   const params = useLocalSearchParams<{
     citySlug?: string | string[];
     marketingSlug?: string | string[];
@@ -23,11 +29,18 @@ export default function NativeMarketingHandoffScreen() {
   useEffect(() => {
     const citySlug = first(params.citySlug);
     const marketingSlug = first(params.marketingSlug);
-    const intent = first(params.intent);
+    const intent = readAppLinkIntent(first(params.intent));
+    // Same slug rules for a campaign, a place and a walk.
+    const link = parsePlaceRouteIdentity(citySlug, marketingSlug);
 
-    if (!citySlug || !marketingSlug || intent !== "build_walk") {
+    if (!link || !citySlug || !marketingSlug || !intent) {
       router.replace("/");
       return;
+    }
+
+    if (intent === "place" && first(params.utm_source) === "qr" && !scanCounted.current) {
+      scanCounted.current = true;
+      countPartnerListen({ citySlug, placeSlug: marketingSlug }, "scan", locale);
     }
 
     const attribution = readNativeMarketingAttribution({
@@ -39,13 +52,21 @@ export default function NativeMarketingHandoffScreen() {
       utm_content: params.utm_content,
     });
 
-    void persistNativeMarketingAttribution(attribution).finally(() => {
+    void persistNativeMarketingAttribution(attribution).catch(() => undefined).then(() => {
+      if (intent === "place") {
+        router.replace(placeRoute(citySlug, marketingSlug));
+        return;
+      }
+      if (intent === "tour") {
+        router.replace(tourRoute(citySlug, marketingSlug));
+        return;
+      }
       router.replace({
         pathname: "/city/[citySlug]/walk",
         params: { citySlug, source: "marketing" },
       });
     });
-  }, [params, router]);
+  }, [locale, params, router]);
 
   return (
     <Screen>

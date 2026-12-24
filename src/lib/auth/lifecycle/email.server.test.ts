@@ -6,7 +6,7 @@ const envExample = readFileSync(new URL("../../../../.env.example", import.meta.
 vi.mock("server-only", () => ({}));
 const tasks = vi.hoisted(() => ({ queue: [] as (() => Promise<void>)[] }));
 vi.mock("next/server", () => ({ after: (task: () => Promise<void>) => tasks.queue.push(task) }));
-import { deliverPasswordResetEmail, resetEmailConfiguration, sendPasswordResetEmail } from "./email.server";
+import { deliverPasswordResetEmail, deliverStaffInvitationEmail, resetEmailConfiguration, sendPasswordResetEmail } from "./email.server";
 const source = { user: { email: "synthetic@example.test" }, token: "TestToken1234567890123456" };
 beforeEach(() => {
   tasks.queue = [];
@@ -16,6 +16,23 @@ beforeEach(() => {
   vi.stubEnv("CITYWALK_EMAIL_FROM", "account@example.test");
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+describe("staff and partner invitation links", () => {
+  it.each([
+    ["", "partner_editor", "https://preview.example.test/partner/invite"],
+    ["available", "content_editor", "https://preview.example.test/admin/invite"],
+    ["primary", "partner_viewer", "https://partner.preview.example.test/partner/invite"],
+    ["primary", "reviewer_publisher", "https://admin.preview.example.test/admin/invite"],
+  ])("mode %s sends a %s to %s", async (mode, role, page) => {
+    vi.stubEnv("CITYWALK_STAFF_HOSTS", mode);
+    const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 202 })); vi.stubGlobal("fetch", fetcher);
+    await deliverStaffInvitationEmail({ email: source.user.email, expiresAt: new Date(0), role, token: source.token });
+    const text: string = JSON.parse(fetcher.mock.calls[0][1].body).text;
+    const link = new URL(text.match(/https:\S+/)![0]);
+    expect(link.origin + link.pathname).toBe(page);
+    expect(new URLSearchParams(link.hash.slice(1)).get("token")).toBe(source.token);
+  });
+});
+
 describe("reset email provider boundary", () => {
   it("documents every server variable required for account email delivery", () => {
     expect(envExample).toContain("RESEND_API_KEY=");

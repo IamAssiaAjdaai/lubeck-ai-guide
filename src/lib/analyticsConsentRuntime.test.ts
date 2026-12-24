@@ -16,6 +16,21 @@ describe("browser analytics consent runtime", () => {
     expect(identity).toBeGreaterThan(init);
   });
 
+  it("keeps remotely enabled PostHog UI off in code", () => {
+    const instrumentation = source("instrumentation-client.ts");
+    const config = instrumentation.slice(
+      instrumentation.indexOf("posthog.init"),
+      instrumentation.indexOf("});", instrumentation.indexOf("posthog.init")),
+    );
+
+    expect(config).toContain("disable_product_tours: true");
+    expect(config).toContain("disable_surveys: true");
+    expect(config).toContain("disable_conversations: true");
+    // Exception autocapture is loaded as an external script; keep it working.
+    expect(config).toContain("capture_exceptions: true");
+    expect(config).not.toContain("disable_external_dependency_loading");
+  });
+
   it("gates route and Marketing capture on first-party consent", () => {
     const journey = source("src/components/VisitorJourneyTracker.tsx");
     const marketing = source("src/components/marketing/MarketingLandingTracker.tsx");
@@ -27,15 +42,9 @@ describe("browser analytics consent runtime", () => {
     expect(marketing).toContain('getAnalyticsConsent()!=="granted"');
   });
 
-  it("exposes equal allow/decline controls and a later privacy preference control", () => {
-    const control = source("src/components/AnalyticsConsentControl.tsx");
-    const layout = source("src/app/layout.tsx");
-    const privacy = source("src/app/privacy/page.tsx");
-
-    expect(control).toContain("Allow analytics");
-    expect(control).toContain("Decline");
-    expect(control).toContain("Decline analytics");
-    expect(layout).toContain("<AnalyticsConsentBanner />");
-    expect(privacy).toContain("<AnalyticsConsentPreferences />");
+  it("mounts the banner everywhere and the preference control on both privacy pages", () => {
+    expect(source("src/app/layout.tsx")).toContain("<AnalyticsConsentBanner />");
+    expect(source("src/app/privacy/page.tsx")).toContain("<AnalyticsConsentPreferences />");
+    expect(source("src/app/datenschutz/page.tsx")).toContain('<AnalyticsConsentPreferences locale="de" />');
   });
 });

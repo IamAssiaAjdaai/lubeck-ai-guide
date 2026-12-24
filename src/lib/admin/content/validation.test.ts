@@ -178,3 +178,22 @@ describe("CMS content validation", () => {
     expect(canTransitionPublication("archived", "published")).toBe(false);
   });
 });
+
+describe("place practical information (#514)", () => {
+  it("parses opening hours and keeps flags", () => {
+    const result = validatePlaceInput({
+      ...placeInput(),
+      practicalInfo: { openingHours: "Mon-Tue 10:00-18:00", address: "Holstentorplatz" },
+      practicalInfoVerifiedAt: "2026-12-01",
+      mustSee: true,
+      practicalKind: "toilets",
+    } as never);
+    expect(result.practicalInfo?.openingHours).toHaveLength(2);
+    expect(result).toMatchObject({ mustSee: true, practicalKind: "toilets", practicalInfoVerifiedAt: "2026-12-01" });
+  });
+
+  it("reports practical errors as CMS validation errors", () => {
+    expect(() => validatePlaceInput({ ...placeInput(), practicalInfo: { website: "ftp://x" } } as never)).toThrow(/HTTP/);
+    expect(() => validatePlaceInput({ ...placeInput(), practicalKind: "casino" } as never)).toThrow(/practicalKind/);
+  });
+});

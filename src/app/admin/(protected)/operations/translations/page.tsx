@@ -1,3 +1,4 @@
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
 import Link from "next/link";
 
 import {
@@ -20,11 +21,12 @@ import {
 } from "@/lib/admin/operations/translationOperations";
 import { getAuthorizedContentOperations } from "@/lib/admin/operations/service.server";
 import { locales, type Locale } from "@/lib/i18n";
+import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 
 type Query = { cityId?: string; languages?: string; view?: string; field?: string };
 
 export default async function TranslationOperationsPage({ searchParams }: Readonly<{ searchParams: Promise<Query> }>) {
-  const [query, data] = await Promise.all([searchParams, getAuthorizedContentOperations()]);
+  const [query, data] = await withAdminPageAccess(Promise.all([searchParams, getAuthorizedContentOperations()]));
   const cityId = selectCityId(query.cityId, data.cities.map(({ id }) => id));
   const city = data.cities.find(({ id }) => id === cityId);
   const selectedLocales: readonly Locale[] = query.languages === "all" ? locales : TRANSLATION_FOCUS_LOCALES;
@@ -53,7 +55,7 @@ export default async function TranslationOperationsPage({ searchParams }: Readon
       {!city ? <EmptyContent>No city is available in your staff scope.</EmptyContent> : view === "matrix" ? (
         <ContentTable>
           <TableHead><HeaderCell>Place</HeaderCell>{selectedLocales.map((locale) => <HeaderCell key={locale}><LocaleLabel locale={locale} /></HeaderCell>)}</TableHead>
-          <tbody>{places.map((place) => <tr key={place.id}><Cell><strong>{place.localizations.find(({ locale }) => locale === "en")?.name ?? place.slug}</strong></Cell>{selectedLocales.map((locale) => {
+          <tbody>{places.map((place) => <tr key={place.id}><Cell><strong>{adminPlaceName(place, city?.slug)}</strong></Cell>{selectedLocales.map((locale) => {
             const cell = cells.find((item) => item.place.id === place.id && item.locale === locale)!;
             return <Cell key={locale}><Link className="inline-flex min-h-11 items-center rounded-xl px-3 font-semibold text-primary hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-primary" href={translationEditorHref(place.id, locale)}>{field !== "overall" && !cell.completeness.fields[field] ? "Missing" : stateLabel(cell.state)}</Link></Cell>;
           })}</tr>)}</tbody>

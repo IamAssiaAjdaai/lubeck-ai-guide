@@ -50,6 +50,7 @@ At minimum, configure the values CITYWALK actually uses, including:
 - Stripe secrets when web checkout is enabled
 - Groq / other AI provider keys when Ask CITYWALK is enabled
 - native Apple / Google billing verification credentials when those flows are enabled
+- `CITYWALK_APPLE_APP_LINK_TEAM_ID` and `CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS` so `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` open `/open/:city/:slug` links in the app (both return 503 until set). Use these dedicated names: setting `CITYWALK_APPLE_TEAM_ID` alone half-configures Sign in with Apple, which then refuses to start
 
 Never commit these values.
 
@@ -58,6 +59,8 @@ Never commit these values.
 Every deployed server runtime must set `BETTER_AUTH_URL` explicitly. Auth and checkout do not derive their public origin from hosting-provider variables.
 
 For production, CITYWALK uses one canonical HTTPS web/API origin. Configure that same origin as `BETTER_AUTH_URL` on the Worker and as `EXPO_PUBLIC_CITYWALK_API_ORIGIN` for mobile production builds.
+
+The staff console and the partner portal can additionally answer on `admin.` and `partner.` of that origin. They are derived from it, never configured as a second canonical origin: see [STAFF-HOSTS.md](STAFF-HOSTS.md).
 
 Preview and store-beta mobile builds must receive `EXPO_PUBLIC_CITYWALK_API_ORIGIN` from the EAS Preview environment. It must be an explicitly approved public HTTPS Cloudflare preview/temporary Worker origin backed by isolated preview data. Do not commit a temporary preview hostname into `mobile/eas.json`, and never point preview builds at production data by default.
 

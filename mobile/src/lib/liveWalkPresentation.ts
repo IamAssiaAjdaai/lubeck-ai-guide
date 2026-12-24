@@ -12,6 +12,7 @@ import {
   type LiveWalkDisplayState,
   type LiveWalkTiming,
 } from "./liveWalk";
+import { formatCount } from "./units";
 import type { LiveWalkSession } from "./liveWalkStorage";
 
 export type LiveWalkPresentation = Readonly<{
@@ -73,8 +74,8 @@ export function buildLiveWalkPresentation(
   const distanceEta = state === "arrived"
     ? undefined
     : t(session.locale, "liveWalk.distanceEta")
-        .replace("{distance}", formatLiveWalkDistance(distanceMeters))
-        .replace("{minutes}", String(etaMinutes));
+        .replace("{distance}", formatLiveWalkDistance(distanceMeters, session.locale))
+        .replace("{minutes}", formatCount(etaMinutes, session.locale));
 
   const scheduleLabel = timing.schedule === "ahead"
     ? t(session.locale, "liveWalk.ahead").replace(
@@ -110,7 +111,7 @@ export function buildLiveWalkPresentation(
       .replace("{total}", String(session.totalStops)),
     remainingLabel: t(session.locale, "liveWalk.remaining").replace(
       "{time}",
-      formatLiveWalkDuration(timing.remainingMinutes),
+      formatLiveWalkDuration(timing.remainingMinutes, session.locale),
     ),
     finishLabel: t(session.locale, "liveWalk.finish").replace(
       "{time}",

@@ -1,3 +1,4 @@
+import { parseSeasonalWindow, type SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
 import {
   PLACE_CATEGORIES,
   PLACE_ENVIRONMENTS,
@@ -14,6 +15,7 @@ import {
   EDITORIAL_WORKFLOW_STATES,
   getEditorialTransition,
 } from "@/lib/admin/content/editorialWorkflow";
+import { PracticalInfoError, validatePracticalInfo, validatePracticalKind, type PlacePracticalInfo, type PracticalKind } from "@/lib/content/practicalInfo";
 
 export const PUBLICATION_STATUSES = EDITORIAL_WORKFLOW_STATES;
 
@@ -32,6 +34,7 @@ export type PlaceLocalizationInput = Readonly<{
   shortDescription: string;
   description?: string;
   story?: string;
+  narrationScript?: string | null;
   visitNotes?: string;
   facts: readonly PlaceFact[];
 }>;
@@ -64,7 +67,12 @@ export type PlaceInput = Readonly<{
   statusVerifiedAt?: string;
   visitNoteVerifiedAt?: string;
   visitNoteValidUntil?: string;
+  season?: SeasonalWindow | null;
   image?: string;
+  practicalInfo?: PlacePracticalInfo;
+  practicalInfoVerifiedAt?: string;
+  mustSee?: boolean;
+  practicalKind?: PracticalKind;
   tagSlugs: readonly string[];
   publicationStatus: PublicationStatus;
   localizations: readonly PlaceLocalizationInput[];
@@ -81,6 +89,8 @@ export type TourInput = Readonly<{
   slug: string;
   publicationStatus: PublicationStatus;
   estimatedDurationMinutes?: number;
+  /** Omitted keeps the stored setting. */
+  requiresCityPass?: boolean;
   localizations: readonly TourLocalizationInput[];
   stops: readonly TourStopInput[];
 }>;
@@ -225,6 +235,7 @@ export function validatePlaceInput(value: PlaceInput): PlaceInput {
     ),
     pricing: requireEnum(value.pricing, PLACE_PRICING, "pricing"),
     status,
+    season: validatedSeason(value.season, status),
     statusVerifiedAt: optionalDate(value.statusVerifiedAt, "statusVerifiedAt"),
     visitNoteVerifiedAt: optionalDate(
       value.visitNoteVerifiedAt,
@@ -235,6 +246,7 @@ export function validatePlaceInput(value: PlaceInput): PlaceInput {
       "visitNoteValidUntil",
     ),
     image: optionalText(value.image, "image", 2_000),
+    ...practicalFields(value),
     tagSlugs: validateTagSlugs(value.tagSlugs),
     publicationStatus: validatePublicationStatus(value.publicationStatus),
     localizations: validateUniqueLocalizations(
@@ -249,6 +261,9 @@ export function validatePlaceInput(value: PlaceInput): PlaceInput {
         ),
         description: optionalText(localization.description, "description", 20_000),
         story: optionalText(localization.story, "story", 20_000),
+        narrationScript: localization.narrationScript === null
+          ? null
+          : optionalText(localization.narrationScript, "narrationScript", 20_000),
         visitNotes: optionalText(localization.visitNotes, "visitNotes", 5_000),
         facts: validateFacts(localization.facts),
       }),
@@ -280,6 +295,9 @@ export function validateTourInput(value: TourInput): TourInput {
       "Tour stop positions must be contiguous and start at 1.",
     ]);
   }
+  if (value.requiresCityPass !== undefined && typeof value.requiresCityPass !== "boolean") {
+    throw new CmsValidationError(["requiresCityPass must be true or false."]);
+  }
   const result: TourInput = {
     cityId: requirePositiveInteger(value.cityId, "cityId"),
     slug: validateSlug(value.slug),
@@ -289,6 +307,7 @@ export function validateTourInput(value: TourInput): TourInput {
       "estimatedDurationMinutes",
       true,
     ),
+    ...(value.requiresCityPass === undefined ? {} : { requiresCityPass: value.requiresCityPass }),
     localizations: validateUniqueLocalizations(
       value.localizations,
       (localization) => ({
@@ -365,6 +384,20 @@ function requireText(value: unknown, field: string, maximum: number): string {
   return text;
 }
 
+function practicalFields(value: PlaceInput) {
+  try {
+    return {
+      practicalInfo: value.practicalInfo ? validatePracticalInfo(value.practicalInfo as Record<string, unknown>) : undefined,
+      practicalInfoVerifiedAt: optionalDate(value.practicalInfoVerifiedAt, "practicalInfoVerifiedAt"),
+      mustSee: value.mustSee === true,
+      practicalKind: validatePracticalKind(value.practicalKind),
+    };
+  } catch (error) {
+    if (error instanceof PracticalInfoError) throw new CmsValidationError([error.message]);
+    throw error;
+  }
+}
+
 function optionalText(
   value: unknown,
   field: string,
@@ -411,4 +444,13 @@ function requireEnum<TValue extends string>(
     throw new CmsValidationError([`${field} has an unsupported value.`]);
   }
   return value as TValue;
+}
+
+function validatedSeason(value: PlaceInput["season"], status: PlaceStatus | undefined) {
+  if (status !== "seasonal" && !(status === "renovation" && (value?.startDate || value?.endDate))) return null;
+  const season = parseSeasonalWindow(value);
+  if (!season || !Object.keys(season.weeklyHours ?? {}).length && !Object.keys(season.dateHours ?? {}).length) {
+    throw new CmsValidationError(["Opening schedules require valid dates and at least one set of opening hours."]);
+  }
+  return season;
 }

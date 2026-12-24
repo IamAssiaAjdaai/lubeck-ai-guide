@@ -50,7 +50,9 @@ Current codes:
 
 - `DATABASE_CONNECT_FAILED` — Cloudflare/Hyperdrive request database connection failed.
 - `AI_PROVIDER_NOT_CONFIGURED` — Ask CITYWALK was requested without the required provider configuration.
-- `AI_GUIDE_REQUEST_FAILED` — an unexpected server-side AI Guide failure produced a 5xx response.
+- `AI_GUIDE_REQUEST_FAILED` — an unexpected AI Guide failure: a server-side 5xx, or a provider rejection other than auth or rate limiting (answered with 502). `httpStatus` is the provider/upstream status.
+- `AI_PROVIDER_AUTH_FAILED` — the AI provider rejected the server's credentials (provider 401/403). The traveler gets a generic 502; the provider message is never forwarded.
+- `AI_PROVIDER_RATE_LIMITED` — the AI provider rate-limited or exhausted the server's quota (provider 429). The traveler gets a generic 502, distinct from CITYWALK's own coded 429 responses.
 - `REVENUECAT_NOT_CONFIGURED` — native commerce webhook configuration is incomplete.
 - `REVENUECAT_WEBHOOK_PROCESSING_FAILED` — unexpected verified-webhook processing failure.
 - `MEDIA_DELIVERY_FAILED` — unexpected public media lookup/delivery failure.
@@ -69,8 +71,8 @@ These events are suitable for Cloudflare log queries and later forwarding to an 
 The code does not activate an external alert destination. Production operations should create alerts from the structured events with at least these launch rules:
 
 - **critical immediately:** any `DATABASE_CONNECT_FAILED`, `REVENUECAT_WEBHOOK_PROCESSING_FAILED`, or `ACCOUNT_ERASURE_SCHEDULE_FAILED` in production;
-- **configuration immediately:** any production `AI_PROVIDER_NOT_CONFIGURED` or `REVENUECAT_NOT_CONFIGURED`;
-- **rate/spike:** repeated `AI_GUIDE_REQUEST_FAILED` or `MEDIA_DELIVERY_FAILED` over the agreed operational window;
+- **configuration immediately:** any production `AI_PROVIDER_NOT_CONFIGURED`, `AI_PROVIDER_AUTH_FAILED` or `REVENUECAT_NOT_CONFIGURED`;
+- **rate/spike:** repeated `AI_GUIDE_REQUEST_FAILED`, `AI_PROVIDER_RATE_LIMITED` or `MEDIA_DELIVERY_FAILED` over the agreed operational window;
 - **auth spike:** elevated `AUTH_SIGN_IN_FAILED`, `AUTH_RATE_LIMITED`, `AUTH_PROVIDER_CALLBACK_FAILED`, `AUTH_RECOVERY_FAILED`, or `AUTH_REQUEST_REJECTED`; any repeated `AUTH_SERVER_FAILED` should be treated as a service incident;
 - correlate alerts by `environment` and `release` so Preview noise cannot page production responders.
 

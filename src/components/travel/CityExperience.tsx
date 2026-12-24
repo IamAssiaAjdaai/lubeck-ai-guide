@@ -1,3 +1,5 @@
+import { t } from "@citywalk/i18n";
+import { publishedRouteTiming } from "@citywalk/traveler-core";
 import AppHeader from "@/components/walk/AppHeader";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -284,6 +286,8 @@ function resolveTours(
   );
 
   return snapshot.tours.flatMap((tour): ResolvedTour[] => {
+    // City Pass walks are used in the app; the website must not show their route.
+    if (tour.requiresCityPass) return [];
     const content = resolvePublicLocalization(tour.content, locale);
     const orderedStops = [...tour.stops].sort(
       (first, second) => first.position - second.position,
@@ -309,6 +313,7 @@ function resolveTours(
         : [];
     });
 
+    const { visitMinutes } = publishedRouteTiming(tour);
     return [
       {
         tour,
@@ -318,15 +323,9 @@ function resolveTours(
           content.content.description,
         ].find((value) => value && value !== translations.explore.walkingTour),
         contentLocale: content.resolvedLocale,
-        ...(tour.estimatedDurationMinutes
-          ? {
-              duration: formatMessage(translations.tourBuilder.minutesFormat, {
-                minutes: new Intl.NumberFormat(locale).format(
-                  tour.estimatedDurationMinutes,
-                ),
-              }),
-            }
-          : {}),
+        ...(visitMinutes === undefined
+          ? {}
+          : { duration: `${new Intl.NumberFormat(locale).format(visitMinutes)} ${t(locale, "place.visitMinutes")}` }),
         stopsLabel: `${new Intl.NumberFormat(locale).format(stops.length)} ${translations.tourBuilder.stops}`,
         stops,
         startPlace,
@@ -341,8 +340,9 @@ export function resolveCityPlannerOrigin(
   const placesBySlug = new Map(
     snapshot.places.map((place) => [place.slug, place] as const),
   );
-  const firstTourStop = snapshot.tours[0]
-    ? [...snapshot.tours[0].stops].sort(
+  const firstTour = snapshot.tours.find((tour) => !tour.requiresCityPass);
+  const firstTourStop = firstTour
+    ? [...firstTour.stops].sort(
         (first, second) => first.position - second.position,
       )[0]
     : undefined;

@@ -11,13 +11,16 @@ assert.equal(target.protocol, "http:");
 const configured = process.env.CITYWALK_LAUNCH_TEST_LEGAL_CONFIGURED === "1";
 const browser = await chromium.launch({ headless: true });
 const results = [];
+// Unreviewed German drafts: hidden until GERMAN_LEGAL_PAGES_PUBLISHED is true.
+const hiddenGermanRoutes = [["/datenschutz", "/privacy"], ["/agb", "/terms"], ["/impressum", "/imprint"], ["/hilfe", "/support"]];
+const legalRoutes = ["/privacy", "/terms", "/imprint"];
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   for (const [route, heading] of [
-    ["/", /A better way to walk a city/i], ["/explore", /.+/],
-    ["/en/lubeck", /.+/], ["/en/account", /.+/],
+    ["/", "Entdecke Deutschlands Städte zu Fuß"], ["/en", "Discover Germany’s cities on foot"],
+    ["/museen-hotels", "Ihre Geschichte hört man jetzt auf jedem Handy"], ["/en/museums-hotels", /Your story, now on every/], ["/en/account", /.+/],
     ["/privacy", "Privacy notice"], ["/terms", "Terms of use"],
     ["/imprint", "Imprint"], ["/support", "Need help with CITYWALK?"],
     ["/account-deletion", "Delete your CITYWALK account"],
@@ -25,7 +28,7 @@ try {
     const response = await page.goto(origin + route, { waitUntil: "networkidle" });
     assert.equal(response?.status(), 200, route);
     assert.ok(await page.getByRole("heading", { level: 1, name: heading }).count() >= 1, `${route} content`);
-    if (["/privacy", "/terms", "/imprint"].includes(route)) {
+    if (legalRoutes.includes(route)) {
       const robots = await page.locator('meta[name="robots"]').getAttribute("content");
       assert.equal(/noindex/.test(robots || ""), !configured, `${route} indexing`);
       assert.equal(await page.getByRole("note").count(), configured ? 0 : 1, `${route} launch blocker`);
@@ -41,8 +44,26 @@ try {
     }
     results.push({ route, status: 200 });
   }
+  // Mobile-only web surface (#469): traveler and design-preview pages must
+  // redirect to the homepage. Check the redirect itself without following
+  // it, so a page that answers 200 again cannot pass by accident.
+  for (const route of [
+    "/explore", "/en/travelers", "/en/lubeck", "/en/lubeck/holstentor", "/en/walks",
+    "/account", "/landing-preview", "/landing-next-preview",
+  ]) {
+    const response = await page.request.get(origin + route, { maxRedirects: 0 });
+    assert.equal(response.status(), 307, `${route} redirect status`);
+    assert.equal(new URL(response.headers().location ?? "", origin).pathname, "/en", `${route} redirect target`);
+    results.push({ route, status: 307, location: "/en" });
+  }
+  for (const [route, english] of hiddenGermanRoutes) {
+    const response = await page.request.get(origin + route, { maxRedirects: 0 });
+    assert.equal(response.status(), 307, `${route} redirect status`);
+    assert.equal(new URL(response.headers().location ?? "", origin).pathname, english, `${route} redirect target`);
+  }
   const sitemap = await (await page.request.get(origin + "/sitemap.xml")).text();
-  for (const route of ["/privacy", "/terms", "/imprint"]) assert.equal(sitemap.includes(`https://getcitywalk.com${route}`), configured);
+  for (const route of legalRoutes) assert.equal(sitemap.includes(`https://getcitywalk.com${route}`), configured);
+  for (const [route] of hiddenGermanRoutes) assert.ok(!sitemap.includes(`https://getcitywalk.com${route}`), `${route} in sitemap`);
   for (const [route, status] of [["/api/content/cities?locale=en", 200], ["/api/auth/get-session", 200], ["/api/account/export", 401]]) {
     const response = await page.request.get(origin + route);
     assert.equal(response.status(), status, route);

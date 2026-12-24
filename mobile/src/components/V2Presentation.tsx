@@ -11,8 +11,9 @@ import { discoveryCopy } from "../design/discoveryCopy";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 import type { WalkBuildStage } from "@citywalk/traveler-core/walkPlanner";
 import type { PublicPlaceCard } from "../lib/api/contracts";
-import { citywalkApi } from "../lib/api/instance";
-import { selectImageUrl, selectPrimaryImageMedia } from "../lib/api/media";
+import { cityHubBundledPhoto } from "../lib/cityHubPhotography";
+import { approvedLubeckPlaceArtwork } from "../lib/lubeckPlaceArtwork";
+import { PlacePhotoCredit } from "./PlacePhotoCredit";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { useReducedMotion } from "../lib/motion";
 import { colors, layout, motion, radius, shadows, spacing } from "../design/tokens";
@@ -127,14 +128,8 @@ export function V2Itinerary({
   return (
     <View style={[styles.itinerary, compact && styles.compactItinerary]}>
       {places.map((place, index) => {
-        const url = compact
-          ? undefined
-          : selectImageUrl(
-              selectPrimaryImageMedia(place.media),
-              place.image,
-              place.imageVariants,
-              "thumbnail",
-            );
+        const photo = compact ? undefined : cityHubBundledPhoto(citySlug, place.slug);
+        const artwork = compact ? undefined : approvedLubeckPlaceArtwork(citySlug, place.slug);
         const row = (
           <View style={[styles.itineraryRow, compact && styles.compactItineraryRow, { direction }]}>
             <View style={[styles.number, compact && styles.compactNumber]}>
@@ -142,15 +137,13 @@ export function V2Itinerary({
             </View>
             {!compact ? (
               <NativeContentImage
-                source={url ? { uri: citywalkApi.resolveUrl(url) } : undefined}
-                fallbackSource={
-                  place.image
-                    ? { uri: citywalkApi.resolveUrl(place.image) }
-                    : undefined
-                }
+                source={artwork?.card ?? photo?.source}
+                contentPosition={artwork?.contentPosition}
+                cachePolicy="memory-disk"
+                accessible={!artwork?.illustration}
                 contentFit="cover"
                 style={styles.thumbnail}
-                accessibilityLabel={nativePlaceName(citySlug, place.slug, place.content.name, locale)}
+                accessibilityLabel={artwork?.illustration ? undefined : nativePlaceName(citySlug, place.slug, place.content.name, locale)}
               />
             ) : null}
             <View style={styles.rowCopy}>
@@ -242,9 +235,10 @@ export function V2Itinerary({
                 />
               </>
             )}
+            {artwork ? <PlacePhotoCredit creditId={artwork.creditId} illustration={artwork.illustration} /> : photo ? <PlacePhotoCredit credit={photo.credit} /> : null}
           </View>
         ) : (
-          <View key={place.slug}>{row}</View>
+          <View key={place.slug}>{row}{artwork ? <PlacePhotoCredit creditId={artwork.creditId} illustration={artwork.illustration} /> : photo ? <PlacePhotoCredit credit={photo.credit} /> : null}</View>
         );
       })}
     </View>

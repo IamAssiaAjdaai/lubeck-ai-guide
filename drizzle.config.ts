@@ -21,6 +21,7 @@ export default defineConfig({
     "./src/db/travelerSchema.ts",
     "./src/db/commerceSchema.ts",
     "./src/db/rateLimitSchema.ts",
+    "./src/db/feedbackSchema.ts",
     "./src/db/marketingSchema.ts",
     "./src/db/marketingGenerationSchema.ts",
     "./src/db/brandContextSchema.ts",

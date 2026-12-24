@@ -185,7 +185,8 @@ export default async function LandmarkPage({
     snapshot,
   });
   let premiumAudio: PremiumPlaceAudio | undefined;
-  if (contentSource !== "code" && snapshot.media) {
+  // Audio of partner places is free (#499) and already part of the snapshot.
+  if (contentSource !== "code" && snapshot.media && !snapshot.partners?.freePlaces.includes(landmark.slug)) {
     try {
       premiumAudio = await getPremiumPlaceAudio(
         LUBECK_CITY_PASS.citySlug,

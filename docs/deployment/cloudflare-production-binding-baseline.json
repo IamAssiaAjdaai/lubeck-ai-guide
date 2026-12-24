@@ -69,9 +69,17 @@
     }
   },
   "reviewedAdditions": {
+    "CITYWALK_LEGAL_PUBLICATION_APPROVED": {
+      "type": "text",
+      "value": "1"
+    },
     "CITYWALK_RUNTIME_ENV": {
       "type": "text",
       "value": "production"
+    },
+    "CITYWALK_STAFF_HOSTS": {
+      "type": "text",
+      "value": "primary"
     },
     "CITYWALK_LEGAL_ENTITY_TYPE": {
       "type": "text",
@@ -88,6 +96,24 @@
       "type": "secret"
     },
     "CITYWALK_LEGAL_OPERATOR_POSTAL_CITY": {
+      "type": "secret"
+    },
+    "CITYWALK_LEGAL_PHONE": {
+      "type": "secret"
+    },
+    "CITYWALK_APPLE_APP_LINK_TEAM_ID": {
+      "type": "secret"
+    },
+    "CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS": {
+      "type": "secret"
+    },
+    "COMMERCE_REVENUECAT_WEBHOOK_AUTHORIZATION": {
+      "type": "secret"
+    },
+    "COMMERCE_REVENUECAT_WEBHOOK_SIGNING_SECRET": {
+      "type": "secret"
+    },
+    "COMMERCE_REVENUECAT_SANDBOX_USER_IDS": {
       "type": "secret"
     }
   }

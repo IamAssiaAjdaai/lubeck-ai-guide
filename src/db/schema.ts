@@ -1,7 +1,9 @@
+import type { SeasonalWindow } from "../../packages/traveler-core/src/seasonalWindow";
 import {
   boolean,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -11,9 +13,12 @@ import {
   serial,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { PlacePracticalInfo, PracticalKind } from "@/lib/content/practicalInfo";
+import { PARTNER_TYPES, type PartnerContact, type PartnerPublishedProfile } from "../lib/partners/types";
 
 import type { PlaceFact } from "@/data/places";
 import type { PlaceRevisionSnapshot } from "@/lib/admin/content/placeRevision";
@@ -197,6 +202,67 @@ export const cityLocalizationsTable = pgTable(
   ],
 );
 
+export const partnerTypeEnum = pgEnum("partner_type", PARTNER_TYPES);
+
+/**
+ * Museums, hotels and attractions (#487). The columns are the editable draft;
+ * `published_profile` is the last version CITYWALK approved and the only one
+ * travelers can see. Ending a partnership hides the branding, never content.
+ */
+export const partnersTable = pgTable(
+  "partners",
+  {
+    id: serial("id").primaryKey(),
+    cityId: integer("city_id")
+      .notNull()
+      .references(() => citiesTable.id, { onDelete: "restrict" }),
+    slug: text("slug").notNull().unique(),
+    type: partnerTypeEnum("type").notNull(),
+    name: text("name").notNull(),
+    logoMediaAssetId: integer("logo_media_asset_id"),
+    contact: jsonb("contact").$type<PartnerContact>(),
+    publicationStatus: publicationStatusEnum("publication_status")
+      .default("draft")
+      .notNull(),
+    publishedProfile: jsonb("published_profile").$type<PartnerPublishedProfile>(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    ...actorColumns(),
+    ...contentTimestamps(),
+  },
+  (table) => [
+    // Target of the same-city foreign keys on places and tours.
+    unique("partners_id_city_unique").on(table.id, table.cityId),
+    index("partners_city_id_idx").on(table.cityId),
+    foreignKey({
+      name: "partners_logo_same_city_fk",
+      columns: [table.logoMediaAssetId, table.cityId],
+      foreignColumns: [mediaAssetsTable.id, mediaAssetsTable.cityId],
+    }).onDelete("restrict"),
+  ],
+);
+
+/**
+ * Anonymous totals per partner stop, month, language and event (#493). There is
+ * no visitor, device, IP or exact time, so a row can never describe one person.
+ */
+export const partnerListenCountsTable = pgTable(
+  "partner_listen_counts",
+  {
+    partnerId: integer("partner_id").notNull().references(() => partnersTable.id, { onDelete: "cascade" }),
+    placeId: integer("place_id").notNull().references(() => placesTable.id, { onDelete: "cascade" }),
+    /** First day of the UTC month. */
+    month: date("month").notNull(),
+    locale: text("locale").notNull(),
+    event: text("event").notNull(),
+    count: integer("count").default(1).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.partnerId, table.placeId, table.month, table.locale, table.event] }),
+    index("partner_listen_counts_place_id_idx").on(table.placeId),
+  ],
+);
+
 export const placesTable = pgTable(
   "places",
   {
@@ -228,8 +294,18 @@ export const placesTable = pgTable(
     visitNoteVerifiedAt: date("visit_note_verified_at"),
 
     visitNoteValidUntil: date("visit_note_valid_until"),
+    season: jsonb("season").$type<SeasonalWindow>(),
 
     image: text("image"),
+
+    // #514 practical facts; verified date follows the visit-info freshness rules.
+    practicalInfo: jsonb("practical_info").$type<PlacePracticalInfo>(),
+    practicalInfoVerifiedAt: date("practical_info_verified_at"),
+    mustSee: boolean("must_see").default(false).notNull(),
+    practicalKind: text("practical_kind").$type<PracticalKind>(),
+
+    // #487: set only through the partner pages, never by the place form.
+    partnerId: integer("partner_id"),
 
     tags: text("tags").array().notNull(),
 
@@ -245,6 +321,12 @@ export const placesTable = pgTable(
       table.cityId,
       table.slug,
     ),
+    index("places_partner_id_idx").on(table.partnerId),
+    foreignKey({
+      name: "places_partner_same_city_fk",
+      columns: [table.partnerId, table.cityId],
+      foreignColumns: [partnersTable.id, partnersTable.cityId],
+    }).onDelete("restrict"),
   ],
 );
 
@@ -260,6 +342,7 @@ export const placeLocalizationsTable = pgTable(
     shortDescription: text("short_description").notNull(),
     description: text("description"),
     story: text("story"),
+    narrationScript: text("narration_script"),
     visitNotes: text("visit_notes"),
     facts: jsonb("facts").$type<PlaceFact[]>().default([]).notNull(),
     ...actorColumns(),
@@ -310,11 +393,19 @@ export const toursTable = pgTable(
       .default("draft")
       .notNull(),
     estimatedDurationMinutes: integer("estimated_duration_minutes"),
+    requiresCityPass: boolean("requires_city_pass").default(false).notNull(),
+    partnerId: integer("partner_id"),
     ...actorColumns(),
     ...contentTimestamps(),
   },
   (table) => [
     uniqueIndex("tours_city_slug_unique").on(table.cityId, table.slug),
+    index("tours_partner_id_idx").on(table.partnerId),
+    foreignKey({
+      name: "tours_partner_same_city_fk",
+      columns: [table.partnerId, table.cityId],
+      foreignColumns: [partnersTable.id, partnersTable.cityId],
+    }).onDelete("restrict"),
   ],
 );
 
@@ -543,6 +634,30 @@ export const mediaAssetsTable = pgTable(
   ],
 );
 
+/** Files a partner uploaded in the partner portal (#488), always of its own city. */
+export const partnerMediaTable = pgTable(
+  "partner_media",
+  {
+    mediaAssetId: integer("media_asset_id").primaryKey(),
+    partnerId: integer("partner_id").notNull(),
+    cityId: integer("city_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("partner_media_partner_id_idx").on(table.partnerId),
+    foreignKey({
+      name: "partner_media_asset_same_city_fk",
+      columns: [table.mediaAssetId, table.cityId],
+      foreignColumns: [mediaAssetsTable.id, mediaAssetsTable.cityId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "partner_media_partner_same_city_fk",
+      columns: [table.partnerId, table.cityId],
+      foreignColumns: [partnersTable.id, partnersTable.cityId],
+    }).onDelete("restrict"),
+  ],
+);
+
 export const mediaAssetRightsTable = pgTable(
   "media_asset_rights",
   {
@@ -666,6 +781,7 @@ export type NewCityRow = typeof citiesTable.$inferInsert;
 export type CityLaunchReadinessRow =
   typeof cityLaunchReadinessTable.$inferSelect;
 
+export type PartnerRow = typeof partnersTable.$inferSelect;
 export type PlaceRow = typeof placesTable.$inferSelect;
 export type NewPlaceRow = typeof placesTable.$inferInsert;
 export type CityLocalizationRow = typeof cityLocalizationsTable.$inferSelect;

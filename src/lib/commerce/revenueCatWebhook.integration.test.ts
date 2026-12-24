@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -15,6 +15,7 @@ import {
   commerceSubscriptions,
 } from "@/db/commerceSchema";
 import {
+  handleRevenueCatWebhookRequest,
   processRevenueCatWebhookEvent,
   type RevenueCatWebhookEnvelope,
 } from "@/lib/commerce/revenueCatWebhook.server";
@@ -252,6 +253,130 @@ describe.skipIf(!runIntegration)("RevenueCat PostgreSQL reconciliation", () => {
     expect(subscription?.status).toBe("revoked");
     expect(entitlement?.status).toBe("revoked");
     expect(entitlement?.revocationReason).toContain("CUSTOMER_SUPPORT");
+  });
+
+  it("records billing issues without creating or reviving paid access", async () => {
+    const eventAt = Date.parse("2031-01-01T00:00:00Z");
+    const originalTransactionId = suffix + "-failed-payment";
+    const paymentIssue = (id: string, time: number) => envelope({
+      id, type: "BILLING_ISSUE", eventAt: time, originalTransactionId,
+    });
+    await expect(processRevenueCatWebhookEvent(paymentIssue("no-purchase", eventAt))).resolves.toBe("ignored");
+
+    await expect(processRevenueCatWebhookEvent(envelope({
+      id: "paid-before-issue", type: "INITIAL_PURCHASE", eventAt, originalTransactionId,
+    }))).resolves.toBe("processed");
+    await expect(processRevenueCatWebhookEvent(paymentIssue("issue-while-paid", eventAt + DAY))).resolves.toBe("processed");
+    const [subscription] = await getDb().select().from(commerceSubscriptions)
+      .where(eq(commerceSubscriptions.providerSubscriptionId, originalTransactionId));
+    expect(subscription?.status).toBe("billing_issue");
+    const access = async () => {
+      const [entitlement] = await getDb().select().from(commerceEntitlements)
+        .where(eq(commerceEntitlements.sourceSubscriptionId, subscription!.id));
+      return entitlement;
+    };
+    expect(await access()).toMatchObject({ status: "active", expiresAt: new Date(eventAt + 30 * DAY) });
+
+    await expect(processRevenueCatWebhookEvent(envelope({
+      id: "paid-then-refunded", type: "CANCELLATION", eventAt: eventAt + 2 * DAY,
+      originalTransactionId, cancelReason: "CUSTOMER_SUPPORT",
+    }))).resolves.toBe("processed");
+    await expect(processRevenueCatWebhookEvent(paymentIssue("issue-after-refund", eventAt + 3 * DAY)))
+      .resolves.toBe("ignored");
+    expect(await access()).toMatchObject({ status: "revoked" });
+  });
+
+  it("limits the repeatable City Pass to 72 hours and ignores renewal or redelivery", async () => {
+    const db = getDb();
+    const [pass] = await db.insert(commerceProducts).values({
+      slug: "lubeck-digital-guide-pass-72h", kind: "city_pass", name: "Synthetic Lübeck City Pass", active: false,
+    }).returning({ id: commerceProducts.id });
+    await db.insert(commerceProductGrants).values({
+      productId: pass.id, scopeType: "city", scopeKey: "lubeck", durationDays: 3,
+    });
+    try {
+      const purchasedAt = Date.parse("2032-01-01T10:00:00Z");
+      const purchase = envelope({
+        id: "pass-purchase", type: "NON_RENEWING_PURCHASE", eventAt: purchasedAt,
+        productId: "com.citywalk.lubeck.pass72h.v2", originalTransactionId: suffix + "-pass",
+        expirationAt: purchasedAt + 30 * DAY,
+      });
+      await expect(processRevenueCatWebhookEvent(purchase)).resolves.toBe("processed");
+      await expect(processRevenueCatWebhookEvent(purchase)).resolves.toBe("duplicate");
+      await expect(processRevenueCatWebhookEvent({ ...purchase, event: {
+        ...purchase.event, id: suffix + "-pass-renewal", type: "RENEWAL",
+        event_timestamp_ms: purchasedAt + DAY,
+      } })).resolves.toBe("ignored");
+      await expect(processRevenueCatWebhookEvent({ ...purchase, event: {
+        ...purchase.event, id: suffix + "-pass-refund", type: "CANCELLATION",
+        cancel_reason: "CUSTOMER_SUPPORT", event_timestamp_ms: purchasedAt + DAY,
+      } })).resolves.toBe("processed");
+      await expect(processRevenueCatWebhookEvent({ ...purchase, event: {
+        ...purchase.event, id: suffix + "-pass-refund-reversed", type: "REFUND_REVERSED",
+        event_timestamp_ms: purchasedAt + 2 * DAY,
+      } })).resolves.toBe("processed");
+      const [subscription] = await db.select().from(commerceSubscriptions)
+        .where(eq(commerceSubscriptions.productId, pass.id));
+      expect(subscription).toMatchObject({ willRenew: false, currentPeriodEndsAt: new Date(purchasedAt + 3 * DAY) });
+      const [entitlement] = await db.select().from(commerceEntitlements)
+        .where(eq(commerceEntitlements.productId, pass.id));
+      expect(entitlement).toMatchObject({
+        userId, scopeType: "city", scopeKey: "lubeck", status: "active", expiresAt: new Date(purchasedAt + 3 * DAY),
+      });
+
+      const onGoogle = (id: string, type: string, eventAt: number, period?: string) => {
+        const { api_version, event } = envelope({
+          id, type, eventAt, productId: "com.citywalk.lubeck.pass72h.v2:prepaid-3d",
+          originalTransactionId: suffix + "-google", expirationAt: eventAt + 30 * DAY,
+        });
+        return processRevenueCatWebhookEvent({ api_version, event: { ...event, store: "PLAY_STORE", period_type: period } });
+      };
+      const again = purchasedAt + 10 * DAY;
+      await expect(onGoogle("google-normal", "INITIAL_PURCHASE", purchasedAt, "NORMAL")).resolves.toBe("ignored");
+      await expect(onGoogle("google-first", "INITIAL_PURCHASE", purchasedAt, "PREPAID")).resolves.toBe("processed");
+      await expect(onGoogle("google-expired", "EXPIRATION", purchasedAt + 3 * DAY, "PREPAID")).resolves.toBe("processed");
+      await expect(onGoogle("google-again", "RENEWAL", again, "PREPAID")).resolves.toBe("processed");
+      const google = await db.select().from(commerceEntitlements)
+        .where(eq(commerceEntitlements.sourceSubscriptionId, `rc:play_store:${suffix}-google`));
+      expect(google).toHaveLength(1);
+      expect(google[0]).toMatchObject({ status: "active", expiresAt: new Date(again + 3 * DAY) });
+      const [googleSubscription] = await db.select().from(commerceSubscriptions)
+        .where(eq(commerceSubscriptions.id, `rc:play_store:${suffix}-google`));
+      expect(googleSubscription).toMatchObject({ willRenew: false, providerProductId: "com.citywalk.lubeck.pass72h.v2" });
+    } finally {
+      await db.delete(commerceEntitlements).where(eq(commerceEntitlements.productId, pass.id));
+      await db.delete(commerceSubscriptions).where(eq(commerceSubscriptions.productId, pass.id));
+      await db.delete(commerceProductGrants).where(eq(commerceProductGrants.productId, pass.id));
+      await db.delete(commerceProducts).where(eq(commerceProducts.id, pass.id));
+    }
+  });
+
+  it("accepts a sandbox purchase on production only for a listed test account", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("COMMERCE_REVENUECAT_WEBHOOK_AUTHORIZATION", "test-authorization");
+    vi.stubEnv("COMMERCE_REVENUECAT_WEBHOOK_SIGNING_SECRET", "test-signing");
+    const deliver = (id: string, app_user_id: string) => {
+      const { api_version, event } = envelope({
+        id, type: "INITIAL_PURCHASE", eventAt: Date.parse("2033-01-01T00:00:00Z"),
+        originalTransactionId: `${suffix}-${id}`,
+      });
+      const rawBody = JSON.stringify({ api_version, event: { ...event, app_user_id } });
+      const t = Math.floor(Date.now() / 1000);
+      const v1 = createHmac("sha256", "test-signing").update(`${t}.${rawBody}`).digest("hex");
+      return handleRevenueCatWebhookRequest({ rawBody, headers: new Headers({
+        authorization: "test-authorization", "x-revenuecat-webhook-signature": `t=${t},v1=${v1}`,
+      }) });
+    };
+    try {
+      vi.stubEnv("COMMERCE_REVENUECAT_SANDBOX_USER_IDS", "");
+      await expect(deliver("sandbox-unset", userId)).resolves.toBe("ignored");
+      vi.stubEnv("COMMERCE_REVENUECAT_SANDBOX_USER_IDS", `someone-else, ${userId}`);
+      await expect(deliver("sandbox-unlisted", deletedUserId)).resolves.toBe("ignored");
+      await expect(deliver("sandbox-part", userId.slice(0, -1))).resolves.toBe("ignored");
+      await expect(deliver("sandbox-listed", userId)).resolves.toBe("processed");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("fails closed for unknown products and unknown users", async () => {

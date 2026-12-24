@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 vi.mock("server-only", () => ({}));
 
@@ -56,6 +56,7 @@ const citySlug = "cms02-integration-city";
 const graphCitySlug = "cms02-graph-city";
 const graphOtherCitySlug = "cms02-graph-other-city";
 const withdrawalCitySlug = "cms02-withdrawal-city";
+const microsecondCitySlug = "cms02-microsecond-version-city";
 const actorId = "cms02-integration-actor";
 
 async function prepareForPublication(
@@ -93,6 +94,7 @@ describe.runIf(shouldRun)("CMS PostgreSQL integration", () => {
         graphCitySlug,
         graphOtherCitySlug,
         withdrawalCitySlug,
+        microsecondCitySlug,
       ]));
     for (const city of testCities) {
       await db.delete(toursTable).where(eq(toursTable.cityId, city.id));
@@ -528,6 +530,33 @@ describe.runIf(shouldRun)("CMS PostgreSQL integration", () => {
         "published",
         "returned_to_draft",
       ]));
+  });
+
+  // Seeded and imported rows are stamped by PostgreSQL now() (microseconds); the
+  // admin form round-trips the version as a millisecond Date.
+  it("accepts the edit version of a row stamped with microsecond precision", async () => {
+    const city = await createCmsCity({
+      slug: microsecondCitySlug,
+      publicationStatus: "draft",
+      localizations: [{ locale: "en", name: "Microsecond City" }],
+    }, actorId);
+    await getDb().execute(sql`UPDATE cities SET updated_at = '2026-12-12 23:19:10.418783+00' WHERE id = ${city.id}`);
+    const opened = await getCmsCity(city.id);
+    expect(opened!.updatedAt.toISOString()).toBe("2026-12-12T23:19:10.418Z");
+
+    await updateCmsCity(city.id, {
+      slug: microsecondCitySlug,
+      publicationStatus: "draft",
+      localizations: [{ locale: "en", name: "Edited Microsecond City" }],
+    }, actorId, opened!.updatedAt.toISOString());
+    expect((await getCmsCity(city.id))?.localizations.find((l) => l.locale === "en")?.name).toBe("Edited Microsecond City");
+
+    // The same, now stale, version is still refused.
+    await expect(updateCmsCity(city.id, {
+      slug: microsecondCitySlug,
+      publicationStatus: "draft",
+      localizations: [{ locale: "en", name: "Stale write" }],
+    }, actorId, opened!.updatedAt.toISOString())).rejects.toBeInstanceOf(CmsContentConflictError);
   });
 
   it("withdraws a live revision while preserving its working draft", async () => {

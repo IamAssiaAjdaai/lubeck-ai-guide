@@ -5,10 +5,9 @@ export const TRANSLATION_FOCUS_LOCALES = [
   "de",
   "en",
   "da",
+  "es",
   "nl",
   "sv",
-  "fr",
-  "tr",
 ] as const satisfies readonly Locale[];
 
 export const TRANSLATION_FIELDS = [

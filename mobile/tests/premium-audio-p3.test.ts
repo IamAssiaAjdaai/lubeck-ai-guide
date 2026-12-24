@@ -8,8 +8,10 @@ const source = fs.readFileSync(
 );
 
 describe("Premium audio P3", () => {
-  it("only mounts the native player for verified Premium access", () => {
-    expect(source).toMatch(/audio && premium\.active \? \(/);
+  it("lets Lübeck guests play selected media and preserves Premium elsewhere", () => {
+    expect(source).toContain('identity.citySlug === "lubeck" || premium.active');
+    expect(source).toMatch(/audio && canPlayPlaceAudio \? \(/);
+    expect(source).toContain("selectExactLocaleAudio(place.media, locale)");
     expect(source).toMatch(/usePremiumAccess\(\)/);
     expect(source).toMatch(/testID="premium-audio-locked"/);
   });

@@ -51,7 +51,26 @@ export function placeInputFromFormData(formData: FormData): PlaceInput {
     statusVerifiedAt: optionalField(formData, "statusVerifiedAt"),
     visitNoteVerifiedAt: optionalField(formData, "visitNoteVerifiedAt"),
     visitNoteValidUntil: optionalField(formData, "visitNoteValidUntil"),
+    season: formData.has("seasonStartDate") ? {
+      startDate: field(formData, "seasonStartDate").trim(),
+      endDate: field(formData, "seasonEndDate").trim(),
+      weeklyHours: seasonHours(field(formData, "seasonWeeklyHours")),
+      dateHours: seasonHours(field(formData, "seasonDateHours")),
+      closedDates: field(formData, "seasonClosedDates").split(",").map(date => date.trim()).filter(Boolean),
+    } : undefined,
     image: optionalField(formData, "image"),
+    // Raw strings; validatePlaceInput parses and checks them.
+    practicalInfo: {
+      address: presentOptionalField(formData, "address"),
+      phone: presentOptionalField(formData, "phone"),
+      website: presentOptionalField(formData, "website"),
+      admissionPrice: presentOptionalField(formData, "admissionPrice"),
+      openingHours: presentOptionalField(formData, "openingHours"),
+      openingHoursNote: presentOptionalField(formData, "openingHoursNote"),
+    } as unknown as PlaceInput["practicalInfo"],
+    practicalInfoVerifiedAt: presentOptionalField(formData, "practicalInfoVerifiedAt"),
+    mustSee: formData.get("mustSee") === "on",
+    practicalKind: presentOptionalField(formData, "practicalKind") as PlaceInput["practicalKind"],
     tagSlugs: field(formData, "tagSlugs")
       .split(",")
       .map((value) => value.trim())
@@ -63,6 +82,9 @@ export function placeInputFromFormData(formData: FormData): PlaceInput {
       shortDescription: field(formData, "shortDescription"),
       description: optionalField(formData, "description"),
       story: optionalField(formData, "story"),
+      narrationScript: formData.has("narrationScript")
+        ? optionalField(formData, "narrationScript") ?? null
+        : undefined,
       visitNotes: optionalField(formData, "visitNotes"),
       facts,
     }],
@@ -70,6 +92,10 @@ export function placeInputFromFormData(formData: FormData): PlaceInput {
 }
 
 export function tourInputFromFormData(formData: FormData): TourInput {
+  const access = formData.get("access");
+  if (access !== null && access !== "free" && access !== "city_pass") {
+    throw new CmsValidationError(["Choose who can use this walk."]);
+  }
   const stopIds = field(formData, "stopPlaceIds")
     .split(/[\s,]+/)
     .filter(Boolean)
@@ -82,6 +108,7 @@ export function tourInputFromFormData(formData: FormData): TourInput {
       formData,
       "estimatedDurationMinutes",
     ),
+    ...(access === null ? {} : { requiresCityPass: access === "city_pass" }),
     localizations: [{
       locale: field(formData, "locale") as TourInput["localizations"][number]["locale"],
       title: field(formData, "title"),
@@ -119,6 +146,12 @@ function optionalField(formData: FormData, name: string): string | undefined {
   return field(formData, name).trim() || undefined;
 }
 
+/** Optional fields a form may omit entirely (#514 practical information). */
+function presentOptionalField(formData: FormData, name: string): string | undefined {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim() || undefined : undefined;
+}
+
 function numberField(formData: FormData, name: string): number {
   return Number(field(formData, name));
 }
@@ -129,4 +162,13 @@ function optionalNumberField(
 ): number | undefined {
   const value = field(formData, name).trim();
   return value ? Number(value) : undefined;
+}
+
+function seasonHours(input: string) {
+  if (!input.trim()) return undefined;
+  try {
+    return JSON.parse(input);
+  } catch {
+    return null;
+  }
 }

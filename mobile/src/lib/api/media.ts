@@ -34,6 +34,8 @@ export function selectExactLocaleAudio(
     item.kind === "audio" &&
     item.purpose === "audio" &&
     item.locale === locale &&
-    item.url.startsWith("/api/media/"),
+    /^audio\//i.test(item.mimeType) &&
+    /^[a-z0-9-]+$/i.test(item.assetKey) &&
+    item.url === `/api/media/${item.assetKey}`,
   );
 }

@@ -1,6 +1,7 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
+import { eq } from "drizzle-orm";
 import { createAuthMiddleware } from "better-auth/api";
 import { AUTH_MIN_PASSWORD_LENGTH, AUTH_MAX_PASSWORD_LENGTH } from "@citywalk/traveler-core";
 
@@ -8,6 +9,7 @@ import * as authSchema from "@/db/authSchema";
 import { getDb } from "@/db/client";
 import { getBetterAuthEnvironment } from "@/lib/auth/env";
 import { getCitywalkSocialAuthConfiguration } from "@/lib/auth/socialProviders.server";
+import { getStaffHosts } from "@/lib/staffHosts";
 
 export const AUTH_ROUTE_PATH = "/api/auth";
 export const PUBLIC_EMAIL_SIGN_UP_ENABLED = true;
@@ -15,12 +17,18 @@ export const NATIVE_AUTH_TRUSTED_ORIGINS = ["citywalk://", "citywalk://*"] as co
 
 type CreateAuthOptions = Readonly<{
   allowEmailSignUp?: boolean;
+  // Off only for the operator-run staff bootstrap, which runs outside a Next.js
+  // request and marks the operator-supplied email verified itself.
+  sendVerificationOnSignUp?: boolean;
 }>;
 
 export function createCitywalkAuth(
   options: CreateAuthOptions = {},
 ) {
   const environment = getBetterAuthEnvironment();
+  // Sign-in also runs on the admin and partner addresses. Cookies stay per
+  // address; emailed links keep using the canonical baseURL.
+  const staffHosts = getStaffHosts();
   const socialAuth = getCitywalkSocialAuthConfiguration();
   const hasSocialProviders =
     Boolean(socialAuth.socialProviders.google) ||
@@ -34,6 +42,7 @@ export function createCitywalkAuth(
     trustedOrigins: [
       ...NATIVE_AUTH_TRUSTED_ORIGINS,
       ...socialAuth.trustedOrigins,
+      ...(staffHosts ? [staffHosts.admin, staffHosts.partner] : []),
     ],
     plugins: [expo()],
     ...(hasSocialProviders
@@ -42,7 +51,7 @@ export function createCitywalkAuth(
     emailVerification: {
       sendVerificationEmail: async (data, request) =>
         (await import("./lifecycle/email.server")).sendEmailVerificationEmail(data, request),
-      sendOnSignUp: true,
+      sendOnSignUp: options.sendVerificationOnSignUp ?? true,
       sendOnSignIn: true,
       autoSignInAfterVerification: false,
       expiresIn: 60 * 60,
@@ -77,6 +86,23 @@ export function createCitywalkAuth(
       sendResetPassword: async (data, request) => (await import("./lifecycle/email.server")).sendPasswordResetEmail(data, request),
       resetPasswordTokenExpiresIn: 30 * 60,
       revokeSessionsOnPasswordReset: true,
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          // Staff list "last sign-in" (#485). Matches no row for non-staff users.
+          after: async (created) => {
+            try {
+              await getDb()
+                .update(authSchema.staffMemberships)
+                .set({ lastSignInAt: new Date() })
+                .where(eq(authSchema.staffMemberships.userId, created.userId));
+            } catch {
+              // Bookkeeping only: never fail a sign-in because of it.
+            }
+          },
+        },
+      },
     },
     session: {
       expiresIn: 60 * 60 * 24 * 7,

@@ -1,4 +1,7 @@
+import { adminPlaceName } from "@/lib/admin/content/adminPlaceName";
+import { NarrationScriptField } from "./NarrationScriptField";
 import type { ReactNode } from "react";
+import { formatOpeningHours, PRACTICAL_KINDS } from "@/lib/content/practicalInfo";
 import Link from "next/link";
 
 import {
@@ -20,6 +23,7 @@ import type {
 import { locales, type Locale } from "@/lib/i18n";
 import { TourStopEditor } from "@/components/admin/TourStopEditor";
 import { ConfirmSubmitButton } from "@/components/admin/ConfirmSubmitButton";
+import { AdminEditableForm } from "@/components/admin/AdminEditableForm";
 import { PlaceLocationLookup } from "@/components/admin/PlaceLocationLookup";
 import type { ContentSourceRow } from "@/db/schema";
 import type { PublicationStatus } from "@/lib/admin/content/validation";
@@ -57,19 +61,33 @@ export function AdminNotice({
 export function AdminFormShell({
   action,
   children,
+  readOnly = false,
+  readOnlyReason = "Your role can view this content but not change it.",
   submitLabel,
 }: Readonly<{
   action: FormAction;
   children: ReactNode;
+  readOnly?: boolean;
+  readOnlyReason?: string;
   submitLabel: string;
 }>) {
+  if (readOnly) {
+    // No form and no submit: a disabled fieldset keeps the content readable.
+    return (
+      <div className="surface-card mt-6 space-y-6 p-5 sm:p-7">
+        <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-text-secondary" role="note">
+          <span className="font-semibold text-text-primary">Read only.</span> {readOnlyReason}
+        </p>
+        <fieldset className="min-w-0 space-y-6" disabled>
+          {children}
+        </fieldset>
+      </div>
+    );
+  }
   return (
-    <form action={action} className="surface-card mt-6 space-y-6 p-5 sm:p-7">
+    <AdminEditableForm action={action} submitLabel={submitLabel}>
       {children}
-      <button className="button-primary min-h-11 px-5" type="submit">
-        {submitLabel}
-      </button>
-    </form>
+    </AdminEditableForm>
   );
 }
 
@@ -182,10 +200,64 @@ export function PlaceFields({
         <Field label="Visit information checked on">
           <input className={inputClass} defaultValue={place?.visitNoteVerifiedAt ?? ""} name="visitNoteVerifiedAt" type="date" />
         </Field>
+        <Field label="Opening schedule starts (destination date)">
+          <input className={inputClass} name="seasonStartDate" type="date" defaultValue={place?.season?.startDate ?? ""} />
+        </Field>
+        <Field label="Last day of opening schedule (inclusive)">
+          <input className={inputClass} name="seasonEndDate" type="date" defaultValue={place?.season?.endDate ?? ""} />
+        </Field>
+        <Field label="Opening schedule closure dates (YYYY-MM-DD, comma separated)">
+          <input className={inputClass} name="seasonClosedDates" defaultValue={place?.season?.closedDates?.join(", ") ?? ""} />
+        </Field>
+        <Field label="Weekly hours (local time, JSON)">
+          <textarea className={inputClass} name="seasonWeeklyHours"
+            placeholder={'{"mon":"11:00-21:00","fri":"11:00-22:00"}'}
+            defaultValue={place?.season?.weeklyHours ? JSON.stringify(place.season.weeklyHours) : ""} />
+        </Field>
+        <Field label="Special hours by date (local time, JSON)">
+          <textarea className={inputClass} name="seasonDateHours"
+            placeholder={'{"2026-12-26":"13:00-20:00"}'}
+            defaultValue={place?.season?.dateHours ? JSON.stringify(place.season.dateHours) : ""} />
+        </Field>
         <Field label="Visit information valid until">
           <input className={inputClass} defaultValue={place?.visitNoteValidUntil ?? ""} name="visitNoteValidUntil" type="date" />
         </Field>
       </div>
+      <fieldset className="mt-2 grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-bold">Practical information (optional)</legend>
+        <Field label="Address">
+          <input autoComplete="off" className={inputClass} defaultValue={place?.practicalInfo?.address ?? ""} maxLength={300} name="address" />
+        </Field>
+        <Field label="Phone">
+          <input className={inputClass} defaultValue={place?.practicalInfo?.phone ?? ""} inputMode="tel" maxLength={30} name="phone" type="tel" />
+        </Field>
+        <Field label="Website">
+          <input className={inputClass} defaultValue={place?.practicalInfo?.website ?? ""} maxLength={500} name="website" placeholder="https://" type="url" />
+        </Field>
+        <Field label="Admission price">
+          <input className={inputClass} defaultValue={place?.practicalInfo?.admissionPrice ?? ""} maxLength={200} name="admissionPrice" placeholder="€8, reduced €5" />
+        </Field>
+        <Field label="Opening hours (one line per day or range)">
+          <textarea className={`${inputClass} min-h-24 font-mono text-sm`} defaultValue={formatOpeningHours(place?.practicalInfo?.openingHours)} name="openingHours" placeholder={"Mon-Fri 10:00-18:00\nSat 10:00-13:00, 14:00-17:00"} />
+        </Field>
+        <Field label="Opening hours note">
+          <textarea className={`${inputClass} min-h-24`} defaultValue={place?.practicalInfo?.openingHoursNote ?? ""} maxLength={500} name="openingHoursNote" placeholder="Closed on public holidays" />
+        </Field>
+        <Field label="Practical information checked on">
+          <input className={inputClass} defaultValue={place?.practicalInfoVerifiedAt ?? ""} name="practicalInfoVerifiedAt" type="date" />
+        </Field>
+        <Field label="Practical service">
+          <select className={inputClass} defaultValue={place?.practicalKind ?? ""} name="practicalKind">
+            <option value="">Not a practical service</option>
+            {PRACTICAL_KINDS.map((value) => <option key={value} value={value}>{value.replace("_", " ")}</option>)}
+          </select>
+        </Field>
+        <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
+          <input className="size-5" defaultChecked={place?.mustSee ?? false} name="mustSee" type="checkbox" />
+          Must-see place
+          <span className="font-normal text-text-secondary">Hidden gems use the hidden-gem tag; free entry uses Price level “free”.</span>
+        </label>
+      </fieldset>
       <Field label="Legacy image reference (optional)">
         <input className={inputClass} defaultValue={place?.image ?? ""} name="image" />
       </Field>
@@ -211,6 +283,9 @@ export function PlaceFields({
         </Field>
         <Field label="Story">
           <textarea className={inputClass} defaultValue={localization?.story ?? ""} name="story" rows={8} />
+        </Field>
+        <Field label="Narration script">
+          <NarrationScriptField initialValue={localization?.narrationScript ?? ""} locale={editingLocale} />
         </Field>
         <Field label="Visit notes">
           <textarea className={inputClass} defaultValue={localization?.visitNotes ?? ""} name="visitNotes" rows={4} />
@@ -266,6 +341,13 @@ export function TourFields({
         <Field label="Estimated duration (minutes)">
           <input className={inputClass} defaultValue={tour?.estimatedDurationMinutes ?? ""} max={1440} min={1} name="estimatedDurationMinutes" type="number" />
         </Field>
+        <Field label="Who can use this walk?">
+          <select className={inputClass} defaultValue={tour?.requiresCityPass ? "city_pass" : "free"} name="access">
+            <option value="free">Everyone (free)</option>
+            <option value="city_pass">City Pass only</option>
+          </select>
+          <span className="text-xs font-normal text-text-secondary">Audio at the stops of a free walk is free too. Walks of an active partner are always free.</span>
+        </Field>
       </div>
       <LocalizationFields
         editingLocale={editingLocale}
@@ -286,7 +368,11 @@ export function TourFields({
         places={places.map((place) => ({
           id: place.id,
           cityId: place.cityId,
-          name: preferredLocalization(place.localizations)?.name ?? place.slug,
+          name: adminPlaceName(place, cities.find(({ id }) => id === place.cityId)?.slug),
+          lat: place.latitude,
+          lng: place.longitude,
+          visitMinutes: place.durationMinutes,
+          published: place.publicationStatus === "published",
         }))}
       />
     </>
@@ -302,6 +388,7 @@ export function PublicationActions({
   approveAndPublishAction,
   cityId,
   staff,
+  submitBlocked = false,
 }: Readonly<{
   entity: "city" | "place" | "tour";
   id: number;
@@ -311,6 +398,8 @@ export function PublicationActions({
   approveAndPublishAction?: () => Promise<void>;
   cityId: number;
   staff: StaffAccess;
+  /** #513: the publishing checklist has blocking items; the server refuses too. */
+  submitBlocked?: boolean;
 }>) {
   const canReview = hasCityCapability(staff, cityId, "publishing:review");
   const canPublish = hasCityCapability(staff, cityId, "publishing:publish");
@@ -331,7 +420,12 @@ export function PublicationActions({
       {transitions.map((transition) => (
         <form action={action} key={transition.to}>
           <input name="publicationStatus" type="hidden" value={transition.to} />
-          <button className="button-secondary min-h-11 px-4" type="submit">
+          <button
+            aria-describedby={submitBlocked && transition.action === "submitted_for_review" ? "publish-checklist-title" : undefined}
+            className="button-secondary min-h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={submitBlocked && transition.action === "submitted_for_review"}
+            type="submit"
+          >
             {transitionLabel(transition.from, transition.to)} {entity}
           </button>
         </form>
@@ -526,7 +620,8 @@ export function LocaleNavigator({
 }
 
 function Field({ children, label }: Readonly<{ children: ReactNode; label: string }>) {
-  return <label className="grid gap-2 text-sm font-semibold">{label}{children}</label>;
+  return <label className="grid gap-2 text-sm font-semibold">{label}{children}</label>
+;
 }
 
 function preferredLocalization<T extends { locale: string }>(rows?: readonly T[]): T | undefined {

@@ -5,9 +5,11 @@ const mocks = vi.hoisted(() => ({
   getPublicCitySnapshot: vi.fn(),
   getWalkVerifiedSources: vi.fn().mockResolvedValue([]),
   toLocalizedPublicPlaceResponse: vi.fn(),
+  getPremiumPlaceAudio: vi.fn(),
 }));
 
 vi.mock("@/lib/walk/verifiedSources.server", () => mocks);
+vi.mock("@/lib/commerce/premiumMedia.server", () => mocks);
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/content/publicRepository.server", () => mocks);
 
@@ -44,6 +46,16 @@ describe("public place detail API", () => {
       "holstentor",
       "de",
     );
+  });
+
+  it("says that City Pass audio exists without naming the file", async () => {
+    vi.stubEnv("CITYWALK_CONTENT_SOURCE", "database");
+    mocks.getPremiumPlaceAudio.mockResolvedValueOnce({ assetKey: "secret-key", src: "/api/commerce/media/secret-key", locale: "de" });
+    const response = await GET(new Request("https://citywalk.example/api/content/cities/lubeck/places/holstentor?locale=de"), { params: Promise.resolve({ citySlug: "lubeck", placeSlug: "holstentor" }) });
+    vi.unstubAllEnvs();
+    const body = await response.json();
+    expect(body.place.cityPassAudio).toBe(true);
+    expect(JSON.stringify(body)).not.toContain("secret-key");
   });
 
   it("returns verified sources only after resolving the published place", async () => {

@@ -7,26 +7,42 @@ import { AppText, PressableSurface } from "./ui";
 import { NativeIcon } from "./NativeIcon";
 import { WalkInput } from "./WalkControls";
 
-function timeDate(value: string): Date {
+function timeDate(value: string, suggestedMinutes?: number): Date {
   const now = new Date();
-  const match = /^(\\d{2}):(\\d{2})$/.exec(value);
-  const h = match ? Number(match[1]) : now.getHours();
-  const m = match ? Number(match[2]) : now.getMinutes();
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return suggestedReturnTime(now, suggestedMinutes);
+  const h = Number(match[1]);
+  const m = Number(match[2]);
   now.setHours(h < 24 ? h : 12, m < 60 ? m : 0, 0, 0);
   return now;
+}
+/**
+ * The picker opens on now + the selected walk duration, rounded up to 5 minutes,
+ * so accepting it gives a valid future return time (#500). Return times are for
+ * today, so the suggestion stops at 23:59.
+ */
+export function suggestedReturnTime(now = new Date(), minutes = 0): Date {
+  const target = new Date(now.getTime() + Math.max(0, minutes) * 60_000);
+  target.setSeconds(0, 0);
+  target.setMinutes(Math.ceil(target.getMinutes() / 5) * 5);
+  const endOfDay = new Date(now);
+  endOfDay.setHours(23, 59, 0, 0);
+  return target.getTime() > endOfDay.getTime() ? endOfDay : target;
 }
 function formatTime(date: Date): string {
   return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
-export function ReturnByTimePicker({ label, value, onChangeText, placeholder }: {
+export function ReturnByTimePicker({ label, value, onChangeText, placeholder, suggestedMinutes }: {
   label: string;
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
+  /** Selected walk duration; an empty picker opens on now + this many minutes. */
+  suggestedMinutes?: number;
 }) {
   const { locale } = useNativeLocale();
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(() => timeDate(value));
+  const [draft, setDraft] = useState(() => timeDate(value, suggestedMinutes));
   // Android retains the validated HH:MM input until a native Android picker is implemented.
   if (Platform?.OS !== "ios") {
     return <WalkInput label={label} value={value} onChangeText={onChangeText} placeholder={placeholder} />;
@@ -40,7 +56,7 @@ export function ReturnByTimePicker({ label, value, onChangeText, placeholder }: 
       <PressableSurface
         accessibilityRole="button"
         accessibilityLabel={label}
-        onPress={() => { setDraft(timeDate(value)); setOpen(true); }}
+        onPress={() => { setDraft(timeDate(value, suggestedMinutes)); setOpen(true); }}
         style={styles.trigger}
       >
         <NativeIcon ios="clock" android="schedule" size={19} color={colors.primary} />

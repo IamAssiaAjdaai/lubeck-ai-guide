@@ -71,6 +71,9 @@ Core concepts include:
 - curated `tours`
 - `tour_localizations`
 - ordered `tour_stops`
+- `partners` (#487), which own places and tours through a nullable, same-city `partner_id`
+
+Partner profiles have their own review. The `partners` columns are the draft; `published_profile` is the last approved version and the only one public DTOs read. Any saved change returns the draft to review. Ending a partnership (`ended_at`) hides the branding and never unpublishes places or tours.
 
 Content publication states are:
 

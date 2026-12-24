@@ -25,14 +25,17 @@ import {
   type FlatListProps,
   type StyleProp,
   type TextProps,
+  type TextStyle,
   type ViewProps,
   type ViewStyle,
 } from "react-native";
+import { ASK_BUTTON_CLEARANCE, AskCitywalkButton } from "./AskCitywalkButton";
 import { NativeBrand, NativeBottomNavigation } from "./NativeChrome";
 import { useRootTabScroll } from "../lib/tabNavigation";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
+  DISPLAY_MAX_FONT_SCALE,
   colors,
   layout,
   shadows,
@@ -42,6 +45,7 @@ import {
   typography,
 } from "../design/tokens";
 import { triggerCitywalkHaptic, type CitywalkHaptic } from "../lib/haptics";
+import { fitLongestWord } from "../lib/textFit";
 import { useReducedMotion } from "../lib/motion";
 import {
   getScreenSafeAreaEdges,
@@ -49,12 +53,25 @@ import {
 } from "../lib/screenLayout";
 import { useNativeLocale } from "../localization/LocaleProvider";
 
+/** A screen whose content fills the space above the floating tab bar (no scrolling, no logo bar), e.g. the full map. */
+export function FullBleedScreen({ children }: PropsWithChildren) {
+  const { direction } = useNativeLocale();
+  const noScroll = useCallback(() => undefined, []);
+  return (
+    <SafeAreaView style={[styles.safeArea, { direction }]} edges={getScreenSafeAreaEdges(true)}>
+      <View style={styles.scrollArea}>{children}</View>
+      <NativeBottomNavigation onScrollToTop={noScroll} />
+    </SafeAreaView>
+  );
+}
+
 export function Screen({
   children,
   includeTopSafeArea = true,
   scrollViewRef,
   footer,
   navigation = true,
+  ask = false,
   brand = true,
   onBack,
   scrollDiagnostics,
@@ -63,6 +80,8 @@ export function Screen({
   scrollViewRef?: Ref<ScrollView>;
   footer?: ReactNode;
   navigation?: boolean;
+  /** Floating Ask CITYWALK button for screens without the tab bar (the Guide tab covers the rest). */
+  ask?: boolean;
   brand?: boolean;
   onBack?: () => void;
   scrollDiagnostics?: string;
@@ -86,12 +105,14 @@ export function Screen({
       edges={getScreenSafeAreaEdges(includeTopSafeArea)}
     >
       {brand ? <NativeBrand onBack={onBack} /> : null}
+      <View style={styles.scrollArea}>
       <ScrollView
         ref={scroll}
         style={{ direction }}
         contentContainerStyle={[
           styles.screenContent,
           width <= layout.smallPhone && styles.smallScreen,
+          ask && { paddingBottom: ASK_BUTTON_CLEARANCE },
         ]}
         onScroll={scrollDiagnostics && __DEV__ && process.env.EXPO_PUBLIC_CITYWALK_QA_LOGS === "1" ? event => {
           scrollProbe.current.y = event.nativeEvent.contentOffset.y;
@@ -106,6 +127,8 @@ export function Screen({
       >
         {children}
       </ScrollView>
+      {ask ? <AskCitywalkButton /> : null}
+      </View>
       {footer ? (
         <View
           style={[
@@ -125,14 +148,18 @@ export function VirtualizedScreen<T>({
   includeTopSafeArea = true,
   contentContainerStyle,
   ListHeaderComponent,
+  navigationLabelMaxFontSizeMultiplier,
+  brandVariant,
   ref: listRef,
   ...props
 }: FlatListProps<T> & {
   includeTopSafeArea?: boolean;
+  brandVariant?: "city-hub";
+  navigationLabelMaxFontSizeMultiplier?: number;
   ref?: Ref<FlatList<T>>;
 }) {
   const { direction } = useNativeLocale();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const list = useRef<FlatList<T>>(null);
   useImperativeHandle(listRef, () => list.current!, []);
   const scrollToTop = useCallback((animated = true) => list.current?.scrollToOffset({ offset: 0, animated }), []);
@@ -142,7 +169,8 @@ export function VirtualizedScreen<T>({
       style={[styles.safeArea, { direction }]}
       edges={getScreenSafeAreaEdges(includeTopSafeArea)}
     >
-      <NativeBrand />
+      {brandVariant === "city-hub" ? null : <NativeBrand variant={brandVariant} />}
+      <View style={styles.scrollArea}>
       <FlatList
         {...props}
         ref={list}
@@ -163,7 +191,8 @@ export function VirtualizedScreen<T>({
         ]}
         keyboardShouldPersistTaps="handled"
       />
-      <NativeBottomNavigation onScrollToTop={scrollToTop} />
+      </View>
+      <NativeBottomNavigation onScrollToTop={scrollToTop} labelMaxFontSizeMultiplier={navigationLabelMaxFontSizeMultiplier} labelFontScale={fontScale} />
     </SafeAreaView>
   );
 }
@@ -175,17 +204,28 @@ export function AppText({
   ...props
 }: TextProps & { variant?: keyof typeof typography }) {
   const { locale, direction } = useNativeLocale();
+  const { width, fontScale } = useWindowDimensions();
   const parts = Array.isArray(children) ? children : [children];
   const text = parts.filter(child => typeof child === "string").join(" ");
+  // #501: large display titles stop growing at 2× and shrink just enough that
+  // their longest word fits the screen, so German never breaks mid-word.
+  const display = displayVariants.has(variant);
+  const maxFontSizeMultiplier = props.maxFontSizeMultiplier ?? (display ? DISPLAY_MAX_FONT_SCALE : undefined);
+  const displayFit = display && text ? displayTitleFit(text, [typography[variant], style], {
+    width,
+    fontScale: props.allowFontScaling === false ? 1 : Math.min(fontScale || 1, maxFontSizeMultiplier || Infinity),
+  }) : undefined;
   return (
     <Text
       {...props}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       style={[
         styles.text,
         typography[variant],
         direction === "rtl" && { letterSpacing: 0, lineHeight: typography[variant].lineHeight + 3 },
         nativeTextStyle(direction),
         style,
+        displayFit,
         arabicTextOverride(direction, text),
       ]}
     >
@@ -194,6 +234,20 @@ export function AppText({
         : children}
     </Text>
   );
+}
+
+const displayVariants = new Set<keyof typeof typography>(["hero", "screenTitle", "title", "heading"]);
+
+function flatTextStyle(style: unknown): { fontSize?: number; lineHeight?: number } {
+  if (Array.isArray(style)) return Object.assign({}, ...style.map(flatTextStyle));
+  return style && typeof style === "object" ? style as { fontSize?: number; lineHeight?: number } : {};
+}
+
+function displayTitleFit(text: string, style: unknown, { width, fontScale }: { width: number; fontScale: number }) {
+  const { fontSize, lineHeight } = flatTextStyle(style);
+  if (!fontSize || !width) return undefined;
+  const fit = fitLongestWord(text, { availableWidth: width - 2 * spacing.lg, fontSize, lineHeight: lineHeight ?? Math.round(fontSize * 1.25), fontScale });
+  return fit.fontSize < fontSize ? fit : undefined;
 }
 
 export function Card({
@@ -234,6 +288,7 @@ export function PrimaryButton({
   wrapLabel = true,
   compact = false,
   contentStyle,
+  labelStyle,
   onPress,
   ...props
 }: PressableProps & {
@@ -246,6 +301,7 @@ export function PrimaryButton({
   wrapLabel?: boolean;
   compact?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
 }) {
   const { direction } = useNativeLocale();
   const buttonTone =
@@ -283,7 +339,7 @@ export function PrimaryButton({
           <Text
             numberOfLines={wrapLabel ? undefined : 1}
             adjustsFontSizeToFit={false}
-            style={[textTone, { writingDirection: direction, textAlign: "center", flexShrink: 1, minWidth: 0 }, compact && styles.tileLabel, direction === "rtl" && { lineHeight: compact ? 20 : 24 }, compact && direction === "rtl" && { textAlign: "right", alignSelf: "stretch" }]}
+            style={[textTone, { writingDirection: direction, textAlign: "center", flexShrink: 1, minWidth: 0 }, compact && styles.tileLabel, direction === "rtl" && { lineHeight: compact ? 20 : 24 }, compact && direction === "rtl" && { textAlign: "right", alignSelf: "stretch" }, labelStyle]}
           >
             {direction === "rtl" ? isolateLatinRuns(label) : label}
           </Text>
@@ -436,6 +492,7 @@ export function StatusMessage({
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
+  scrollArea: { flex: 1 },
   screenContent: {
     width: "100%",
     maxWidth: layout.contentWidth,

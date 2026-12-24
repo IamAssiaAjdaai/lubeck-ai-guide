@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Erlaube CITYWALK, deine Position auf dem Stadtplan anzuzeigen, während du die App nutzt.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Erlaube CITYWALK, deinen laufenden Spaziergang auf dem Sperrbildschirm aktuell zu halten, während du unterwegs bist.",
+    "NSLocationAlwaysUsageDescription": "Erlaube CITYWALK, deinen laufenden Spaziergang auf dem Sperrbildschirm aktuell zu halten, während du unterwegs bist.",
+    "NSMotionUsageDescription": "CITYWALK fragt nur dann nach Bewegungsdaten, wenn eine Spaziergang-Funktion sie benötigt, und gibt sie nie weiter.",
+    "NSFaceIDUsageDescription": "CITYWALK verwendet Face ID nur, wenn du deine Anmeldung damit schützen möchtest."
+  }
+}

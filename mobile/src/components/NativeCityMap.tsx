@@ -1,10 +1,11 @@
 import { uxCopy } from "../design/uxCopy";
 import { nativePlaceName } from "../lib/displayNames";
 import { Camera, Map, Marker, GeoJSONSource, Layer, type CameraRef } from "@maplibre/maplibre-react-native";
-import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import { colors, radius, spacing, typography } from "../design/tokens";
+import { practicalKindIcons, practicalKindLabel } from "../lib/practicalPresentation";
 import type { PublicPlaceCard } from "../lib/api/contracts";
 import type { NativeMessages } from "../lib/localization";
 import {
@@ -18,12 +19,20 @@ import { resolveMapStyleUrl } from "../lib/mapStyle";
 import { triggerCitywalkHaptic } from "../lib/haptics";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
+import { clusterPins } from "../lib/mapClusters";
 import { AppText, PrimaryButton } from "./ui";
 import { NativeIcon } from "./NativeIcon";
 
 const MAP_STYLE_URL = resolveMapStyleUrl();
 
-export function NativeCityMap({ citySlug, places, routeStart, routeFinish, currentSlug, onLocation, followUserLocation = false, compact = false, previewCompact = false, liveFocus = false }: Readonly<{
+export function NativeCityMap({ citySlug, places, routeStart, routeFinish, currentSlug, onLocation, followUserLocation = false, compact = false, previewCompact = false, liveFocus = false, tall = false, fill = false, photoPins = false, renderPin, routeOverview, onSelectPlace }: Readonly<{
+  /** Browsing map: each place is a round photo that opens its page. */
+  photoPins?: boolean;
+  /** Draws one place as a pin; used with `photoPins`. */
+  renderPin?: (place: PublicPlaceCard, index: number) => ReactNode;
+  /** Opt-in published stop-order diagram; never street-level walking directions. */
+  routeOverview?: { fitLabel: string; stopLabel: string };
+  onSelectPlace?: (slug: string) => void;
   citySlug?: string;
   places: readonly PublicPlaceCard[];
   routeStart?: { lat: number; lng: number };
@@ -34,7 +43,13 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
   compact?: boolean;
   previewCompact?: boolean;
   liveFocus?: boolean;
+  /** Browsing map that takes most of the screen height. */
+  tall?: boolean;
+  /** Map fills its parent (full-screen map); controls sit on top of it. */
+  fill?: boolean;
 }>) {
+  const { height: windowHeight } = useWindowDimensions();
+  const tallHeight = { height: Math.max(420, Math.round(windowHeight * 0.58)) };
   const { messages, locale } = useNativeLocale();
   const cameraRef = useRef<CameraRef>(null);
   const onLocationRef = useRef(onLocation);
@@ -43,12 +58,22 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
   const [mapFailed, setMapFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [zoom, setZoom] = useState(13);
   const line = [...(routeStart ? [routeStart] : []), ...places.map(p => p.coordinates), ...(routeFinish ? [routeFinish] : [])].map(p => [p.lng, p.lat]);
   useEffect(() => {
     if (loaded || mapFailed) return;
     const timer = setTimeout(() => setMapFailed(true), 30000);
     return () => clearTimeout(timer);
   }, [attempt, loaded, mapFailed]);
+  // Walk maps keep stop numbers; browsing maps show services with their own icon.
+  const showServiceIcon = (place: PublicPlaceCard) => Boolean(place.practicalKind) && !routeStart && place.slug !== currentSlug;
+  const bounds: [number, number, number, number] | undefined = places.length ? [
+    Math.min(...places.map(p => p.coordinates.lng)), Math.min(...places.map(p => p.coordinates.lat)),
+    Math.max(...places.map(p => p.coordinates.lng)), Math.max(...places.map(p => p.coordinates.lat)),
+  ] : undefined;
+  const fitOverview = () => {
+    if (bounds) cameraRef.current?.fitBounds(bounds, { padding: { top: 48, bottom: 48, left: 48, right: 48 }, duration: 0 });
+  };
   const appState = useRef(AppState.currentState);
   const initialCenter: [number, number] = routeStart ? [routeStart.lng, routeStart.lat] : places[0]
     ? [places[0].coordinates.lng, places[0].coordinates.lat]
@@ -127,9 +152,9 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
   }
 
   return (
-    <View style={styles.shell}>
+    <View style={[styles.shell, fill && styles.fillShell]}>
       {mapFailed ? (
-        <View accessibilityRole="alert" style={[styles.fallback, compact && styles.compactMap, previewCompact && styles.previewCompactMap, liveFocus && styles.liveMap]}>
+        <View accessibilityRole="alert" style={[styles.fallback, routeOverview && styles.overviewMap, compact && styles.compactMap, previewCompact && styles.previewCompactMap, liveFocus && styles.liveMap, tall && tallHeight, fill && styles.fillMap]}>
           <AppText variant="caption" style={styles.statusText}>{walkCopy(locale).mapUnavailable}</AppText>
           <AppText>{walkCopy(locale).mapFallbackHelp}</AppText>
           <PrimaryButton label={walkCopy(locale).retry} onPress={() => { setLoaded(false); setMapFailed(false); setAttempt(v => v + 1); }} />
@@ -138,26 +163,48 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
         <Map
           key={attempt}
           mapStyle={MAP_STYLE_URL}
-          onDidFinishRenderingMapFully={() => setLoaded(true)}
-          style={[styles.map, compact && styles.compactMap, liveFocus && styles.liveMap]}
+          onDidFinishRenderingMapFully={() => { if (!loaded && routeOverview) fitOverview(); setLoaded(true); }}
+          style={[styles.map, routeOverview && styles.overviewMap, compact && styles.compactMap, liveFocus && styles.liveMap, tall && tallHeight, fill && styles.fillMap]}
           compass
           attribution
+          onRegionDidChange={photoPins ? event => setZoom(event.nativeEvent.zoom) : undefined}
           onDidFailLoadingMap={() => setMapFailed(true)}
         >
-          <Camera ref={cameraRef} initialViewState={{ center: initialCenter, zoom: 13 }} />
+          <Camera ref={cameraRef} initialViewState={routeOverview && bounds ? { bounds, padding: { top: 48, bottom: 48, left: 48, right: 48 } } : { center: initialCenter, zoom: 13 }} />
           {routeStart && line.length > 1 ? <GeoJSONSource id="walk-route" data={{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } }}><Layer id="walk-route-line" type="line" paint={{ "line-color": colors.primary, "line-width": 4 }} /></GeoJSONSource> : null}
+          {routeOverview && line.length > 1 ? <GeoJSONSource id="published-stop-order" data={{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: places.map(p => [p.coordinates.lng, p.coordinates.lat]) } }}><Layer id="published-stop-order-line" type="line" paint={{ "line-color": colors.primary, "line-width": 3, "line-dasharray": [2, 2] }} /></GeoJSONSource> : null}
           {routeFinish ? <Marker id="walk-finish" lngLat={[routeFinish.lng, routeFinish.lat]}><AppText accessibilityLabel={walkCopy(locale).end}>⚑</AppText></Marker> : null}
-          {places.map((place, index) => (
+          {photoPins && citySlug ? clusterPins(places, zoom).filter(group => group.items.length > 1).map(group => (
+            <Marker key={`cluster-${group.key}`} id={`cluster-${group.key}`} lngLat={[group.lng, group.lat]}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${group.items.length}`}
+                onPress={() => cameraRef.current?.easeTo({ center: [group.lng, group.lat], zoom: Math.min(zoom + 2, 19), duration: 300 })} style={styles.photoPin}>
+                <View style={[styles.photoPinImage, styles.photoPinFallback]}><Text style={{ color: "white", fontSize: 14, fontWeight: "700" }}>{group.items.length}</Text></View>
+              </Pressable>
+            </Marker>)) : null}
+          {(photoPins && citySlug ? places.filter(place => clusterPins(places, zoom).some(group => group.items.length === 1 && group.items[0].slug === place.slug)) : places).map((place, index) => (
             <Marker
               key={place.slug}
               id={`place-${place.slug}`}
               lngLat={[place.coordinates.lng, place.coordinates.lat]}
+              onPress={onSelectPlace ? () => onSelectPlace(place.slug) : undefined}
+              accessibilityLabel={routeOverview ? `${routeOverview.stopLabel} ${index + 1}. ${nativePlaceName(citySlug ?? "", place.slug, place.content.name, locale)}` : undefined}
+              accessibilityRole={routeOverview ? "button" : undefined}
+              onAccessibilityTap={onSelectPlace ? () => onSelectPlace(place.slug) : undefined}
+              accessibilityActions={onSelectPlace ? [{ name: "activate" }] : undefined}
+              onAccessibilityAction={onSelectPlace ? event => { if (event.nativeEvent.actionName === "activate") onSelectPlace(place.slug); } : undefined}
             >
-              <View
+              {photoPins && renderPin ? <>{renderPin(place, index)}</> : routeOverview ? <Pressable
                 accessible
-                accessibilityLabel={`${index + 1}. ${nativePlaceName(citySlug ?? "", place.slug, place.content.name, locale)}`}
-                style={[styles.placeMarker, place.slug === currentSlug && { backgroundColor: colors.success }]}
-              ><Text style={{ color: "white", fontSize: 10, textAlign: "center" }}>{index + 1}</Text></View>
+                accessibilityRole={onSelectPlace ? "button" : undefined}
+                accessibilityState={onSelectPlace ? { selected: place.slug === currentSlug } : undefined}
+                onPress={onSelectPlace ? () => onSelectPlace(place.slug) : undefined}
+                accessibilityLabel={`${routeOverview?.stopLabel ?? ""} ${index + 1}. ${nativePlaceName(citySlug ?? "", place.slug, place.content.name, locale)}`.trim()}
+                style={routeOverview ? styles.overviewMarkerTarget : undefined}
+              ><View style={[styles.placeMarker, routeOverview && styles.overviewMarker, place.slug === currentSlug && { backgroundColor: colors.success }]}><Text allowFontScaling={false} style={{ color: "white", fontSize: routeOverview ? 11 : 10, textAlign: "center", fontWeight: "600" }}>{index + 1}</Text></View></Pressable> : <View
+                accessible
+                accessibilityLabel={`${index + 1}. ${nativePlaceName(citySlug ?? "", place.slug, place.content.name, locale)}${place.practicalKind ? `, ${practicalKindLabel(locale, place.practicalKind)}` : ""}`}
+                style={[styles.placeMarker, showServiceIcon(place) && styles.serviceMarker, place.slug === currentSlug && { backgroundColor: colors.success }]}
+              >{showServiceIcon(place) ? <NativeIcon {...practicalKindIcons[place.practicalKind!]} color={colors.text} size={13} /> : <Text style={{ color: "white", fontSize: 10, textAlign: "center" }}>{index + 1}</Text>}</View>}
             </Marker>
           ))}
           {userLocation ? (
@@ -167,11 +214,12 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
           ) : null}
         </Map>
       )}
-      {!loaded && !mapFailed ? <View pointerEvents="none" accessibilityRole="progressbar" accessibilityLabel={uxCopy(locale).map} style={[StyleSheet.absoluteFill, styles.loadingOverlay, compact && styles.compactLoadingOverlay, previewCompact && styles.previewCompactLoadingOverlay, liveFocus && styles.liveLoadingOverlay]}>
+      {!loaded && !mapFailed ? <View pointerEvents="none" accessibilityRole="progressbar" accessibilityLabel={uxCopy(locale).map} style={[StyleSheet.absoluteFill, styles.loadingOverlay, compact && styles.compactLoadingOverlay, previewCompact && styles.previewCompactLoadingOverlay, liveFocus && styles.liveLoadingOverlay, routeOverview && styles.overviewLoadingOverlay, tall && { bottom: undefined, ...tallHeight }]}>
         <NativeIcon ios="map" android="map" color={colors.primary} size={30} />
         <ActivityIndicator color={colors.primary} />
         <AppText>{uxCopy(locale).map}</AppText>
       </View> : null}
+      {routeOverview && !mapFailed ? <Pressable accessibilityRole="button" accessibilityLabel={routeOverview.fitLabel} onPress={fitOverview} style={styles.fitButton}><NativeIcon ios="arrow.up.left.and.arrow.down.right" android="zoom_out_map" color={colors.primary} size={19} /></Pressable> : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={locationStatus === "requesting" ? messages.locationRequesting : messages.useLocation}
@@ -180,12 +228,14 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
         onPress={() => void handleLocationRequest()}
         style={({ pressed }) => [
           styles.locationButton,
-          (compact || previewCompact) && styles.compactLocationButton,
+          (compact || previewCompact || routeOverview || fill) && styles.compactLocationButton,
+          fill && styles.fillLocationButton,
+          routeOverview && styles.overviewLocationButton,
           pressed && styles.locationButtonPressed,
         ]}
       >
         <NativeIcon ios="location.fill" android="my_location" color={colors.primary} size={18} />
-        {!compact && !previewCompact ? (
+        {!compact && !previewCompact && !routeOverview && !fill ? (
           <Text style={styles.locationButtonText} numberOfLines={1} adjustsFontSizeToFit>
             {locationStatus === "requesting" ? messages.locationRequesting : messages.useLocation}
           </Text>
@@ -227,18 +277,30 @@ function getLocationStatusMessage(
 }
 
 const styles = StyleSheet.create({
+  photoPin: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  photoPinImage: { width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: colors.surface, backgroundColor: colors.primarySoft, overflow: "hidden" },
+  photoPinFallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.mapMarker },
+
+  overviewMap: { height: 240 }, overviewLoadingOverlay: { bottom: undefined, height: 240 }, overviewLocationButton: { width: 44, minHeight: 44 },
+  fitButton: { position: "absolute", top: 12, start: 12, width: 44, minHeight: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", boxShadow: "0px 2px 8px rgba(9,35,77,0.18)" },
+  overviewMarkerTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  serviceMarker: { alignItems: "center", justifyContent: "center", backgroundColor: colors.tealSoft, borderColor: colors.teal },
+  overviewMarker: { width: 24, height: 24, borderRadius: 12 },
+  fillShell: { flex: 1, gap: 0 },
+  fillMap: { flex: 1, height: undefined, borderRadius: 0 },
+  fillLocationButton: { top: 76, end: 12, width: 44, minHeight: 44, boxShadow: "0px 2px 10px rgba(9,35,77,0.18)" },
   shell: { gap: spacing.sm, position: "relative" },
   map: { height: 320, borderRadius: radius.lg, overflow: "hidden" },
-  compactMap: { height: 380, borderRadius: radius.md },
+  compactMap: { height: 380, borderRadius: radius.lg },
   previewCompactMap: { height: 208, borderRadius: radius.lg },
-  liveMap: { height: 460, borderRadius: radius.md },
+  liveMap: { height: 460, borderRadius: radius.lg },
   fallback: { height: 320, borderRadius: radius.lg, backgroundColor: "#EEF2FF", alignItems: "center", justifyContent: "center", padding: spacing.lg },
   placeMarker: { width: 22, height: 22, borderRadius: radius.pill, backgroundColor: colors.mapMarker, borderWidth: 3, borderColor: colors.surface },
   userMarker: { width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.userMarker, borderWidth: 4, borderColor: colors.surface },
   loadingOverlay: { backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center", gap: spacing.sm, borderRadius: radius.lg, overflow: "hidden" },
-  compactLoadingOverlay: { bottom: undefined, height: 380, borderRadius: radius.md },
+  compactLoadingOverlay: { bottom: undefined, height: 380, borderRadius: radius.lg },
   previewCompactLoadingOverlay: { bottom: undefined, height: 208, borderRadius: radius.lg },
-  liveLoadingOverlay: { bottom: undefined, height: 460, borderRadius: radius.md },
+  liveLoadingOverlay: { bottom: undefined, height: 460, borderRadius: radius.lg },
   locationButton: { minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: "center", flexDirection: "row", gap: spacing.sm, justifyContent: "center", paddingHorizontal: spacing.md },
   compactLocationButton: {
     position: "absolute",

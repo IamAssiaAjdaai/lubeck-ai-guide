@@ -2,6 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { isSharedLocale, t } from "@citywalk/i18n";
 import { getBetterAuthEnvironment } from "../env";
+import { staffLinkOrigin } from "@/lib/staffHosts";
 import { LifecycleError } from "./rateLimit.server";
 
 type AuthEmailInput = Readonly<{
@@ -163,6 +164,84 @@ export async function deliverAccountDeletionVerificationEmail(
     text: `A request was made to permanently delete your CITYWALK account.\n\nConfirm the request within 30 minutes:\n${link.toString()}\n\nIf you did not request this, you can ignore this email. Your account will not be deleted.`,
     failureCode: "account_deletion_email_delivery_failed",
   });
+}
+
+// Fails before anything is stored when the email provider is not configured.
+export function assertStaffInvitationEmailConfigured() {
+  authEmailConfiguration();
+}
+
+export async function sendStaffInvitationEmail(
+  input: Readonly<{ email: string; token: string; role: string; expiresAt: Date }>,
+) {
+  authEmailConfiguration();
+  after(() => deliverStaffInvitationEmail(input));
+}
+
+const INVITED_AS: Readonly<Record<string, string>> = {
+  reviewer_publisher: "reviewer and publisher",
+  partner_editor: "partner editor",
+  partner_viewer: "partner viewer",
+};
+
+export async function deliverStaffInvitationEmail(
+  input: Readonly<{ email: string; token: string; role: string; expiresAt: Date }>,
+) {
+  const { key, from, origin } = authEmailConfiguration();
+  const area = input.role.startsWith("partner_") ? "partner" : "admin";
+  const link = new URL(`/${area}/invite`, staffLinkOrigin(area, origin));
+  // Fragment: the token never reaches request logs; the page posts it in a body.
+  link.hash = new URLSearchParams({ token: input.token }).toString();
+  const role = INVITED_AS[input.role] ?? "content editor";
+
+  await sendResendEmail({
+    key,
+    from,
+    to: input.email,
+    subject: "You're invited to the CITYWALK Control Center",
+    text: `You have been invited to join the CITYWALK Control Center as a ${role}.\n\nSet your name and password here before ${input.expiresAt.toUTCString()}:\n${link.toString()}\n\nThis creates a separate staff account. If you did not expect this invitation, you can ignore this email.`,
+    failureCode: "staff_invitation_email_delivery_failed",
+  });
+}
+
+export type CityRequestEmailInput = Readonly<{
+  recipients: readonly string[];
+  requesterName: string;
+  requesterEmail: string;
+  cityName: string;
+  country: string;
+  note: string;
+}>;
+
+// Fails before the request is accepted when the email provider is not configured.
+export async function sendCityRequestEmail(input: CityRequestEmailInput) {
+  authEmailConfiguration();
+  after(() => deliverCityRequestEmail(input));
+}
+
+export async function deliverCityRequestEmail(input: CityRequestEmailInput) {
+  const { key, from, origin } = authEmailConfiguration();
+  const link = new URL("/admin/cities/new", staffLinkOrigin("admin", origin));
+  const lines = [
+    `${input.requesterName} (${input.requesterEmail}) asked for a new city workspace in the CITYWALK Control Center.`,
+    "",
+    `City: ${input.cityName}`,
+    input.country ? `Country: ${input.country}` : null,
+    input.note ? `\nNote:\n${input.note}` : null,
+    "",
+    `If you approve, create the city here and add the requester to its staff scope:\n${link.toString()}`,
+  ].filter((line): line is string => line !== null);
+
+  for (const to of input.recipients) {
+    await sendResendEmail({
+      key,
+      from,
+      to,
+      subject: `City request: ${input.cityName}`,
+      text: lines.join("\n"),
+      failureCode: "city_request_email_delivery_failed",
+    });
+  }
 }
 
 export async function sendEmailVerificationEmail(

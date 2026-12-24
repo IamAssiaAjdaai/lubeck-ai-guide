@@ -8,14 +8,14 @@ const mocks = vi.hoisted(() => ({
   params: {} as Record<string, string>,
   locale: "en", session: null as null | { user: { id: string; name: string; email: string } },
   deleteAccount: vi.fn(), listAccounts: vi.fn(), updateUser: vi.fn(), changePassword: vi.fn(), requestPasswordReset: vi.fn(), sendVerificationEmail: vi.fn(), deleteUser: vi.fn(),
-  signIn: vi.fn(), socialSignIn: vi.fn(), linkSocial: vi.fn(), signUp: vi.fn(), signOut: vi.fn(), back: vi.fn(), replace: vi.fn(),
+  signIn: vi.fn(), socialSignIn: vi.fn(), linkSocial: vi.fn(), signUp: vi.fn(), signOut: vi.fn(), back: vi.fn(), replace: vi.fn(), resetRoot: vi.fn(),
   readCityUnlock: vi.fn(), getCities: vi.fn(), accountWalks: [] as Array<{ id: string; citySlug: string }>,
   savedWalks: [] as Array<{ id: string; citySlug: string }>, localTrips: [] as Array<{ id: string; citySlug: string }>, savedPlaces: [] as Array<{ citySlug: string; slug: string; name: string }>,
   data: new Map<string, string>(), write: vi.fn(), remove: vi.fn(), clear: vi.fn(),
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: {
   getItem: async (key: string) => mocks.data.get(key) ?? null,
-  setItem: mocks.write, removeItem: mocks.remove, clear: mocks.clear,
+  setItem: async (key: string, value: string) => { mocks.write(key, value); }, removeItem: mocks.remove, clear: mocks.clear,
 } }));
 vi.mock("expo-constants", () => ({ default: {
   nativeAppVersion: "1.0.0", nativeBuildVersion: "7", expoConfig: { version: "1.0.0" },
@@ -30,7 +30,7 @@ vi.mock("../src/lib/api/client", () => ({
   }),
 }));
 vi.mock("../src/lib/auth/lifecycle", () => ({ deleteNativeAccount: mocks.deleteAccount }));
-vi.mock("../src/lib/cityUnlockAccess", () => ({ readCityUnlock: mocks.readCityUnlock }));
+vi.mock("../src/lib/cityUnlockAccess", () => ({ readCityUnlockAccess: mocks.readCityUnlock, cityPassEndLabel: () => "Pass active until Wed" }));
 vi.mock("../src/hooks/useAccountWalks", () => ({ useAccountWalks: () => ({
   userId: mocks.session?.user.id, walks: mocks.accountWalks, loading: false, error: false, refresh: vi.fn(),
 }) }));
@@ -44,6 +44,7 @@ vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: {
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: mocks.locale, direction: mocks.locale === "ar" ? "rtl" : "ltr", messages: nativeCopy(mocks.locale) }) }));
 vi.mock("../src/lib/haptics", () => ({ triggerCitywalkHaptic: async () => {} }));
 vi.mock("expo-router", () => ({ Stack: { Screen: () => null }, useLocalSearchParams: () => mocks.params,
+  useNavigation: () => ({ reset: mocks.resetRoot }),
   router: { back: mocks.back, canGoBack: () => true, replace: mocks.replace },
   Link: ({ children, href }: React.PropsWithChildren<{ href: string }>) => <a href={href}>{children}</a>,
 }));
@@ -54,6 +55,8 @@ vi.mock("react-native", () => ({
   TextInput: ({ accessibilityLabel, value, onChangeText, secureTextEntry, editable, autoComplete, textContentType }: { accessibilityLabel: string; value: string; onChangeText: (v: string) => void; secureTextEntry?: boolean; editable: boolean; autoComplete?: string; textContentType?: string }) =>
     <input data-autocomplete={autoComplete} data-content-type={textContentType} aria-label={accessibilityLabel} type={secureTextEntry ? "password" : "text"} value={value} onChange={e => onChangeText(e.target.value)} disabled={!editable} />,
 }));
+vi.mock("../src/components/AccountOnboardingFrame", () => ({ AccountOnboardingFrame: ({ title, description, children, footer, onBack }: React.PropsWithChildren<{ title: string; description: string; footer: React.ReactNode; onBack: () => void }>) => <main><button onClick={onBack}>Header back</button><h1>{title}</h1><p>{description}</p>{children}{footer}</main> }));
+vi.mock("../src/components/AccountOnboardingFrame", () => ({ AccountOnboardingFrame: ({ title, children, footer, onBack }: React.PropsWithChildren<{ title: string; footer: React.ReactNode; onBack: () => void }>) => <main><button onClick={onBack}>Header back</button><h1>{title}</h1>{children}{footer}</main> }));
 vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
 vi.mock("../src/components/CitywalkLoading", () => ({ CitywalkLoading: () => <span>Pending</span> }));
 vi.mock("../src/components/ui", () => ({
@@ -84,7 +87,7 @@ beforeEach(() => {
   mocks.deleteAccount.mockResolvedValue({}); mocks.requestPasswordReset.mockResolvedValue({ data: { status: true } });
   mocks.sendVerificationEmail.mockResolvedValue({ data: { status: true } });
   mocks.updateUser.mockResolvedValue({}); mocks.changePassword.mockResolvedValue({});
-  mocks.readCityUnlock.mockResolvedValue(false); mocks.getCities.mockResolvedValue({ cities: [{ slug: "lubeck" }] }); mocks.accountWalks = []; mocks.savedWalks = []; mocks.localTrips = []; mocks.savedPlaces = [];
+  mocks.readCityUnlock.mockResolvedValue({ active: false, tier: "free" }); mocks.getCities.mockResolvedValue({ cities: [{ slug: "lubeck" }] }); mocks.accountWalks = []; mocks.savedWalks = []; mocks.localTrips = []; mocks.savedPlaces = [];
   mocks.signIn.mockResolvedValue({}); mocks.socialSignIn.mockResolvedValue({}); mocks.linkSocial.mockResolvedValue({});
   mocks.signUp.mockResolvedValue({}); mocks.signOut.mockResolvedValue({});
   mocks.data = new Map(["citywalk:native:v2:saved", "citywalk:native:v2:places", "citywalk:native:v2:active:lubeck", "citywalk:local-trips:v2", "citywalk:native:locale:v1", "citywalk:native:public-review:v1"].map(key => [key, `existing-${key}`]));
@@ -219,27 +222,15 @@ describe("account management with real capability boundaries", () => {
     await screen.findByText(copy("lifecycle.unavailable")); expect(screen.queryByText(copy("lifecycle.resetRequested"))).toBeNull();
     press("profile.sendResetLink"); await screen.findByText(copy("lifecycle.resetRequested"));
   });
-  it("renders a traveler-first profile from real saved activity and entitlement state", async () => {
+  it("is an account-management page and does not repeat the profile cards", async () => {
     signedIn();
-    mocks.accountWalks = [{ id: "account-walk-1", citySlug: "lubeck" }];
-    mocks.savedPlaces = [
-      { citySlug: "lubeck", slug: "holstentor", name: "Holstentor" },
-      { citySlug: "hamburg", slug: "speicherstadt", name: "Speicherstadt" },
-    ];
-    mocks.readCityUnlock.mockResolvedValue(true);
     render(<AccountScreen />);
     expect(await screen.findByText(copy("profile.explorerTitle"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.travelStyle"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.interest_history"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.interest_architecture"))).toBeTruthy();
-    expect(screen.getByRole("button", { name: copy("profile.editPreferences") })).toBeTruthy();
-    expect(screen.getByText(copy("profile.yourActivity"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.cityExplorerPass").replace("{city}", "Lübeck"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.passActive"))).toBeTruthy();
-    await waitFor(() => expect(screen.getAllByText("2").length).toBeGreaterThanOrEqual(2));
-    expect(screen.getByText("1")).toBeTruthy();
-    expect(screen.queryByText(`${messages().language} · English`)).toBeNull();
-    expect(screen.queryByRole("button", { name: messages().savedTrips })).toBeNull();
+    expect(screen.getByRole("button", { name: copy("profile.editProfile") })).toBeTruthy();
+    expect(screen.getByRole("button", { name: messages().signOut })).toBeTruthy();
+    expect(screen.queryByText(copy("profile.travelStyle"))).toBeNull();
+    expect(screen.queryByText(copy("profile.yourActivity"))).toBeNull();
+    expect(screen.queryByText(copy("profile.citywalkPass"))).toBeNull();
   });
 
   it("shows the exact build API diagnostics and can verify the parsed city response", async () => {
@@ -397,4 +388,93 @@ it("does not claim a reset acknowledgement for an unexpected API response", asyn
   mocks.requestPasswordReset.mockResolvedValue({ data: {} }); render(<AccountScreen />); open(); press("profile.forgotPassword");
   enter("profile.email", "synthetic@example.test"); press("profile.sendResetLink");
   await screen.findByText(copy("lifecycle.unavailable")); expect(screen.queryByText(copy("lifecycle.resetRequested"))).toBeNull();
+});
+
+describe("optional onboarding account presentation", () => {
+  it("opens email sign-up using the existing verified-email client and keeps discovery optional", async () => {
+    mocks.params = { onboarding: "1" };
+    render(<AccountScreen />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign up with email" }));
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: messages().signUp }));
+    await waitFor(() => expect(mocks.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "traveler@example.test", callbackURL: "citywalk://account", fetchOptions: { headers: { "X-Citywalk-Locale": "en" } } })));
+    await waitFor(() => expect(screen.getByText(t("en", "profile.verificationSent"))).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));
+    await waitFor(() => expect(mocks.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
+    expect(mocks.clear).not.toHaveBeenCalled();
+  });
+  it("preserves German copy and does not advertise unconfigured providers", () => {
+    mocks.params = { onboarding: "1" }; mocks.locale = "de";
+    render(<AccountScreen />);
+    expect(screen.getByRole("button", { name: "Mit E-Mail registrieren" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t("de", "profile.continueWithApple") })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: messages().signIn }));
+    expect(screen.getByLabelText(messages().email)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t("de", "profile.forgotPassword") }));
+    expect(screen.getByRole("button", { name: t("de", "profile.sendResetLink") })).toBeTruthy();
+  });
+  it("keeps configured social sign-in in the onboarding callback context", async () => {
+    vi.stubEnv("EXPO_PUBLIC_CITYWALK_GOOGLE_AUTH", "1");
+    mocks.params = { onboarding: "1" };
+    render(<AccountScreen />);
+    fireEvent.click(screen.getByRole("button", { name: t("en", "profile.continueWithGoogle") }));
+    await waitFor(() => expect(mocks.socialSignIn).toHaveBeenCalledWith({ provider: "google", callbackURL: "citywalk://account?onboarding=1", errorCallbackURL: "citywalk://account?onboarding=1" }));
+  });
+});
+
+describe("optional onboarding account presentation", () => {
+  it("uses existing email sign-up and preserves optional guest discovery", async () => {
+    mocks.params = { onboarding: "1" };
+    render(<AccountScreen />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign up with email" }));
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: messages().signUp }));
+    await waitFor(() => expect(mocks.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "traveler@example.test", callbackURL: "citywalk://account", fetchOptions: { headers: { "X-Citywalk-Locale": "en" } } })));
+    await waitFor(() => expect(screen.getByText(t("en", "profile.verificationSent"))).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Explore Cities" }));
+    await waitFor(() => expect(mocks.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 0, routes: [{ name: "index" }] }));
+    expect(mocks.clear).not.toHaveBeenCalled();
+  });
+  it("preserves German recovery and hides unconfigured providers", () => {
+    mocks.params = { onboarding: "1" }; mocks.locale = "de";
+    render(<AccountScreen />);
+    expect(screen.getByRole("button", { name: "Mit E-Mail registrieren" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t("de", "profile.continueWithApple") })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: messages().signIn }));
+    expect(screen.getByLabelText(messages().email)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t("de", "profile.forgotPassword") }));
+    expect(screen.getByRole("button", { name: t("de", "profile.sendResetLink") })).toBeTruthy();
+  });
+  it("uses existing social provider with an onboarding callback", async () => {
+    vi.stubEnv("EXPO_PUBLIC_CITYWALK_GOOGLE_AUTH", "1");
+    mocks.params = { onboarding: "1" };
+    render(<AccountScreen />);
+    fireEvent.click(screen.getByRole("button", { name: t("en", "profile.continueWithGoogle") }));
+    await waitFor(() => expect(mocks.socialSignIn).toHaveBeenCalledWith({ provider: "google", callbackURL: "citywalk://account?onboarding=1", errorCallbackURL: "citywalk://account?onboarding=1" }));
+  });
+});
+
+describe("onboarding account boundaries", () => {
+  it("validates locally before using the existing sign-in client", async () => {
+    mocks.params = { onboarding: "1", entry: "sign-in" };
+    render(<AccountScreen />);
+    fireEvent.click(screen.getByRole("button", { name: messages().signIn }));
+    expect(mocks.signIn).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Explore Cities" })).toBeTruthy();
+  });
+  it("offers existing account access when a traveler is already signed in", async () => {
+    mocks.params = { onboarding: "1" };
+    mocks.session = { user: { id: "traveler-test", name: "Traveler", email: "traveler@example.test" } };
+    render(<AccountScreen />);
+    expect(screen.queryByRole("button", { name: "Sign up with email" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t("en", "profile.nativeAccountTitle") }));
+    await waitFor(() => expect(mocks.resetRoot).toHaveBeenCalledExactlyOnceWith({ index: 1, routes: [{ name: "index" }, { name: "account/index" }] }));
+  });
+  it("retains onboarding context after a provider error", async () => {
+    mocks.params = { onboarding: "1", error: "access_denied" };
+    render(<AccountScreen />);
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/account?onboarding=1"));
+    expect(screen.getByRole("button", { name: "Explore Cities" })).toBeTruthy();
+  });
 });

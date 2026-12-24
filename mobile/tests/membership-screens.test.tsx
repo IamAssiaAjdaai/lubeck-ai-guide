@@ -1,13 +1,23 @@
 // @vitest-environment jsdom
+vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+vi.mock("expo-image", () => ({ Image: () => null }));
 import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PublicPlace } from "../src/lib/api/contracts";
 // AsyncStorage uses its real browser adapter in jsdom, shared by both screens.
 const state = vi.hoisted(() => ({ locale: "en" as "en" | "de" | "ar", openURL: vi.fn() }));
+vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: { useSession: () => ({ data: null }) } }));
+vi.mock("../src/components/CityPhotoCredits", () => ({ CityPhotoCredits: () => null }));
+vi.mock("../src/components/LocaleSelector", () => ({ LocaleSelector: () => null }));
 vi.mock("expo-router", () => ({
+  useRoute: () => ({ key: "hub", params: { citySlug: "lubeck" } }),
+  useNavigation: () => ({ isFocused: () => true, setParams: vi.fn(), getState: () => undefined, dispatch: vi.fn() }),
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ citySlug: "lubeck", placeSlug: "holstentor" }),
+  // Store-build (#496) screens read the router and path for their city-scoped chrome.
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), navigate: vi.fn(), dismissTo: vi.fn(), back: vi.fn(), canGoBack: () => false }),
+  usePathname: () => "/city/lubeck/explore",
   useFocusEffect: (callback: React.EffectCallback) => React.useEffect(callback, [callback]),
   Link: ({ children, asChild }: React.PropsWithChildren<{ asChild?: boolean }>) => {
     if (asChild && Array.isArray((children as React.ReactElement<{ style?: unknown }>).props.style)) throw new Error("Slot array");
@@ -17,6 +27,7 @@ vi.mock("expo-router", () => ({
 vi.mock("react-native", () => ({
   useWindowDimensions: () => ({ width: 390, fontScale: 1 }),
   StyleSheet: { create: (styles: unknown) => styles, flatten: (styles: unknown) => Array.isArray(styles) ? Object.assign({}, ...styles.flat(Infinity).filter(Boolean)) : styles },
+  ScrollView: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
   View: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
   Platform: { OS: "ios" },
   Linking: { openURL: state.openURL },
@@ -58,6 +69,8 @@ vi.mock("../src/hooks/usePremiumAccess", () => ({ usePremiumAccess: () => ({ sta
 vi.mock("../src/lib/api/instance", () => ({ citywalkApi: { resolveUrl: (value: string) => value } }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: state.locale, direction: state.locale === "ar" ? "rtl" : "ltr", messages: getNativeMessages(state.locale) }) }));
 vi.mock("../src/hooks/usePublicContent", () => ({
+  // Store build (#496): seasonal places re-evaluate opening on a clock.
+  useSeasonClock: () => new Date("2026-07-01T10:00:00Z"),
   usePublicCity: () => ({ status: "available", data: { city, places: [place], tours: [] } }),
   usePublicPlace: () => ({
     status: "available",
@@ -109,9 +122,9 @@ describe("actual Explore and Detail share current-walk state (native bridges moc
     // Explore now uses an accessible icon-only PressableSurface, while Detail keeps its labeled button.
     expect(exploreAdd.getAttribute("aria-label")).toBe(t.add);
     expect(exploreAdd.dataset.style).toBeUndefined();
-    expect(JSON.parse(detailAdd.dataset.style!)).toMatchObject({ alignSelf: "stretch", minHeight: 64 });
+    expect(JSON.parse(detailAdd.dataset.style!)).toMatchObject({ alignSelf: "stretch", minHeight: 44 });
     expect(detailAdd.dataset.tone).toBe("primary");
-    expect(detailAdd.dataset.compact).toBe("true");
+    expect(detailAdd.dataset.compact).toBe("false");
     fireEvent.click(exploreAdd);
     await detail.findByRole("button", { name: t.remove, pressed: true });
     const exploreRemove = explore.getByRole("button", { name: t.remove, pressed: true });

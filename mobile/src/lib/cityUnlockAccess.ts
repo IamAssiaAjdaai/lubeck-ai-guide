@@ -1,3 +1,4 @@
+import { t } from "@citywalk/i18n";
 import { CITYWALK_CITY_PASS_72H } from "@citywalk/traveler-core";
 import { citywalkApi } from "./api/instance";
 import { nativeAuthClient } from "./auth/client";
@@ -7,6 +8,8 @@ export type CityUnlockTier = "free" | "city_pass" | "premium";
 export type CityUnlockAccess = Readonly<{
   active: boolean;
   tier: CityUnlockTier;
+  /** End of the City Pass, in milliseconds. */
+  expiresAt?: number;
 }>;
 
 export async function readCityUnlockAccess(
@@ -32,7 +35,18 @@ export async function readCityUnlockAccess(
     !["free", "city_pass", "premium"].includes(value.tier) ||
     typeof value.active !== "boolean"
   ) throw new Error("access-unavailable");
-  return { active: value.active, tier: value.tier as CityUnlockTier };
+  const expiresAt = typeof value.expiresAt === "string" ? Date.parse(value.expiresAt) : NaN;
+  return {
+    active: value.active, tier: value.tier as CityUnlockTier,
+    ...(Number.isFinite(expiresAt) ? { expiresAt } : {}),
+  };
+}
+
+/** The pass ends at a moment, so the traveler's own clock and time zone are shown. */
+export function cityPassEndLabel(expiresAt: number, locale: string): string {
+  return t(locale as Parameters<typeof t>[0], "cityPass.activeUntil", {
+    date: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(expiresAt),
+  });
 }
 
 export async function readCityUnlock(citySlug: string, expectedAccount?: string): Promise<boolean> {

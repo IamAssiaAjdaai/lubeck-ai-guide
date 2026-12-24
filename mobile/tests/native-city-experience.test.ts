@@ -14,7 +14,7 @@ describe("native city experience parity", () => {
   it("keeps Places filters compact without a redundant Map heading", () => {
     expect(citySource).toContain("styles.placeControls");
     const hiddenHeadings = citySource.match(/showHeading=\{false\}/g) ?? [];
-    expect(hiddenHeadings.length).toBeGreaterThanOrEqual(2);
+    expect(hiddenHeadings.length).toBeGreaterThanOrEqual(1);
     expect(citySource).toContain("placeControls: { gap: spacing.sm }");
   });
 
@@ -25,8 +25,8 @@ describe("native city experience parity", () => {
     expect(citySource).not.toContain("tour.content.shortDescription ?? tour.content.description");
   });
 
-  it("renders city hero, published tour stops, and the personalized planner", () => {
-    expect(citySource).toContain("<ImageOverlayHero");
+  it("renders city header, published tour stops, and the personalized planner", () => {
+    expect(citySource).toContain("<CityHubHeader");
     expect(citySource).toContain('stopNames.join(" · ")');
     expect(citySource).toContain("messages.startTour");
     expect(citySource).toContain('pathname: "/city/[citySlug]/walk"');
@@ -65,18 +65,19 @@ describe("native city experience parity", () => {
 
   it("uses an editorial place-detail reading order without inventing new place data", () => {
     const audio = placeSource.indexOf('testID="place-audio-section"');
-    const why = placeSource.indexOf('"place.whyItMatters"');
+    const why = placeSource.indexOf('testID="place-overview-section"');
     const story = placeSource.indexOf('testID="place-story-section"');
     const facts = placeSource.indexOf('"place.quickFacts"');
     expect(audio).toBeGreaterThan(0);
-    expect(why).toBeGreaterThan(audio);
-    expect(story).toBeGreaterThan(why);
+    expect(audio).toBeGreaterThan(why);
+    expect(story).toBeGreaterThan(audio);
     expect(facts).toBeGreaterThan(story);
-    expect(placeSource).toContain("place.content.description ?? place.content.shortDescription");
+    expect(placeSource).toContain("place.content.description?.trim() || place.content.shortDescription.trim()");
+    expect(placeSource).toContain("placeStoryAfterOverview(overview, place.content.story)");
   });
 
   it("uses one sequential trip model for published and personalized routes", () => {
-    expect(tourSource).toContain("createMobileTripPlaceParams(tripIdentity, 0)");
+    expect(tourSource).toContain("<CuratedTourControls");
     expect(tourSource).toContain('source: "published"');
     expect(placeSource).toContain("parseMobileTripContext(params)");
     expect(placeSource).toContain("messages.stopProgress");

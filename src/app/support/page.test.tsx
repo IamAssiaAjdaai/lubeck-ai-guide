@@ -7,7 +7,13 @@ describe("public support page", () => {
   afterEach(cleanup);
 
   it("publishes a canonical searchable support route", () => {
-    expect(metadata.alternates).toEqual({ canonical: "https://getcitywalk.com/support" });
+    expect(metadata.alternates).toEqual({
+      canonical: "https://getcitywalk.com/support",
+      languages: {
+        en: "https://getcitywalk.com/support",
+        "x-default": "https://getcitywalk.com/support",
+      },
+    });
     expect(metadata.robots).toEqual({ index: true, follow: true });
   });
 

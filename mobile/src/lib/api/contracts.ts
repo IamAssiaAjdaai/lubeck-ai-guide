@@ -1,3 +1,6 @@
+import { parseSeasonalWindow, type SeasonalWindow } from "../../../../packages/traveler-core/src/seasonalWindow";
+import { readPublicPartner, type PublicPartner } from "../../../../packages/traveler-core/src/partner";
+import { readPracticalInfo, readPracticalKind, type PlacePracticalInfo, type PracticalKind } from "../../../../packages/traveler-core/src/practicalInfo";
 import { reportContentFallback } from "@citywalk/i18n/content";
 export type { SharedLocale as NativeLocale } from "@citywalk/i18n";
 
@@ -60,6 +63,16 @@ export type PublicPlace = LocalizedContent<Readonly<{
   durationMinutes: number;
   environment?: "indoor" | "outdoor" | "mixed";
   pricing?: "free" | "paid" | "mixed" | "unknown";
+  season?: SeasonalWindow;
+  practicalInfo?: PlacePracticalInfo;
+  practicalInfoVerifiedAt?: string;
+  /** Audio in this language exists for City Pass holders only. */
+  cityPassAudio?: true;
+  mustSee?: boolean;
+  practicalKind?: PracticalKind;
+  partner?: PublicPartner;
+  /** #499: content of an active partner, free without sign-in or purchase. */
+  freeAccess?: true;
   status?: "open" | "closed" | "renovation" | "seasonal" | "unknown";
   tags?: readonly string[];
   image?: string;
@@ -70,7 +83,7 @@ export type PublicPlace = LocalizedContent<Readonly<{
 export type PublicPlaceCard = LocalizedContent<Readonly<{
   name: string;
   shortDescription: string;
-}>> & Omit<PublicPlace, keyof LocalizedContent<unknown> | "content">;
+}>> & Omit<PublicPlace, keyof LocalizedContent<unknown> | "content" | "cityPassAudio" | "practicalInfo" | "practicalInfoVerifiedAt">;
 
 export type PublicFact = Readonly<{
   label: string;
@@ -91,6 +104,9 @@ export type PublicTour = LocalizedContent<Readonly<{
   slug: string;
   estimatedDurationMinutes?: number;
   stops: readonly PublicTourStop[];
+  /** Part of the City Pass: `stops` is empty until the pass is verified. */
+  cityPass?: Readonly<{ stopCount: number; visitMinutes?: number }>;
+  partner?: PublicPartner;
   media: readonly PublicMedia[];
 }>;
 
@@ -100,6 +116,8 @@ export type PublicCity = LocalizedContent<Readonly<{
   description?: string;
 }>> & Readonly<{
   slug: string;
+  countryCode?: string;
+  timezone?: string;
   media: readonly PublicMedia[];
 }>;
 
@@ -116,6 +134,7 @@ export type PublicCityResponse = Readonly<{
 export type PublicCitySummaryResponse = Readonly<{
   city: PublicCity;
   places: readonly PublicPlaceCard[];
+  seasonalExperiences?: readonly PublicPlaceCard[];
   tours: readonly PublicTour[];
 }>;
 
@@ -180,6 +199,7 @@ export function parseCitySummaryResponse(value: unknown): PublicCitySummaryRespo
   return {
     city: parseCity(object.city),
     places: object.places.map((place) => parsePlaceCard(place)),
+    ...(Array.isArray(object.seasonalExperiences) ? { seasonalExperiences: object.seasonalExperiences.map(parsePlaceCard) } : {}),
     tours: object.tours.map((tour) => parseTour(tour)),
   };
 }
@@ -267,8 +287,13 @@ function parsePlace(value: unknown): PublicPlace {
   const card = parsePlaceCard(value);
   const object = asObject(value, "place");
   const content = asObject(object.content, "place content");
+  const practicalInfo = readPracticalInfo(object.practicalInfo);
   return {
     ...card,
+    ...(object.cityPassAudio === true ? { cityPassAudio: true as const } : {}),
+    ...(practicalInfo ? { practicalInfo } : {}),
+    ...(practicalInfo && typeof object.practicalInfoVerifiedAt === "string" && !Number.isNaN(Date.parse(object.practicalInfoVerifiedAt))
+      ? { practicalInfoVerifiedAt: object.practicalInfoVerifiedAt } : {}),
     content: {
       ...card.content,
       ...(typeof content.description === "string" ? { description: content.description } : {}),
@@ -285,6 +310,9 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
   const content = asObject(localized.content, "place content");
   const coordinates = asObject(object.coordinates, "coordinates");
   const category = asString(object.category, "place category");
+  const season = parseSeasonalWindow(object.season);
+  const practicalKind = readPracticalKind(object.practicalKind);
+  const partner = readPublicPartner(object.partner);
   if (category !== "see" && category !== "eat" && category !== "fun") {
     throw new Error("Invalid place category.");
   }
@@ -298,6 +326,11 @@ function parsePlaceCard(value: unknown): PublicPlaceCard {
     durationMinutes: asFiniteNumber(object.durationMinutes, "visit duration"),
     ...(isEnvironment(object.environment) ? { environment: object.environment } : {}),
     ...(isPricing(object.pricing) ? { pricing: object.pricing } : {}),
+    ...(season ? { season } : {}),
+    ...(object.mustSee === true ? { mustSee: true } : {}),
+    ...(practicalKind ? { practicalKind } : {}),
+    ...(partner ? { partner } : {}),
+    ...(object.freeAccess === true ? { freeAccess: true as const } : {}),
     ...(isPlaceStatus(object.status) ? { status: object.status } : {}),
     tags: Array.isArray(object.tags)
       ? object.tags.flatMap((tag) => typeof tag === "string" && tag.trim() ? [tag] : [])
@@ -320,6 +353,7 @@ function parseTour(value: unknown): PublicTour {
   const localized = parseLocalizedContent(object);
   const content = asObject(localized.content, "tour content");
   if (!Array.isArray(object.stops)) throw new Error("Invalid tour stops.");
+  const partner = readPublicPartner(object.partner);
   return {
     slug: asString(object.slug, "tour slug"),
     ...(object.estimatedDurationMinutes === undefined
@@ -331,6 +365,8 @@ function parseTour(value: unknown): PublicTour {
           ),
         }),
     stops: object.stops.map(parseTourStop),
+    ...(object.cityPass === undefined ? {} : { cityPass: parseTourCityPass(object.cityPass) }),
+    ...(partner ? { partner } : {}),
     media: parseMediaArray(object.media),
     ...localized,
     content: {
@@ -343,6 +379,19 @@ function parseTour(value: unknown): PublicTour {
         : {}),
     },
   };
+}
+
+function parseTourCityPass(value: unknown): NonNullable<PublicTour["cityPass"]> {
+  const object = asObject(value, "tour city pass");
+  return {
+    stopCount: asFiniteNumber(object.stopCount, "tour stop count"),
+    ...(object.visitMinutes === undefined ? {} : { visitMinutes: asPositiveNumber(object.visitMinutes, "tour visit time") }),
+  };
+}
+
+export function parseTourStops(value: unknown): readonly PublicTourStop[] {
+  if (!Array.isArray(value)) throw new Error("Invalid tour stops.");
+  return value.map(parseTourStop);
 }
 
 function parseTourStop(value: unknown): PublicTourStop {

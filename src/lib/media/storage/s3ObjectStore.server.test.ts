@@ -56,6 +56,7 @@ describe("S3MediaObjectStore", () => {
         secretAccessKey: "test-secret",
       },
       forcePathStyle: true,
+      requestChecksumCalculation: "WHEN_REQUIRED",
     });
   });
 
@@ -104,6 +105,25 @@ describe("S3MediaObjectStore", () => {
       expect.objectContaining({ Key: "same/key.jpg", Range: "bytes=0-1" }),
       expect.objectContaining({ Key: "same/key.jpg" }),
     ]);
+  });
+
+  it("returns a body whose cancel cannot fail the reader", async () => {
+    const store = new S3MediaObjectStore(config);
+    mocks.send.mockResolvedValueOnce({
+      Body: {
+        transformToWebStream: () =>
+          new ReadableStream<Uint8Array>({
+            cancel() {
+              throw new TypeError("Cannot set property socket of #<IncomingMessage>");
+            },
+          }),
+      },
+      ContentLength: 2,
+    });
+
+    const object = await store.readObject("same/key.m4a");
+
+    await expect(object?.body.cancel()).resolves.toBeUndefined();
   });
 
   it("creates signed upload and private preview URLs without exposing credentials", async () => {

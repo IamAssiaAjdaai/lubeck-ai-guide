@@ -1,3 +1,6 @@
+import { usePublicCity } from "../hooks/usePublicContent";
+import { formatCount, formatKilometers } from "../lib/units";
+import { useSelectedCity } from "../lib/tabNavigation";
 import { t as translate } from "@citywalk/i18n";
 import { useAccountWalks } from "../hooks/useAccountWalks";
 import { removeAccountWalk } from "../lib/accountWalks";
@@ -10,7 +13,7 @@ import { NativeIcon } from "../components/NativeIcon";
 import { colors, radius, spacing } from "../design/tokens";
 import { useCallback, useRef, useState } from "react";
 import { Link, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
 import type { WalkJourney } from "@citywalk/traveler-core/walkJourney";
 import {
@@ -18,6 +21,7 @@ import {
   loadSavedPlaces,
   loadSavedWalks,
   subscribeSavedWalks,
+  subscribeCurrentWalk,
   removeNativeWalk,
   toggleSavedPlace,
   type SavedPlace,
@@ -36,6 +40,24 @@ import {
   Screen,
   SectionTitle,
 } from "../components/ui";
+
+function TripDiscovery({ citySlug }: { citySlug: string }) {
+  const { locale } = useNativeLocale();
+  const city = usePublicCity(citySlug, locale);
+  const t = walkCopy(locale);
+  return (
+    <View style={styles.tripSection}>
+      <Link href={{ pathname: "/city/[citySlug]/walk", params: { citySlug } }} asChild>
+        <PrimaryButton label={t.build} />
+      </Link>
+      {city.status === "available" ? city.data.tours.map(tour => (
+        <Link key={tour.slug} href={{ pathname: "/city/[citySlug]/tour/[tourSlug]", params: { citySlug, tourSlug: tour.slug } }} asChild>
+          <PrimaryButton tone="secondary" label={tour.content.title} />
+        </Link>
+      )) : city.status === "error" ? <ContentRecovery retry={city.retry} /> : null}
+    </View>
+  );
+}
 
 function completedTrips(walks: readonly WalkJourney[], citySlug?: string) {
   const seen = new Set<string>();
@@ -57,8 +79,10 @@ export default function SavedScreen() {
   }>();
   const { locale, direction, messages } = useNativeLocale(),
     t = walkCopy(locale);
+  const selectedCity = useSelectedCity();
   const account = useAccountWalks();
   const [localView, setLocalView] = useState(false);
+  const [tab, setTab] = useState<"places" | "walks">("places");
   const showAccount = Boolean(account.userId) && !localView && view !== "trips";
   const [walks, setWalks] = useState<WalkJourney[]>([]),
     [legacy, setLegacy] = useState<readonly LocalSavedTrip[]>([]),
@@ -69,36 +93,70 @@ export default function SavedScreen() {
   const [removing, setRemoving] = useState<string>();
   const removeLock = useRef(false);
   const savedRevision = useRef(0);
-  const reload = useCallback(async () => {
+  const snapshotVersion = useRef(0);
+  const focused = useRef(false);
+  const currentSubscriptions = useRef(new Map<string, () => void>());
+  const reload = useCallback(async function reloadSnapshot(): Promise<boolean> {
+    if (!focused.current) return false;
+    const version = ++snapshotVersion.current;
     const revision = savedRevision.current;
-    const [w, l, p] = await Promise.all([
-      loadSavedWalks(),
-      loadLocalTrips(),
-      loadSavedPlaces(),
-    ]);
-    if (revision === savedRevision.current) setWalks(w);
-    setLegacy(l);
-    setPlaces(p);
-    const citySlugs = [
-      ...new Set([
-        ...Object.keys(cityLaunches).filter(
-          (slug) => cityLaunches[slug].status === "available",
-        ),
+    const isCurrent = () => focused.current && snapshotVersion.current === version;
+    function subscribeCities(cities: readonly string[]) {
+      for (const city of cities) {
+        if (!currentSubscriptions.current.has(city)) {
+          currentSubscriptions.current.set(city, subscribeCurrentWalk(city, () => {
+            void reloadSnapshot();
+          }));
+        }
+      }
+    }
+    try {
+      const availableCities = Object.keys(cityLaunches).filter(
+        (slug) => cityLaunches[slug].status === "available",
+      );
+      // Observe commits before reading: Start may finish while the first snapshot is pending.
+      subscribeCities(availableCities);
+      const [w, l, p] = await Promise.all([
+        loadSavedWalks(),
+        loadLocalTrips(),
+        loadSavedPlaces(),
+      ]);
+      if (!isCurrent()) return false;
+      const citySlugs = [...new Set([
+        ...availableCities,
         ...w.map((item) => item.citySlug),
         ...l.map((item) => item.citySlug),
-      ]),
-    ];
-    const journeys = await Promise.all(
-      citySlugs.map((slug) => loadActiveWalk(slug)),
-    );
-    setActive(journeys.filter((item): item is WalkJourney => Boolean(item)));
-    setLoading(false);
-  }, []);
+      ])];
+      subscribeCities(citySlugs);
+      const journeys = await Promise.all(
+        citySlugs.map((slug) => loadActiveWalk(slug)),
+      );
+      if (!isCurrent()) return false;
+      if (revision === savedRevision.current) setWalks(w);
+      setLegacy(l);
+      setPlaces(p);
+      setActive(journeys.filter((item): item is WalkJourney => Boolean(item)));
+      setError("");
+      setLoading(false);
+      return true;
+    } catch {
+      if (isCurrent()) { setLoading(false); setError(messages.unavailable); }
+      return false;
+    }
+  }, [messages.unavailable]);
   useFocusEffect(
     useCallback(() => {
-      void reload().catch(() => { setLoading(false); setError(messages.unavailable); });
-      return subscribeSavedWalks(walks => { savedRevision.current++; setWalks(walks); });
-    }, [reload, messages.unavailable]),
+      focused.current = true;
+      void reload();
+      const unsubscribeSaved = subscribeSavedWalks(walks => { savedRevision.current++; setWalks(walks); });
+      return () => {
+        focused.current = false;
+        snapshotVersion.current++;
+        unsubscribeSaved();
+        currentSubscriptions.current.forEach(unsubscribe => unsubscribe());
+        currentSubscriptions.current.clear();
+      };
+    }, [reload]),
   );
   async function remove(key: string, work: () => Promise<unknown>) {
     if (removeLock.current) return;
@@ -106,7 +164,6 @@ export default function SavedScreen() {
     try {
       await work();
       await reload();
-      setError("");
     } catch {
       setError(t.removeFailed);
     } finally { removeLock.current = false; setRemoving(undefined); }
@@ -125,20 +182,34 @@ export default function SavedScreen() {
   const tripDuration = (walk: WalkJourney) =>
     t.minutes.replace(
       "{minutes}",
-      String(Math.max(0, Math.round((walk.finishedAt! - walk.startedAt) / 60000))),
+      formatCount(Math.max(0, Math.round((walk.finishedAt! - walk.startedAt) / 60000)), locale),
     );
-  const tripDistance = (meters: number) => `${(meters / 1000).toFixed(1)} km`;
+  const tripDistance = (meters: number) => formatKilometers(meters, locale);
 
   return (
-    <Screen>
+    <Screen brand={isTrips}>
       <Stack.Screen options={{ title: isTrips ? t.trips : t.saved }} />
-      <AppText variant="screenTitle">
+      <AppText variant="screenTitle" style={isTrips ? undefined : styles.bigTitle}>
         {isTrips ? t.trips : t.saved}
       </AppText>
 
+      {!isTrips ? (
+        <View testID="saved-tabs" accessibilityRole="tablist" style={[styles.tabs, { direction }]}>
+          {(["places", "walks"] as const).map(value => {
+            const selected = tab === value;
+            const label = `${value === "places" ? messages.places : walksTabWord[locale]} · ${value === "places" ? visiblePlaces.length : visibleWalks.length}`;
+            return <PressableSurface key={value} accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel={label}
+              onPress={() => setTab(value)} style={[styles.tab, selected && styles.tabSelected]}>
+              <AppText variant="label" style={selected ? styles.tabTextSelected : styles.tabText}>{label}</AppText>
+            </PressableSurface>;
+          })}
+        </View>
+      ) : null}
+
       {isTrips ? (
         <>
-          {error ? <ContentRecovery retry={() => { setError(""); void reload().catch(() => setError(messages.unavailable)); }} /> : null}
+          <TripDiscovery citySlug={citySlug ?? selectedCity} />
+          {error ? <ContentRecovery retry={() => { setError(""); void reload(); }} /> : null}
 
           {!activeTrips.length && !finishedTrips.length ? (
             <View style={styles.tripEmpty}>
@@ -154,14 +225,7 @@ export default function SavedScreen() {
                   />
                 }
               />
-              <Link
-                href={citySlug
-                  ? { pathname: "/city/[citySlug]/walk", params: { citySlug } }
-                  : "/"}
-                asChild
-              >
-                <PrimaryButton label={t.build} />
-              </Link>
+
             </View>
           ) : null}
 
@@ -230,7 +294,7 @@ export default function SavedScreen() {
         </>
       ) : (
         <>
-          {account.userId ? (
+          {account.userId && (walks.length > 0 || legacy.length > 0) ? (
             <View style={[styles.sourceRow, { direction }]}>
               <View style={styles.sourceCopy}>
                 <AppText variant="label">
@@ -250,7 +314,7 @@ export default function SavedScreen() {
                 </AppText>
               </PressableSurface>
             </View>
-          ) : (
+          ) : !account.userId && (walks.length > 0 || legacy.length > 0) ? (
             <View style={styles.syncPrompt}>
               <View style={styles.sourceCopy}>
                 <AppText variant="label">{translate(locale, "saved.localWalks")}</AppText>
@@ -262,20 +326,19 @@ export default function SavedScreen() {
                 <PrimaryButton label={messages.signIn} tone="secondary" />
               </Link>
             </View>
-          )}
+          ) : null}
 
           {showAccount && account.loading ? <CitywalkLoading compact label={uxCopy(locale).saved} /> : null}
           {showAccount && account.error ? <ContentRecovery retry={() => void account.refresh()} /> : null}
-          {error ? <ContentRecovery retry={() => { setError(""); void reload().catch(() => setError(messages.unavailable)); }} /> : null}
+          {error ? <ContentRecovery retry={() => { setError(""); void reload(); }} /> : null}
 
-          <View style={styles.savedSection}>
-            <SectionTitle>{t.places}</SectionTitle>
+          {tab === "places" ? <View style={styles.savedSection}>
             {visiblePlaces.length ? (
-              <View style={styles.savedGroup}>
-                {visiblePlaces.map((place) => (
-                  <View key={`${place.citySlug}:${place.slug}`} style={[styles.savedRow, { direction }]}>
-                    <View style={styles.savedIcon}>
-                      <NativeIcon ios="heart.fill" android="favorite" color={colors.primary} size={19} />
+              <View style={styles.placeCards}>
+                {visiblePlaces.map((place, index) => (
+                  <View key={`${place.citySlug}:${place.slug}`} testID="saved-place-card" style={[styles.placeCard, { direction }]}>
+                    <View style={[styles.placeThumb, { backgroundColor: thumbColors[index % thumbColors.length] }]}>
+                      <NativeIcon ios="building.columns" android="account_balance" color="#FFFFFF" size={26} />
                     </View>
                     <Link
                       href={{
@@ -285,15 +348,18 @@ export default function SavedScreen() {
                       asChild
                     >
                       <PressableSurface accessibilityRole="link" style={styles.savedCopy}>
-                        <AppText variant="label">
+                        <AppText variant="label" style={styles.placeName}>
                           {nativePlaceName(place.citySlug, place.slug, place.name, locale)}
+                        </AppText>
+                        <AppText variant="metadata" style={styles.muted}>
+                          {nativeCityName(place.citySlug, cityLaunches[place.citySlug]?.name ?? place.citySlug, locale)}
                         </AppText>
                       </PressableSurface>
                     </Link>
                     <PressableSurface
                       accessibilityRole="button"
                       accessibilityLabel={`${t.removePlace}: ${nativePlaceName(place.citySlug, place.slug, place.name, locale)}`}
-                      style={styles.remove}
+                      style={[styles.remove, styles.heartButton]}
                       disabled={Boolean(removing)}
                       accessibilityState={{ busy: removing === `place:${place.citySlug}:${place.slug}`, disabled: Boolean(removing) }}
                       onPress={() => void remove(`place:${place.citySlug}:${place.slug}`, () => toggleSavedPlace(place))}
@@ -301,11 +367,15 @@ export default function SavedScreen() {
                       {removing === `place:${place.citySlug}:${place.slug}` ? (
                         <ActivityIndicator color={colors.primary} />
                       ) : (
-                        <NativeIcon ios="trash" android="delete_outline" size={19} color={colors.textMuted} />
+                        <NativeIcon ios="heart.fill" android="favorite" size={20} color={colors.primary} />
                       )}
                     </PressableSurface>
                   </View>
                 ))}
+                <View testID="saved-hint" style={styles.hintCard}>
+                  <AppText variant="label" style={styles.hintTitle}>{savedHint[locale][0]}</AppText>
+                  <AppText variant="metadata" style={styles.hintText}>{savedHint[locale][1]}</AppText>
+                </View>
               </View>
             ) : (
               <View style={[styles.savedEmptyRow, { direction }]}>
@@ -313,7 +383,7 @@ export default function SavedScreen() {
                   <NativeIcon ios="heart" android="favorite_border" color={colors.primary} size={20} />
                 </View>
                 <View style={styles.savedEmptyCopy}>
-                  <AppText variant="label">{t.savedPlacesEmpty}</AppText>
+                  <AppText variant="label">{translate(locale, "emptyStates.savedPlacesTitle")}</AppText>
                   <AppText variant="metadata" style={styles.muted}>
                     {translate(locale, "emptyStates.savedPlaces")}
                   </AppText>
@@ -332,17 +402,16 @@ export default function SavedScreen() {
                 </View>
               </View>
             )}
-          </View>
+          </View> : null}
 
-          <View style={styles.savedSection}>
-            <SectionTitle>{translate(locale, "saved.trips")}</SectionTitle>
+          {tab === "places" ? null : <View style={styles.savedSection}>
             {!visibleWalks.length && !(showAccount && (account.loading || account.error)) ? (
               <View style={[styles.savedEmptyRow, { direction }]}>
                 <View style={styles.savedEmptyIcon}>
                   <NativeIcon ios="bookmark" android="bookmark_border" color={colors.primary} size={20} />
                 </View>
                 <View style={styles.savedEmptyCopy}>
-                  <AppText variant="label">{t.emptySaved}</AppText>
+                  <AppText variant="label">{translate(locale, "emptyStates.savedWalksTitle")}</AppText>
                   <AppText variant="metadata" style={styles.muted}>
                     {translate(locale, "emptyStates.savedWalks")}
                   </AppText>
@@ -406,14 +475,40 @@ export default function SavedScreen() {
                 ))}
               </View>
             ) : null}
-          </View>
+          </View>}
         </>
       )}
     </Screen>
   );
 }
 
+const walksTabWord = { de: "Spaziergänge", en: "Walks", da: "Gåture", es: "Paseos", nl: "Wandelingen", sv: "Promenader", ar: "مسارات" } as const;
+const savedHint = {
+  de: ["Speichere Orte beim Entdecken", "Tippe bei einem Ort oder Spaziergang auf das Herz, dann findest du ihn hier für deinen nächsten Besuch."],
+  en: ["Save places as you explore", "Tap the heart on any place or walk and it shows up here, ready for your next visit."],
+  da: ["Gem steder, mens du udforsker", "Tryk på hjertet ved et sted eller en gåtur, så finder du det her til dit næste besøg."],
+  es: ["Guarda lugares mientras exploras", "Toca el corazón en cualquier lugar o paseo y aparecerá aquí, listo para tu próxima visita."],
+  nl: ["Bewaar plekken terwijl je ontdekt", "Tik op het hart bij een plek of wandeling en je vindt hem hier terug voor je volgende bezoek."],
+  sv: ["Spara platser medan du utforskar", "Tryck på hjärtat vid en plats eller promenad så hittar du den här inför nästa besök."],
+  ar: ["احفظ الأماكن أثناء الاستكشاف", "اضغط على القلب عند أي مكان أو مسار وسيظهر هنا جاهزا لزيارتك القادمة."],
+} as const;
+const thumbColors = ["#B8553A", "#0B7A7A", "#3B5BA9", "#8A5A9E"] as const;
+
 const styles = StyleSheet.create({
+  bigTitle: { color: "#09234D", fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 36, lineHeight: 42, fontWeight: "700" },
+  tabs: { flexDirection: "row", padding: 4, borderRadius: 24, backgroundColor: colors.primarySoft },
+  tab: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 20, paddingHorizontal: 8 },
+  tabSelected: { backgroundColor: colors.surface, boxShadow: "0px 2px 8px rgba(9,35,77,0.12)" },
+  tabText: { color: colors.textMuted },
+  tabTextSelected: { color: "#09234D", fontWeight: "700" },
+  placeCards: { gap: 12 },
+  placeCard: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 22, backgroundColor: colors.surface, boxShadow: "0px 3px 14px rgba(9,35,77,0.10)" },
+  placeThumb: { width: 64, height: 64, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  placeName: { fontWeight: "700" },
+  heartButton: { borderRadius: 22, backgroundColor: colors.primarySoft },
+  hintCard: { gap: 4, padding: 16, borderRadius: 22, backgroundColor: "#DDF1EC" },
+  hintTitle: { color: "#09234D", fontWeight: "700" },
+  hintText: { color: "#35566B" },
   muted: { color: colors.textMuted },
   sourceRow: {
     flexDirection: "row",
@@ -446,10 +541,9 @@ const styles = StyleSheet.create({
   },
   savedGroup: {
     overflow: "hidden",
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    boxShadow: "0px 2px 10px rgba(9,35,77,0.08)",
   },
   savedRow: {
     minHeight: 72,
@@ -462,9 +556,9 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   savedIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.sm,
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
@@ -480,10 +574,9 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    boxShadow: "0px 2px 10px rgba(9,35,77,0.08)",
   },
   savedEmptyIcon: {
     width: 36,

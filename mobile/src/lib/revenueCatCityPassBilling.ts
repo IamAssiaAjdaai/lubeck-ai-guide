@@ -1,6 +1,6 @@
 import Purchases from "react-native-purchases";
 
-import { getCityUnlockProduct } from "@citywalk/traveler-core";
+import { getCityUnlockProduct, isLubeckCityPassStoreProduct } from "@citywalk/traveler-core";
 
 import type { PurchaseResult, StoreProduct } from "./cityUnlock";
 import {
@@ -9,7 +9,7 @@ import {
   syncRevenueCatIdentity,
 } from "./revenueCat";
 
-const CITY_PASS_PRODUCT_ID = "com.citywalk.lubeck.pass72h";
+const CITY_PASS_PRODUCT_ID = "com.citywalk.lubeck.pass72h.v2";
 const CITY_PASS_PROOF = "revenuecat:city_pass_72h";
 
 type NativePackage = Parameters<typeof Purchases.purchasePackage>[0];
@@ -97,7 +97,7 @@ export class RevenueCatCityPassBilling {
     if (!this.dependencies.configured()) return undefined;
     return (await this.dependencies.packages()).find(pkg =>
       pkg.identifier === CITYWALK_REVENUECAT_PACKAGE_IDS.cityPass72h &&
-      pkg.product.identifier === CITY_PASS_PRODUCT_ID,
+      isLubeckCityPassStoreProduct(pkg.product.identifier),
     );
   }
 
@@ -140,7 +140,7 @@ export class RevenueCatCityPassBilling {
     if (!(await this.dependencies.syncIdentity(account))) throw new RevenueCatBillingFailure();
     const info = await this.dependencies.restore();
     await this.assertAccount(account);
-    return info.allPurchasedProductIdentifiers.includes(CITY_PASS_PRODUCT_ID)
+    return info.allPurchasedProductIdentifiers.some(id => isLubeckCityPassStoreProduct(id))
       ? [CITY_PASS_PROOF]
       : [];
   }

@@ -3,7 +3,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { GuideSource } from "./api/contracts";
 import type { GuideConversationMessage } from "./guideConversation";
 
-const VERSION = 1;
+// Version 1 did not record whose conversation it was, so it is not read any more.
+const VERSION = 2;
+export const GUEST_CONVERSATION_OWNER = "guest";
+const OWNER = /^[A-Za-z0-9_-]{1,128}$/;
 const MAX_TURNS = 20;
 const MAX_TEXT_LENGTH = 4_000;
 const MAX_SOURCES_PER_ANSWER = 10;
@@ -18,9 +21,9 @@ type StoredMessage = Readonly<{
   sources?: readonly GuideSource[];
 }>;
 
-function storageKey(citySlug: string, placeSlug: string): string | undefined {
-  return SLUG.test(citySlug) && SLUG.test(placeSlug)
-    ? `citywalk:guide:${VERSION}:${citySlug}:${placeSlug}`
+function storageKey(owner: string, citySlug: string, placeSlug: string): string | undefined {
+  return OWNER.test(owner) && SLUG.test(citySlug) && (SLUG.test(placeSlug) || placeSlug === "__city_context__")
+    ? `citywalk:guide:${VERSION}:${owner}:${citySlug}:${placeSlug}`
     : undefined;
 }
 
@@ -97,11 +100,12 @@ export function createGuideConversationStore(storage: Storage = AsyncStorage) {
   const memory = new Map<string, readonly GuideConversationMessage[]>();
 
   return {
-    async load(citySlug: string, placeSlug: string): Promise<readonly GuideConversationMessage[]> {
-      const key = storageKey(citySlug, placeSlug);
+    async load(owner: string, citySlug: string, placeSlug: string): Promise<readonly GuideConversationMessage[]> {
+      const key = storageKey(owner, citySlug, placeSlug);
       if (!key) return [];
       try {
         const raw = await storage.getItem(key);
+        void storage.removeItem(`citywalk:guide:1:${citySlug}:${placeSlug}`).catch(() => undefined);
         if (!raw) return memory.get(key) ?? [];
         const record: unknown = JSON.parse(raw);
         if (!record || typeof record !== "object" || Array.isArray(record)) return memory.get(key) ?? [];
@@ -118,11 +122,12 @@ export function createGuideConversationStore(storage: Storage = AsyncStorage) {
       }
     },
     async save(
+      owner: string,
       citySlug: string,
       placeSlug: string,
       messages: readonly GuideConversationMessage[],
     ): Promise<void> {
-      const key = storageKey(citySlug, placeSlug);
+      const key = storageKey(owner, citySlug, placeSlug);
       if (!key) return;
       const completed = completedGuideMessages(messages);
       memory.set(key, completed);
@@ -134,8 +139,8 @@ export function createGuideConversationStore(storage: Storage = AsyncStorage) {
         // An unavailable device store must not break the guest conversation.
       }
     },
-    async clear(citySlug: string, placeSlug: string): Promise<void> {
-      const key = storageKey(citySlug, placeSlug);
+    async clear(owner: string, citySlug: string, placeSlug: string): Promise<void> {
+      const key = storageKey(owner, citySlug, placeSlug);
       if (!key) return;
       memory.delete(key);
       try {

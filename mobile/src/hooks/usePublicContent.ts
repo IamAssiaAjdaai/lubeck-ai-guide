@@ -1,6 +1,9 @@
+import { resolvePlaceOpening, seasonalStatus } from "../../../packages/traveler-core/src/seasonalWindow";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 
 import { citywalkApi } from "../lib/api/instance";
+import { localEditorialPreview } from "../lib/api/editorialPreview";
 import {
   parseCityIndexResponse,
   parseCitySummaryResponse,
@@ -12,6 +15,7 @@ import {
   type PublicPlaceResponse,
 } from "../lib/api/contracts";
 import {
+  PublicContentRemovedError,
   publicContentCache,
   publicContentCacheKey,
   type PublicContentFetch,
@@ -20,7 +24,7 @@ import {
 type ContentState<T> =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "available"; data: T }>
-  | Readonly<{ status: "error" }>;
+  | Readonly<{ status: "error"; removed?: true }>;
 
 type RemoteState<T> = ContentState<T> & { retry: () => void };
 
@@ -29,11 +33,14 @@ export function usePublicCities(locale: NativeLocale): RemoteState<PublicCityInd
     (etag: string | undefined, signal: AbortSignal) => citywalkApi.loadCities(locale, etag, signal),
     [locale],
   );
-  return useCachedPublicContent(
+  const published = useCachedPublicContent(
     publicContentCacheKey("cities", locale),
     parseCityIndexResponse,
     fetcher,
   );
+  const preview = localEditorialPreview(citywalkApi.origin, "lubeck");
+  const working = useEditorialPreview("cities", locale, parseCityIndexResponse, preview);
+  return preview ? working : published;
 }
 
 export function usePublicCity(
@@ -45,11 +52,68 @@ export function usePublicCity(
       citywalkApi.loadCitySummary(citySlug, locale, etag, signal),
     [citySlug, locale],
   );
-  return useCachedPublicContent(
+  const published = useCachedPublicContent(
     publicContentCacheKey("city", locale, citySlug),
     parseCitySummaryResponse,
     fetcher,
   );
+  const preview = localEditorialPreview(citywalkApi.origin, citySlug);
+  const drafts = useEditorialPreview("city", locale, parseCitySummaryResponse, preview);
+  const selected = preview ? drafts : published;
+  const now = useSeasonClock(selected.status === "available" &&
+    Boolean(selected.data.seasonalExperiences?.length || selected.data.places.some(place => place.status === "seasonal" || Boolean(place.season))));
+  if (selected.status !== "available") return selected;
+  const data = selected.data;
+  const experiences = new Map([...data.places.filter(place => place.status === "seasonal"),
+    ...data.seasonalExperiences ?? []].map(place => [place.slug, place]));
+  const permanent = data.places.filter(place => place.status !== "seasonal")
+    .map(place => resolvePlaceOpening(place, data.city.timezone, now));
+  if (!experiences.size) return { ...selected, data: { ...data, places: permanent } };
+  const status = (place: typeof data.places[number]) => seasonalStatus(place.season, data.city.timezone, now);
+  const seasonalExperiences = [...experiences.values()].filter(place => {
+    const state = status(place);
+    return state !== "expired" && state !== "unavailable";
+  });
+  const places = [...permanent,
+    ...seasonalExperiences.filter(place => status(place) === "open").map(place => ({ ...place, status: "open" as const }))];
+  const walkable = new Set(places.map(place => place.slug));
+  return {
+    ...selected,
+    data: { ...data, seasonalExperiences, places, tours: data.tours.filter(tour =>
+      tour.stops.every(stop => walkable.has(stop.placeSlug))) },
+  };
+}
+
+function useEditorialPreview<T>(
+  resource: "city" | "cities",
+  locale: NativeLocale,
+  parse: (value: unknown) => T,
+  preview: ReturnType<typeof localEditorialPreview>,
+) {
+  const enabled = Boolean(preview);
+  const [focus, setFocus] = useState(0);
+  useFocusEffect(useCallback(() => {
+    if (enabled) setFocus(value => value + 1);
+  }, [enabled]));
+  return useRemoteContent(async () => {
+    if (!preview) throw new Error("Editorial preview is disabled.");
+    const response = await fetch(citywalkApi.resolveUrl(preview.path + resource + "?locale=" + encodeURIComponent(locale)), {
+      headers: preview.headers,
+    });
+    if (!response.ok) throw new Error("Editorial preview unavailable.");
+    return parse(await response.json());
+  }, [resource, locale, focus], enabled);
+}
+
+export function useSeasonClock(enabled: boolean) {
+  const [, tick] = useState(0);
+  useFocusEffect(useCallback(() => {
+    if (!enabled) return;
+    tick(value => value + 1);
+    const timer = setInterval(() => tick(value => value + 1), 15_000);
+    return () => clearInterval(timer);
+  }, [enabled]));
+  return new Date();
 }
 
 export function usePublicPlace(
@@ -57,16 +121,29 @@ export function usePublicPlace(
   placeSlug: string,
   locale: NativeLocale,
 ): RemoteState<PublicPlaceResponse> {
+  const preview = localEditorialPreview(citywalkApi.origin, citySlug);
+  const placePath = preview ? preview.path + encodeURIComponent(placeSlug) + "?locale=" + encodeURIComponent(locale) : undefined;
+  const [focusRevision, setFocusRevision] = useState(0);
+  useFocusEffect(useCallback(() => {
+    if (placePath) setFocusRevision(value => value + 1);
+  }, [placePath]));
+  const working = useRemoteContent(async () => {
+    if (!placePath || !preview) throw new Error("Editorial preview is disabled.");
+    const response = await fetch(citywalkApi.resolveUrl(placePath), { headers: preview.headers });
+    if (!response.ok) throw new Error("Editorial preview unavailable.");
+    return parsePlaceResponse(await response.json());
+  }, [placePath, focusRevision], Boolean(placePath));
   const fetcher = useCallback(
     (etag: string | undefined, signal: AbortSignal) =>
       citywalkApi.loadPlace(citySlug, placeSlug, locale, etag, signal),
     [citySlug, locale, placeSlug],
   );
-  return useCachedPublicContent(
+  const published = useCachedPublicContent(
     publicContentCacheKey("place", locale, citySlug, placeSlug),
     parsePlaceResponse,
     fetcher,
   );
+  return preview ? working : published;
 }
 
 export function prefetchPublicCity(citySlug: string, locale: NativeLocale): Promise<void> {
@@ -91,7 +168,7 @@ export function prefetchPublicPlace(
 
 export function useGuideEligibility(
   citySlug: string,
-  placeSlug: string,
+  placeSlug?: string,
 ): RemoteState<GuideEligibilityResponse> {
   return useRemoteContent(
     () => citywalkApi.getGuideEligibility(citySlug, placeSlug),
@@ -116,12 +193,12 @@ function useCachedPublicContent<T>(
 
   useEffect(() => {
     let active = true;
-    const updateFromCache = () => {
+    const updateFromCache = (removal?: PublicContentRemovedError) => {
       if (!active) return;
       const data = publicContentCache.peek<T>(key);
       setState({
         requestKey: key,
-        result: data ? { status: "available", data } : { status: "error" },
+        result: data ? { status: "available", data } : contentError(removal),
       });
     };
     const unsubscribe = publicContentCache.subscribe(key, updateFromCache);
@@ -129,9 +206,9 @@ function useCachedPublicContent<T>(
       .then((data) => {
         if (active) setState({ requestKey: key, result: { status: "available", data } });
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (active && !publicContentCache.peek<T>(key)) {
-          setState({ requestKey: key, result: { status: "error" } });
+          setState({ requestKey: key, result: contentError(error) });
         }
       });
     return () => {
@@ -151,7 +228,13 @@ function useCachedPublicContent<T>(
   return { ...result, retry };
 }
 
-function useRemoteContent<T>(load: () => Promise<T>, dependencies: readonly unknown[]): RemoteState<T> {
+function contentError(error: unknown): { status: "error"; removed?: true } {
+  return error instanceof PublicContentRemovedError
+    ? { status: "error", removed: true }
+    : { status: "error" };
+}
+
+function useRemoteContent<T>(load: () => Promise<T>, dependencies: readonly unknown[], enabled = true): RemoteState<T> {
   const [attempt, setAttempt] = useState(0);
   const requestKey = JSON.stringify(dependencies);
   const [state, setState] = useState<Readonly<{
@@ -160,6 +243,7 @@ function useRemoteContent<T>(load: () => Promise<T>, dependencies: readonly unkn
   }>>({ requestKey, result: { status: "loading" } });
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     void load()
       .then((data) => {
@@ -173,7 +257,7 @@ function useRemoteContent<T>(load: () => Promise<T>, dependencies: readonly unkn
     };
     // The caller supplies stable scalar dependencies for its loader.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...dependencies, attempt]);
+  }, [...dependencies, attempt, enabled]);
 
   return { ...(state.requestKey === requestKey ? state.result : { status: "loading" as const }), retry: () => {
     setState({ requestKey, result: { status: "loading" } });

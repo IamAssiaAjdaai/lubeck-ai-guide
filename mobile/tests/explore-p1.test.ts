@@ -7,22 +7,23 @@ import tabNavigationSource from "../src/lib/tabNavigation.tsx?raw";
 describe("Explore P1 presentation", () => {
   it("routes the Explore tab to the dedicated city Explore root", () => {
     expect(chromeSource).toContain('pathname: "/city/[citySlug]/explore"');
-    expect(chromeSource).toContain("`/city/${citySlug}/explore`");
+    expect(chromeSource).toContain("`/city/${selectedCity}/explore`");
     expect(tabNavigationSource).toContain('/^\\/city\\/[^/]+\\/explore$/');
     expect(tabNavigationSource).toContain('route.name === "city/[citySlug]/explore"');
   });
 
-  it("keeps Explore a root surface without nested brand/back chrome", () => {
-    expect(exploreSource).toContain("<Screen brand={false}");
+  it("reuses the approved premium header on the virtualized Explore surface", () => {
+    expect(exploreSource).toContain("<VirtualizedScreen");
+    expect(exploreSource).toContain('brandVariant="city-hub"');
   });
 
   it("keeps Explore dense and routes search into the dedicated Search flow", () => {
     expect(exploreSource).toContain('pathname: "/city/[citySlug]/search"');
     expect(exploreSource).toContain('variant="chips"');
-    expect(exploreSource).toContain('variant="segment"');
+    expect(exploreSource).not.toContain('variant="segment"');
     expect(exploreSource).toContain("<NativeCityMap");
     expect(exploreSource).toContain("<WalkMembershipControl");
-    expect(exploreSource).toContain("dense");
-    expect(exploreSource).toContain("inline");
+    expect(exploreSource).toContain("discoveryCard");
+    expect(exploreSource).toContain("toggleSavedPlace");
   });
 });

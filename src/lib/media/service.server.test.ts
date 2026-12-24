@@ -551,3 +551,43 @@ describe("media service", () => {
     );
   });
 });
+
+describe("city cover slots (#524)", () => {
+  const forbidCitiesManage = (_cityId: number, capability: string) =>
+    capability === "cities:manage" ? Promise.reject(new Error("FORBIDDEN")) : Promise.resolve(context);
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    const repository = await import("@/lib/admin/content/repository.server");
+    vi.mocked(repository.getCmsCity).mockResolvedValue({ id: 7 } as never);
+    getMediaAsset.mockResolvedValue({ id: 19, cityId: 7, approvalStatus: "approved" });
+    attachMedia.mockResolvedValue({ id: 41 });
+    detachMedia.mockResolvedValue({ id: 41 });
+  });
+
+  it.each(["hero", "card"] as const)("requires cities:manage to attach a city %s image", async (purpose) => {
+    requireCityCapability.mockImplementation(forbidCitiesManage);
+    await expect(attachAuthorizedMedia({ entityType: "city", entityId: 7, mediaAssetId: 19, purpose })).rejects.toThrow("FORBIDDEN");
+    expect(attachMedia).not.toHaveBeenCalled();
+  });
+
+  it("still lets media managers attach other city media", async () => {
+    requireCityCapability.mockImplementation(forbidCitiesManage);
+    await attachAuthorizedMedia({ entityType: "city", entityId: 7, mediaAssetId: 19, purpose: "gallery" });
+    expect(attachMedia).toHaveBeenCalledTimes(1);
+  });
+
+  it("requires cities:manage to detach the city cover", async () => {
+    requireCityCapability.mockImplementation(forbidCitiesManage);
+    getMediaAttachment.mockResolvedValue({ id: 41, cityId: 7, purpose: "hero" });
+    await expect(detachAuthorizedMedia("city", 41)).rejects.toThrow("FORBIDDEN");
+    expect(detachMedia).not.toHaveBeenCalled();
+  });
+
+  it("allows staff with cities:manage to change the cover", async () => {
+    requireCityCapability.mockResolvedValue(adminContext);
+    await attachAuthorizedMedia({ entityType: "city", entityId: 7, mediaAssetId: 19, purpose: "hero" });
+    expect(requireCityCapability).toHaveBeenCalledWith(7, "cities:manage");
+    expect(attachMedia).toHaveBeenCalledTimes(1);
+  });
+});

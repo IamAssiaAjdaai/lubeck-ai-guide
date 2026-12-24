@@ -1,4 +1,4 @@
-import { CITYWALK_CITY_PASS_72H } from "@citywalk/traveler-core";
+import { CITYWALK_CITY_PASS_72H, isLubeckCityPassStoreProduct } from "@citywalk/traveler-core";
 
 import type { PurchaseResult, RestoreResult, StoreProduct } from "./cityUnlock";
 
@@ -46,10 +46,10 @@ export class RevenueCatCityPassBilling {
     if (!await this.dependencies.ensureConfigured()) return undefined;
     const plan = (await this.dependencies.loadPlans()).find(
       (candidate) => candidate.packageIdentifier === cityPass.packageIdentifier &&
-        candidate.productIdentifier === cityPass.productIdentifier,
+        isLubeckCityPassStoreProduct(candidate.productIdentifier),
     );
     return plan?.localizedPrice
-      ? { id: plan.productIdentifier, localizedPrice: plan.localizedPrice }
+      ? { id: cityPass.productIdentifier, localizedPrice: plan.localizedPrice }
       : undefined;
   }
 
@@ -58,7 +58,7 @@ export class RevenueCatCityPassBilling {
     const offerings = await this.dependencies.getOfferings();
     const pkg = offerings.current?.availablePackages.find(
       (candidate) => candidate.identifier === cityPass.packageIdentifier &&
-        candidate.product.identifier === cityPass.productIdentifier,
+        isLubeckCityPassStoreProduct(candidate.product.identifier),
     );
     if (!pkg) throw new Error("CITY_PASS_PACKAGE_UNAVAILABLE");
     return pkg;

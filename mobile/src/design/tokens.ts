@@ -42,6 +42,16 @@ export const radius = {
   pill: 999,
 } as const;
 
+/**
+ * Large accessibility text (#501): app chrome (tab labels, header wordmark,
+ * language pill) grows with the system text size only up to this factor, so
+ * German labels never wrap letter by letter. Screen content scales fully.
+ */
+export const CHROME_MAX_FONT_SCALE = 1.4;
+
+/** Display titles (hero → heading) grow up to 2× with the system text size (#501). */
+export const DISPLAY_MAX_FONT_SCALE = 2;
+
 export const typography = {
   hero: {
     fontSize: 34,

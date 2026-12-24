@@ -5,16 +5,27 @@ on:
     branches: [develop]
     paths:
       - "src/app/page.tsx"
+      - "src/app/en/**"
+      - "src/app/museen-hotels/**"
+      - "src/components/traveler-home/**"
+      - "src/components/partner-home/**"
       - "src/app/privacy/**"
       - "src/app/terms/**"
       - "src/app/imprint/**"
       - "src/app/support/**"
+      - "src/app/datenschutz/**"
+      - "src/app/agb/**"
+      - "src/app/impressum/**"
+      - "src/app/hilfe/**"
+      - "src/lib/legalPages.ts"
       - "src/components/legal/**"
       - "src/lib/legal.ts"
       - "scripts/check-launch-routes.mjs"
       - "src/app/landing-preview/**"
       - "src/components/landing/**"
       - "scripts/check-landing-preview.mjs"
+      - "src/proxy.ts"
+      - "src/lib/webSurface.ts"
       - ".github/workflows/landing-preview-validate.yml"
 
 concurrency:
@@ -26,7 +37,9 @@ permissions:
 
 jobs:
   landing-preview:
-    runs-on: ubuntu-latest
+    # Pinned: playwright@1.56.1 (installed below) has no Chromium build for
+    # ubuntu-latest = Ubuntu 26.04. Unpin after upgrading Playwright.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -70,7 +83,7 @@ jobs:
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for i in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:3100/landing-preview > /dev/null; then break; fi
+            if curl --fail --silent http://127.0.0.1:3100/ > /dev/null; then break; fi
             sleep 1
           done
           CITYWALK_PLAYWRIGHT_MODULE="$RUNNER_TEMP/citywalk-ui/node_modules/playwright" node scripts/check-landing-preview.mjs
@@ -82,6 +95,7 @@ jobs:
             CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS="Synthetic Street 1" \
             CITYWALK_LEGAL_OPERATOR_POSTAL_CITY="12345 Synthetic City" \
             CITYWALK_LEGAL_OPERATOR_COUNTRY=Germany \
+            CITYWALK_LEGAL_PUBLICATION_APPROVED=1 \
             ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/citywalk-next-configured.log" 2>&1 &
           SERVER_PID=$!
           for i in {1..30}; do

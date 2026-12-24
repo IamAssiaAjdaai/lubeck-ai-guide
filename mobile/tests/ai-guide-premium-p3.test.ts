@@ -8,16 +8,16 @@ const source = fs.readFileSync(
 );
 
 describe("AI Guide Premium P3", () => {
-  it("upgrades exhausted Free allowance inside the native Premium funnel", () => {
-    expect(source).toMatch(/const showPremiumUpgrade = limitReached && allowance\?\.tier === "free"/);
-    expect(source).toMatch(/router\.navigate\("\/premium"\)/);
+  it("offers the City Pass when the free allowance is used up", () => {
+    expect(source).toMatch(/const showCityPass = limitReached && allowance\?\.tier === "free"/);
+    expect(source).toMatch(/<CityUnlockGate citySlug=\{props\.citySlug\}/);
     expect(source).toMatch(/messages\.guideUnlockPass/);
     expect(source).not.toMatch(/guideUpgradePath/);
   });
 
   it("keeps Premium exhaustion as a limit state without a misleading upsell", () => {
     expect(source).toMatch(/allowance\?\.tier === "premium" \? messages\.guidePremiumLimitTitle/);
-    expect(source).toMatch(/showPremiumUpgrade \? \(/);
+    expect(source).toMatch(/showCityPass \? \(/);
     expect(source).toMatch(/allowance\?\.tier === "free"/);
   });
 

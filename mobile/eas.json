@@ -5,6 +5,7 @@
   },
   "build": {
     "development": {
+      "channel": "development",
       "developmentClient": true,
       "distribution": "internal",
       "env": {
@@ -12,6 +13,7 @@
       }
     },
     "preview": {
+      "channel": "preview",
       "distribution": "internal",
       "environment": "preview",
       "env": {
@@ -29,27 +31,39 @@
       }
     },
     "store-beta": {
+      "channel": "store-beta",
+      "extends": "production",
       "distribution": "store",
-      "environment": "preview",
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_CITYWALK_ENV": "preview",
+        "EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS": "1",
         "EXPO_PUBLIC_CITYWALK_GOOGLE_AUTH": "1",
         "EXPO_PUBLIC_CITYWALK_APPLE_AUTH": "1"
       }
     },
     "production": {
+      "channel": "production",
+      "distribution": "store",
       "autoIncrement": true,
+      "credentialsSource": "remote",
+      "android": {
+        "buildType": "app-bundle"
+      },
       "env": {
         "EXPO_PUBLIC_CITYWALK_ENV": "production",
-        "EXPO_PUBLIC_CITYWALK_API_ORIGIN": "https://getcitywalk.com"
+        "EXPO_PUBLIC_CITYWALK_API_ORIGIN": "https://getcitywalk.com",
+        "EXPO_PUBLIC_CITYWALK_REVENUECAT_PREMIUM": "0",
+        "EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS": "0",
+        "EXPO_PUBLIC_CITYWALK_UNLOCK_PREVIEW": "0",
+        "EXPO_PUBLIC_CITYWALK_BILLING": "disabled"
       },
       "environment": "production"
     },
     "billing-sandbox": {
+      "channel": "billing-sandbox",
       "developmentClient": true,
       "distribution": "internal",
       "environment": "preview",
@@ -61,6 +75,15 @@
       "ios": {
         "buildConfiguration": "Debug"
       },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "christmas-qa": {
+      "channel": "christmas-qa",
+      "extends": "production",
+      "distribution": "internal",
+      "autoIncrement": false,
       "android": {
         "buildType": "apk"
       }
@@ -76,6 +99,6 @@
         "ascAppId": "6815815964"
       }
     },
-    "production": {}
+    "production": { "ios": { "ascAppId": "6815815964" } }
   }
 }

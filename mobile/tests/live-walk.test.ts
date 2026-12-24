@@ -36,11 +36,11 @@ describe("Live Walk execution semantics", () => {
       'if (status === "inactive") {\n    await disableCitywalkLiveWalk();',
     );
     expect(
-      backgroundWalkSource.match(/authorizePremiumLiveWalkUpdate\(\)/g)?.length,
+      backgroundWalkSource.match(/authorizePremiumLiveWalkUpdate\((?:session|walk: LiveWalkSession)\)/g)?.length,
     ).toBeGreaterThanOrEqual(4);
     expect(
       backgroundWalkSource.match(
-        /if \(!await authorizePremiumLiveWalkUpdate\(\)\) return/g,
+        /if \(!await authorizePremiumLiveWalkUpdate\(session\)\) return/g,
       )?.length,
     ).toBeGreaterThanOrEqual(3);
   });

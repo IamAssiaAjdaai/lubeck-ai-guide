@@ -1,4 +1,5 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -49,6 +50,14 @@ describe("editorial workflow actions", () => {
 
     expect(screen.getByText(/verify this city/i)).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "Reference link" })).toBeTruthy();
+  });
+
+  it("disables Submit for review while the publishing checklist blocks", () => {
+    const { container, unmount } = render(<PublicationActions action={action} cityId={7} entity="place" id={1} staff={staff("content_editor")} status="draft" submitBlocked />);
+    const submit = within(container).getByRole("button", { name: "Send for review place" });
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveAttribute("aria-describedby", "publish-checklist-title");
+    unmount();
   });
 
   it("shows submit, but not approval or publication, to an editor", () => {
