@@ -2,7 +2,7 @@ import { uxCopy } from "../design/uxCopy";
 import { nativePlaceName } from "../lib/displayNames";
 import { Camera, Map, Marker, GeoJSONSource, Layer, type CameraRef } from "@maplibre/maplibre-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import { colors, radius, spacing, typography } from "../design/tokens";
 import { practicalKindIcons, practicalKindLabel } from "../lib/practicalPresentation";
@@ -25,7 +25,7 @@ import { NativeIcon } from "./NativeIcon";
 
 const MAP_STYLE_URL = resolveMapStyleUrl();
 
-export function NativeCityMap({ citySlug, places, routeStart, routeFinish, currentSlug, onLocation, followUserLocation = false, compact = false, previewCompact = false, liveFocus = false, photoPins = false, renderPin, routeOverview, onSelectPlace }: Readonly<{
+export function NativeCityMap({ citySlug, places, routeStart, routeFinish, currentSlug, onLocation, followUserLocation = false, compact = false, previewCompact = false, liveFocus = false, tall = false, photoPins = false, renderPin, routeOverview, onSelectPlace }: Readonly<{
   /** Browsing map: each place is a round photo that opens its page. */
   photoPins?: boolean;
   /** Draws one place as a pin; used with `photoPins`. */
@@ -43,7 +43,11 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
   compact?: boolean;
   previewCompact?: boolean;
   liveFocus?: boolean;
+  /** Browsing map that takes most of the screen height. */
+  tall?: boolean;
 }>) {
+  const { height: windowHeight } = useWindowDimensions();
+  const tallHeight = { height: Math.max(420, Math.round(windowHeight * 0.58)) };
   const { messages, locale } = useNativeLocale();
   const cameraRef = useRef<CameraRef>(null);
   const onLocationRef = useRef(onLocation);
@@ -148,7 +152,7 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
   return (
     <View style={styles.shell}>
       {mapFailed ? (
-        <View accessibilityRole="alert" style={[styles.fallback, routeOverview && styles.overviewMap, compact && styles.compactMap, previewCompact && styles.previewCompactMap, liveFocus && styles.liveMap]}>
+        <View accessibilityRole="alert" style={[styles.fallback, routeOverview && styles.overviewMap, compact && styles.compactMap, previewCompact && styles.previewCompactMap, liveFocus && styles.liveMap, tall && tallHeight]}>
           <AppText variant="caption" style={styles.statusText}>{walkCopy(locale).mapUnavailable}</AppText>
           <AppText>{walkCopy(locale).mapFallbackHelp}</AppText>
           <PrimaryButton label={walkCopy(locale).retry} onPress={() => { setLoaded(false); setMapFailed(false); setAttempt(v => v + 1); }} />
@@ -158,7 +162,7 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
           key={attempt}
           mapStyle={MAP_STYLE_URL}
           onDidFinishRenderingMapFully={() => { if (!loaded && routeOverview) fitOverview(); setLoaded(true); }}
-          style={[styles.map, routeOverview && styles.overviewMap, compact && styles.compactMap, liveFocus && styles.liveMap]}
+          style={[styles.map, routeOverview && styles.overviewMap, compact && styles.compactMap, liveFocus && styles.liveMap, tall && tallHeight]}
           compass
           attribution
           onRegionDidChange={photoPins ? event => setZoom(event.nativeEvent.zoom) : undefined}
@@ -208,7 +212,7 @@ export function NativeCityMap({ citySlug, places, routeStart, routeFinish, curre
           ) : null}
         </Map>
       )}
-      {!loaded && !mapFailed ? <View pointerEvents="none" accessibilityRole="progressbar" accessibilityLabel={uxCopy(locale).map} style={[StyleSheet.absoluteFill, styles.loadingOverlay, compact && styles.compactLoadingOverlay, previewCompact && styles.previewCompactLoadingOverlay, liveFocus && styles.liveLoadingOverlay, routeOverview && styles.overviewLoadingOverlay]}>
+      {!loaded && !mapFailed ? <View pointerEvents="none" accessibilityRole="progressbar" accessibilityLabel={uxCopy(locale).map} style={[StyleSheet.absoluteFill, styles.loadingOverlay, compact && styles.compactLoadingOverlay, previewCompact && styles.previewCompactLoadingOverlay, liveFocus && styles.liveLoadingOverlay, routeOverview && styles.overviewLoadingOverlay, tall && { bottom: undefined, ...tallHeight }]}>
         <NativeIcon ios="map" android="map" color={colors.primary} size={30} />
         <ActivityIndicator color={colors.primary} />
         <AppText>{uxCopy(locale).map}</AppText>

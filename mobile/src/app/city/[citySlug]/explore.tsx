@@ -152,7 +152,7 @@ function ExploreContent({ data: { city, places, seasonalExperiences = [] }, seas
       </View>
       {saveError ? <View style={styles.header}><StatusMessage tone="error">{messages.tripSaveFailed}</StatusMessage>{!saveReady ? <PrimaryButton tone="secondary" label={messages.retry} onPress={reloadSaved} /> : null}</View> : null}
       {view === "map" ? <CityPassMapButton citySlug={city.slug} cityName={nativeCityName(city.slug, city.content.name, locale)} /> : null}
-      {view === "map" ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} photoPins renderPin={(place, index) => <MapPhotoPin citySlug={city.slug} place={place} index={index} locale={locale} onOpen={slug => router.navigate({ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug: city.slug, placeSlug: slug } })} />} /> : null}
+      {view === "map" ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} tall photoPins renderPin={(place, index) => <MapPhotoPin citySlug={city.slug} place={place} index={index} locale={locale} onOpen={slug => router.navigate({ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug: city.slug, placeSlug: slug } })} />} /> : null}
     </View>}
     ListEmptyComponent={view === "list" ? <EmptyState title={messages.places} description={t.noEligible} icon={<NativeIcon ios="magnifyingglass" android="search" />} /> : null}
     renderItem={({ item: place }) => <ExplorePlaceRow citySlug={city.slug} locale={locale} place={place} visitMinutes={messages.visitMinutes} timezone={city.timezone}
