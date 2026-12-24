@@ -10,8 +10,8 @@ describe("Saved P2 presentation", () => {
   });
 
   it("shows saved places before saved walks in compact grouped rows", () => {
-    const places = savedSource.indexOf("<SectionTitle>{t.places}</SectionTitle>");
-    const walks = savedSource.indexOf('<SectionTitle>{translate(locale, "saved.trips")}</SectionTitle>');
+    const places = savedSource.indexOf('{tab === "places" ? <View style={styles.savedSection}>');
+    const walks = savedSource.indexOf('{tab === "places" ? null : <View style={styles.savedSection}>');
 
     expect(places).toBeGreaterThan(-1);
     expect(walks).toBeGreaterThan(places);
