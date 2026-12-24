@@ -36,10 +36,9 @@ describe("Places V2 compact cards", () => {
     expect(citySource).toContain('{city.content.description}');
     expect(citySource).toContain('nativeCityName(city.slug, city.content.name, locale)');
   });
-  it("keeps map/category filtering and compact tour previews", () => {
+  it("keeps category filtering and compact tour previews", () => {
     expect(citySource).toContain("setCategory");
-    expect(citySource).toContain("setMapVisible");
-    expect(citySource).toContain("NativeCityMap");
+    expect(citySource).not.toContain("setMapVisible");
     expect(citySource).toContain("stopNames.join");
     expect(citySource).toContain("numberOfLines={expanded ? undefined : 3}");
   });

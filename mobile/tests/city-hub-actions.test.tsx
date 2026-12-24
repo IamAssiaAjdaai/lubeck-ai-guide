@@ -20,6 +20,7 @@ const flatten = (style: unknown): Record<string, unknown> =>
 vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: { useSession: () => ({ data: state.userId ? { user: { id: state.userId } } : null }) } }));
 vi.mock("../src/lib/travelerStyle", () => ({ loadTravelerStyle: state.interestsLoaded }));
 vi.mock("../src/components/CityPhotoCredits", () => ({ CityPhotoCredits: () => null }));
+vi.mock("../src/components/LocaleSelector", () => ({ LocaleSelector: () => null }));
 vi.mock("../src/components/CityHubHero", () => ({ CityHubHero: () => null }));
 vi.mock("expo-router", () => ({
   useRoute: () => ({ key: "hub-route", params: { citySlug: state.citySlug, returnToPlanner: state.returnToPlanner, ...state.s08ReturnParams } }),
@@ -128,22 +129,30 @@ function measurePlaces() {
     state.placesLayout?.({ nativeEvent: { layout: { y: 320 } } });
   });
 }
+// Places now sit in a swipeable row; read their order from the links they open.
+function placeOrder() {
+  const slugs = Array.from(screen.getByTestId("city-hub-places-carousel").querySelectorAll("[data-route]"))
+    .map(node => JSON.parse(node.getAttribute("data-route")!)?.params?.placeSlug as string | undefined).filter((slug): slug is string => !!slug);
+  return Array.from(new Set(slugs)).join(",");
+}
 function routeFor(button: HTMLElement) {
   return JSON.parse(button.closest("[data-route]")!.getAttribute("data-route")!);
 }
 
 describe("focused native City Hub actions (native bridges mocked)", () => {
-  it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("offers three round shortcuts and one primary builder in %s", locale => {
+  it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("offers four round shortcuts and a Plan a walk chip in %s", locale => {
     state.locale = locale;
     render(<CityScreen />);
     const t = walkCopy(locale);
     const group = screen.getByTestId("city-hub-round-shortcuts");
     const actions = within(group).getAllByRole("button");
-    expect(actions.map(action => action.getAttribute("aria-label"))).toEqual([t.places, t.near, t.ask]);
+    const labels = actions.map(action => action.getAttribute("aria-label"));
+    expect(labels).toHaveLength(4);
+    expect([labels[0], labels[1], labels[3]]).toEqual([t.places, t.near, t.ask]);
+    expect(routeFor(actions[2])).toEqual({ pathname: "/city/[citySlug]/routes", params: { citySlug: "lubeck" } });
     expect(JSON.parse(group.dataset.style!)).toMatchObject({ direction: locale === "ar" ? "rtl" : "ltr" });
     const builder = screen.getByRole("button", { name: t.build });
-    expect(builder.dataset.tone).toBe("primary");
-    expect(screen.getAllByRole("button").filter(button => button.dataset.tone === "primary")).toEqual([builder]);
+    expect(screen.getAllByRole("button").filter(button => button.dataset.tone === "primary")).toEqual([]);
     expect(routeFor(builder)).toEqual({ pathname: "/city/[citySlug]/walk", params: { citySlug: "lubeck" } });
     expect(routeFor(within(group).getByRole("button", { name: t.ask }))).toEqual({ pathname: "/city/[citySlug]/assistant", params: { citySlug: "lubeck" } });
     expect(within(group).queryByRole("button", { name: t.saved })).toBeNull();
@@ -170,7 +179,7 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     const view = render(<CityScreen />);
     for (const scale of [1, 1.1, 1.3, 2, 3, 1]) {
       state.fontScale = scale; view.rerender(<CityScreen />);
-      if (scale <= 1.05) { expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(3); continue; }
+      if (scale <= 1.05) { expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(4); continue; }
       const actions = within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button");
       expect(actions).toHaveLength(3);
       for (const [index, action] of actions.entries()) {
@@ -206,14 +215,14 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     let resolveLocation!: (value: unknown) => void;
     state.requestLocation.mockImplementationOnce(() => new Promise(resolve => { resolveLocation = resolve; }));
     render(<CityScreen />); measurePlaces();
-    expect(screen.getByTestId("visible-places").dataset.order).toBe("far-place,near-place");
+    expect(placeOrder()).toBe("far-place,near-place");
     const near = screen.getByRole("button", { name: walkCopy("en").near });
     fireEvent.click(near); fireEvent.click(near);
     expect(state.requestLocation).toHaveBeenCalledTimes(1);
     expect((near as HTMLButtonElement).disabled).toBe(true);
     await act(async () => resolveLocation({ status: "available", location: { latitude: 53.86, longitude: 10.68 } }));
     expect((near as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByTestId("visible-places").dataset.order).toBe("near-place,far-place");
+    expect(placeOrder()).toBe("near-place,far-place");
     expect(screen.getByRole("status").textContent).toBe(walkCopy("en").nearest);
     expect(state.scrollToOffset).toHaveBeenCalledWith({ offset: 340, animated: true });
   });
@@ -222,7 +231,7 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     render(<CityScreen />);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: walkCopy("en").near })));
     expect(screen.getByRole("status").textContent).toBe(walkCopy("en").gpsHelp);
-    expect(screen.getByTestId("visible-places").dataset.order).toBe("far-place,near-place");
+    expect(placeOrder()).toBe("far-place,near-place");
     expect(state.scrollToOffset).not.toHaveBeenCalled();
     expect((screen.getByRole("button", { name: walkCopy("en").near }) as HTMLButtonElement).disabled).toBe(false);
   });
