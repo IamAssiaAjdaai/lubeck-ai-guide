@@ -20,6 +20,7 @@ const flatten = (style: unknown): Record<string, unknown> =>
 vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: { useSession: () => ({ data: state.userId ? { user: { id: state.userId } } : null }) } }));
 vi.mock("../src/lib/travelerStyle", () => ({ loadTravelerStyle: state.interestsLoaded }));
 vi.mock("../src/components/CityPhotoCredits", () => ({ CityPhotoCredits: () => null }));
+vi.mock("../src/components/LocaleSelector", () => ({ LocaleSelector: () => null }));
 vi.mock("../src/components/CityHubHero", () => ({ CityHubHero: () => null }));
 vi.mock("expo-router", () => ({
   useRoute: () => ({ key: "hub-route", params: { citySlug: state.citySlug, returnToPlanner: state.returnToPlanner, ...state.s08ReturnParams } }),

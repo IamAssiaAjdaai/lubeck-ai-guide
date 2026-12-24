@@ -15,9 +15,13 @@ describe("Explore reference look", () => {
     expect(hub).toContain('testID="city-hub-plan-chip"');
     expect(hub).toContain("accessibilityLabel={t.build}");
   });
-  it("has four round shortcuts including Walks, and a Suggested walks link", () => {
+  it("has four round shortcuts including Walks, with no arrow on the Suggested walks heading", () => {
     expect(hub).toContain("walksLabel");
-    expect(hub).toContain('testID="city-hub-suggested-link"');
+    expect(hub).not.toContain('testID="city-hub-suggested-link"');
     expect(hub).toContain('pathname: "/city/[citySlug]/routes"');
+  });
+  it("drops the logo bar on the hub and shows a trailing 'more walks coming' card", () => {
+    expect(header).toContain("<LocaleSelector");
+    expect(hub).toContain('testID="city-hub-more-walks"');
   });
 });

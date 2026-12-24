@@ -157,7 +157,7 @@ export function VirtualizedScreen<T>({
       style={[styles.safeArea, { direction }]}
       edges={getScreenSafeAreaEdges(includeTopSafeArea)}
     >
-      <NativeBrand variant={brandVariant} />
+      {brandVariant === "city-hub" ? null : <NativeBrand variant={brandVariant} />}
       <View style={styles.scrollArea}>
       <FlatList
         {...props}

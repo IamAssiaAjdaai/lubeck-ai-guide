@@ -9,6 +9,7 @@ import type { PublicPlace } from "../src/lib/api/contracts";
 const state = vi.hoisted(() => ({ locale: "en" as "en" | "de" | "ar", openURL: vi.fn() }));
 vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: { useSession: () => ({ data: null }) } }));
 vi.mock("../src/components/CityPhotoCredits", () => ({ CityPhotoCredits: () => null }));
+vi.mock("../src/components/LocaleSelector", () => ({ LocaleSelector: () => null }));
 vi.mock("expo-router", () => ({
   useRoute: () => ({ key: "hub", params: { citySlug: "lubeck" } }),
   useNavigation: () => ({ isFocused: () => true, setParams: vi.fn(), getState: () => undefined, dispatch: vi.fn() }),

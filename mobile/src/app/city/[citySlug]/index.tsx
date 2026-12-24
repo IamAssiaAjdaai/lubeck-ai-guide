@@ -116,6 +116,7 @@ export default function CityScreen() {
   const searchLabel = { de: "Was möchtest du sehen?", en: "What do you want to see?", da: "Hvad vil du se?", es: "¿Qué quieres ver?", nl: "Wat wil je zien?", sv: "Vad vill du se?", ar: "ماذا تريد أن ترى؟" }[locale];
   const walksLabel = { de: "Spaziergänge", en: "Walks", da: "Gåture", es: "Paseos", nl: "Wandelingen", sv: "Promenader", ar: "مسارات" }[locale];
   const planChip = { de: "Planen", en: "Plan", da: "Planlæg", es: "Planear", nl: "Plannen", sv: "Planera", ar: "خطّط" }[locale];
+  const moreWalks = { de: "Weitere Spaziergänge folgen bald", en: "More walks coming soon", da: "Flere gåture kommer snart", es: "Pronto habrá más paseos", nl: "Meer wandelingen volgen binnenkort", sv: "Fler promenader kommer snart", ar: "المزيد من المسارات قريبًا" }[locale];
   const labels = discoveryCopy(locale);
   const [near, setNear] = useState<{ lat: number; lng: number }>();
   const [locationMessage, setLocationMessage] = useState("");
@@ -276,12 +277,7 @@ export default function CityScreen() {
             <SeasonalCityLinks data={cityState.data} locale={locale} />
             {tours.length > 0 ? (
               <View style={styles.section}>
-                <Link href={{ pathname: "/city/[citySlug]/routes", params: { citySlug: city.slug } }} asChild>
-                  <PressableSurface accessibilityRole="link" accessibilityLabel={t.suggested} testID="city-hub-suggested-link" style={StyleSheet.flatten([styles.sectionLink, nativeRowStyle(appDirection)])}>
-                    <AppText accessibilityRole="header" style={styles.sectionTitle}>{t.suggested}</AppText>
-                    <NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} size={20} color="#09234D" />
-                  </PressableSurface>
-                </Link>
+                <AppText accessibilityRole="header" style={styles.sectionTitle}>{t.suggested}</AppText>
                 {textLayout.expanded ? suggestedTours.map((tour) => (
                   <TourCard key={tour.slug} citySlug={city.slug} tour={tour} places={places} messages={messages} appDirection={appDirection} />
                 )) : (
@@ -294,6 +290,10 @@ export default function CityScreen() {
                         <TourCard citySlug={city.slug} tour={tour} places={places} messages={messages} appDirection={appDirection} />
                       </View>
                     ))}
+                    <View testID="city-hub-more-walks" style={[styles.moreWalks, { width: carouselCardWidth }]}>
+                      <NativeIcon ios="figure.walk" android="directions_walk" size={28} color={colors.primary} />
+                      <AppText style={styles.moreWalksText}>{moreWalks}</AppText>
+                    </View>
                   </ScrollView>
                 )}
               </View>
@@ -648,7 +648,8 @@ const styles = StyleSheet.create({
     boxShadow: "0px 5px 18px rgba(9,35,77,0.035)",
   },
   searchPill: { minHeight: 56, alignItems: "center", gap: spacing.xs, paddingStart: spacing.md, paddingEnd: 6, borderRadius: 28, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: "#DCE6F0", boxShadow: "0px 4px 14px rgba(9,35,77,0.10)" },
-  sectionLink: { minHeight: 44, alignItems: "center", gap: 6, alignSelf: "flex-start" },
+  moreWalks: { minHeight: 180, alignItems: "center", justifyContent: "center", gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: colors.primarySoft },
+  moreWalksText: { textAlign: "center", color: colors.primary, fontWeight: "600" },
   searchTap: { flex: 1, minWidth: 0, minHeight: 44, alignItems: "center", gap: spacing.sm },
   planChip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.primarySoft, maxWidth: "36%" },
   planChipText: { color: colors.primary, fontWeight: "700" },
