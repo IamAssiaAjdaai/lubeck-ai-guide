@@ -222,27 +222,15 @@ describe("account management with real capability boundaries", () => {
     await screen.findByText(copy("lifecycle.unavailable")); expect(screen.queryByText(copy("lifecycle.resetRequested"))).toBeNull();
     press("profile.sendResetLink"); await screen.findByText(copy("lifecycle.resetRequested"));
   });
-  it("renders a traveler-first profile from real saved activity and entitlement state", async () => {
+  it("is an account-management page and does not repeat the profile cards", async () => {
     signedIn();
-    mocks.accountWalks = [{ id: "account-walk-1", citySlug: "lubeck" }];
-    mocks.savedPlaces = [
-      { citySlug: "lubeck", slug: "holstentor", name: "Holstentor" },
-      { citySlug: "hamburg", slug: "speicherstadt", name: "Speicherstadt" },
-    ];
-    mocks.readCityUnlock.mockResolvedValue({ active: true, tier: "city_pass", expiresAt: 1 });
     render(<AccountScreen />);
     expect(await screen.findByText(copy("profile.explorerTitle"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.travelStyle"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.interest_history"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.interest_architecture"))).toBeTruthy();
-    expect(screen.getByRole("button", { name: copy("profile.editPreferences") })).toBeTruthy();
-    expect(screen.getByText(copy("profile.yourActivity"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.cityExplorerPass").replace("{city}", "Lübeck"))).toBeTruthy();
-    expect(screen.getByText(copy("profile.passActive"))).toBeTruthy();
-    await waitFor(() => expect(screen.getAllByText("2").length).toBeGreaterThanOrEqual(2));
-    expect(screen.getByText("1")).toBeTruthy();
-    expect(screen.queryByText(`${messages().language} · English`)).toBeNull();
-    expect(screen.queryByRole("button", { name: messages().savedTrips })).toBeNull();
+    expect(screen.getByRole("button", { name: copy("profile.editProfile") })).toBeTruthy();
+    expect(screen.getByRole("button", { name: messages().signOut })).toBeTruthy();
+    expect(screen.queryByText(copy("profile.travelStyle"))).toBeNull();
+    expect(screen.queryByText(copy("profile.yourActivity"))).toBeNull();
+    expect(screen.queryByText(copy("profile.citywalkPass"))).toBeNull();
   });
 
   it("shows the exact build API diagnostics and can verify the parsed city response", async () => {

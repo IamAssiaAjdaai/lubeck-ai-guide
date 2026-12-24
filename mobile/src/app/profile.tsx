@@ -177,6 +177,11 @@ export default function ProfileScreen() {
                 </View>
               ))}
             </View>
+            <PrimaryButton
+              label={label("profile.editPreferences")}
+              tone="secondary"
+              onPress={() => router.push({ pathname: "/account", params: { entry: "preferences" } })}
+            />
           </View>
 
           {activityLoading ? <CitywalkLoading compact label={label("profile.yourActivity")} /> : (
