@@ -798,5 +798,30 @@
     "moreInApp": "Mer i CITYWALK-appen",
     "noAudio": "Det finns inget ljud för den här platsen ännu.",
     "audioLanguage": "Ljudspråk"
+  },
+  "feedback": {
+    "rowTitle": "Skicka feedback",
+    "rowDetail": "Berätta vad som fungerar och vad som inte gör det – var som helst i appen.",
+    "aboutLabel": "Vad gäller det?",
+    "areaWalkPlan": "Promenadplan",
+    "areaMap": "Karta",
+    "areaGuide": "Guide",
+    "areaPlaces": "Platser",
+    "areaCityPass": "City Pass",
+    "areaOther": "Något annat",
+    "ratingLabel": "Hur är din upplevelse?",
+    "ratingStars": "{n} av 5 stjärnor",
+    "messageLabel": "Ditt meddelande",
+    "messagePlaceholder": "Vad hände, eller vad skulle göra det bättre?",
+    "includeContext": "Skicka med skärmen jag var på och min appversion",
+    "send": "Skicka feedback",
+    "sending": "Skickar…",
+    "sentTitle": "Tack",
+    "sentDetail": "Vi läser varje meddelande. Din feedback hjälper oss att förbättra CITYWALK.",
+    "done": "Klart",
+    "close": "Stäng",
+    "errorGeneric": "Din feedback skickades inte. Kontrollera anslutningen och försök igen.",
+    "errorTooMany": "För många meddelanden på kort tid. Försök igen om några minuter.",
+    "errorEmpty": "Skriv ett kort meddelande först."
   }
 }

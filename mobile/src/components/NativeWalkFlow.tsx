@@ -1626,16 +1626,6 @@ export function NativeWalkFlow({
           {stage === "preview" && deadline && eta > deadline ? (
             <StatusMessage>{t.late}</StatusMessage>
           ) : null}
-          {stage === "preview" ? (
-            <PrimaryButton
-              label={showMap ? translate(locale, "planner.showLess") : t.map}
-              tone="secondary"
-              onPress={() => setShowMap((v) => !v)}
-              leadingIcon={
-                <NativeIcon ios="map" android="map" color={colors.primary} />
-              }
-            />
-          ) : null}
           {stage === "active" && !isLiveActive ? (
             <PrimaryButton
               label={showMap ? translate(locale, "planner.showLess") : t.map}
@@ -1651,8 +1641,8 @@ export function NativeWalkFlow({
               routeStart={journey.position}
               routeFinish={journey.finish}
               currentSlug={current?.slug}
-              compact={stage === "active" && isLiveActive}
-              previewCompact={(stage === "preview" || (stage === "active" && !isLiveActive)) && !showMap}
+              compact={stage === "preview" || (stage === "active" && isLiveActive)}
+              previewCompact={stage === "active" && !isLiveActive && !showMap}
               liveFocus={isLiveActive}
               followUserLocation={stage === "active" && activeMode === "live" && premium.active}
               onLocation={(point) => {
@@ -1670,7 +1660,6 @@ export function NativeWalkFlow({
           ) : null}
           {stage === "preview" ? (
             <>
-              {itinerary(route.places, true, true, true)}
               {startStatus === "loading" ? <CitywalkLoading compact label={discoveryCopy(locale).loadingWalkContent} /> :
                 startStatus !== "ready" ? <StatusMessage>{startStatus === "empty" ? t.emptyHelp : t.planContentUnavailable}</StatusMessage> : null}
               <PrimaryButton
@@ -1696,6 +1685,7 @@ export function NativeWalkFlow({
                 }
                 onPress={() => premium.active ? void start("live") : unlockPremium()}
               /> : null}
+              {itinerary(route.places, true, true, true)}
               {saveFeedback}
               <View style={styles.actionRow}>
                 <PrimaryButton
@@ -1713,6 +1703,14 @@ export function NativeWalkFlow({
                   onPress={() => void save()}
                 />
               </View>
+              <PressableSurface
+                accessibilityRole="link"
+                accessibilityLabel={translate(locale, "feedback.rowTitle")}
+                onPress={() => router.navigate({ pathname: "/feedback", params: { area: "walk_plan", screen: "walk-plan" } })}
+                style={styles.feedbackLink}
+              >
+                <AppText variant="label" style={styles.feedbackLinkText}>{translate(locale, "feedback.rowTitle")}</AppText>
+              </PressableSurface>
             </>
           ) : (
             <>

@@ -798,5 +798,30 @@
     "moreInApp": "More in the CITYWALK app",
     "noAudio": "There is no audio for this place yet.",
     "audioLanguage": "Audio language"
+  },
+  "feedback": {
+    "rowTitle": "Send feedback",
+    "rowDetail": "Tell us what works and what doesn't, anywhere in the app.",
+    "aboutLabel": "What is it about?",
+    "areaWalkPlan": "Walk plan",
+    "areaMap": "Map",
+    "areaGuide": "Guide",
+    "areaPlaces": "Places",
+    "areaCityPass": "City Pass",
+    "areaOther": "Something else",
+    "ratingLabel": "How is your experience?",
+    "ratingStars": "{n} of 5 stars",
+    "messageLabel": "Your message",
+    "messagePlaceholder": "What happened, or what would make it better?",
+    "includeContext": "Include the screen I was on and my app version",
+    "send": "Send feedback",
+    "sending": "Sending…",
+    "sentTitle": "Thank you",
+    "sentDetail": "We read every message. Your feedback helps us improve CITYWALK.",
+    "done": "Done",
+    "close": "Close",
+    "errorGeneric": "Your feedback was not sent. Check your connection and try again.",
+    "errorTooMany": "Too many messages in a short time. Please try again in a few minutes.",
+    "errorEmpty": "Write a short message first."
   }
 }

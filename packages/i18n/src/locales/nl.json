@@ -798,5 +798,30 @@
     "moreInApp": "Meer in de CITYWALK-app",
     "noAudio": "Er is nog geen audio voor deze plek.",
     "audioLanguage": "Audiotaal"
+  },
+  "feedback": {
+    "rowTitle": "Feedback sturen",
+    "rowDetail": "Vertel ons wat goed werkt en wat niet – overal in de app.",
+    "aboutLabel": "Waar gaat het over?",
+    "areaWalkPlan": "Wandelplan",
+    "areaMap": "Kaart",
+    "areaGuide": "Gids",
+    "areaPlaces": "Plekken",
+    "areaCityPass": "City Pass",
+    "areaOther": "Iets anders",
+    "ratingLabel": "Hoe is je ervaring?",
+    "ratingStars": "{n} van 5 sterren",
+    "messageLabel": "Je bericht",
+    "messagePlaceholder": "Wat gebeurde er, of wat zou het beter maken?",
+    "includeContext": "Stuur het scherm waarop ik zat en mijn appversie mee",
+    "send": "Feedback sturen",
+    "sending": "Versturen…",
+    "sentTitle": "Bedankt",
+    "sentDetail": "We lezen elk bericht. Je feedback helpt ons CITYWALK te verbeteren.",
+    "done": "Klaar",
+    "close": "Sluiten",
+    "errorGeneric": "Je feedback is niet verstuurd. Controleer je verbinding en probeer het opnieuw.",
+    "errorTooMany": "Te veel berichten in korte tijd. Probeer het over een paar minuten opnieuw.",
+    "errorEmpty": "Schrijf eerst een kort bericht."
   }
 }

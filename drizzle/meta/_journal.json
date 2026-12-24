@@ -267,6 +267,13 @@
       "when": 1797731821786,
       "tag": "0037_city_pass_walks",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798124997975,
+      "tag": "0038_app_feedback",
+      "breakpoints": true
     }
   ]
 }

@@ -798,5 +798,30 @@
     "moreInApp": "Mere i CITYWALK-appen",
     "noAudio": "Der er endnu ingen lyd til dette sted.",
     "audioLanguage": "Lydsprog"
+  },
+  "feedback": {
+    "rowTitle": "Send feedback",
+    "rowDetail": "Fortæl os, hvad der virker, og hvad der ikke gør – overalt i appen.",
+    "aboutLabel": "Hvad handler det om?",
+    "areaWalkPlan": "Gåtur-plan",
+    "areaMap": "Kort",
+    "areaGuide": "Guide",
+    "areaPlaces": "Steder",
+    "areaCityPass": "City Pass",
+    "areaOther": "Noget andet",
+    "ratingLabel": "Hvordan er din oplevelse?",
+    "ratingStars": "{n} af 5 stjerner",
+    "messageLabel": "Din besked",
+    "messagePlaceholder": "Hvad skete der, eller hvad kunne gøre det bedre?",
+    "includeContext": "Medsend den skærm, jeg var på, og min appversion",
+    "send": "Send feedback",
+    "sending": "Sender…",
+    "sentTitle": "Tak",
+    "sentDetail": "Vi læser hver besked. Din feedback hjælper os med at gøre CITYWALK bedre.",
+    "done": "Færdig",
+    "close": "Luk",
+    "errorGeneric": "Din feedback blev ikke sendt. Tjek din forbindelse, og prøv igen.",
+    "errorTooMany": "For mange beskeder på kort tid. Prøv igen om nogle minutter.",
+    "errorEmpty": "Skriv først en kort besked."
   }
 }

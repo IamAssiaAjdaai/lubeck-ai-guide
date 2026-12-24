@@ -216,6 +216,14 @@ export default function ProfileScreen() {
         <View style={styles.menu} testID="profile-legal-menu">
           <ProfileRow
             direction={direction}
+            ios="bubble.left"
+            android="chat_bubble_outline"
+            title={label("feedback.rowTitle")}
+            detail={label("feedback.rowDetail")}
+            onPress={() => router.navigate({ pathname: "/feedback", params: { screen: "profile" } })}
+          />
+          <ProfileRow
+            direction={direction}
             ios="doc.text"
             android="description"
             title={photoCreditsCopy(locale).legalTitle}
