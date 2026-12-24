@@ -187,8 +187,8 @@ export default function ProfileScreen() {
           {activityLoading ? <CitywalkLoading compact label={label("profile.yourActivity")} /> : (
             <View style={styles.metrics} testID="profile-activity">
               <Metric value={citySlugs.size} label={label("profile.activityCities")} />
-              <Metric value={walkKeys.size} label={label("profile.activityWalks")} />
-              <Metric value={localActivity.savedPlaces} label={label("profile.activitySavedPlaces")} />
+              <Metric value={walkKeys.size} label={copy.trips} />
+              <Metric value={localActivity.savedPlaces} label={messages.places} />
             </View>
           )}
 
