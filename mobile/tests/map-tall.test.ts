@@ -7,5 +7,5 @@ const explore = readFileSync(new URL("../src/app/city/[citySlug]/explore.tsx", i
 it("lets the browsing map take most of the screen height", () => {
   expect(map).toContain("tall && tallHeight");
   expect(map).toContain("windowHeight * 0.58");
-  expect(explore).toContain("<NativeCityMap citySlug={city.slug} places={visiblePlaces} tall photoPins");
+  expect(explore).toContain("<NativeCityMap citySlug={city.slug} places={visiblePlaces} tall onLocation={setHere} photoPins");
 });
