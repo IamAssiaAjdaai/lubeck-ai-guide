@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   intro: { padding: 14, gap: 10, borderRadius: 22, backgroundColor: colors.text },
   title: { color: colors.surface, fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 28, lineHeight: 34, fontWeight: "700", letterSpacing: -0.5 },
   muted: { color: colors.textMuted },
-  search: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, padding: 10, backgroundColor: colors.surface, borderRadius: 12 },
+  search: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: colors.surface, borderRadius: 26 },
   searchLabel: { flex: 1, color: colors.textMuted, fontSize: 13, lineHeight: 19 },
   resultControls: { alignItems: "center", justifyContent: "space-between", gap: 8 },
   viewSwitch: { minWidth: 176 },
