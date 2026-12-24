@@ -2,9 +2,8 @@ import { useEnterMainApp } from "../../lib/onboardingLifecycle";
 import { nativeRowStyle, nativeTextBlock } from "../../design/rtlPresentation";
 import { uxCopy } from "../../design/uxCopy";
 import { t, type TranslationKey } from "@citywalk/i18n";
-import { cityLaunches } from "@citywalk/traveler-core/cityAvailability";
 import Constants from "expo-constants";
-import { Link, router, Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackHandler, Share, StyleSheet, TextInput, View } from "react-native";
 
@@ -23,9 +22,7 @@ import { getNativeSocialAuthAvailability } from "../../lib/auth/configuration";
 import { classifyNativeAuthError, type NativeAuthErrorCode, validateDisplayName, validateNativeAuthInput, validateNewPassword } from "../../lib/auth/errors";
 import { triggerCitywalkHaptic } from "../../lib/haptics";
 import { useNativeLocale } from "../../localization/LocaleProvider";
-import { nativeCityName } from "../../lib/displayNames";
 import { useAccountWalks } from "../../hooks/useAccountWalks";
-import { cityPassEndLabel, readCityUnlockAccess } from "../../lib/cityUnlockAccess";
 import { loadLocalTrips } from "../../lib/tripStorage";
 import { loadSavedPlaces, loadSavedWalks } from "../../lib/walkStorage";
 import { createCitywalkApiClient } from "../../lib/api/client";
@@ -66,7 +63,7 @@ export default function AccountScreen() {
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
   const [lifecycleFailure, setLifecycleFailure] = useState<TranslationKey>();
   const [notice, setNotice] = useState<TranslationKey>();
-  const [entry, setEntry] = useState<Entry | undefined>(() => params.entry === "sign-in" || params.entry === "sign-up" || params.entry === "delete" ? params.entry : undefined);
+  const [entry, setEntry] = useState<Entry | undefined>(() => params.entry === "sign-in" || params.entry === "sign-up" || params.entry === "delete" || params.entry === "preferences" ? params.entry : undefined);
   const submitLock = useRef(false);
   const mounted = useRef(true);
   const request = useRef(0);
@@ -78,8 +75,6 @@ export default function AccountScreen() {
     loading: boolean;
     error: boolean;
   }>({ walkKeys: [], citySlugs: [], savedPlaces: 0, loading: true, error: false });
-  const [passState, setPassState] = useState<"loading" | "free" | "active" | "unavailable">("loading");
-  const [passEnd, setPassEnd] = useState<number>();
   const [apiDiagnostic, setApiDiagnostic] = useState<"idle" | "running" | string>("idle");
   const [travelerStyle, setTravelerStyle] = useState<TravelerStyle>(DEFAULT_TRAVELER_STYLE);
   const [styleDraft, setStyleDraft] = useState<TravelerStyle>(DEFAULT_TRAVELER_STYLE);
@@ -139,14 +134,6 @@ export default function AccountScreen() {
       .catch(() => {
         if (active) setLocalActivity((current) => ({ ...current, loading: false, error: true }));
       });
-    return () => { active = false; };
-  }, [userId]);
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    void readCityUnlockAccess("lubeck", userId)
-      .then((access) => { if (active) { setPassState(access.active ? "active" : "free"); setPassEnd(access.expiresAt); } })
-      .catch(() => { if (active) setPassState("unavailable"); });
     return () => { active = false; };
   }, [userId]);
   useEffect(() => {
@@ -382,7 +369,6 @@ export default function AccountScreen() {
     loading: accountWalks.loading || localActivity.loading,
     error: accountWalks.error || localActivity.error,
   };
-  const lubeckName = nativeCityName("lubeck", cityLaunches.lubeck.name, locale);
   const buildEnvironment = process.env.EXPO_PUBLIC_CITYWALK_ENV ?? "development";
   const appVersion = Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? "unknown";
   const buildVersion = Constants.nativeBuildVersion ?? "unknown";
@@ -475,7 +461,7 @@ export default function AccountScreen() {
     <View style={[styles.introduction, nativeRowStyle(direction)]}>
       <View style={styles.accountIcon}><NativeIcon ios="person.crop.circle" android="account_circle" color={colors.primary} size={30} /></View>
       <View style={[styles.introductionText, nativeTextBlock(direction)]}>
-        <AppText variant="screenTitle">{session ? label("navigation.profile") : label("profile.nativeAccountTitle")}</AppText>
+        <AppText variant="screenTitle">{label("profile.nativeAccountTitle")}</AppText>
         {!session ? <AppText style={styles.muted}>{label("profile.guestFirst")}</AppText> : null}
       </View>
     </View>
@@ -495,60 +481,6 @@ export default function AccountScreen() {
         ) : null}
         <PrimaryButton compact label={label("profile.editProfile")} tone="secondary" onPress={() => open("edit")} />
       </View>
-
-      <Card>
-        <AppText variant="heading">{label("profile.travelStyle")}</AppText>
-        <View style={styles.chips}>
-          {travelerStyle.interests.map((interest) => (
-            <View key={interest} style={styles.chip}>
-              <AppText variant="metadata">{label(`profile.interest_${interest.replace("-", "_")}` as TranslationKey)}</AppText>
-            </View>
-          ))}
-        </View>
-        <AppText variant="metadata" style={styles.muted}>
-          {label(`profile.walking_${travelerStyle.walking}` as TranslationKey)} · {label("profile.typicalWalkMinutes").replace("{minutes}", String(travelerStyle.minutes))}
-        </AppText>
-        <PrimaryButton tone="secondary" label={label("profile.editPreferences")} onPress={() => open("preferences")} />
-      </Card>
-
-      <Card>
-        <AppText variant="heading">{label("profile.yourActivity")}</AppText>
-        {activity.loading ? <CitywalkLoading compact label={uxCopy(locale).account} /> : (
-          <View style={styles.metrics}>
-            <View style={styles.metric}>
-              <AppText variant="title">{activity.cities}</AppText>
-              <AppText variant="metadata" style={styles.muted}>{label("profile.activityCities")}</AppText>
-            </View>
-            <View style={styles.metric}>
-              <AppText variant="title">{activity.walks}</AppText>
-              <AppText variant="metadata" style={styles.muted}>{label("profile.activityWalks")}</AppText>
-            </View>
-            <View style={styles.metric}>
-              <AppText variant="title">{activity.saved}</AppText>
-              <AppText variant="metadata" style={styles.muted}>{label("profile.activitySavedPlaces")}</AppText>
-            </View>
-          </View>
-        )}
-        {activity.error ? <AppText variant="metadata" style={styles.muted}>{label("profile.activityUnavailable")}</AppText> : null}
-      </Card>
-
-      <Card>
-        <View style={styles.cardHeaderRow}>
-          <AppText variant="heading">{label("profile.citywalkPass")}</AppText>
-          {passState === "active" ? <AppText variant="metadata" style={styles.connected}>{label("profile.passActive")}</AppText> : null}
-        </View>
-        {passState === "loading" ? <CitywalkLoading compact label={uxCopy(locale).account} /> : <>
-          <AppText variant="label">{passState === "active" ? label("profile.cityExplorerPass").replace("{city}", lubeckName) : passState === "free" ? label("profile.freePlan") : label("profile.passUnavailable")}</AppText>
-          <AppText variant="metadata" style={styles.muted}>
-            {passState === "active" ? passEnd === undefined ? label("profile.passActiveDescription") : cityPassEndLabel(passEnd, locale) : passState === "free" ? label("profile.passFreeDescription") : label("profile.passUnavailableDescription")}
-          </AppText>
-          {passState !== "unavailable" ? (
-            <Link href={{ pathname: "/city/[citySlug]", params: { citySlug: "lubeck" } }} asChild>
-              <PrimaryButton tone="secondary" label={label("profile.openCity").replace("{city}", lubeckName)} />
-            </Link>
-          ) : null}
-        </>}
-      </Card>
 
       <Card>
         <AppText variant="heading">{messages.account}</AppText>
@@ -581,15 +513,17 @@ export default function AccountScreen() {
           <AppText variant="metadata" style={[styles.muted, styles.accountEmail]} numberOfLines={1}>{session.user.email}</AppText>
         </View>
         {hasCredential ? <PrimaryButton label={label("profile.changePassword")} tone="secondary" onPress={() => open("change-password")} /> : null}
-        <AppText variant="metadata" style={styles.muted}>{label("profile.dataExportHelp")}</AppText>
-        <PrimaryButton
-          label={label("profile.exportData")}
-          tone="secondary"
-          busy={busy === "export"}
+        <PrimaryButton label={messages.signOut} busy={busy === "sign-out"} onPress={() => void perform("sign-out", () => nativeAuthClient.signOut(), () => setEntry(undefined))} tone="secondary" />
+        <PressableSurface
+          accessibilityRole="button"
+          accessibilityLabel={label("profile.exportData")}
+          accessibilityHint={label("profile.dataExportHelp")}
           disabled={Boolean(busy)}
           onPress={exportAccountData}
-        />
-        <PrimaryButton label={messages.signOut} busy={busy === "sign-out"} onPress={() => void perform("sign-out", () => nativeAuthClient.signOut(), () => setEntry(undefined))} tone="secondary" />
+          style={styles.deleteAction}
+        >
+          <AppText variant="label" style={styles.actionText}>{busy === "export" ? "…" : label("profile.exportData")}</AppText>
+        </PressableSurface>
         <PressableSurface accessibilityRole="button" onPress={() => open("delete")} style={styles.deleteAction}>
           <AppText variant="label" style={styles.destructive}>{label("profile.deleteAccount")}</AppText>
         </PressableSurface>
