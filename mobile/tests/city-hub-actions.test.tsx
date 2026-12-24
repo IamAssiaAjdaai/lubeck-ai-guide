@@ -37,6 +37,7 @@ vi.mock("react-native", () => ({
   Platform: { OS: "ios" },
   useWindowDimensions: () => ({ width: state.width, fontScale: state.fontScale }),
   StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => flatten(s), hairlineWidth: 1 },
+  ScrollView: ({ children, testID }: React.PropsWithChildren<{ testID?: string }>) => <div data-testid={testID}>{children}</div>,
   View: ({ children, testID, style, onLayout }: React.PropsWithChildren<{ testID?: string; style?: unknown; onLayout?: (event: LayoutEvent) => void }>) => {
     if (onLayout) state.placesLayout = onLayout;
     return <div data-testid={testID} data-style={JSON.stringify(flatten(style))}>{children}</div>;
