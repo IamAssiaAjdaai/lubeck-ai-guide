@@ -2,6 +2,7 @@ import { t as translate } from "@citywalk/i18n";
 import { ContentRecovery } from "../../../../components/ContentRecovery";
 import { uxCopy } from "../../../../design/uxCopy";
 import { nativePlaceName } from "../../../../lib/displayNames";
+import { CITYWALK_GUIDE_DAILY_LIMITS } from "@citywalk/traveler-core";
 import { nativeRowStyle } from "../../../../design/rtlPresentation";
 import { NativeBottomNavigation, NativeBrand } from "../../../../components/NativeChrome";
 import { buildWalkGuideContext } from "@citywalk/traveler-core/walkGuideContext";
@@ -264,13 +265,13 @@ function OwnedGuideConversation({ owner, authorize, citySlug, placeSlug, title, 
           <View testID="guide-header" style={styles.guideHeader}>
             <View style={[styles.guideTitleRow, nativeRowStyle(direction)]}>
               <AppText accessibilityRole="header" style={styles.guideTitle}>Guide</AppText>
-              {allowance?.tier === "free" ? (
+              {allowance?.tier === "free" || (!allowance && !partnerFree) ? (
                 <View style={[styles.allowancePill, nativeRowStyle(direction)]}>
                   <NativeIcon ios="sparkles" android="auto_awesome" color={colors.primary} size={14} />
                   <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.allowance}>
-                    {allowance.remaining === 1
+                    {(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free) === 1
                       ? messages.guideQuestionRemaining
-                      : messages.guideQuestionsRemaining.replace("{count}", String(allowance.remaining))}
+                      : messages.guideQuestionsRemaining.replace("{count}", String(allowance?.remaining ?? CITYWALK_GUIDE_DAILY_LIMITS.free))}
                   </AppText>
                 </View>
               ) : null}
