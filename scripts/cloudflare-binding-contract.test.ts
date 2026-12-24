@@ -22,6 +22,16 @@ const active = () => ({
   })),
 });
 
+describe("production Cloudflare custom domains", () => {
+  it("declares the three production domains so a strict deploy cannot detach them", () => {
+    expect([...(config.worker.domains ?? [])].sort()).toEqual([
+      "admin.getcitywalk.com",
+      "getcitywalk.com",
+      "partner.getcitywalk.com",
+    ]);
+  });
+});
+
 describe("production Cloudflare binding preservation", () => {
   it("checks the real proposed configuration against all active bindings", () => {
     expect(checkBindingContract(config.worker, baseline)).toEqual({
