@@ -43,6 +43,8 @@ export const walkStyles = StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
   },
+  feedbackLink: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  feedbackLinkText: { color: colors.primary },
   actionRow: {
     flexDirection: "row",
     gap: spacing.xs,

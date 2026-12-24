@@ -798,5 +798,30 @@
     "moreInApp": "المزيد في تطبيق CITYWALK",
     "noAudio": "لا يوجد صوت لهذا المكان بعد.",
     "audioLanguage": "لغة الصوت"
+  },
+  "feedback": {
+    "rowTitle": "إرسال ملاحظات",
+    "rowDetail": "أخبرنا بما يعمل وما لا يعمل، في أي مكان في التطبيق.",
+    "aboutLabel": "ما موضوعها؟",
+    "areaWalkPlan": "خطة الجولة",
+    "areaMap": "الخريطة",
+    "areaGuide": "الدليل",
+    "areaPlaces": "الأماكن",
+    "areaCityPass": "City Pass",
+    "areaOther": "شيء آخر",
+    "ratingLabel": "كيف كانت تجربتك؟",
+    "ratingStars": "{n} من 5 نجوم",
+    "messageLabel": "رسالتك",
+    "messagePlaceholder": "ماذا حدث، أو ما الذي سيجعله أفضل؟",
+    "includeContext": "أرفق الشاشة التي كنت فيها وإصدار التطبيق",
+    "send": "إرسال الملاحظات",
+    "sending": "جارٍ الإرسال…",
+    "sentTitle": "شكرًا لك",
+    "sentDetail": "نقرأ كل رسالة. ملاحظاتك تساعدنا على تحسين CITYWALK.",
+    "done": "تم",
+    "close": "إغلاق",
+    "errorGeneric": "لم يتم إرسال ملاحظاتك. تحقق من الاتصال وحاول مرة أخرى.",
+    "errorTooMany": "رسائل كثيرة في وقت قصير. حاول مرة أخرى بعد بضع دقائق.",
+    "errorEmpty": "اكتب رسالة قصيرة أولًا."
   }
 }
