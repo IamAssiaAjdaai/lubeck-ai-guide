@@ -124,7 +124,7 @@ export function PreviewCityUnlockGate({ citySlug, cityName, children }: { citySl
     {legalRow}
   </View> : undefined;
   return <><AuthorizedContent authorize={authorize}>{children}</AuthorizedContent><Modal visible={visible && !authenticating} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => close()}>
-    <Screen navigation={false} onBack={() => close()} footer={purchaseBar}>
+    <Screen navigation={false} brand={false} onBack={() => close()} footer={purchaseBar}>
       <View testID="city-pass-title-card" style={styles.titleCard}>
         <AppText accessibilityRole="header" style={styles.titleText}>{copy("unlock.title")}</AppText>
         <AppText style={styles.titleSub}>{copy("unlock.subtitle")}</AppText>
