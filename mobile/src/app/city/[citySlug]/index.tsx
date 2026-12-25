@@ -56,6 +56,7 @@ import {
   selectPrimaryImageMedia,
 } from "../../../lib/releasePhotography";
 import { formatWalkDistance } from "../../../lib/units";
+import { HowItWorksOnFirstVisit } from "../../../components/HowItWorksSheet";
 import { triggerCitywalkHaptic } from "../../../lib/haptics";
 import { getNativeDirection } from "../../../lib/localization";
 import { parseCityRouteIdentity } from "../../../lib/routing";
@@ -174,6 +175,7 @@ export default function CityScreen() {
   return (
     <>
       <Stack.Screen options={{ title: nativeCityName(city.slug, city.content.name, locale) }} />
+      <HowItWorksOnFirstVisit />
       <VirtualizedScreen
         key={`city-hub-${fontScale}`}
         navigationLabelMaxFontSizeMultiplier={1.4}

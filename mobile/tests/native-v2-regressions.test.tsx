@@ -102,6 +102,7 @@ import { t, type TranslationKey } from "@citywalk/i18n";
 import { ImageOverlayHero, waterfrontCrop } from "../src/components/ImageOverlayHero";
 import { getNativeMessages } from "../src/lib/localization";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
+vi.mock("../src/components/HowItWorksSheet", () => ({ HowItWorksOnFirstVisit: () => null }));
 import ExploreScreen from "../src/app/city/[citySlug]/explore";
 import CityScreen from "../src/app/city/[citySlug]/index";
 import PlaceScreen from "../src/app/city/[citySlug]/place/[placeSlug]";

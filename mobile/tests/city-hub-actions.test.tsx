@@ -95,6 +95,7 @@ vi.mock("../src/hooks/usePublicContent", () => ({
 }));
 
 import { plannerReturnIntents, normalizePlannerIntentScope } from "../src/lib/plannerReturnIntent";
+vi.mock("../src/components/HowItWorksSheet", () => ({ HowItWorksOnFirstVisit: () => null }));
 import CityScreen, { returnToRetainedPlanner } from "../src/app/city/[citySlug]/index";
 import citySource from "../src/app/city/[citySlug]/index.tsx?raw";
 import uiSource from "../src/components/ui.tsx?raw";
