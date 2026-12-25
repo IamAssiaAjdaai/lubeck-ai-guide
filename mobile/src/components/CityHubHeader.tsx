@@ -36,7 +36,7 @@ export function CityHubHeader({ city }: { city: PublicCity }) {
   return <View testID="city-hub-header" style={[styles.header, hasPhoto && styles.photoHeader, { direction }]}>
     {hasPhoto ? <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
       <NativeContentImage source={source} contentFit="cover" contentPosition="center" accessibilityLabel={name} style={StyleSheet.absoluteFill} />
-      <Artwork source={require("../../assets/images/city-hub-cinematic-wash.svg")} contentFit="fill" style={[StyleSheet.absoluteFill, direction === "rtl" && { transform: [{ scaleX: -1 }] }]} />
+      <Artwork source={require("../../assets/images/city-hub-header-wash.svg")} contentFit="fill" style={[StyleSheet.absoluteFill, direction === "rtl" && { transform: [{ scaleX: -1 }] }]} />
     </View> : null}
     <View style={styles.top}>
       <Link href="/?section=cities" asChild>
