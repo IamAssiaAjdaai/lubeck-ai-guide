@@ -95,6 +95,7 @@ vi.mock("../src/hooks/usePublicContent", () => ({
   prefetchPublicCity: async () => undefined, prefetchPublicPlace: async () => undefined,
 }));
 vi.mock("../src/lib/publicContentCache", () => ({ publicContentCacheKey: () => "city", publicContentCache: { peek: () => ({ city, places: [place], tours: [] }) } }));
+vi.mock("../src/components/HowItWorksSheet", () => ({ HowItWorksOnFirstVisit: () => null }));
 import CityScreen from "../src/app/city/[citySlug]/index";
 import PlaceScreen from "../src/app/city/[citySlug]/place/[placeSlug]";
 import { getNativeMessages } from "../src/lib/localization";
