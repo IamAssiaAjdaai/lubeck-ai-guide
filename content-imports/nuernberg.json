@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "city": {
+    "slug": "nuernberg",
+    "name": "Nürnberg",
+    "countryCode": "DE",
+    "timezone": "Europe/Berlin",
+    "publicationStatus": "draft",
+    "content": {
+      "de": {
+        "name": "Nürnberg",
+        "shortDescription": "Fränkische Großstadt mit Kaiserburg, Altstadt und bedeutenden Erinnerungsorten.",
+        "description": "Nürnberg verbindet eine mittelalterliche Altstadt mit der Kaiserburg, Künstlerorten wie dem Albrecht-Dürer-Haus und Orten, an denen die Geschichte des 20. Jahrhunderts dokumentiert wird."
+      },
+      "en": {
+        "name": "Nuremberg",
+        "shortDescription": "Franconian city with the Imperial Castle, an Old Town and important memorial sites.",
+        "description": "Nuremberg combines a medieval Old Town and the Imperial Castle with artists' sites such as Albrecht Dürer's House and places that document 20th-century history."
+      }
+    },
+    "sources": [
+      {
+        "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+        "title": "NÜRNBERG Tourismus",
+        "canonicalUrl": "https://tourismus.nuernberg.de/",
+        "verifiedAt": "2026-12-25"
+      }
+    ]
+  },
+  "coordinateQa": {
+    "latitude": [
+      49.35,
+      49.55
+    ],
+    "longitude": [
+      10.95,
+      11.2
+    ]
+  },
+  "readiness": {
+    "targetPlaceCount": 20,
+    "requiredContentLocales": [
+      "de",
+      "en"
+    ],
+    "reviewedContentLocales": [],
+    "requiredAudioLocales": [
+      "de",
+      "en"
+    ],
+    "audioTargetPlaceCount": 7,
+    "minimumVerifiedAiPlaceCount": 5,
+    "webQaStatus": "pending",
+    "nativeQaStatus": "pending",
+    "travelerQaStatus": "pending",
+    "premiumContentStatus": "not_required",
+    "notes": "Nürnberg draft with 5 of 20 target places. Facts were taken only from official pages opened on 2026-12-25. Hauptmarkt has no official page opened and is left out. Coordinates for the Kaiserburg are an OpenStreetMap information-board point. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+  },
+  "places": [
+    {
+      "slug": "kaiserburg-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4575837,
+        "lng": 11.0765506
+      },
+      "durationMinutes": 120,
+      "environment": "mixed",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "castle",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kaiserburg Nürnberg",
+          "shortDescription": "Die Kaiserburg über der Altstadt, über Jahrhunderte Aufenthaltsort römisch-deutscher Könige und Kaiser.",
+          "description": "Die Kaiserburg liegt auf dem Burgberg über der Nürnberger Altstadt. Sie wurde 1105 erstmals schriftlich erwähnt; zwischen 1050 und 1571 hielten sich alle römisch-deutschen Könige und Kaiser zumindest zeitweise hier auf.",
+          "visitNotes": "Öffnungszeiten, Schließtage und Eintrittspreise unterscheiden sich je nach Quelle und Saison und müssen vor dem Besuch auf der Website der Burgverwaltung geprüft werden. Adresse: Auf der Burg 17.",
+          "story": "Die Doppelkapelle der Burg entstand um 1200, der Sinwellturm im späten 13. Jahrhundert; in den 1560er-Jahren wurde er um ein Geschoss erhöht.",
+          "facts": [
+            {
+              "label": "Erste Erwähnung",
+              "value": "1105"
+            },
+            {
+              "label": "Doppelkapelle",
+              "value": "um 1200"
+            },
+            {
+              "label": "Sinwellturm",
+              "value": "spätes 13. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "Imperial Castle of Nuremberg",
+          "shortDescription": "The Kaiserburg above the Old Town, for centuries a residence of Roman-German kings and emperors.",
+          "description": "The Kaiserburg stands on the castle hill above Nuremberg's Old Town. It was first mentioned in writing in 1105; between 1050 and 1571 every Roman-German king and emperor stayed here at least for a time.",
+          "visitNotes": "Opening hours, closing days and admission differ by source and season and must be checked on the castle administration's website before visiting. Address: Auf der Burg 17.",
+          "story": "The castle's double chapel dates from around 1200 and the Sinwell Tower from the late 13th century; a storey was added to the tower in the 1560s.",
+          "facts": [
+            {
+              "label": "First mentioned",
+              "value": "1105"
+            },
+            {
+              "label": "Double chapel",
+              "value": "around 1200"
+            },
+            {
+              "label": "Sinwell Tower",
+              "value": "late 13th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bayerische Schlösserverwaltung",
+          "title": "Kaiserburg Nürnberg",
+          "canonicalUrl": "https://www.schloesser.bayern.de/deutsch/schloss/objekte/nbg_burg.htm",
+          "verifiedAt": "2026-12-25"
+        },
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Kaiserburg",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/kaiserburg/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "albrecht-duerer-haus",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4571593,
+        "lng": 11.0737999
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "art",
+        "museum"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Albrecht-Dürer-Haus",
+          "shortDescription": "Das Wohnhaus des Malers Albrecht Dürer, heute Gedenkstätte.",
+          "description": "Das Haus wurde gegen 1420 erbaut. Dürer lebte und arbeitete dort fast 20 Jahre; seit 1828 ist es Künstlergedenkstätte. Nach Angaben der Tourismuszentrale ist es das einzige Künstlerhaus aus dem 15. Jahrhundert, das in Nordeuropa erhalten blieb.",
+          "visitNotes": "Öffnungszeiten und aktuelle Eintrittspreise vor dem Besuch prüfen; montags ist das Haus außerhalb von Juli bis September und der Christkindlesmarkt-Zeit geschlossen. Adresse: Albrecht-Dürer-Straße 39.",
+          "story": "Dürer erwarb das Haus für 275 Gulden. Ein Audioguide ist im Ticket enthalten.",
+          "facts": [
+            {
+              "label": "Erbaut",
+              "value": "gegen 1420"
+            },
+            {
+              "label": "Gedenkstätte seit",
+              "value": "1828"
+            }
+          ]
+        },
+        "en": {
+          "name": "Albrecht Dürer's House",
+          "shortDescription": "The home of the painter Albrecht Dürer, now a memorial museum.",
+          "description": "The house was built around 1420. Dürer lived and worked there for almost 20 years, and it has been an artist's memorial since 1828. According to the tourism office it is the only artist's house from the 15th century preserved in Northern Europe.",
+          "visitNotes": "Check opening hours and current admission before visiting; the house is closed on Mondays except July to September and during the Christkindlesmarkt period. Address: Albrecht-Dürer-Straße 39.",
+          "story": "Dürer bought the house for 275 guilders. An audio guide is included in the ticket.",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "around 1420"
+            },
+            {
+              "label": "Memorial since",
+              "value": "1828"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Albrecht-Dürer-Haus",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/albrecht-duerer-haus/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "lorenzkirche",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4510033,
+        "lng": 11.0786553
+      },
+      "durationMinutes": 30,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "architecture",
+        "church"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Lorenzkirche",
+          "shortDescription": "Gotische Hallenbasilika am Lorenzer Platz mit dem fast 19 Meter hohen Sakramentshaus.",
+          "description": "Die gotische Basilika St. Lorenz entstand auf dem Platz einer romanischen Kapelle; der Baubeginn wird zwischen 1243 und 1315 angegeben. 1524 wurde die Kirche evangelisch. Im Zweiten Weltkrieg erlitt sie schwere Schäden und wurde am 10. August 1952 wieder geweiht.",
+          "visitNotes": "Besuchszeiten (Mo–Sa 9–17:30, So 13–15:30 laut Tourismuszentrale) und Gottesdienste vorab prüfen. Adresse: Lorenzer Platz 10.",
+          "story": "Das Sakramentshaus von Adam Kraft ist fast 19 Meter hoch. Die Orgel hat mehr als 12.000 Pfeifen und 165 Register.",
+          "facts": [
+            {
+              "label": "Evangelisch seit",
+              "value": "1524"
+            },
+            {
+              "label": "Wiedereinweihung",
+              "value": "10. August 1952"
+            }
+          ]
+        },
+        "en": {
+          "name": "St. Lorenz Church",
+          "shortDescription": "Gothic hall basilica on Lorenzer Platz with the almost 19-metre-high tabernacle.",
+          "description": "The Gothic basilica of St. Lorenz stands on the site of a Romanesque chapel; construction is dated to between 1243 and 1315. The church became Protestant in 1524. It was heavily damaged in the Second World War and re-consecrated on 10 August 1952.",
+          "visitNotes": "Check visiting times (Mon–Sat 9–17:30, Sun 13–15:30 according to the tourism office) and services in advance. Address: Lorenzer Platz 10.",
+          "story": "Adam Kraft's tabernacle is almost 19 metres high. The organ has more than 12,000 pipes and 165 stops.",
+          "facts": [
+            {
+              "label": "Protestant since",
+              "value": "1524"
+            },
+            {
+              "label": "Re-consecrated",
+              "value": "10 August 1952"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Lorenzkirche",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/kirchen/location/lorenzkirche/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schoener-brunnen",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4542311,
+        "lng": 11.0770421
+      },
+      "durationMinutes": 10,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "fountain",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schöner Brunnen",
+          "shortDescription": "Der pyramidenförmige Brunnen am Hauptmarkt.",
+          "description": "Der Schöne Brunnen entstand zwischen 1385 und 1396; die Pläne werden Kaiser Karl IV. zugeschrieben. Er verjüngt sich pyramidenförmig nach oben und trägt Figuren, darunter die Freien Künste, die Evangelisten, die sieben Kurfürsten und Moses mit sieben Propheten.",
+          "visitNotes": "Der Brunnen steht am Hauptmarkt und ist frei zugänglich.",
+          "story": "Der originale Schilfsandstein verwitterte stark und wurde zu Beginn des 20. Jahrhunderts durch einen Nachbau aus Muschelkalk ersetzt. 2016 wurde der Brunnen saniert. Zu einem goldenen Ring am Gitter gibt es eine Legende.",
+          "facts": [
+            {
+              "label": "Entstanden",
+              "value": "1385–1396"
+            },
+            {
+              "label": "Sanierung",
+              "value": "2016"
+            }
+          ]
+        },
+        "en": {
+          "name": "Beautiful Fountain (Schöner Brunnen)",
+          "shortDescription": "The pyramid-shaped fountain on the Hauptmarkt.",
+          "description": "The Schöner Brunnen was built between 1385 and 1396, with plans attributed to Emperor Charles IV. It tapers upward in a pyramid shape and carries figures including the Liberal Arts, the Evangelists, the seven Electors, and Moses with seven prophets.",
+          "visitNotes": "The fountain stands on the Hauptmarkt and can be visited freely.",
+          "story": "The original sandstone weathered badly and was replaced by a shell-limestone replica at the start of the 20th century. The fountain was renovated in 2016. A legend surrounds a golden ring on its railing.",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1385–1396"
+            },
+            {
+              "label": "Renovated",
+              "value": "2016"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Schöner Brunnen",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/denkmaeler-und-brunnen/location/schoener-brunnen/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "dokumentationszentrum-reichsparteitagsgelaende",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4338361,
+        "lng": 11.1124726
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "memorial",
+        "museum"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Dokumentationszentrum Reichsparteitagsgelände",
+          "shortDescription": "Ausstellung zur Geschichte der Reichsparteitage in der unvollendeten Kongresshalle.",
+          "description": "Von 1933 bis 1938 hielten die Nationalsozialisten in Nürnberg ihre Reichsparteitage ab. Das Dokumentationszentrum befindet sich in der Kongresshalle und zeigt die Dauerausstellung „Nürnberg und die Reichsparteitage“. Laut Tourismuszentrale blieb das Gelände unvollendet, weil der Krieg die Fertigstellung verhinderte.",
+          "visitNotes": "Das Gelände ist frei zugänglich, das Dokumentationszentrum kostet Eintritt. Öffnungszeiten und Preise auf der Website des Zentrums prüfen. Adresse: Bayernstraße 110.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Reichsparteitage",
+              "value": "1933–1938"
+            }
+          ]
+        },
+        "en": {
+          "name": "Documentation Centre Nazi Party Rally Grounds",
+          "shortDescription": "An exhibition on the history of the Nazi Party rallies, housed in the unfinished Congress Hall.",
+          "description": "From 1933 to 1938 the National Socialists held their Reich Party Rallies in Nuremberg. The Documentation Centre is located in the Congress Hall and presents the permanent exhibition \"Nuremberg and the Nazi Party Rallies\". According to the tourism office the site remained unfinished because the war prevented completion.",
+          "visitNotes": "The grounds can be visited freely; the Documentation Centre charges admission. Check opening hours and prices on the centre's website. Address: Bayernstraße 110.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Party rallies",
+              "value": "1933–1938"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Museen der Stadt Nürnberg",
+          "title": "Dokumentationszentrum Reichsparteitagsgelände",
+          "canonicalUrl": "https://dokuzentrum-nuernberg.de/",
+          "verifiedAt": "2026-12-25"
+        },
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Ehemaliges Reichsparteitagsgelände",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/ehemaliges-reichsparteitagsgelaende/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    }
+  ],
+  "tours": [],
+  "knowledge": [
+    {
+      "placeSlug": "kaiserburg-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/kaiserburg/",
+      "locale": "en",
+      "text": "The Kaiserburg in Nuremberg was first mentioned in writing in 1105, and the tourism office states that Roman-German kings and emperors resided there at least for a time between 1050 and 1571.",
+      "topics": [
+        "history",
+        "castle"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "albrecht-duerer-haus",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/albrecht-duerer-haus/",
+      "locale": "en",
+      "text": "Albrecht Dürer's House in Nuremberg was built around 1420. Dürer lived and worked there for almost 20 years, and the house has been an artist's memorial since 1828.",
+      "topics": [
+        "history",
+        "art"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "lorenzkirche",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/kirchen/location/lorenzkirche/",
+      "locale": "en",
+      "text": "St. Lorenz in Nuremberg is a Gothic basilica built on the site of a Romanesque chapel. It became Protestant in 1524, was heavily damaged in the Second World War and was re-consecrated on 10 August 1952.",
+      "topics": [
+        "history",
+        "church"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "schoener-brunnen",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/denkmaeler-und-brunnen/location/schoener-brunnen/",
+      "locale": "en",
+      "text": "The Schöner Brunnen on Nuremberg's Hauptmarkt was built between 1385 and 1396. The fountain seen today is a shell-limestone replica made at the start of the 20th century, and it was renovated in 2016.",
+      "topics": [
+        "history",
+        "fountain"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "dokumentationszentrum-reichsparteitagsgelaende",
+      "sourceUrl": "https://dokuzentrum-nuernberg.de/",
+      "locale": "en",
+      "text": "The National Socialists held their Reich Party Rallies in Nuremberg from 1933 to 1938. The Documentation Centre presents the permanent exhibition Nuremberg and the Nazi Party Rallies.",
+      "topics": [
+        "history",
+        "memorial"
+      ],
+      "priority": 10
+    }
+  ]
+}

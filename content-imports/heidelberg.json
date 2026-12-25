@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "city": {
+    "slug": "heidelberg",
+    "name": "Heidelberg",
+    "countryCode": "DE",
+    "timezone": "Europe/Berlin",
+    "publicationStatus": "draft",
+    "content": {
+      "de": {
+        "name": "Heidelberg",
+        "shortDescription": "Universitätsstadt am Neckar mit Schlossruine und Altstadt.",
+        "description": "Heidelberg liegt am Neckar. Die Schlossruine über der Altstadt und die 1386 gegründete Universität prägen die Stadt."
+      },
+      "en": {
+        "name": "Heidelberg",
+        "shortDescription": "University town on the Neckar with a castle ruin and an Old Town.",
+        "description": "Heidelberg lies on the Neckar. The castle ruin above the Old Town and the university, founded in 1386, shape the city."
+      }
+    },
+    "sources": [
+      {
+        "publisher": "Heidelberg Marketing GmbH",
+        "title": "Heidelberg Marketing",
+        "canonicalUrl": "https://www.heidelberg-marketing.de/",
+        "verifiedAt": "2026-12-25"
+      },
+      {
+        "publisher": "Universität Heidelberg",
+        "title": "Heidelberg University",
+        "canonicalUrl": "https://www.uni-heidelberg.de/en/university/history",
+        "verifiedAt": "2026-12-25"
+      }
+    ]
+  },
+  "coordinateQa": {
+    "latitude": [
+      49.35,
+      49.46
+    ],
+    "longitude": [
+      8.62,
+      8.8
+    ]
+  },
+  "readiness": {
+    "targetPlaceCount": 20,
+    "requiredContentLocales": [
+      "de",
+      "en"
+    ],
+    "reviewedContentLocales": [],
+    "requiredAudioLocales": [
+      "de",
+      "en"
+    ],
+    "audioTargetPlaceCount": 7,
+    "minimumVerifiedAiPlaceCount": 5,
+    "webQaStatus": "pending",
+    "nativeQaStatus": "pending",
+    "travelerQaStatus": "pending",
+    "premiumContentStatus": "not_required",
+    "notes": "Heidelberg draft with 4 of 20 target places. Facts were taken only from official pages opened on 2026-12-25. Alte Brücke, Heiliggeistkirche, Philosophenweg and Marktplatz are left out: no official page with usable facts was opened. The castle has no construction date in the opened pages, so none is written. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+  },
+  "places": [
+    {
+      "slug": "heidelberger-schloss",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4104729,
+        "lng": 8.7151965
+      },
+      "durationMinutes": 120,
+      "environment": "mixed",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "castle",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Heidelberger Schloss",
+          "shortDescription": "Die Schlossruine über der Altstadt mit Schlosshof, Altan und Fasskeller.",
+          "description": "Die Anlage entwickelte sich aus einer wehrhaften Burg zu einem Schloss. Zerstörungen in Kriegen wie dem Pfälzischen Erbfolgekrieg und Blitzeinschläge prägen sie bis heute. Schlosshof, Altan und Fasskeller sind täglich geöffnet, die Innenräume nur bei einer geführten Tour von etwa 60 Minuten.",
+          "visitNotes": "Der Schlossgarten ist tagsüber frei zugänglich. Öffnungszeiten (am 25. Dezember geschlossen) und Preise vorab auf schloss-heidelberg.de prüfen. Adresse: Schlosshof 1.",
+          "story": "1720 verlegte Kurfürst Carl Philipp die Residenz nach Mannheim. 1803 fiel die Kurpfalz an das Haus Baden.",
+          "facts": [
+            {
+              "label": "Residenzverlegung nach Mannheim",
+              "value": "1720"
+            },
+            {
+              "label": "Kurpfalz an Baden",
+              "value": "1803"
+            }
+          ]
+        },
+        "en": {
+          "name": "Heidelberg Castle",
+          "shortDescription": "The castle ruin above the Old Town with its courtyard, terrace and Great Vat cellar.",
+          "description": "The complex grew from a fortified castle into a palace. Destruction in wars such as the War of the Palatine Succession and lightning strikes still mark it today. The courtyard, terrace and Great Vat cellar are open daily; the interior rooms can only be seen on a guided tour of about 60 minutes.",
+          "visitNotes": "The castle garden is freely accessible during the day. Check opening hours (closed on 25 December) and prices on schloss-heidelberg.de beforehand. Address: Schlosshof 1.",
+          "story": "In 1720 Elector Carl Philipp moved the residence to Mannheim. In 1803 the Electoral Palatinate passed to the House of Baden.",
+          "facts": [
+            {
+              "label": "Residence moved to Mannheim",
+              "value": "1720"
+            },
+            {
+              "label": "Palatinate passes to Baden",
+              "value": "1803"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Staatliche Schlösser und Gärten Baden-Württemberg",
+          "title": "Meilensteine",
+          "canonicalUrl": "https://www.schloss-heidelberg.de/wissenswert-amuesant/meilensteine",
+          "verifiedAt": "2026-12-25"
+        },
+        {
+          "publisher": "Staatliche Schlösser und Gärten Baden-Württemberg",
+          "title": "Öffnungszeiten",
+          "canonicalUrl": "https://www.schloss-heidelberg.de/besuchsinformation/oeffnungszeiten",
+          "verifiedAt": "2026-12-25"
+        },
+        {
+          "publisher": "Staatliche Schlösser und Gärten Baden-Württemberg",
+          "title": "Kontakt",
+          "canonicalUrl": "https://www.schloss-heidelberg.de/besuchsinformation/kontakt",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "studentenkarzer-heidelberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4112789,
+        "lng": 8.706394
+      },
+      "durationMinutes": 30,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "university",
+        "museum"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Studentenkarzer",
+          "shortDescription": "Das historische Studentengefängnis der Universität Heidelberg.",
+          "description": "Der Karzer wurde in den 1780er-Jahren eingerichtet und blieb bis 1914 in Gebrauch. Von 1823 bis 1914 wurden dort Studierende für Vergehen wie nächtliche Ruhestörung eingesperrt, die Strafen reichten von zwei Tagen bis zu vier Wochen.",
+          "visitNotes": "Er liegt im hinteren Teil der Alten Universität. Öffnungszeiten auf der Museumsseite der Universität prüfen. Die Lage der Koordinate stammt von OpenStreetMap und weicht von der Adresse der Alten Universität (Grabengasse 1) ab; vor einer Veröffentlichung vor Ort prüfen.",
+          "story": "Die Alte Universität selbst wurde zwischen 1712 und 1728 für Kurfürst Johann Wilhelm gebaut und hieß „Domus Wilhelmiana“.",
+          "facts": [
+            {
+              "label": "In Gebrauch bis",
+              "value": "1914"
+            },
+            {
+              "label": "Alte Universität gebaut",
+              "value": "1712–1728"
+            }
+          ]
+        },
+        "en": {
+          "name": "Student Jail (Studentenkarzer)",
+          "shortDescription": "The historic student jail of Heidelberg University.",
+          "description": "The jail was set up in the 1780s and remained in use until 1914. From 1823 to 1914 students were locked up there for offences such as disturbing the peace at night, with terms from two days to four weeks.",
+          "visitNotes": "It is located at the back of the Old University. Check opening hours on the university's museum page. The coordinate comes from OpenStreetMap and differs from the Old University's address (Grabengasse 1); verify on site before publication.",
+          "story": "The Old University itself was built between 1712 and 1728 for Elector Johann Wilhelm and was called the \"Domus Wilhelmiana\".",
+          "facts": [
+            {
+              "label": "In use until",
+              "value": "1914"
+            },
+            {
+              "label": "Old University built",
+              "value": "1712–1728"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Universität Heidelberg",
+          "title": "Old University",
+          "canonicalUrl": "https://www.uni-heidelberg.de/en/university/history/old-university",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "deutsches-apotheken-museum",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4109156,
+        "lng": 8.7157999
+      },
+      "durationMinutes": 45,
+      "environment": "indoor",
+      "pricing": "mixed",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "science",
+        "castle"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Deutsches Apotheken-Museum",
+          "shortDescription": "Pharmaziegeschichte im Keller des Ottheinrichsbaus im Schloss.",
+          "description": "Das Museum im Heidelberger Schloss zeigt die Geschichte der Pharmazie von der Antike bis ins 21. Jahrhundert. Die Ausstellung befindet sich im Untergeschoss des Ottheinrichsbaus und umfasst rund 1.000 Heilmittel.",
+          "visitNotes": "Der Eintritt ist laut Schlossseite im Schlossticket enthalten. Zu sehen sind vollständig erhaltene historische Apotheken-Einrichtungen aus dem 17. bis 19. Jahrhundert und der kuppelgewölbte Apothekerturm.",
+          "story": "Im 16. Jahrhundert galt pulverisierte Mumie als Mittel gegen Husten, Halsschmerzen, Liebeskummer, Schüttelfrost und Kopfschmerzen.",
+          "facts": [
+            {
+              "label": "Heilmittel",
+              "value": "ca. 1.000"
+            },
+            {
+              "label": "Historische Offizinen",
+              "value": "17.–19. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "German Pharmacy Museum",
+          "shortDescription": "Pharmacy history in the basement of the Ottheinrich Wing at the castle.",
+          "description": "The museum inside Heidelberg Castle shows the history of pharmacy from antiquity to the 21st century. The exhibition is in the basement of the Ottheinrich Wing and holds about 1,000 remedies.",
+          "visitNotes": "According to the castle site, entry is included in the castle ticket. Fully preserved historic apothecary interiors from the 17th to 19th centuries and the domed Apothecary's Tower are on show.",
+          "story": "In the 16th century pulverized mummy was valued as a remedy for cough, sore throat, a broken heart, shivers and headache.",
+          "facts": [
+            {
+              "label": "Remedies",
+              "value": "about 1,000"
+            },
+            {
+              "label": "Historic apothecaries",
+              "value": "17th–19th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Staatliche Schlösser und Gärten Baden-Württemberg (Heidelberg Castle)",
+          "title": "German Apothecary Museum",
+          "canonicalUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/german-apothecary-museum",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schlossgarten-hortus-palatinus",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4111265,
+        "lng": 8.7185374
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "garden",
+        "castle",
+        "history"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schlossgarten (Hortus Palatinus)",
+          "shortDescription": "Der berühmte Schlossgarten oberhalb der Altstadt.",
+          "description": "Der „Hortus Palatinus“ wurde im frühen 17. Jahrhundert angelegt und gilt laut Schlossseite als Höhepunkt der kurpfälzischen Architektur. Der Garten gehört zum Heidelberger Schloss, das hoch am Nordhang des Königstuhls liegt.",
+          "visitNotes": "Öffnungszeiten und Zugang vorab auf der Schlossseite prüfen.",
+          "story": "Im 17. Jahrhundert wurde die Pfalz in den Dreißigjährigen und den Pfälzischen Erbfolgekrieg hineingezogen; französische Truppen sprengten mehrfach die Mauern.",
+          "facts": [
+            {
+              "label": "Angelegt",
+              "value": "frühes 17. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "Castle Garden (Hortus Palatinus)",
+          "shortDescription": "The famous castle garden above the old town.",
+          "description": "The \"Hortus Palatinus\" was laid out in the early 17th century and, according to the castle site, marks a high point of Electoral Palatinate architecture. The garden belongs to Heidelberg Castle, high on the northern slope of the Königstuhl.",
+          "visitNotes": "Check opening hours and access on the castle site in advance.",
+          "story": "In the 17th century the Palatinate was drawn into the Thirty Years' War and the Nine Years' War; French troops blasted the walls several times.",
+          "facts": [
+            {
+              "label": "Laid out",
+              "value": "early 17th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Staatliche Schlösser und Gärten Baden-Württemberg (Heidelberg Castle)",
+          "title": "Castle & garden",
+          "canonicalUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/castle-garden",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    }
+  ],
+  "tours": [],
+  "knowledge": [
+    {
+      "placeSlug": "studentenkarzer-heidelberg",
+      "sourceUrl": "https://www.uni-heidelberg.de/en/university/history/old-university",
+      "locale": "en",
+      "text": "Heidelberg University's student jail was established in the 1780s and remained in use until 1914. From 1823 to 1914 students were held there, with terms from two days to four weeks.",
+      "topics": [
+        "history",
+        "university"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "deutsches-apotheken-museum",
+      "sourceUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/german-apothecary-museum",
+      "locale": "en",
+      "text": "The German Pharmacy Museum in Heidelberg Castle is in the basement of the Ottheinrich Wing and shows the history of pharmacy from antiquity to the 21st century with about 1,000 remedies. Entry is included in the castle ticket.",
+      "topics": [
+        "museum",
+        "science"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "schlossgarten-hortus-palatinus",
+      "sourceUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/castle-garden",
+      "locale": "en",
+      "text": "The Hortus Palatinus castle garden at Heidelberg Castle was added in the early 17th century. It is described as a high point of Electoral Palatinate architecture.",
+      "topics": [
+        "garden",
+        "history"
+      ],
+      "priority": 10
+    }
+  ]
+}
