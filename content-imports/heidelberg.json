@@ -60,7 +60,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Heidelberg draft with 2 of 20 target places. Facts were taken only from official pages opened on 2026-12-25. Alte Brücke, Heiliggeistkirche, Philosophenweg and Marktplatz are left out: no official page with usable facts was opened. The castle has no construction date in the opened pages, so none is written. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Heidelberg draft with 4 of 20 target places. Facts were taken only from official pages opened on 2026-12-25. Alte Brücke, Heiliggeistkirche, Philosophenweg and Marktplatz are left out: no official page with usable facts was opened. The castle has no construction date in the opened pages, so none is written. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -198,6 +198,122 @@
           "verifiedAt": "2026-12-25"
         }
       ]
+    },
+    {
+      "slug": "deutsches-apotheken-museum",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4109156,
+        "lng": 8.7157999
+      },
+      "durationMinutes": 45,
+      "environment": "indoor",
+      "pricing": "mixed",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "science",
+        "castle"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Deutsches Apotheken-Museum",
+          "shortDescription": "Pharmaziegeschichte im Keller des Ottheinrichsbaus im Schloss.",
+          "description": "Das Museum im Heidelberger Schloss zeigt die Geschichte der Pharmazie von der Antike bis ins 21. Jahrhundert. Die Ausstellung befindet sich im Untergeschoss des Ottheinrichsbaus und umfasst rund 1.000 Heilmittel.",
+          "visitNotes": "Der Eintritt ist laut Schlossseite im Schlossticket enthalten. Zu sehen sind vollständig erhaltene historische Apotheken-Einrichtungen aus dem 17. bis 19. Jahrhundert und der kuppelgewölbte Apothekerturm.",
+          "story": "Im 16. Jahrhundert galt pulverisierte Mumie als Mittel gegen Husten, Halsschmerzen, Liebeskummer, Schüttelfrost und Kopfschmerzen.",
+          "facts": [
+            {
+              "label": "Heilmittel",
+              "value": "ca. 1.000"
+            },
+            {
+              "label": "Historische Offizinen",
+              "value": "17.–19. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "German Pharmacy Museum",
+          "shortDescription": "Pharmacy history in the basement of the Ottheinrich Wing at the castle.",
+          "description": "The museum inside Heidelberg Castle shows the history of pharmacy from antiquity to the 21st century. The exhibition is in the basement of the Ottheinrich Wing and holds about 1,000 remedies.",
+          "visitNotes": "According to the castle site, entry is included in the castle ticket. Fully preserved historic apothecary interiors from the 17th to 19th centuries and the domed Apothecary's Tower are on show.",
+          "story": "In the 16th century pulverized mummy was valued as a remedy for cough, sore throat, a broken heart, shivers and headache.",
+          "facts": [
+            {
+              "label": "Remedies",
+              "value": "about 1,000"
+            },
+            {
+              "label": "Historic apothecaries",
+              "value": "17th–19th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Staatliche Schlösser und Gärten Baden-Württemberg (Heidelberg Castle)",
+          "title": "German Apothecary Museum",
+          "canonicalUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/german-apothecary-museum",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schlossgarten-hortus-palatinus",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4111265,
+        "lng": 8.7185374
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "garden",
+        "castle",
+        "history"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schlossgarten (Hortus Palatinus)",
+          "shortDescription": "Der berühmte Schlossgarten oberhalb der Altstadt.",
+          "description": "Der „Hortus Palatinus“ wurde im frühen 17. Jahrhundert angelegt und gilt laut Schlossseite als Höhepunkt der kurpfälzischen Architektur. Der Garten gehört zum Heidelberger Schloss, das hoch am Nordhang des Königstuhls liegt.",
+          "visitNotes": "Öffnungszeiten und Zugang vorab auf der Schlossseite prüfen.",
+          "story": "Im 17. Jahrhundert wurde die Pfalz in den Dreißigjährigen und den Pfälzischen Erbfolgekrieg hineingezogen; französische Truppen sprengten mehrfach die Mauern.",
+          "facts": [
+            {
+              "label": "Angelegt",
+              "value": "frühes 17. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "Castle Garden (Hortus Palatinus)",
+          "shortDescription": "The famous castle garden above the old town.",
+          "description": "The \"Hortus Palatinus\" was laid out in the early 17th century and, according to the castle site, marks a high point of Electoral Palatinate architecture. The garden belongs to Heidelberg Castle, high on the northern slope of the Königstuhl.",
+          "visitNotes": "Check opening hours and access on the castle site in advance.",
+          "story": "In the 17th century the Palatinate was drawn into the Thirty Years' War and the Nine Years' War; French troops blasted the walls several times.",
+          "facts": [
+            {
+              "label": "Laid out",
+              "value": "early 17th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Staatliche Schlösser und Gärten Baden-Württemberg (Heidelberg Castle)",
+          "title": "Castle & garden",
+          "canonicalUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/castle-garden",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
     }
   ],
   "tours": [],
@@ -210,6 +326,28 @@
       "topics": [
         "history",
         "university"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "deutsches-apotheken-museum",
+      "sourceUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/german-apothecary-museum",
+      "locale": "en",
+      "text": "The German Pharmacy Museum in Heidelberg Castle is in the basement of the Ottheinrich Wing and shows the history of pharmacy from antiquity to the 21st century with about 1,000 remedies. Entry is included in the castle ticket.",
+      "topics": [
+        "museum",
+        "science"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "schlossgarten-hortus-palatinus",
+      "sourceUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/castle-garden",
+      "locale": "en",
+      "text": "The Hortus Palatinus castle garden at Heidelberg Castle was added in the early 17th century. It is described as a high point of Electoral Palatinate architecture.",
+      "topics": [
+        "garden",
+        "history"
       ],
       "priority": 10
     }
