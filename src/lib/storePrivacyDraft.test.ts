@@ -28,12 +28,13 @@ describe("store privacy declaration draft", () => {
     expect(inventory).toContain("DRAFT — DO NOT SUBMIT YET");
   });
 
-  it("keeps local-only location separate from off-device collection", () => {
+  it("declares the walk start point that leaves the device", () => {
     expect(inventory).toContain("Native foreground location");
+    expect(inventory).toContain("walkContext.start");
     expect(draft).toContain("Location → Precise Location");
-    expect(draft).toContain("DO NOT DECLARE AS COLLECTED on current reviewed path");
+    expect(draft).toContain("DECLARE (UPDATED 2026-12-25)");
     expect(draft).toContain("Location → Precise location");
-    expect(draft).toContain("No on current reviewed path");
+    expect(draft).toContain("account_saved_walks.route");
   });
 
   it("keeps purchase declarations conditional on the actual RevenueCat release setup", () => {

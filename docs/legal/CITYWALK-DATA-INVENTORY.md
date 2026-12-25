@@ -44,7 +44,7 @@ Everything else below either follows a user/account lifecycle or still needs an 
 | Verification/lifecycle proofs | Email verification, reset-password and web-deletion verification records/tokens | PostgreSQL `verification` table | Email verification, password reset, secure web deletion | Email verify 1h; reset 30m; web deletion 30m. Account-owned reset/deletion verification rows are removed during account deletion. |
 | Traveler server profile | Preferred locale | PostgreSQL `traveler_profiles` | Account preferences | Cascades on user deletion. |
 | Guest-to-account linkage | User ID + anonymous visitor/session identifiers | PostgreSQL `traveler_guest_links` | Link a guest journey to a signed-in account | Cascades on user deletion. |
-| Account saved walks | City, route, route fingerprint and timestamps | PostgreSQL `account_saved_walks` | Cross-session/account saved walks | Cascades on user deletion. No independent TTL is defined. |
+| Account saved walks | City, route (stop slugs, finish, settings including the walk start point as latitude/longitude, which can be the traveler's chosen GPS fix), route fingerprint and timestamps | PostgreSQL `account_saved_walks` | Cross-session/account saved walks | Cascades on user deletion. No independent TTL is defined. |
 | Device-local saved/product state | Saved places, active/current walk, local trips, local feedback, traveler style, guide history | Native AsyncStorage and web local/session storage depending on feature | Guest-first product continuity and personalization | Most records have no time TTL. Users can remove individual items; native account deletion purges CITYWALK traveler prefixes, guide history, local trips, live-walk state, user-scoped traveler style and the native visitor ID. A web deletion cannot erase storage on a disconnected device. |
 | Live Walk location state | Current/last published point, stop/finish coordinates, route/proximity state | Native AsyncStorage `citywalk:live-walk:v1` plus in-memory location APIs | Live Walk progress, proximity and Live Activity behavior | No time TTL in storage code; cleared with Live Walk cleanup or native account-deletion local purge. |
 | Browser location | Latitude, longitude, accuracy, timestamp | Browser memory while location feature is active | Nearby/current-location features | No PostgreSQL persistence in the reviewed web location path. Browser watch stops when the feature unmounts/stops. |
@@ -71,7 +71,8 @@ Everything else below either follows a user/account lifecycle or still needs an 
 | Media rights/provenance | Original filename, creator/rights holder/attribution/evidence fields, staff actor IDs; S3 object metadata | PostgreSQL + configured S3-compatible object storage | Content delivery and rights compliance | Controlled by media lifecycle/archive behavior, not a fixed privacy TTL. Traveler uploads are not part of the reviewed product path. |
 | Operational logs | Server/Cloudflare/provider request/error logs; lifecycle code intentionally avoids logging recipient/token details | Hosting/provider systems | Security, debugging, operations | **OPEN:** production log retention is infrastructure configuration, not defined in repository code. |
 | Database backups | Copies of PostgreSQL data | Production database/backup infrastructure | Disaster recovery | **OPEN:** no backup retention schedule is encoded in the repo. |
-| Walk feedback | Rating/fit/tags currently saved locally on native device | Native AsyncStorage | Product feedback shown/stored on device | No server feedback database in the reviewed implementation. Purged by native account-deletion prefix cleanup. |
+| Walk feedback | Rating/fit/tags currently saved locally on native device | Native AsyncStorage | Product feedback shown/stored on device | Purged by native account-deletion prefix cleanup. |
+| App feedback (#600) | Free-text message, area, optional 1-5 rating, locale; optionally screen, app version and platform | PostgreSQL `app_feedback` via `POST /api/feedback` | Product feedback read in Admin → Support | Holds no account ID, IP address or device ID. Retention period not defined. A traveler can type personal data into the message. |
 | Marketing/social CMS content | Campaign/page/social drafts and publication state, staff actor IDs | PostgreSQL Marketing CMS | Acquisition content workflow | Primarily business/editorial data. Staff actor identifiers follow the staff/audit retention-review boundary. |
 
 ### Current processor exclusions
@@ -85,7 +86,8 @@ The reviewed code supports precise foreground coordinates for walking features, 
 - browser location is held in component state for the location feature;
 - native Live Walk can persist a recent point locally on the device;
 - CITYWALK analytics helpers report location **status**, not raw coordinates;
-- the AI Guide intentionally withholds precise start/finish coordinates and deadline timestamps from the language-model prompt;
+- the AI Guide intentionally withholds precise start/finish coordinates and deadline timestamps from the language-model prompt, **but during an active walk the native request body contains `walkContext.start` (and optional `finish`) coordinates, which the server receives and validates; server-side logging of that body was not verified**;
+- **when a traveler chooses "start from my location", the GPS fix becomes the walk start point. That point is uploaded to PostgreSQL for signed-in users with saved walks (`account_saved_walks.route`), linked to the account** (reviewed 2026-12-25);
 - no reviewed PostHog event contract intentionally includes raw latitude/longitude or a GPS trail;
 - the native Marketing funnel contains event name, city and campaign attribution only, not location coordinates.
 
@@ -99,7 +101,7 @@ For a Guide request the server may send Groq:
 - up to the last 6 accepted user/assistant messages, each truncated to 2,000 characters;
 - current city/place identity;
 - retrieved verified CITYWALK knowledge;
-- validated tour/walk context that excludes precise start/finish coordinates.
+- validated tour/walk context. The prompt excludes precise start/finish coordinates; the request body still carries them to the CITYWALK server.
 
 The reviewed route does **not** insert the question, prompt or model answer into PostgreSQL. Mobile clients can persist completed conversation history locally for continuity.
 
