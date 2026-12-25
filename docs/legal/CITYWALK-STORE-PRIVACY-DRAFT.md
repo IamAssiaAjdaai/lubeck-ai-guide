@@ -4,6 +4,8 @@ Status: **DRAFT — DO NOT SUBMIT YET**
 
 Release baseline reviewed: `develop` at `b91830f2c7181c318ea05e7fea6f1d4df6855f2b`.
 
+Update 2026-12-25 (after #600–#606, against `develop`): sections marked **UPDATED 2026-12-25** below changed. The rest of this file was not re-reviewed.
+
 This document translates the implementation-derived CITYWALK data inventory into a draft for:
 
 - Apple App Store App Privacy;
@@ -24,6 +26,8 @@ Source of truth: `docs/legal/CITYWALK-DATA-INVENTORY.md`.
 
 The optional Apple Privacy Choices URL should point to the privacy page only if the exact release still links users to the implemented account deletion, data access/export and analytics-consent controls described there.
 
+2026-12-25: `/privacy`, `/support` and `/account-deletion` returned HTTP 200 on the production domain (status only; page content was not re-reviewed).
+
 14 October deployment audit: “Implemented” in this table means code exists, not that the URL has passed production acceptance. `/privacy` returned 404 on the production domain during this audit. Operator identity, reviewed disclosures, actual production URL acceptance and exact release artifacts remain blockers; follow `docs/deployment/LEGAL-LAUNCH-READINESS.md` before submission.
 
 ## 2. Release facts that drive the declarations
@@ -34,7 +38,9 @@ Confirmed in the reviewed code:
 - Account users can provide a display name and email address and receive a Better Auth user ID.
 - Account-saved walks are retained server-side and linked to the account.
 - A random native visitor UUID is stored locally for up to 180 days and is transmitted for AI allowance / continuity; the server retains a HMAC-derived identifier hash for rate limiting for up to 48 hours.
-- Native precise location is used for nearby / Live Walk behavior and can be persisted locally in Live Walk state; the reviewed path does not intentionally transmit raw GPS coordinates off-device.
+- **UPDATED 2026-12-25:** Native precise location is used for nearby / Live Walk behavior and can be persisted locally in Live Walk state. It does leave the device in one case: when the traveler chooses "start from my location", the GPS fix is the walk start point. That point is (a) sent in `walkContext.start` with AI Guide questions during an active walk (withheld from the model prompt, received by the server) and (b) stored for signed-in users in `account_saved_walks.route`, linked to the account. Other "near me" distance work stays on-device.
+- **UPDATED 2026-12-25:** In-app feedback (#600) sends a free-text message, area, optional rating, locale and optionally screen/app version/platform to `POST /api/feedback` (`app_feedback`). The row holds no account ID, IP address or device ID.
+- **UPDATED 2026-12-25:** Store builds (`store-beta`) enable RevenueCat City Pass (`EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS=1`); production store/RevenueCat configuration is still to be confirmed.
 - AI Guide questions and limited recent conversation context are transmitted to CITYWALK and then Groq to service the request. CITYWALK does not persist prompt/answer content in PostgreSQL in the reviewed route. Production Groq retention remains unresolved.
 - Native Marketing analytics is fail-closed. Marketing attribution is not persisted and native funnel events are not sent until explicit native analytics consent is granted.
 - The reviewed native Marketing funnel sends validated city/campaign attribution and `walk_started` / `walk_completed` events with a fixed aggregate analytics identifier, not a CITYWALK user ID or raw GPS.
@@ -56,12 +62,12 @@ Apple's form must describe data collected by CITYWALK **and third-party partners
 | Contact Info → Email Address | **DECLARE** | Yes | No | App Functionality | Account login, verification, reset and deletion workflows |
 | Identifiers → User ID | **DECLARE** | Yes | No | App Functionality | Better Auth account ID; also RevenueCat custom App User ID when native purchases are active |
 | Identifiers → Device ID | **REVIEW BEFORE SUBMISSION** | Potentially | No | App Functionality / security | CITYWALK uses a random app-scoped native visitor UUID for guest AI allowance. It is not IDFA or a hardware identifier. Confirm Apple classification against the final privacy report. |
-| Purchases → Purchase History | **CONDITIONAL ON #227 / REVENUECAT ACTIVATION** | Yes for signed-in users | No | App Functionality; Analytics if required by final RevenueCat setup | RevenueCat requires Purchase History disclosure when used; CITYWALK also reconciles store purchase/subscription state |
+| Purchases → Purchase History | **DECLARE (UPDATED 2026-12-25): City Pass is active in store builds; final production RevenueCat setup still to confirm** | Yes for signed-in users | No | App Functionality; Analytics if required by final RevenueCat setup | RevenueCat requires Purchase History disclosure when used; CITYWALK also reconciles store purchase/subscription state |
 | Usage Data → Product Interaction | **DECLARE** | Yes | No | App Functionality; Analytics | Account-saved walks are retained server-side; consented native Marketing events also measure walk funnel interaction |
 | User Content → Other User Content | **CONDITIONAL — VERIFY GROQ RETENTION** | Review | No | App Functionality | AI Guide questions and limited history leave the device; CITYWALK does not persist them in PostgreSQL, but provider retention is not yet fixed |
-| Location → Precise Location | **DO NOT DECLARE AS COLLECTED on current reviewed path** | — | No | — | Location permission exists, but raw native GPS is used/persisted locally and is not intentionally transmitted off-device |
+| Location → Precise Location | **DECLARE (UPDATED 2026-12-25)** | Yes for signed-in users with saved walks | No | App Functionality | Optional. Walk start point chosen from the traveler's GPS is sent with AI Guide questions during an active walk and stored in saved walks. Alternative: change the code so the start point is not uploaded precisely, then re-review. |
 | Diagnostics → Crash Data / Performance Data | **DO NOT DECLARE on current reviewed native runtime** | — | No | — | No reviewed native crash/diagnostic analytics collection path |
-| Customer Support | **REVIEW ONLY IF SUPPORT MOVES IN-APP / CONTROLLED WEBVIEW** | — | No | App Functionality | Current native Support destination opens the public support page rather than collecting a support message inside the native app |
+| Customer Support → Customer Support | **DECLARE (UPDATED 2026-12-25)** | No (no account ID stored with the message) | No | App Functionality | In-app feedback (#600) collects a free-text message. Confirm Apple's classification of unlinked messages before submission. The public support page remains for email support. |
 
 ### 3.2 Tracking answer
 
@@ -108,8 +114,8 @@ Google defines collection as data transmitted off-device, including data transmi
 | Device or other IDs | **Yes — conservative draft** | Automatic when guest AI identity is used | App functionality; Fraud prevention/security | No candidate | Random app-scoped native visitor UUID transmitted for AI allowance; derived identifier hash retained 48h |
 | Financial info → Purchase history | **CONDITIONAL ON #227 / REVENUECAT ACTIVATION** | Required for users making native purchases | App functionality; Analytics | No candidate unless a non-service-provider integration is enabled | RevenueCat official guidance requires Purchase History when RevenueCat is used |
 | App activity → App interactions | Yes | Mixed: saved-walk account functionality; Marketing analytics optional | App functionality; Personalization; Analytics; Advertising or marketing for consented campaign measurement | No candidate | Server-held saved walks + consented `walk_started` / `walk_completed` campaign funnel |
-| App activity → Other user-generated content | Yes | Optional | App functionality; Personalization | No candidate | AI Guide question and limited conversation history are transmitted off-device |
-| Location → Precise location | **No on current reviewed path** | User-controlled permission, but local-only | — | — | Native coordinates are not intentionally transmitted off-device |
+| App activity → Other user-generated content | Yes | Optional | App functionality; Personalization | No candidate | AI Guide question and limited conversation history are transmitted off-device. **UPDATED 2026-12-25:** in-app feedback messages (#600) are also sent; confirm in the Play form which data type fits them best |
+| Location → Precise location | **Yes (UPDATED 2026-12-25)** | Optional | App functionality | No candidate | Walk start point from the traveler's GPS is sent with AI Guide questions during an active walk and stored for signed-in users in saved walks |
 | App info & performance → Crash logs / Diagnostics | **No on current reviewed native runtime** | — | — | — | No reviewed native crash/diagnostics collection path |
 | User payment info | **No** | — | — | — | Store/payment provider collects payment instrument details directly; CITYWALK does not access card/bank details |
 
@@ -135,7 +141,7 @@ Do **not** copy this draft into App Store Connect or Play Console until all of t
 5. Groq production retention/training configuration.
 6. Exact release Xcode privacy report / third-party privacy manifests.
 7. Exact Android merged manifest and permissions for the release artifact.
-8. Final release bundle/package identifiers; the reviewed Expo config still uses development identifiers.
+8. Final release bundle/package identifiers. `mobile/app.json` still has `com.citywalk.app.dev`; store builds use `com.citywalk.app` through `app.config.ts`. Confirm in the exact release artifact (and note that `eas submit` for Android resolved credentials for the `.dev` id).
 9. Final production server/log/backup/support retention decisions where they affect public disclosures.
 10. Confirmation that every production processor remains a service provider for Google Data Safety "sharing" classification, or update the Sharing answers.
 
