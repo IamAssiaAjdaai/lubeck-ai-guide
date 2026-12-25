@@ -10,6 +10,9 @@ import { resolveActivePublishedTrip } from "../src/lib/activePublishedTrip";
 import { PublishedActiveWalk } from "../src/components/PublishedActiveWalk";
 
 const state = vi.hoisted(() => ({ locale: "en", values: new Map<string, string>(), failWrite: false, retry: vi.fn(), width: 402, height: 874, fontScale: 1, top: 59, bottom: 34 }));
+vi.mock("../src/hooks/usePremiumAccess", () => ({ usePremiumAccess: () => ({ status: "free", active: false }) }));
+vi.mock("../src/lib/liveWalkStorage", () => ({ loadLiveWalkSession: vi.fn(), syncLiveWalkSession: vi.fn() }));
+vi.mock("../src/lib/backgroundWalk", () => ({ completeCitywalkLiveWalk: vi.fn(), enableCitywalkLiveWalk: vi.fn(), refreshCitywalkLiveActivity: vi.fn() }));
 vi.mock("react-native", () => ({
   Platform: { OS: "ios" },
   useWindowDimensions: () => ({ width: state.width, height: state.height, fontScale: state.fontScale }),
