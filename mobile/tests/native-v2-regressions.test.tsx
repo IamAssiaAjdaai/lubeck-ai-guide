@@ -414,9 +414,9 @@ it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("adapts quick actio
     } else {
       const quick = screen.getByRole("button", { name: t.places });
       const style = JSON.parse(quick.dataset.style!);
-      // Store build (#496): two shortcuts share a row (one 8-point gap); the third spans the row below.
+      // Store build (#496): two shortcuts share a row (one 8-point gap); walks and ask span the rows below.
       expect(style.width).toBeCloseTo(scale === 3 ? 342 : (342 - 8) / 2);
-      expect(within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button")).toHaveLength(3);
+      expect(within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button")).toHaveLength(4);
       expect(style.height).toBeUndefined();
     }
     const start = screen.getByText(getNativeMessages(locale).startTour);

@@ -263,6 +263,11 @@ export default function CityScreen() {
 
                 onPress={findNear}
               />
+              <Link href={{ pathname: "/city/[citySlug]/routes", params: { citySlug: city.slug } }} asChild>
+                <PrimaryButton compact testID="city-hub-quick-walks" style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: "100%" }])} tone="secondary"
+                  label={walksLabel} labelStyle={[styles.quickLabel, appDirection === "rtl" && { textAlign: "right" }]} contentStyle={styles.quickContent} wrapLabel
+                  leadingIcon={<View style={styles.quickIconRow}><View style={styles.quickIcon}><NativeIcon ios="figure.walk" android="directions_walk" color={colors.primary} size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>} />
+              </Link>
               <Link href={guideRoute} asChild>
                 <PrimaryButton compact style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: "100%" }])} tone="secondary"
                   label={t.ask} labelStyle={[styles.quickLabel, appDirection === "rtl" && { textAlign: "right" }]} contentStyle={styles.quickContent} wrapLabel
