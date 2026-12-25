@@ -312,7 +312,7 @@ export default function CityScreen() {
                   onPress={() => setAboutExpanded((current) => !current)}
                   style={StyleSheet.flatten([styles.aboutTrigger, nativeRowStyle(appDirection)])}
                 >
-                  <NativeIcon ios="info.circle" android="info_outline" size={21} color={colors.primary} />
+                  <NativeIcon ios="info.circle" android="info" size={21} color={colors.primary} />
                   <View style={styles.aboutTitleArea}>
                     <AppText variant="label" style={styles.aboutTitle}>
                       {`${aboutLabel} ${nativeCityName(city.slug, city.content.name, locale)}`}
@@ -611,7 +611,7 @@ function PlaceCard({
       </View>
       {walkFeedback.message ? (
         <View style={[styles.placeFeedback, nativeRowStyle(direction)]}>
-          <NativeIcon ios="info.circle" android="info_outline" color={colors.textMuted} size={16} />
+          <NativeIcon ios="info.circle" android="info" color={colors.textMuted} size={16} />
           <AppText variant="caption" accessibilityLiveRegion="polite" numberOfLines={2} style={styles.placeFeedbackText}>
             {walkFeedback.customize
               ? locale === "de" ? "Passt nicht in deine Gehzeit." : locale === "es" ? "No cabe en el tiempo disponible." : locale === "nl" ? "Past niet binnen je wandeltijd." : locale === "da" ? "Passer ikke til din gåtid." : locale === "sv" ? "Ryms inte inom din promenadtid." : locale === "ar" ? "لا يناسب الوقت المتاح." : "Doesn't fit your walk time."

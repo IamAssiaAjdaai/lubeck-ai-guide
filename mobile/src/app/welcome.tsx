@@ -75,7 +75,7 @@ export default function WelcomeScreen() {
           <View style={styles.footer}>
             <View style={styles.creditRow}>
               <PressableSurface accessibilityRole="button" accessibilityLabel={copy.photoCredits} onPress={() => { setCreditError(false); setCreditsOpen(true); }} style={styles.creditControl}>
-                <NativeIcon ios="info.circle" android="info_outline" color="#FFFFFF" size={19} />
+                <NativeIcon ios="info.circle" android="info" color="#FFFFFF" size={19} />
               </PressableSurface>
             </View>
             <PrimaryButton label={copy.start} accessibilityLabel={copy.start} accessibilityHint={copy.guestHint} onPress={discover} haptic="light" style={styles.start} labelStyle={styles.startLabel} trailingIcon={<NativeIcon ios={direction === "rtl" ? "arrow.left" : "arrow.right"} android={direction === "rtl" ? "arrow_back" : "arrow_forward"} color="#FFFFFF" size={22} />} />
