@@ -160,13 +160,15 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     expect(state.requestLocation).not.toHaveBeenCalled();
   });
 
-  it.each(["en", "de", "ar"] as const)("keeps the three card shortcuts with larger text in %s", locale => {
+  it.each(["en", "de", "ar"] as const)("keeps all four card shortcuts, including walks, with larger text in %s", locale => {
     state.locale = locale; state.fontScale = 1.3;
     render(<CityScreen />);
     const t = walkCopy(locale);
     const group = screen.getByTestId("city-hub-quick-actions");
     const actions = within(group).getAllByRole("button");
-    expect(actions.map(action => action.textContent)).toEqual([t.places, t.near, t.ask]);
+    expect(actions).toHaveLength(4);
+    expect([actions[0], actions[1], actions[3]].map(action => action.textContent)).toEqual([t.places, t.near, t.ask]);
+    expect(routeFor(actions[2])).toEqual({ pathname: "/city/[citySlug]/routes", params: { citySlug: "lubeck" } });
     for (const action of actions) {
       expect(action.dataset.tone).toBe("secondary");
       expect(JSON.parse(action.dataset.style!)).toMatchObject({ minHeight: 64 });
@@ -174,17 +176,17 @@ describe("focused native City Hub actions (native bridges mocked)", () => {
     expect(screen.queryByTestId("city-hub-round-shortcuts")).toBeNull();
   });
 
-  it.each([320, 390, 430])("adapts three actions live to larger text at width %s without clamping labels", width => {
+  it.each([320, 390, 430])("adapts four actions live to larger text at width %s without clamping labels", width => {
     state.width = width;
     const view = render(<CityScreen />);
     for (const scale of [1, 1.1, 1.3, 2, 3, 1]) {
       state.fontScale = scale; view.rerender(<CityScreen />);
       if (scale <= 1.05) { expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(4); continue; }
       const actions = within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button");
-      expect(actions).toHaveLength(3);
+      expect(actions).toHaveLength(4);
       for (const [index, action] of actions.entries()) {
         const style = JSON.parse(action.dataset.style!);
-        if (index === 2) expect(style.width).toBe("100%");
+        if (index >= 2) expect(style.width).toBe("100%");
         else expect(style.width).toBeCloseTo(textLayout(width, scale, 2).quickWidth);
         expect(style).not.toHaveProperty("height");
         expect(action.dataset.wrap).toBe("true");
