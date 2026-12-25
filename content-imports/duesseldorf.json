@@ -1,0 +1,556 @@
+{
+  "schemaVersion": 1,
+  "city": {
+    "slug": "duesseldorf",
+    "name": "Düsseldorf",
+    "countryCode": "DE",
+    "timezone": "Europe/Berlin",
+    "publicationStatus": "draft",
+    "content": {
+      "de": {
+        "name": "Düsseldorf",
+        "shortDescription": "Landeshauptstadt am Rhein mit Altstadt, Medienhafen und Königsallee.",
+        "description": "Düsseldorf liegt am Rhein und verbindet eine lebendige Altstadt mit moderner Architektur im Medienhafen, Parks und einer bekannten Einkaufsstraße."
+      },
+      "en": {
+        "name": "Düsseldorf",
+        "shortDescription": "State capital on the Rhine with its Old Town, MedienHafen and Königsallee.",
+        "description": "Düsseldorf sits on the Rhine and combines a lively Old Town with modern architecture in the MedienHafen, parks and a famous shopping boulevard."
+      }
+    },
+    "sources": [
+      {
+        "publisher": "Düsseldorf Tourismus GmbH",
+        "title": "Visit Düsseldorf",
+        "canonicalUrl": "https://www.visitduesseldorf.de/",
+        "verifiedAt": "2026-12-25"
+      }
+    ]
+  },
+  "coordinateQa": {
+    "latitude": [
+      51.05,
+      51.4
+    ],
+    "longitude": [
+      6.65,
+      7.1
+    ]
+  },
+  "readiness": {
+    "targetPlaceCount": 20,
+    "requiredContentLocales": [
+      "de",
+      "en"
+    ],
+    "reviewedContentLocales": [],
+    "requiredAudioLocales": [
+      "de",
+      "en"
+    ],
+    "audioTargetPlaceCount": 7,
+    "minimumVerifiedAiPlaceCount": 5,
+    "webQaStatus": "pending",
+    "nativeQaStatus": "pending",
+    "travelerQaStatus": "pending",
+    "premiumContentStatus": "not_required",
+    "notes": "Düsseldorf draft with 6 of 20 target places. Facts were taken only from official pages opened on 2026-12-25; the Königsallee has no history text because the source gives none. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+  },
+  "places": [
+    {
+      "slug": "rheinturm",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.217942,
+        "lng": 6.76168
+      },
+      "durationMinutes": 45,
+      "environment": "mixed",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "landmark",
+        "architecture",
+        "views"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Rheinturm",
+          "shortDescription": "Der Fernsehturm am Rheinufer mit Aussicht und drehendem Restaurant.",
+          "description": "Der Rheinturm ragt 240,5 Meter über dem Medienhafen auf und prägt die Skyline Düsseldorfs. In 172,5 Metern Höhe befindet sich ein sich drehendes Restaurant.",
+          "visitNotes": "Eintrittspreise und Öffnungszeiten vor dem Besuch auf der Website des Turms prüfen.",
+          "story": "Der Turm entstand zwischen 1979 und 1982 nach Plänen von Harald Deilmann.",
+          "facts": [
+            {
+              "label": "Höhe",
+              "value": "240,5 m"
+            },
+            {
+              "label": "Bauzeit",
+              "value": "1979–1982"
+            },
+            {
+              "label": "Architekt",
+              "value": "Harald Deilmann"
+            }
+          ]
+        },
+        "en": {
+          "name": "Rheinturm (Rhine Tower)",
+          "shortDescription": "The television tower on the Rhine with a viewing level and a revolving restaurant.",
+          "description": "The Rheinturm rises 240.5 metres above the MedienHafen and shapes Düsseldorf's skyline. A revolving restaurant sits at a height of 172.5 metres.",
+          "visitNotes": "Check admission prices and opening hours on the tower's own website before visiting.",
+          "story": "The tower was built between 1979 and 1982 to plans by Harald Deilmann.",
+          "facts": [
+            {
+              "label": "Height",
+              "value": "240.5 m"
+            },
+            {
+              "label": "Built",
+              "value": "1979–1982"
+            },
+            {
+              "label": "Architect",
+              "value": "Harald Deilmann"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Rheinturm",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/rheinturm-b0150a515f",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "koenigsallee",
+      "category": "fun",
+      "coordinates": {
+        "lat": 51.2263669,
+        "lng": 6.7793031
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "shopping",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Königsallee",
+          "shortDescription": "Düsseldorfs bekannte Einkaufsstraße, die „Kö“.",
+          "description": "Die Königsallee gilt als Prachtstraße und als eine der großen Shoppingadressen Europas. Internationale Modehäuser wie Prada, Gucci, Hermès, Chanel, Dior und Louis Vuitton haben hier ihre Geschäfte.",
+          "visitNotes": "Geschäfte haben eigene Öffnungszeiten; die Straße selbst lässt sich jederzeit zu Fuß erkunden.",
+          "story": "",
+          "facts": []
+        },
+        "en": {
+          "name": "Königsallee",
+          "shortDescription": "Düsseldorf's well-known shopping boulevard, the \"Kö\".",
+          "description": "The Königsallee is regarded as a grand boulevard and one of Europe's major shopping addresses. International fashion houses such as Prada, Gucci, Hermès, Chanel, Dior and Louis Vuitton have stores here.",
+          "visitNotes": "Stores keep their own opening hours; the street itself can be explored on foot at any time.",
+          "story": "",
+          "facts": []
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Shopping Königsallee - Prachtstraße in Düsseldorf",
+          "canonicalUrl": "https://www.visitduesseldorf.de/erleben/shopping-fashion/koenigsallee",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "basilika-st-lambertus",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.22817922,
+        "lng": 6.77124621
+      },
+      "durationMinutes": 30,
+      "environment": "mixed",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "architecture",
+        "church"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Basilika St. Lambertus",
+          "shortDescription": "Gotische Backsteinkirche in der Altstadt mit auffällig gedrehtem Turmhelm.",
+          "description": "St. Lambertus am Stiftsplatz ist eine dreischiffige Hallenkirche im Stil der niederrheinischen Backsteingotik. Die Kirche wurde 1288, im Jahr der Stadterhebung, gegründet.",
+          "visitNotes": "Als Gotteshaus kann der Zugang bei Gottesdiensten eingeschränkt sein. Zeiten bei der Pfarrei erfragen.",
+          "story": "Nach einem Brand im Jahr 1815 wurde der Turmhelm erneuert; das verwendete frische Holz soll die Verdrehung des Daches verursacht haben. Das neue Westportal aus den 1950er Jahren stammt von Ewald Mataré. Im Juli 1974 erhielt die Kirche den Titel Basilica minor.",
+          "facts": [
+            {
+              "label": "Gegründet",
+              "value": "1288"
+            },
+            {
+              "label": "Stil",
+              "value": "Niederrheinische Backsteingotik"
+            },
+            {
+              "label": "Basilica minor",
+              "value": "Juli 1974"
+            }
+          ]
+        },
+        "en": {
+          "name": "Basilica of St. Lambertus",
+          "shortDescription": "Gothic brick church in the Old Town with a conspicuously twisted spire.",
+          "description": "St. Lambertus on Stiftsplatz is a three-aisled hall church in the Lower Rhenish brick Gothic style. The church was founded in 1288, the year Düsseldorf received city rights.",
+          "visitNotes": "As a place of worship, access may be limited during services. Ask the parish for current times.",
+          "story": "After a fire in 1815 the spire was rebuilt; the fresh wood used is said to have caused the roof's twist. The new west portal from the 1950s is by Ewald Mataré. The church received the title of basilica minor in July 1974.",
+          "facts": [
+            {
+              "label": "Founded",
+              "value": "1288"
+            },
+            {
+              "label": "Style",
+              "value": "Lower Rhenish brick Gothic"
+            },
+            {
+              "label": "Basilica minor",
+              "value": "July 1974"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Basilika St. Lambertus (kath.)",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/basilika-st.-lambertus-kath.-8b18a5916f",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schloss-benrath",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.1610366,
+        "lng": 6.8702318
+      },
+      "durationMinutes": 120,
+      "environment": "mixed",
+      "pricing": "mixed",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "park",
+        "palace"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schloss und Park Benrath",
+          "shortDescription": "Schloss mit weitläufigem, denkmalgeschütztem Park im Süden Düsseldorfs.",
+          "description": "Der denkmalgeschützte Schlosspark Benrath umfasst mehr als 61 Hektar, von denen rund 45 Hektar als Naturschutzgebiet ausgewiesen sind. Der Park hat ganztägig geöffnet, der Eintritt ist frei.",
+          "visitNotes": "Die Museen sind kostenpflichtig, Tickets gibt es über den Online-Shop. Aktuelle Öffnungszeiten, Winterpause und Sanierungshinweise vor dem Besuch auf schloss-benrath.de prüfen.",
+          "story": "Nicolas Pigage gestaltete den Park um und pflanzte 1761 die Queralleen mit Linden. Der Parterregarten stammt aus den 1670er Jahren und ist der älteste Teil.",
+          "facts": [
+            {
+              "label": "Parkfläche",
+              "value": "über 61 ha"
+            },
+            {
+              "label": "Naturschutzgebiet",
+              "value": "ca. 45 ha"
+            },
+            {
+              "label": "Eintritt Park",
+              "value": "frei"
+            }
+          ]
+        },
+        "en": {
+          "name": "Benrath Palace and Park",
+          "shortDescription": "A palace with an extensive, listed park in the south of Düsseldorf.",
+          "description": "The listed Benrath palace park covers more than 61 hectares, of which about 45 hectares are designated nature reserve. The park is open all day and admission is free.",
+          "visitNotes": "The museums charge admission and tickets are sold through the online shop. Check current opening hours, winter closures and renovation notices on schloss-benrath.de before visiting.",
+          "story": "Nicolas Pigage remodelled the park and in 1761 planted the cross avenues with lime trees. The parterre garden dates from the 1670s and is the oldest part.",
+          "facts": [
+            {
+              "label": "Park area",
+              "value": "over 61 ha"
+            },
+            {
+              "label": "Nature reserve",
+              "value": "about 45 ha"
+            },
+            {
+              "label": "Park admission",
+              "value": "free"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Stiftung Schloss und Park Benrath",
+          "title": "Schlosspark",
+          "canonicalUrl": "https://www.schloss-benrath.de/schlosspark",
+          "verifiedAt": "2026-12-25"
+        },
+        {
+          "publisher": "Stiftung Schloss und Park Benrath",
+          "title": "Besucherinformation",
+          "canonicalUrl": "https://www.schloss-benrath.de/besucherinformation",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "neuer-zollhof-gehry-bauten",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.216237,
+        "lng": 6.7585
+      },
+      "durationMinutes": 20,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "architecture",
+        "landmark",
+        "medienhafen"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Neuer Zollhof (Gehry-Bauten)",
+          "shortDescription": "Drei skulpturale Gebäude von Frank O. Gehry im MedienHafen.",
+          "description": "Der Neue Zollhof im MedienHafen besteht aus drei organisch geformten Bauten von Frank O. Gehry. Klinker, Edelstahl und weißer Putz treffen an den Fassaden aufeinander.",
+          "visitNotes": "Die Gebäude werden von außen besichtigt, der Anblick ist kostenlos. Im Erdgeschoss gibt es Restaurants.",
+          "story": "Das Ensemble entstand 1999 und ergänzte pünktlich zur Jahrtausendwende die Wahrzeichen Düsseldorfs.",
+          "facts": [
+            {
+              "label": "Architekt",
+              "value": "Frank O. Gehry"
+            },
+            {
+              "label": "Baujahr",
+              "value": "1999"
+            }
+          ]
+        },
+        "en": {
+          "name": "Neuer Zollhof (Gehry Buildings)",
+          "shortDescription": "Three sculptural buildings by Frank O. Gehry in the MedienHafen.",
+          "description": "The Neuer Zollhof in the MedienHafen consists of three organically shaped buildings by Frank O. Gehry. Brick, stainless steel and white plaster meet across the facades.",
+          "visitNotes": "The buildings are viewed from outside and the view is free. Restaurants occupy the ground floor.",
+          "story": "The ensemble was built in 1999 and joined Düsseldorf's landmarks just in time for the turn of the millennium.",
+          "facts": [
+            {
+              "label": "Architect",
+              "value": "Frank O. Gehry"
+            },
+            {
+              "label": "Built",
+              "value": "1999"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Gehry-Bauten",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/gehry-bauten-fcf3e56361",
+          "verifiedAt": "2026-12-25"
+        },
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Architektur in Düsseldorf",
+          "canonicalUrl": "https://www.visitduesseldorf.de/erleben/sehenswertes/architektur",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "hofgarten",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2295737,
+        "lng": 6.7841901
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "park",
+        "history"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Hofgarten",
+          "shortDescription": "Düsseldorfs älteste öffentliche Parkanlage im Zentrum.",
+          "description": "Der Hofgarten liegt zwischen Pempelfort und der Stadtmitte und umfasst 27,73 Hektar, davon 13 Hektar Wiesen und 3 Hektar Wasserflächen.",
+          "visitNotes": "Es gibt keinen eigenen Parkplatz; der Park ist gut mit Tram und Bus erreichbar.",
+          "story": "Der älteste Teil entstand 1769 nach Plänen von Nicolas de Pigage im französisch-klassischen Stil. 1804 folgte die Erweiterung nach Plänen von Maximilian Weyhe. Der Sturm Ela zerstörte am 9. Juni 2014 rund 370 alte Bäume.",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "27,73 ha"
+            },
+            {
+              "label": "Angelegt",
+              "value": "1769"
+            },
+            {
+              "label": "Erweiterung",
+              "value": "1804"
+            }
+          ]
+        },
+        "en": {
+          "name": "Hofgarten",
+          "shortDescription": "Düsseldorf's central public park with 18th-century origins.",
+          "description": "The Hofgarten lies between Pempelfort and the city centre and covers 27.73 hectares, including 13 hectares of lawns and 3 hectares of water.",
+          "visitNotes": "There is no dedicated car park; the park is well served by tram and bus.",
+          "story": "The oldest part was laid out in 1769 to plans by Nicolas de Pigage in the French classical style. An extension to plans by Maximilian Weyhe followed in 1804. Storm Ela destroyed about 370 old trees on 9 June 2014.",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "27.73 ha"
+            },
+            {
+              "label": "Laid out",
+              "value": "1769"
+            },
+            {
+              "label": "Extension",
+              "value": "1804"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Landeshauptstadt Düsseldorf",
+          "title": "Hofgarten",
+          "canonicalUrl": "https://www.duesseldorf.de/stadtgruen/park/hofgarten",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    }
+  ],
+  "tours": [
+    {
+      "slug": "duesseldorf-altstadt-und-medienhafen-walk",
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "title": "Düsseldorf: Altstadt bis Medienhafen",
+          "shortDescription": "Entwurf einer Route vom Hofgarten über die Kö und die Altstadt zum Rheinufer und Medienhafen.",
+          "description": "Entwurf. Gehzeiten und tatsächliche Wege müssen vor einer Veröffentlichung vor Ort und redaktionell geprüft werden."
+        },
+        "en": {
+          "title": "Düsseldorf: Old Town to MedienHafen",
+          "shortDescription": "Draft route from the Hofgarten via the Kö and the Old Town to the Rhine and the MedienHafen.",
+          "description": "Draft. Walking times and actual pedestrian paths still need on-site and editorial review before publication."
+        }
+      },
+      "stops": [
+        {
+          "placeSlug": "hofgarten",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "koenigsallee",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "basilika-st-lambertus",
+          "visitDurationMinutes": 20
+        },
+        {
+          "placeSlug": "rheinturm",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "neuer-zollhof-gehry-bauten",
+          "visitDurationMinutes": 20
+        }
+      ]
+    }
+  ],
+  "knowledge": [
+    {
+      "placeSlug": "rheinturm",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/rheinturm-b0150a515f",
+      "locale": "en",
+      "text": "The Rheinturm in Düsseldorf is 240.5 metres tall and was built between 1979 and 1982; Harald Deilmann is named as its architect. A revolving restaurant is located at 172.5 metres.",
+      "topics": [
+        "history",
+        "architecture",
+        "height"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "basilika-st-lambertus",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/basilika-st.-lambertus-kath.-8b18a5916f",
+      "locale": "en",
+      "text": "St. Lambertus in Düsseldorf's Old Town was founded in 1288, the year the city received city rights. It is a three-aisled hall church in Lower Rhenish brick Gothic style and received the title of basilica minor in July 1974.",
+      "topics": [
+        "history",
+        "architecture",
+        "church"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "neuer-zollhof-gehry-bauten",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/gehry-bauten-fcf3e56361",
+      "locale": "en",
+      "text": "The Neuer Zollhof in Düsseldorf's MedienHafen was designed by Frank O. Gehry and built in 1999. It consists of three sculptural, organically shaped buildings.",
+      "topics": [
+        "architecture",
+        "history"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "hofgarten",
+      "sourceUrl": "https://www.duesseldorf.de/stadtgruen/park/hofgarten",
+      "locale": "en",
+      "text": "Düsseldorf's Hofgarten covers 27.73 hectares. Its oldest part was laid out in 1769 to plans by Nicolas de Pigage and was extended in 1804 by Maximilian Weyhe.",
+      "topics": [
+        "history",
+        "park"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "schloss-benrath",
+      "sourceUrl": "https://www.schloss-benrath.de/schlosspark",
+      "locale": "en",
+      "text": "The listed park of Schloss Benrath covers more than 61 hectares, of which about 45 hectares are a nature reserve. Nicolas Pigage remodelled the park, and the parterre garden is its oldest part.",
+      "topics": [
+        "park",
+        "history"
+      ],
+      "priority": 10
+    }
+  ]
+}
