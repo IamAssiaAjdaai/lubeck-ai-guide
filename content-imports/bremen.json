@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 1,
+  "city": {
+    "slug": "bremen",
+    "name": "Bremen",
+    "countryCode": "DE",
+    "timezone": "Europe/Berlin",
+    "publicationStatus": "draft",
+    "content": {
+      "de": {
+        "name": "Bremen",
+        "shortDescription": "Hansestadt an der Weser mit UNESCO-Welterbe am Marktplatz.",
+        "description": "Bremen liegt an der Weser. Rathaus und Roland am Marktplatz sind UNESCO-Welterbe, dazu kommen das Schnoorviertel, die Böttcherstraße und die Stadtmusikanten."
+      },
+      "en": {
+        "name": "Bremen",
+        "shortDescription": "Hanseatic city on the Weser with UNESCO World Heritage on its market square.",
+        "description": "Bremen lies on the Weser. The town hall and Roland on the market square are UNESCO World Heritage, alongside the Schnoor quarter, the Böttcherstraße and the Town Musicians."
+      }
+    },
+    "sources": [
+      {
+        "publisher": "Bremen Tourismus (bremen.de)",
+        "title": "Bremen Tourismus",
+        "canonicalUrl": "https://www.bremen.de/tourismus",
+        "verifiedAt": "2026-12-25"
+      }
+    ]
+  },
+  "coordinateQa": {
+    "latitude": [
+      52.95,
+      53.2
+    ],
+    "longitude": [
+      8.6,
+      9.0
+    ]
+  },
+  "readiness": {
+    "targetPlaceCount": 20,
+    "requiredContentLocales": [
+      "de",
+      "en"
+    ],
+    "reviewedContentLocales": [],
+    "requiredAudioLocales": [
+      "de",
+      "en"
+    ],
+    "audioTargetPlaceCount": 7,
+    "minimumVerifiedAiPlaceCount": 5,
+    "webQaStatus": "pending",
+    "nativeQaStatus": "pending",
+    "travelerQaStatus": "pending",
+    "premiumContentStatus": "not_required",
+    "notes": "Bremen draft with 5 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25. St. Petri Dom is left out: no official page was read. Rathaus und Roland uses the Roland's OpenStreetMap point. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+  },
+  "places": [
+    {
+      "slug": "rathaus-und-roland",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0759058,
+        "lng": 8.8073262
+      },
+      "durationMinutes": 45,
+      "environment": "mixed",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "unesco",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Rathaus und Roland",
+          "shortDescription": "UNESCO-Welterbe am Marktplatz: gotisches Rathaus mit Renaissancefassade und die Rolandstatue.",
+          "description": "Das Ensemble aus Rathaus und Roland steht an der Nordostseite des Marktplatzes und ist seit 2004 als Kulturdenkmal in der UNESCO-Welterbeliste eingetragen. Nach Angaben der Tourismusseite ist das Bremer Rathaus das einzige Rathaus weltweit mit dieser Auszeichnung.",
+          "visitNotes": "Das Rathaus ist Sitz der Landesregierung und kann bei geführten Touren besichtigt werden; Termine vorab prüfen.",
+          "story": "Das ursprüngliche gotische Rathaus stammt von 1405, der Roland wurde 1404 errichtet. Im 17. Jahrhundert erhielt das Rathaus seine Renaissancefassade. Die Obere Rathaushalle ist 40 Meter lang und 13 Meter hoch.",
+          "facts": [
+            {
+              "label": "Roland errichtet",
+              "value": "1404"
+            },
+            {
+              "label": "Rathaus",
+              "value": "1405"
+            },
+            {
+              "label": "UNESCO-Welterbe seit",
+              "value": "2004"
+            }
+          ]
+        },
+        "en": {
+          "name": "Town Hall and Roland",
+          "shortDescription": "UNESCO World Heritage on the market square: Gothic town hall with a Renaissance facade and the Roland statue.",
+          "description": "The ensemble of town hall and Roland stands on the north-east side of the market square and has been on the UNESCO World Heritage List as a cultural monument since 2004. According to the tourism page, Bremen's town hall is the only town hall in the world with this distinction.",
+          "visitNotes": "The town hall is the seat of the state government and can be visited on guided tours; check dates in advance.",
+          "story": "The original Gothic town hall dates from 1405 and the Roland was erected in 1404. In the 17th century the town hall received its Renaissance facade. The upper hall of the town hall is 40 metres long and 13 metres high.",
+          "facts": [
+            {
+              "label": "Roland erected",
+              "value": "1404"
+            },
+            {
+              "label": "Town hall",
+              "value": "1405"
+            },
+            {
+              "label": "UNESCO World Heritage since",
+              "value": "2004"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.de)",
+          "title": "Welterbe Rathaus und Roland",
+          "canonicalUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/welterbe-bremer-rathaus-und-roland",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "bremer-stadtmusikanten",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0762098,
+        "lng": 8.807527
+      },
+      "durationMinutes": 10,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "landmark",
+        "fairy-tale",
+        "statue"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Bremer Stadtmusikanten",
+          "shortDescription": "Die Bronzestatue von Esel, Hund, Katze und Hahn neben dem Rathaus.",
+          "description": "Eine Bronzestatue von Gerhard Marcks erinnert seit 1953 an das Märchen der Brüder Grimm. Die rund zwei Meter hohe Gruppe steht an der westlichen Seite des Rathauses an der Straße Schoppensteel.",
+          "visitNotes": "Die Statue ist frei zugänglich. Die blanken Vorderbeine des Esels sollen Glück bringen, wenn man sie umfasst.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Künstler",
+              "value": "Gerhard Marcks"
+            },
+            {
+              "label": "Aufgestellt",
+              "value": "1953"
+            }
+          ]
+        },
+        "en": {
+          "name": "Bremen Town Musicians",
+          "shortDescription": "The bronze statue of donkey, dog, cat and rooster beside the town hall.",
+          "description": "A bronze statue by Gerhard Marcks has recalled the Brothers Grimm fairy tale since 1953. The group, about two metres tall, stands on the western side of the town hall on the street Schoppensteel.",
+          "visitNotes": "The statue can be visited freely. The donkey's polished front legs are said to bring luck if you hold them.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Artist",
+              "value": "Gerhard Marcks"
+            },
+            {
+              "label": "Installed",
+              "value": "1953"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.de)",
+          "title": "Bremer Stadtmusikanten",
+          "canonicalUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/bremer-stadtmusikanten",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schnoor",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0731054,
+        "lng": 8.8088509
+      },
+      "durationMinutes": 60,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "old-town",
+        "crafts"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schnoor",
+          "shortDescription": "Bremens ältestes erhaltenes Viertel mit schmalen Gassen und kleinen Häusern.",
+          "description": "Das Schnoorviertel liegt nur einige hundert Meter vom Marktplatz entfernt und gilt als der älteste erhaltene Stadtteil Bremens. Der Name geht auf das niederdeutsche Wort für „Schnur“ zurück; früher wurden hier Seile und Schnüre hergestellt.",
+          "visitNotes": "Viele der 111 Häuser beherbergen Geschäfte, Cafés und Kunsthandwerk; von April bis Dezember sind viele auch sonntags geöffnet. Im Viertel liegen das Bremer Geschichtenhaus, das Packhaustheater und das Birgittenkloster.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Häuser",
+              "value": "111"
+            }
+          ]
+        },
+        "en": {
+          "name": "Schnoor",
+          "shortDescription": "Bremen's oldest preserved quarter with narrow lanes and small houses.",
+          "description": "The Schnoor quarter lies only a few hundred metres from the market square and is regarded as the oldest preserved district of Bremen. The name derives from the Low German word for \"cord\"; ropes and cords were once made here.",
+          "visitNotes": "Many of the 111 houses hold shops, cafés and crafts; from April to December many are also open on Sundays. The quarter includes the Bremer Geschichtenhaus, the Packhaustheater and the Birgitten monastery.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Houses",
+              "value": "111"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.de)",
+          "title": "Schnoor",
+          "canonicalUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/schnoor",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "boettcherstrasse",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0748045,
+        "lng": 8.8052838
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "architecture",
+        "art",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Böttcherstraße",
+          "shortDescription": "Backsteinstraße mit expressionistischer Architektur zwischen Marktplatz und Weser.",
+          "description": "Die Böttcherstraße wurde zwischen 1922 und 1931 von dem Kaffeekaufmann Ludwig Roselius erbaut und ist 108 Meter lang. Die Gebäude gestaltete Bernhard Hoetger; sie gelten als seltenes Beispiel expressionistischer Backsteinarchitektur.",
+          "visitNotes": "Am Haus des Glockenspiels erklingen 30 Meißner Porzellanglocken (Januar–März um 12, 15 und 18 Uhr; April–Dezember stündlich zwischen 12 und 18 Uhr). Zwei Museen und ein Handwerkerhof liegen in der Straße.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Bauzeit",
+              "value": "1922–1931"
+            },
+            {
+              "label": "Länge",
+              "value": "108 m"
+            },
+            {
+              "label": "Gestaltung",
+              "value": "Bernhard Hoetger"
+            }
+          ]
+        },
+        "en": {
+          "name": "Böttcherstraße",
+          "shortDescription": "Brick street with expressionist architecture between the market square and the Weser.",
+          "description": "The Böttcherstraße was built between 1922 and 1931 by the coffee merchant Ludwig Roselius and is 108 metres long. Bernhard Hoetger designed the buildings, which are considered a rare example of expressionist brick architecture.",
+          "visitNotes": "At the Haus des Glockenspiels, 30 Meissen porcelain bells ring (January–March at 12, 3 and 6 pm; April–December hourly between 12 and 6 pm). Two museums and a craftsmen's courtyard are located on the street.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1922–1931"
+            },
+            {
+              "label": "Length",
+              "value": "108 m"
+            },
+            {
+              "label": "Design",
+              "value": "Bernhard Hoetger"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.de)",
+          "title": "Böttcherstraße",
+          "canonicalUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/die-boettcherstrasse",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schlachte",
+      "category": "fun",
+      "coordinates": {
+        "lat": 53.0769907,
+        "lng": 8.8013932
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "waterfront",
+        "food",
+        "promenade"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schlachte",
+          "shortDescription": "Die Flanier- und Gastromeile an der Weser.",
+          "description": "Die Schlachte liegt im Herzen Bremens direkt an der Weser und blickt auf rund 800 Jahre Geschichte zurück. Aus dem früheren Uferhafen wurde eine maritime Promenade mit Restaurants, Bars und Biergärten.",
+          "visitNotes": "Am ersten Sonntag im März beginnt traditionell die Saison der Biergärten. Im Dezember findet der Schlachte-Zauber statt, ein mittelalterlich-maritimer Weihnachtsmarkt.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Geschichte",
+              "value": "ca. 800 Jahre"
+            }
+          ]
+        },
+        "en": {
+          "name": "Schlachte",
+          "shortDescription": "The promenade for strolling and dining on the Weser.",
+          "description": "The Schlachte lies in the heart of Bremen directly on the Weser and looks back on about 800 years of history. The former river harbour became a maritime promenade with restaurants, bars and beer gardens.",
+          "visitNotes": "The beer garden season traditionally opens on the first Sunday in March. The Schlachte-Zauber, a medieval-maritime Christmas market, takes place in December.",
+          "story": "",
+          "facts": [
+            {
+              "label": "History",
+              "value": "about 800 years"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.de)",
+          "title": "Die Schlachte",
+          "canonicalUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/maritimes-bremen/die-schlachte",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    }
+  ],
+  "tours": [],
+  "knowledge": [
+    {
+      "placeSlug": "rathaus-und-roland",
+      "sourceUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/welterbe-bremer-rathaus-und-roland",
+      "locale": "en",
+      "text": "Bremen's town hall dates back to 1405 and the Roland statue was erected in 1404. Together they have been a UNESCO World Heritage cultural monument since 2004, according to the Bremen tourism page.",
+      "topics": [
+        "history",
+        "unesco"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "bremer-stadtmusikanten",
+      "sourceUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/bremer-stadtmusikanten",
+      "locale": "en",
+      "text": "A bronze statue of the Bremen Town Musicians by Gerhard Marcks has stood in Bremen since 1953. It is about two metres tall and stands on the western side of the town hall.",
+      "topics": [
+        "history",
+        "statue"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "schnoor",
+      "sourceUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/schnoor",
+      "locale": "en",
+      "text": "The Schnoor is described by Bremen's tourism page as the city's oldest preserved quarter. Its name comes from the Low German word for cord, and it has 111 small houses.",
+      "topics": [
+        "history",
+        "old-town"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "boettcherstrasse",
+      "sourceUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/die-boettcherstrasse",
+      "locale": "en",
+      "text": "The Böttcherstraße in Bremen was built between 1922 and 1931 by Ludwig Roselius and designed by Bernhard Hoetger. It is 108 metres long and runs between the market square and the Weser.",
+      "topics": [
+        "architecture",
+        "history"
+      ],
+      "priority": 10
+    }
+  ]
+}

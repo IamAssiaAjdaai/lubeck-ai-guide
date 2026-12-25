@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "city": {
+    "slug": "regensburg",
+    "name": "Regensburg",
+    "countryCode": "DE",
+    "timezone": "Europe/Berlin",
+    "publicationStatus": "draft",
+    "content": {
+      "de": {
+        "name": "Regensburg",
+        "shortDescription": "Mittelalterliche Welterbestadt an der Donau.",
+        "description": "Regensburg liegt an der Donau. Die Altstadt mit Stadtamhof ist UNESCO-Welterbe; Steinerne Brücke und Altes Rathaus prägen das Bild."
+      },
+      "en": {
+        "name": "Regensburg",
+        "shortDescription": "Medieval World Heritage city on the Danube.",
+        "description": "Regensburg lies on the Danube. The Old Town with Stadtamhof is a UNESCO World Heritage site; the Stone Bridge and the Old Town Hall shape its image."
+      }
+    },
+    "sources": [
+      {
+        "publisher": "Regensburg Tourismus GmbH",
+        "title": "Tourismus Regensburg",
+        "canonicalUrl": "https://tourismus.regensburg.de/",
+        "verifiedAt": "2026-12-25"
+      }
+    ]
+  },
+  "coordinateQa": {
+    "latitude": [
+      48.95,
+      49.1
+    ],
+    "longitude": [
+      11.95,
+      12.2
+    ]
+  },
+  "readiness": {
+    "targetPlaceCount": 20,
+    "requiredContentLocales": [
+      "de",
+      "en"
+    ],
+    "reviewedContentLocales": [],
+    "requiredAudioLocales": [
+      "de",
+      "en"
+    ],
+    "audioTargetPlaceCount": 7,
+    "minimumVerifiedAiPlaceCount": 5,
+    "webQaStatus": "pending",
+    "nativeQaStatus": "pending",
+    "travelerQaStatus": "pending",
+    "premiumContentStatus": "not_required",
+    "notes": "Regensburg draft with 3 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25. Dom St. Peter, Porta Praetoria and the Historische Wurstkuchl are left out: the Dom page was read but no coordinate could be verified, and no official page was found for the other two. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+  },
+  "places": [
+    {
+      "slug": "steinerne-bruecke",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0226132,
+        "lng": 12.0972307
+      },
+      "durationMinutes": 20,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "bridge",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Steinerne Brücke",
+          "shortDescription": "Die älteste erhaltene Brücke Deutschlands über die Donau.",
+          "description": "Der Bau der Steinernen Brücke begann 1135. Sie überspannt die Donau auf rund 300 Metern und steht auf sechzehn Fundamentfüßen. Fast 800 Jahre lang, bis 1935, war sie der einzige Donauübergang in Regensburg.",
+          "visitNotes": "Von den ursprünglich drei Türmen ist der Brückturm auf der Stadtseite erhalten und bietet einen Blick über die Stadt.",
+          "story": "Der Sage nach blickt das Bruckmandl auf dem höchsten Punkt der Brücke zum Dom und zeigt den Baumeister, der mit dem Dombaumeister gewettet haben soll, welches Bauwerk früher fertig wird.",
+          "facts": [
+            {
+              "label": "Baubeginn",
+              "value": "1135"
+            },
+            {
+              "label": "Länge",
+              "value": "ca. 300 m"
+            },
+            {
+              "label": "Fundamentfüße",
+              "value": "16"
+            }
+          ]
+        },
+        "en": {
+          "name": "Stone Bridge",
+          "shortDescription": "The oldest preserved bridge in Germany, crossing the Danube.",
+          "description": "Construction of the Stone Bridge began in 1135. It spans the Danube for about 300 metres and rests on sixteen foundation piers. For almost 800 years, until 1935, it was the only Danube crossing in Regensburg.",
+          "visitNotes": "Of the three towers that originally guarded it, the bridge tower on the city side survives and offers a view over the city.",
+          "story": "According to legend, the Bruckmandl at the bridge's highest point looks toward the cathedral and shows the builder who is said to have wagered with the cathedral's master builder over which structure would be finished first.",
+          "facts": [
+            {
+              "label": "Construction began",
+              "value": "1135"
+            },
+            {
+              "label": "Length",
+              "value": "about 300 m"
+            },
+            {
+              "label": "Foundation piers",
+              "value": "16"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Steinerne Brücke",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/steinerne-bruecke",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "altes-rathaus-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0203667,
+        "lng": 12.0948545
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "mixed",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "politics",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Altes Rathaus",
+          "shortDescription": "Das historische Rathaus, Tagungsort des Immerwährenden Reichstags.",
+          "description": "Das Alte Rathaus entstand, als Regensburg 1245 Freie Reichsstadt wurde. Der älteste Teil ist der 55 Meter hohe Turm; um 1320/1330 folgte der Reichssaalbau. Ab 1663 tagte hier fast 150 Jahre lang der Immerwährende Reichstag.",
+          "visitNotes": "Bei Führungen sind der Reichssaal, das Reichstagsmuseum und die original erhaltene Fragstatt zu sehen. Die Tourist Information befindet sich am Rathausplatz 4.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Freie Reichsstadt",
+              "value": "1245"
+            },
+            {
+              "label": "Turmhöhe",
+              "value": "55 m"
+            },
+            {
+              "label": "Reichssaalbau",
+              "value": "um 1320/1330"
+            }
+          ]
+        },
+        "en": {
+          "name": "Old Town Hall",
+          "shortDescription": "The historic town hall where the Perpetual Imperial Diet met.",
+          "description": "The Old Town Hall arose when Regensburg became a Free Imperial City in 1245. Its oldest part is the 55-metre tower; the Imperial Hall wing followed around 1320/1330. From 1663 the Perpetual Imperial Diet met here for almost 150 years.",
+          "visitNotes": "Guided tours show the Imperial Hall, the Imperial Diet Museum and the original Fragstatt. The Tourist Information is at Rathausplatz 4.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Free Imperial City",
+              "value": "1245"
+            },
+            {
+              "label": "Tower height",
+              "value": "55 m"
+            },
+            {
+              "label": "Imperial Hall wing",
+              "value": "around 1320/1330"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Altes Rathaus",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/altes-rathaus",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schloss-st-emmeram",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0146155,
+        "lng": 12.0938125
+      },
+      "durationMinutes": 90,
+      "environment": "mixed",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "palace",
+        "abbey"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schloss St. Emmeram",
+          "shortDescription": "Das Fürstliche Schloss Thurn und Taxis mit Klostergeschichte.",
+          "description": "Schloss St. Emmeram am Emmeramsplatz 5 geht auf ein Benediktinerkloster zurück; die ersten Mönche ließen sich um das Jahr 800 am Grab des heiligen Emmeram nieder. Die ältesten Bauteile stammen aus dem 12. Jahrhundert, der Südflügel wurde 1883 vollendet.",
+          "visitNotes": "Zu besichtigen sind laut Tourismusseite unter anderem der Kreuzgang, die Gruftkapelle, die Prunkräume, der ehemalige Marstall und die Schatzkammer. Öffnungszeiten und Preise vorab prüfen.",
+          "story": "Der Südflügel gilt als der letzte Schlossbau Bayerns. Das Schloss hat weit über 500 Räume.",
+          "facts": [
+            {
+              "label": "Älteste Bauteile",
+              "value": "12. Jahrhundert"
+            },
+            {
+              "label": "Südflügel vollendet",
+              "value": "1883"
+            }
+          ]
+        },
+        "en": {
+          "name": "St. Emmeram Palace",
+          "shortDescription": "The princely Thurn und Taxis palace with an abbey history.",
+          "description": "St. Emmeram Palace at Emmeramsplatz 5 goes back to a Benedictine abbey; the first monks settled at the grave of Saint Emmeram around the year 800. The oldest parts date from the 12th century and the south wing was completed in 1883.",
+          "visitNotes": "According to the tourism page, visitors can see among other things the cloister, the crypt chapel, the state rooms, the former stables and the treasury. Check opening hours and prices in advance.",
+          "story": "The south wing is described as the last palace built in Bavaria. The palace has well over 500 rooms.",
+          "facts": [
+            {
+              "label": "Oldest parts",
+              "value": "12th century"
+            },
+            {
+              "label": "South wing completed",
+              "value": "1883"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Fürstliches Schloss Thurn und Taxis",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/fuerstliches-schloss-thurn-und-taxis",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    }
+  ],
+  "tours": [],
+  "knowledge": [
+    {
+      "placeSlug": "steinerne-bruecke",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/steinerne-bruecke",
+      "locale": "en",
+      "text": "Construction of Regensburg's Stone Bridge began in 1135. It is described as the oldest preserved bridge in Germany, spans the Danube for about 300 metres and was the only crossing in Regensburg until 1935.",
+      "topics": [
+        "history",
+        "bridge"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "altes-rathaus-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/altes-rathaus",
+      "locale": "en",
+      "text": "Regensburg's Old Town Hall arose when the city became a Free Imperial City in 1245. From 1663 the Perpetual Imperial Diet met there for almost 150 years. Its oldest part is the 55-metre tower.",
+      "topics": [
+        "history",
+        "politics"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "schloss-st-emmeram",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/fuerstliches-schloss-thurn-und-taxis",
+      "locale": "en",
+      "text": "St. Emmeram Palace in Regensburg grew out of a Benedictine abbey whose first monks settled around the year 800. Its oldest parts date from the 12th century and its south wing was completed in 1883.",
+      "topics": [
+        "history",
+        "palace"
+      ],
+      "priority": 10
+    }
+  ]
+}
