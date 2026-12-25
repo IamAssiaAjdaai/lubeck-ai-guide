@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Regensburg draft with 3 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25. Dom St. Peter, Porta Praetoria and the Historische Wurstkuchl are left out: the Dom page was read but no coordinate could be verified, and no official page was found for the other two. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Regensburg draft with 8 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25. Porta Praetoria and the Historische Wurstkuchl are left out: no official page was found. Coordinates are OpenStreetMap points and need an on-site check."
   },
   "places": [
     {
@@ -258,6 +258,315 @@
           "verifiedAt": "2026-12-25"
         }
       ]
+    },
+    {
+      "slug": "dom-st-peter",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0194837,
+        "lng": 12.0983323
+      },
+      "durationMinutes": 45,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "cathedral",
+        "gothic",
+        "glass"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Dom St. Peter",
+          "shortDescription": "Die einzige gotische Kathedrale Bayerns mit mittelalterlichen Glasfenstern.",
+          "description": "Der Regensburger Dom zählt zu den bedeutendsten Leistungen der Gotik in Bayern. Er besitzt die umfangreichsten erhaltenen mittelalterlichen Glasmalereibestände des deutschsprachigen Raumes, Fenster aus dem 13. und 14. Jahrhundert.",
+          "visitNotes": "Der Kreuzgang und die Allerheiligenkapelle (Mitte des 12. Jahrhunderts) gehören zum Dom. Die Regensburger Domspatzen singen in der Regel sonntags zum Gottesdienst. Der Domschatz liegt im Bischofshof neben dem Dom.",
+          "story": "Um 1520 gingen die Geldmittel aus, die Türme blieben über 350 Jahre halb so hoch wie heute. 1859 begann der Ausbau im Auftrag von König Ludwig I., im Juni 1869 wurden die Türme eingeweiht.",
+          "facts": [
+            {
+              "label": "Türme eingeweiht",
+              "value": "Juni 1869"
+            },
+            {
+              "label": "Glasfenster",
+              "value": "13./14. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "St. Peter's Cathedral",
+          "shortDescription": "Bavaria's only Gothic cathedral, with medieval stained glass.",
+          "description": "Regensburg Cathedral is among the most significant achievements of Gothic architecture in Bavaria. It holds the most extensive surviving medieval stained glass in the German-speaking world, windows from the 13th and 14th centuries.",
+          "visitNotes": "The cloister and the All Saints' Chapel (mid-12th century) belong to the cathedral. The Regensburger Domspatzen usually sing at Sunday services. The cathedral treasury is in the Bischofshof next to the cathedral.",
+          "story": "Around 1520 the money ran out and the towers stayed about half their present height for over 350 years. Work resumed in 1859 on the order of King Ludwig I and the towers were consecrated in June 1869.",
+          "facts": [
+            {
+              "label": "Towers consecrated",
+              "value": "June 1869"
+            },
+            {
+              "label": "Stained glass",
+              "value": "13th/14th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Dom St. Peter",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/dom-st-peter",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schottenportal-st-jakob",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0187564,
+        "lng": 12.0881218
+      },
+      "durationMinutes": 15,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "romanesque",
+        "portal",
+        "church"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schottenportal St. Jakob",
+          "shortDescription": "Eines der bedeutendsten romanischen Portale Deutschlands.",
+          "description": "Um das Jahr 1070 kamen irische Wandermönche nach Regensburg, was als Beginn des Schottenklosters gilt. Der Grundstein für St. Jakob wurde um 1090 gelegt. Berühmt ist die Kirche für ihr rätselhaftes Portal, die 15 Meter breite und 8 Meter hohe Portalwand.",
+          "visitNotes": "Das Portal ist von außen zu sehen. Nach Expertenmeinung waren die Figuren früher bemalt, teils vergoldet oder versilbert.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Grundstein",
+              "value": "um 1090"
+            },
+            {
+              "label": "Portalwand",
+              "value": "15 m x 8 m"
+            }
+          ]
+        },
+        "en": {
+          "name": "Schottenportal of St. Jakob",
+          "shortDescription": "One of Germany's most important Romanesque portals.",
+          "description": "Around the year 1070 Irish wandering monks came to Regensburg, which is regarded as the beginning of the Schottenkloster. The foundation stone of St. Jakob was laid around 1090. The church is famous for its enigmatic portal, a wall 15 metres wide and 8 metres high.",
+          "visitNotes": "The portal can be seen from outside. According to experts, the figures were once painted, partly gilded or silvered.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Foundation stone",
+              "value": "around 1090"
+            },
+            {
+              "label": "Portal wall",
+              "value": "15 m x 8 m"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Schottenportal St. Jakob",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/st-jakob-schottenportal",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "ostentor",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0181301,
+        "lng": 12.10792
+      },
+      "durationMinutes": 10,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "gate",
+        "gothic",
+        "fortification"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Ostentor",
+          "shortDescription": "Eines der schönsten gotischen Stadttore Deutschlands.",
+          "description": "Ab 1284 entstand das Ostentor am Ostrand der heutigen Altstadt. Es war einer von sechs Tortürmen der ehemaligen Stadtbefestigung. Der fünfstöckige Turm wird von zwei kleineren achteckigen Türmen ergänzt.",
+          "visitNotes": "Das Tor ist frei zugänglich. Links und rechts der Durchfahrt sind noch Mauerschlitze für die Fallgatter zu sehen.",
+          "story": "Bis 1889 war das Ostentor der einzige Stadtzugang von Osten.",
+          "facts": [
+            {
+              "label": "Baubeginn",
+              "value": "1284"
+            },
+            {
+              "label": "Stockwerke",
+              "value": "5"
+            }
+          ]
+        },
+        "en": {
+          "name": "Ostentor",
+          "shortDescription": "One of the most beautiful Gothic city gates in Germany.",
+          "description": "Construction of the Ostentor began in 1284 on the eastern edge of today's Old Town. It was one of six gate towers of the former city fortifications. The five-storey tower is flanked by two smaller octagonal towers.",
+          "visitNotes": "The gate can be visited freely. Slits for the portcullises are still visible on both sides of the passage.",
+          "story": "Until 1889 the Ostentor was the only entrance to the city from the east.",
+          "facts": [
+            {
+              "label": "Construction began",
+              "value": "1284"
+            },
+            {
+              "label": "Storeys",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Ostentor",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/ostentor",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "neupfarrplatz",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0183178,
+        "lng": 12.0968035
+      },
+      "durationMinutes": 20,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "square",
+        "jewish-heritage"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Neupfarrplatz",
+          "shortDescription": "Platz an der Stelle des mittelalterlichen Judenviertels.",
+          "description": "Der Neupfarrplatz spiegelt die 2.000-jährige Geschichte Regensburgs. Im Mittelalter lag hier das Judenviertel; seit 981 gibt es Belege einer jüdischen Gemeinde. Nach der Vertreibung und dem Abriss des Viertels 1519 entstand der Platz.",
+          "visitNotes": "Die Neupfarrkirche steht in der Mitte des Platzes. Ihr Bau begann 1519, wurde aber 1528 aus Geldmangel eingestellt.",
+          "story": "In der Antike nutzten Römer das Gelände für Offizierswohnungen. Im Judenviertel sollen es etwa 40 Häuser gewesen sein, darunter die Synagoge.",
+          "facts": [
+            {
+              "label": "Belege jüdischer Gemeinde seit",
+              "value": "981"
+            },
+            {
+              "label": "Abriss des Viertels",
+              "value": "1519"
+            }
+          ]
+        },
+        "en": {
+          "name": "Neupfarrplatz",
+          "shortDescription": "Square on the site of the medieval Jewish quarter.",
+          "description": "The Neupfarrplatz reflects Regensburg's 2,000 years of history. The medieval Jewish quarter stood here; a Jewish community is documented since 981. The square arose after the expulsion and demolition of the quarter in 1519.",
+          "visitNotes": "The Neupfarrkirche stands in the middle of the square. Building began in 1519 but stopped in 1528 for lack of money.",
+          "story": "In antiquity the site held Roman officers' housing. The Jewish quarter is said to have had about 40 houses, including the synagogue.",
+          "facts": [
+            {
+              "label": "Jewish community documented since",
+              "value": "981"
+            },
+            {
+              "label": "Quarter demolished",
+              "value": "1519"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Neupfarrplatz",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/neupfarrplatz",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "haus-der-bayerischen-geschichte",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0200997,
+        "lng": 12.102292
+      },
+      "durationMinutes": 120,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "history"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Haus der Bayerischen Geschichte",
+          "shortDescription": "Museum direkt an der Donau zur bayerischen Geschichte.",
+          "description": "Das Museum liegt direkt an der Donau und zählt laut Tourismusseite zu den modernsten Museumsbauten in Europa. Im Foyer führt eine Panoramashow in 40 Rollen durch 2.000 Jahre bayerische Geschichte, von den Römern bis 1806.",
+          "visitNotes": "Die Dauerausstellung bietet Geschichtstheater auf 30 Bühnen mit rund 1.000 Exponaten. Öffnungszeiten und Preise vorab prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Bühnen",
+              "value": "30"
+            },
+            {
+              "label": "Exponate",
+              "value": "ca. 1.000"
+            }
+          ]
+        },
+        "en": {
+          "name": "House of Bavarian History",
+          "shortDescription": "Museum on the Danube covering Bavarian history.",
+          "description": "The museum lies directly on the Danube and, according to the tourism page, is among the most modern museum buildings in Europe. In the foyer a panorama show with 40 roles leads through 2,000 years of Bavarian history, from the Romans to 1806.",
+          "visitNotes": "The permanent exhibition offers history theatre on 30 stages with around 1,000 exhibits. Check opening hours and prices in advance.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Stages",
+              "value": "30"
+            },
+            {
+              "label": "Exhibits",
+              "value": "about 1,000"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Haus der Bayerischen Geschichte",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/haus-der-bayerischen-geschichte",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
     }
   ],
   "tours": [],
@@ -292,6 +601,39 @@
       "topics": [
         "history",
         "palace"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "dom-st-peter",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/dom-st-peter",
+      "locale": "en",
+      "text": "Regensburg Cathedral is described as the only Gothic cathedral in Bavaria. It has the most extensive surviving medieval stained glass in the German-speaking world, from the 13th and 14th centuries. Its towers were consecrated in June 1869.",
+      "topics": [
+        "history",
+        "architecture"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "schottenportal-st-jakob",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/st-jakob-schottenportal",
+      "locale": "en",
+      "text": "The foundation stone of St. Jakob in Regensburg was laid around 1090. Its Schottenportal, a wall 15 metres wide and 8 metres high, is one of the most important Romanesque monuments in Germany.",
+      "topics": [
+        "history",
+        "architecture"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "ostentor",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/ostentor",
+      "locale": "en",
+      "text": "The Ostentor in Regensburg was begun in 1284 and was one of six gate towers of the former city fortifications. Until 1889 it was the only entrance to the city from the east.",
+      "topics": [
+        "history",
+        "fortification"
       ],
       "priority": 10
     }
