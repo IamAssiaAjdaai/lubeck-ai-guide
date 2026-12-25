@@ -5,7 +5,7 @@ import { CityPassLock } from "../../../../components/CityPassLock";
 import { useCityPassContent } from "../../../../hooks/useCityPassContent";
 import { loadCityPassStops } from "../../../../lib/cityPassContent";
 import { Link, Stack, useLocalSearchParams } from "expo-router";
-import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import type { PublicCitySummaryResponse, PublicTour, PublicPlaceCard } from "../../../../lib/api/contracts";
 import { ContentRecovery } from "../../../../components/ContentRecovery";
 import { CitywalkLoading } from "../../../../components/CitywalkLoading";
@@ -81,7 +81,6 @@ function RoutePreview({ data, tour }: { data: PublicCitySummaryResponse; tour: P
   const selectedPlace = stops.find(({place}) => place.slug === selected)?.place;
   const citySlug = data.city.slug;
   const textStyle = nativeContentTextStyle(locale, tour.resolvedLocale);
-  const photoStops = stops.filter(({place}) => explorePhotography(citySlug, place));
   return <Screen key={`route-preview-${fontScale}`} navigation={false} ask footer={complete ? <CuratedTourControls citySlug={tripIdentity.citySlug} tourSlug={tour.slug} stopSlugs={tripIdentity.stopSlugs} renderStart={({ busy, disabled, onPress }) => (
     <PrimaryButton label={copy.start} busy={busy} disabled={disabled} onPress={onPress} labelStyle={largeText ? { fontSize: 15 * Math.min(fontScale, 2) / fontScale, lineHeight: 22 * Math.min(fontScale, 2) / fontScale } : undefined} haptic="medium" leadingIcon={largeText ? undefined : <NativeIcon ios="figure.walk" android="directions_walk" color="#FFFFFF" size={20} />} />
   )} /> : <PrimaryButton disabled label={copy.start} />}>
@@ -114,6 +113,9 @@ function RoutePreview({ data, tour }: { data: PublicCitySummaryResponse; tour: P
         </Link>
       </View> : null}
     </View> : <StatusMessage>{copy.unavailable}</StatusMessage>}
+    {complete && stops.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.strip, nativeRowStyle(direction)]} accessibilityLabel={copy.stops}>
+      {stops.map(({place}, index) => <StopStripCard key={place.slug} citySlug={citySlug} place={place} index={index} selected={selected === place.slug} stopLabel={copy.stop} onSelect={() => setSelected(place.slug)} />)}
+    </ScrollView> : null}
     <AppText accessibilityRole="header" style={styles.sectionTitle}>{copy.stops}</AppText>
     <View style={styles.stopList}>{stops.map(({stop, place}, index) => <Link key={`${stop.position}-${place.slug}`}
       href={{ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug, placeSlug: place.slug } }} asChild>
@@ -125,7 +127,6 @@ function RoutePreview({ data, tour }: { data: PublicCitySummaryResponse; tour: P
         </View><NativeIcon ios={direction === "rtl" ? "chevron.left" : "chevron.right"} android={direction === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={16} />
       </PressableSurface>
     </Link>)}</View>
-    {photoStops.length ? <View style={styles.photoRow}>{photoStops.slice(0, 3).map(({place}) => <StopPhoto key={place.slug} citySlug={citySlug} place={place} />)}</View> : null}
     {tour.content.description || tour.content.shortDescription ? <View style={styles.about}>
       <AppText accessibilityRole="header" style={styles.sectionTitle}>{copy.description}</AppText>
       <AppText style={[styles.muted, textStyle]}>{tour.content.description ?? tour.content.shortDescription}</AppText>
@@ -137,16 +138,18 @@ function RoutePreview({ data, tour }: { data: PublicCitySummaryResponse; tour: P
   </Screen>;
 }
 
-function StopPhoto({ citySlug, place }: { citySlug: string; place: PublicPlaceCard }) {
+function StopStripCard({ citySlug, place, index, selected, stopLabel, onSelect }: { citySlug: string; place: PublicPlaceCard; index: number; selected: boolean; stopLabel: string; onSelect: () => void }) {
   const { locale } = useNativeLocale();
   const photo = explorePhotography(citySlug, place);
-  if (!photo) return null;
-  const central = photoCreditEntries.find(entry => photo.creditId ? entry.id === photo.creditId : photo.credit && entry.source === photo.credit.source);
-  return <View style={styles.photoItem}>
-    <Link href={{ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug, placeSlug: place.slug } }} asChild><PressableSurface accessibilityRole="link" accessibilityLabel={nativePlaceName(citySlug, place.slug, place.content.name, locale)} style={styles.photoLink}>
-      <NativeContentImage source={photo.uri ? {uri:citywalkApi.resolveUrl(photo.uri)} : photo.source} style={styles.photo} contentFit="cover" contentPosition={photo.contentPosition} cachePolicy="memory-disk" accessible={!photo.illustration} accessibilityLabel={photo.illustration ? undefined : nativePlaceName(citySlug, place.slug, place.content.name, locale)} />
-    </PressableSurface></Link>
-    {photo.illustration ? <PlacePhotoCredit illustration /> : central ? <Link href={{ pathname: "/photo-credits", params: { image: central.id } }} asChild><PressableSurface accessibilityRole="link" style={styles.credit}><AppText style={styles.creditText}>{photoCreditsCopy(locale).title}</AppText></PressableSurface></Link> : <MediaAttribution attribution={photo.attribution} />}
+  const name = nativePlaceName(citySlug, place.slug, place.content.name, locale);
+  const central = photo ? photoCreditEntries.find(entry => photo.creditId ? entry.id === photo.creditId : photo.credit && entry.source === photo.credit.source) : undefined;
+  return <View style={styles.stripItem}>
+    <PressableSurface accessibilityRole="button" accessibilityLabel={`${stopLabel} ${index + 1}: ${name}`} accessibilityState={{ selected }} onPress={onSelect} style={[styles.stripCard, selected && styles.stripSelected]}>
+      {photo ? <NativeContentImage source={photo.uri ? {uri:citywalkApi.resolveUrl(photo.uri)} : photo.source} style={styles.stripPhoto} contentFit="cover" contentPosition={photo.contentPosition} cachePolicy="memory-disk" accessible={!photo.illustration} accessibilityLabel={photo.illustration ? undefined : name} /> : <View style={[styles.stripPhoto, styles.stripPlaceholder]} />}
+      <View style={styles.stripBadge}><AppText allowFontScaling={false} style={styles.numberText}>{index + 1}</AppText></View>
+      <AppText numberOfLines={2} style={styles.stripName}>{name}</AppText>
+    </PressableSurface>
+    {photo ? photo.illustration ? <PlacePhotoCredit illustration /> : central ? <Link href={{ pathname: "/photo-credits", params: { image: central.id } }} asChild><PressableSurface accessibilityRole="link" style={styles.credit}><AppText style={styles.creditText}>{photoCreditsCopy(locale).title}</AppText></PressableSurface></Link> : <MediaAttribution attribution={photo.attribution} /> : null}
   </View>;
 }
 const styles = StyleSheet.create({
@@ -157,7 +160,9 @@ const styles = StyleSheet.create({
   title: { fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontWeight: "700", color: colors.text, fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
   summary: { alignItems: "center", gap: 7, flexWrap: "wrap" }, muted: { color: colors.textMuted },
   mapBlock: { gap: 8 }, selection: { gap: 6 },
-  photoRow: { flexDirection: "row", gap: 8 }, photoItem: { flex: 1, minWidth: 0 }, photoLink: { borderRadius: 18, overflow: "hidden", minHeight: 44 }, photo: { height: 104, width: "100%", backgroundColor: colors.primarySoft },
+  strip: { gap: 10, paddingVertical: 4 }, stripItem: { width: 148 }, stripCard: { borderRadius: 18, overflow: "hidden", backgroundColor: "#FFFFFF", borderWidth: 2, borderColor: "transparent" }, stripSelected: { borderColor: colors.primary },
+  stripPhoto: { height: 96, width: "100%", backgroundColor: colors.primarySoft }, stripPlaceholder: { height: 56 }, stripBadge: { position: "absolute", top: 8, left: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  stripName: { padding: 10, color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: "600" },
   credit: { minHeight: 44, justifyContent: "center" }, creditText: { fontSize: 12, lineHeight: 18, color: colors.primary, textDecorationLine: "underline" },
   about: { gap: 8 }, sectionTitle: { color: colors.text, fontFamily: Platform.OS === "ios" ? "Georgia" : "serif", fontSize: 23, lineHeight: 29, fontWeight: "700" },
   stopList: { gap: 8 }, stopCard: { minHeight: 72, padding: 14, gap: 12, flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 18 },
