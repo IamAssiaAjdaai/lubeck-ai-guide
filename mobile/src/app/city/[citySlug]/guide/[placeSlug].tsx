@@ -42,6 +42,7 @@ import {
 import { GUEST_CONVERSATION_OWNER, guideConversationStore } from "../../../../lib/guideConversationStorage";
 import { canSubmitGuideQuestion, classifyGuideFailure, isGuideAllowanceExhausted, type GuideFailure } from "../../../../lib/guideFailure";
 import { parsePlaceRouteIdentity } from "../../../../lib/routing";
+import { guideCityHintCopy } from "../../../../lib/guideCityHintCopy";
 import { triggerCitywalkHaptic } from "../../../../lib/haptics";
 import { getScreenSafeAreaEdges, SCREEN_TOP_SPACING } from "../../../../lib/screenLayout";
 import { useNativeLocale } from "../../../../localization/LocaleProvider";
@@ -307,6 +308,7 @@ function OwnedGuideConversation({ owner, authorize, citySlug, placeSlug, title, 
                 key={message.id}
                 message={message}
                 sourcesLabel={messages.sources}
+                cityHint={placeSlug ? undefined : guideCityHintCopy[locale]}
                 sourcesCountLabel={message.sources?.length === 1
                   ? translate(locale, "assistant.sourceCountOne")
                   : messages.sourceCount.replace("{count}", String(message.sources?.length ?? 0))}
@@ -401,11 +403,13 @@ function GuideMessageBubble({
   message,
   sourcesCountLabel,
   sourcesLabel,
+  cityHint,
 }: Readonly<{
   direction: "ltr" | "rtl";
   message: GuideConversationMessage;
   sourcesCountLabel: string;
   sourcesLabel: string;
+  cityHint?: string;
 }>) {
   const isUser = message.role === "user";
   const [sourcesExpanded, setSourcesExpanded] = useState(false);
@@ -419,6 +423,9 @@ function GuideMessageBubble({
         : { alignSelf: direction === "rtl" ? "flex-end" : "flex-start" },
     ]}>
       <AppText style={isUser ? styles.userText : undefined}>{message.text}</AppText>
+      {cityHint && !isUser && message.kind !== "error" && !message.sources?.length ? (
+        <AppText variant="caption" testID="guide-city-hint" style={styles.cityHint}>{cityHint}</AppText>
+      ) : null}
       {message.sources?.length ? (
         <View style={styles.sources}>
           <Pressable
@@ -538,6 +545,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingTop: spacing.sm,
   },
+  cityHint: { color: colors.textMuted, marginTop: spacing.xs },
   sourcesToggle: { alignItems: "center", flexDirection: "row", gap: spacing.xs, minHeight: 36 },
   sourcesTitle: { color: colors.textMuted, flex: 1 },
   sourceList: { gap: spacing.xs },
