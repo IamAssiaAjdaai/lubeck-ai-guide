@@ -5,7 +5,7 @@ const hub = readFileSync(new URL("../src/app/city/[citySlug]/index.tsx", import.
 const header = readFileSync(new URL("../src/components/CityHubHeader.tsx", import.meta.url), "utf8");
 
 describe("Explore reference look", () => {
-  it("has a city pill and a large title instead of the photo hero", () => {
+  it("has a city pill and a large title over the chosen city's photo", () => {
     expect(hub).toContain("<CityHubHeader");
     expect(hub).not.toContain("<CityHubHero");
     expect(header).toContain('testID="city-hub-header"');
