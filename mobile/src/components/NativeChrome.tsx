@@ -12,6 +12,8 @@ import { BRAND_MARK_SIZE, citywalkBrand } from "../design/brand";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { LocaleSelector } from "./LocaleSelector";
 import { NativeIcon } from "./NativeIcon";
+import { ActiveWalkBar } from "./ActiveWalkBar";
+import { useRegisterTabHost } from "../lib/tabHostStore";
 import { locationFirstCopy } from "../lib/locationFirstCopy";
 import { cityAssistantRoute } from "../lib/cityAssistant";
 import { activeNativeTab, tabRootKey, useTabScrollCoordinator, useSelectedCity, logTabPress } from "../lib/tabNavigation";
@@ -56,6 +58,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
   const selectedCity = useSelectedCity();
   const active = activeNativeTab(path, { section, view });
   const scrollCoordinator = useTabScrollCoordinator();
+  useRegisterTabHost();
   const items = [
     { key: "home", label: locationFirstCopy[locale].explore, ios: "safari", android: "explore", href: "/" },
     { key: "map", label: locationFirstCopy[locale].map, ios: "map", android: "map",
@@ -65,6 +68,8 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
     { key: "profile", label: t.profile, ios: "person.crop.circle", android: "person_outline", href: "/profile" },
   ] as const;
   return (
+    <>
+    <ActiveWalkBar placement="tabs" />
     <View style={styles.navigationHolder}>
     <View style={[styles.navigation, { direction }]} accessibilityRole="tablist">
       {items.map((item) => (
@@ -121,6 +126,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
       ))}
     </View>
     </View>
+    </>
   );
 }
 const styles = StyleSheet.create({
