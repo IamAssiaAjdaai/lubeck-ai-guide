@@ -80,7 +80,7 @@ describe("production Cloudflare binding preservation", () => {
     expect(() => checkBindingContract(c, baseline)).toThrow("Unreviewed binding: UNREVIEWED");
   });
   it("accepts matching fresh version metadata but rejects version and binding drift", () => {
-    expect(checkActiveVersion(active(), baseline).preserved).toHaveLength(16);
+    expect(checkActiveVersion(active(), baseline).preserved).toHaveLength(15);
     expect(() => checkActiveVersion({ ...active(), id: "different-version" }, baseline)).toThrow("Active Worker version changed");
     const v = active(); v.bindings.push({ name: "NEW_SECRET", type: "secret_text" });
     expect(() => checkActiveVersion(v, baseline)).toThrow("Unreviewed binding: NEW_SECRET");

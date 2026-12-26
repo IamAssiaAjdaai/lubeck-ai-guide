@@ -32,9 +32,6 @@
       "type": "text",
       "value": "hyperdrive"
     },
-    "CITYWALK_EMAIL_FROM": {
-      "type": "secret"
-    },
     "CITYWALK_MEDIA_S3_ACCESS_KEY_ID": {
       "type": "secret"
     },
@@ -69,17 +66,38 @@
     }
   },
   "reviewedAdditions": {
-    "CITYWALK_LEGAL_PUBLICATION_APPROVED": {
-      "type": "text",
-      "value": "1"
+    "CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS": {
+      "type": "secret"
     },
-    "CITYWALK_RUNTIME_ENV": {
+    "CITYWALK_APPLE_APP_BUNDLE_IDENTIFIER": {
       "type": "text",
-      "value": "production"
+      "value": "com.citywalk.app"
     },
-    "CITYWALK_STAFF_HOSTS": {
+    "CITYWALK_APPLE_APP_LINK_TEAM_ID": {
+      "type": "secret"
+    },
+    "CITYWALK_APPLE_KEY_ID": {
       "type": "text",
-      "value": "primary"
+      "value": "WB9YD63V3F"
+    },
+    "CITYWALK_APPLE_OAUTH_CLIENT_ID": {
+      "type": "text",
+      "value": "com.citywalk.app.signin"
+    },
+    "CITYWALK_APPLE_PRIVATE_KEY": {
+      "type": "secret"
+    },
+    "CITYWALK_APPLE_TEAM_ID": {
+      "type": "text",
+      "value": "26RHL829H8"
+    },
+    "CITYWALK_EMAIL_FROM": {
+      "type": "text",
+      "value": "no-reply@mail.getcitywalk.com"
+    },
+    "CITYWALK_GOOGLE_OAUTH_CLIENT_ID": {
+      "type": "text",
+      "value": "938984965279-d6gcpoj2bjt75838e6bncfbvjgh55lc0.apps.googleusercontent.com"
     },
     "CITYWALK_LEGAL_ENTITY_TYPE": {
       "type": "text",
@@ -92,28 +110,34 @@
     "CITYWALK_LEGAL_OPERATOR_NAME": {
       "type": "secret"
     },
-    "CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS": {
+    "CITYWALK_LEGAL_OPERATOR_POSTAL_CITY": {
       "type": "secret"
     },
-    "CITYWALK_LEGAL_OPERATOR_POSTAL_CITY": {
+    "CITYWALK_LEGAL_OPERATOR_STREET_ADDRESS": {
       "type": "secret"
     },
     "CITYWALK_LEGAL_PHONE": {
       "type": "secret"
     },
-    "CITYWALK_APPLE_APP_LINK_TEAM_ID": {
-      "type": "secret"
+    "CITYWALK_LEGAL_PUBLICATION_APPROVED": {
+      "type": "text",
+      "value": "1"
     },
-    "CITYWALK_ANDROID_APP_LINK_SHA256_CERT_FINGERPRINTS": {
+    "CITYWALK_RUNTIME_ENV": {
+      "type": "text",
+      "value": "production"
+    },
+    "CITYWALK_STAFF_HOSTS": {
+      "type": "text",
+      "value": "primary"
+    },
+    "COMMERCE_REVENUECAT_SANDBOX_USER_IDS": {
       "type": "secret"
     },
     "COMMERCE_REVENUECAT_WEBHOOK_AUTHORIZATION": {
       "type": "secret"
     },
     "COMMERCE_REVENUECAT_WEBHOOK_SIGNING_SECRET": {
-      "type": "secret"
-    },
-    "COMMERCE_REVENUECAT_SANDBOX_USER_IDS": {
       "type": "secret"
     }
   }
