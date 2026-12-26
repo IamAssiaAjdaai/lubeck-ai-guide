@@ -567,6 +567,269 @@
           "verifiedAt": "2026-12-25"
         }
       ]
+    },
+    {
+      "slug": "dreieinigkeitskirche-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0184478,
+        "lng": 12.0917962
+      },
+      "durationMinutes": 30,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "church",
+        "baroque",
+        "protestant"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Dreieinigkeitskirche",
+          "shortDescription": "Frühbarocke evangelische Saalkirche in der Altstadt.",
+          "description": "Die Dreieinigkeitskirche ist eine frühbarocke Saalkirche mitten in der Altstadt und einer der ersten evangelisch-lutherischen Kirchenneubauten in Bayern. Der Innenraum ist ein säulenloser Saalbau mit hölzernen Emporen.",
+          "visitNotes": "Laut Tourismusseite sind Kirchenführungen buchbar; Öffnungszeiten vor dem Besuch prüfen. Hinter der Kirche liegt der Gesandtenfriedhof.",
+          "story": "Die Kirche entstand während des Dreißigjährigen Krieges; im April 1632 plünderten bayerische Truppen die Stadtkasse, sodass Südturm und Sakristei zunächst nur provisorisch fertig wurden.",
+          "facts": [
+            {
+              "label": "Fertigstellung",
+              "value": "5. Dezember 1631"
+            },
+            {
+              "label": "Sitzplätze",
+              "value": "mehr als 1.000"
+            }
+          ]
+        },
+        "en": {
+          "name": "Dreieinigkeitskirche",
+          "shortDescription": "Early Baroque Protestant hall church in the Old Town.",
+          "description": "The Dreieinigkeitskirche is an early Baroque hall church in the middle of the Old Town and one of the first new Lutheran church buildings in Bavaria. The interior is a columnless hall with wooden galleries.",
+          "visitNotes": "The tourism page says guided church tours can be booked; check opening times before visiting. The envoys' cemetery lies behind the church.",
+          "story": "The church was built during the Thirty Years' War; in April 1632 Bavarian troops looted the city treasury, so the south tower and sacristy were only finished provisionally.",
+          "facts": [
+            {
+              "label": "Completed",
+              "value": "5 December 1631"
+            },
+            {
+              "label": "Seats",
+              "value": "more than 1,000"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Dreieinigkeitskirche",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/dreieinigkeitskirche",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "haidplatz-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0197113,
+        "lng": 12.0928139
+      },
+      "durationMinutes": 20,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "square",
+        "history"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Haidplatz",
+          "shortDescription": "Einer der ältesten Plätze Regensburgs.",
+          "description": "Der Haidplatz war ursprünglich eine dreieckige Wiese westlich des ehemaligen Römerlagers. Heute säumen ihn historische Bauten wie das klassizistische Thon-Dittmer-Palais.",
+          "visitNotes": "Der Platz ist ein öffentlicher Stadtraum.",
+          "story": "Auf dem Haidplatz fanden große Ritterturniere mit bis zu 300 Teilnehmenden statt. In der Neuen Waag tagten 1541 die Religionsgespräche.",
+          "facts": [
+            {
+              "label": "Religionsgespräche",
+              "value": "1541"
+            }
+          ]
+        },
+        "en": {
+          "name": "Haidplatz",
+          "shortDescription": "One of the oldest squares in Regensburg.",
+          "description": "The Haidplatz was originally a triangular meadow west of the former Roman camp. Today it is lined with historic buildings such as the Classicist Thon-Dittmer-Palais.",
+          "visitNotes": "The square is a public city space.",
+          "story": "Large tournaments with up to 300 participants were held on the Haidplatz. The Neue Waag hosted the religious colloquy of 1541.",
+          "facts": [
+            {
+              "label": "Religious colloquy",
+              "value": "1541"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Haidplatz",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/haidplatz",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "besucherzentrum-welterbe-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.021075,
+        "lng": 12.0973747
+      },
+      "durationMinutes": 45,
+      "environment": "indoor",
+      "pricing": "mixed",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "unesco",
+        "bridge"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Besucherzentrum Welterbe",
+          "shortDescription": "Ausstellung im Salzstadel an der Steinernen Brücke.",
+          "description": "Das Besucherzentrum Welterbe mit Brückturm-Museum zeigt auf zwei Etagen im historischen Salzstadel die fast zweitausendjährige Geschichte der Stadt.",
+          "visitNotes": "Laut Tourismusseite täglich 10 bis 18 Uhr geöffnet; die Ausstellung ist kostenfrei. Für den Brücktor-Turm ist ein Ticket am Automaten im Treppenhaus nötig. Adresse: Weiße-Lamm-Gasse 1. Zeiten an Feiertagen vorab prüfen."
+        },
+        "en": {
+          "name": "World Heritage Visitor Centre",
+          "shortDescription": "Exhibition in the Salzstadel by the Stone Bridge.",
+          "description": "The World Heritage Visitor Centre with the Bridge Tower Museum presents the city's almost two-thousand-year history on two floors of the historic Salzstadel.",
+          "visitNotes": "The tourism page lists daily opening from 10 to 18; the exhibition is free. Climbing the bridge-gate tower needs a ticket from the machine in the stairwell. Address: Weiße-Lamm-Gasse 1. Check holiday hours in advance."
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Besucherzentrum Welterbe",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/besucherzentrum-welterbe",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "wahlenstrasse-bachgasse-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0192785,
+        "lng": 12.0954881
+      },
+      "durationMinutes": 30,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "medieval",
+        "street",
+        "tower"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Wahlenstraße und Bachgasse",
+          "shortDescription": "Mittelalterliche Gassen mit Geschlechtertürmen.",
+          "description": "Die Wahlenstraße gilt als älteste namentlich bekannte Straße Regensburgs. Der Goldene Turm stammt aus der zweiten Hälfte des 13. Jahrhunderts und ist ein Geschlechterturm.",
+          "visitNotes": "Der Innenhof des Goldenen Turms ist laut Tourismusseite jederzeit zugänglich, von der Wahlenstraße oder der Unteren Bachgasse aus.",
+          "story": "Einst gab es in der Stadt mehr als 60 solcher Türme. Der Vitusbach floss durch die Bachgasse und verläuft heute unterirdisch.",
+          "facts": [
+            {
+              "label": "Goldener Turm",
+              "value": "2. Hälfte 13. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "Wahlenstraße and Bachgasse",
+          "shortDescription": "Medieval lanes with patrician towers.",
+          "description": "The Wahlenstraße is regarded as the oldest named street in Regensburg. The Golden Tower dates from the second half of the 13th century and is a patrician tower.",
+          "visitNotes": "According to the tourism page the inner courtyard of the Golden Tower can be visited at any time, from the Wahlenstraße or the Untere Bachgasse.",
+          "story": "There were once more than 60 such towers in the city. The Vitus stream ran through the Bachgasse and now flows underground.",
+          "facts": [
+            {
+              "label": "Golden Tower",
+              "value": "second half of 13th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Wahlenstraße & Bachgasse",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/wahlenstrasse-bachgasse",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "stadtamhof-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0248847,
+        "lng": 12.0956166
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "district",
+        "unesco",
+        "rococo"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Stadtamhof",
+          "shortDescription": "Stadtteil auf der Donauinsel, Teil des Welterbes.",
+          "description": "Stadtamhof liegt auf einer Insel zwischen den Donauarmen und gehört gemeinsam mit der Altstadt zum UNESCO-Welterbe.",
+          "visitNotes": "Der Stadtteil ist frei zugänglich. Die Koordinate markiert den Stadtteil, keinen Eingang.",
+          "story": "Stadtamhof gehörte von 1409 bis 1486 als Pfand zu Regensburg und wurde 1924 endgültig eingemeindet. Genannt werden unter anderem die Rokokokirche St. Mang und der Grieser Spitz.",
+          "facts": [
+            {
+              "label": "Eingemeindung",
+              "value": "1924"
+            }
+          ]
+        },
+        "en": {
+          "name": "Stadtamhof",
+          "shortDescription": "Island district and part of the World Heritage area.",
+          "description": "Stadtamhof lies on an island between the Danube arms and is part of the UNESCO World Heritage area together with the Old Town.",
+          "visitNotes": "The district is freely accessible. The coordinate marks the district, not an entrance.",
+          "story": "Stadtamhof belonged to Regensburg as a pledge from 1409 to 1486 and was finally incorporated in 1924. Sights named include the Rococo church of St. Mang and the Grieser Spitz.",
+          "facts": [
+            {
+              "label": "Incorporated",
+              "value": "1924"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Stadtamhof",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/stadtamhof",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
     }
   ],
   "tours": [
@@ -675,6 +938,61 @@
         "fortification"
       ],
       "priority": 10
+    },
+    {
+      "placeSlug": "dreieinigkeitskirche-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/dreieinigkeitskirche",
+      "locale": "en",
+      "text": "The Dreieinigkeitskirche in Regensburg is an early Baroque hall church and one of the first new Lutheran churches in Bavaria. It was finished on 5 December 1631 and has more than 1,000 seats.",
+      "topics": [
+        "history",
+        "church"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "haidplatz-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/haidplatz",
+      "locale": "en",
+      "text": "The Haidplatz is one of the oldest squares in Regensburg, originally a triangular meadow west of the Roman camp. The Neue Waag hosted the religious colloquy of 1541.",
+      "topics": [
+        "history",
+        "square"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "besucherzentrum-welterbe-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/besucherzentrum-welterbe",
+      "locale": "en",
+      "text": "The World Heritage Visitor Centre is in the historic Salzstadel at the Stone Bridge. The exhibition on two floors is free; the bridge-gate tower needs a ticket.",
+      "topics": [
+        "visit",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "wahlenstrasse-bachgasse-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/wahlenstrasse-bachgasse",
+      "locale": "en",
+      "text": "The Wahlenstraße is described as the oldest named street in Regensburg. The Golden Tower is a patrician tower from the second half of the 13th century; more than 60 such towers once stood in the city.",
+      "topics": [
+        "history",
+        "medieval"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "stadtamhof-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/stadtamhof",
+      "locale": "en",
+      "text": "Stadtamhof was pledged to Regensburg from 1409 to 1486 and finally incorporated in 1924. It lies on an island between the Danube arms and belongs to the World Heritage area.",
+      "topics": [
+        "history",
+        "district"
+      ],
+      "priority": 8
     }
   ]
 }
