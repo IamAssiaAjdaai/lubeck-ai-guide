@@ -14,6 +14,8 @@ vi.mock("../src/hooks/usePremiumAccess", () => ({ usePremiumAccess: () => ({ sta
 vi.mock("../src/components/WalkDock", () => ({ WalkDock: (p: { place: { slug: string }; labels: { next: string; previous: string; pause: string; details: string }; busy: boolean; onNext(): void; onPrevious(): void; onPause(): void; canGoBack: boolean }) => <div>
   <button onClick={p.onPrevious} disabled={p.busy || !p.canGoBack}>{p.labels.previous}</button><button onClick={p.onNext} disabled={p.busy}>{p.labels.next}</button><button onClick={p.onPause} disabled={p.busy}>{p.labels.pause}</button>
   <a data-push="true" data-route={JSON.stringify({ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug: "test-city", placeSlug: p.place.slug } })}><button>{p.labels.details}</button></a></div> }));
+vi.mock("../src/lib/liveWalkStorage", () => ({ loadLiveWalkSession: vi.fn(), syncLiveWalkSession: vi.fn() }));
+vi.mock("../src/lib/backgroundWalk", () => ({ completeCitywalkLiveWalk: vi.fn(), enableCitywalkLiveWalk: vi.fn(), refreshCitywalkLiveActivity: vi.fn() }));
 vi.mock("react-native", () => ({
   Platform: { OS: "ios" },
   useWindowDimensions: () => ({ width: state.width, height: state.height, fontScale: state.fontScale }),

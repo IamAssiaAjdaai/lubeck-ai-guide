@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Platform, StyleSheet, View, useWindowDimensions, type ScrollView } from "react-native";
@@ -9,6 +9,10 @@ import { resolveActivePublishedTrip } from "../lib/activePublishedTrip";
 import { activeWalkCopy } from "../lib/activeWalkCopy";
 import { changeCuratedExecutionState, openCuratedProgress, stepBackCuratedProgress, updateCuratedProgress } from "../lib/curatedProgressStorage";
 import { usePublicCity } from "../hooks/usePublicContent";
+import { usePremiumAccess } from "../hooks/usePremiumAccess";
+import { completeCitywalkLiveWalk, enableCitywalkLiveWalk, refreshCitywalkLiveActivity } from "../lib/backgroundWalk";
+import { buildCuratedLiveInput, ownsLiveSession } from "../lib/curatedLiveWalk";
+import { loadLiveWalkSession, syncLiveWalkSession } from "../lib/liveWalkStorage";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { nativeCityName, nativePlaceName } from "../lib/displayNames";
 import { nativeContentTextStyle } from "../design/rtlPresentation";
@@ -20,7 +24,6 @@ import { AppText, PressableSurface, PrimaryButton, Screen, StatusMessage } from 
 import { NativeCityMap } from "./NativeCityMap";
 import { NativeIcon } from "./NativeIcon";
 import { WalkDock } from "./WalkDock";
-import { usePremiumAccess } from "../hooks/usePremiumAccess";
 import { NativeContentImage } from "./NativeContentImage";
 import { PlacePhotoCredit } from "./PlacePhotoCredit";
 import { MediaAttribution } from "./MediaAttribution";
@@ -44,7 +47,6 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
   const insets = useSafeAreaInsets();
   const [actionSizes, setActionSizes] = useState<Record<string, { primary?: number; secondary?: number }>>({});
   const copy = activeWalkCopy(locale), citySlug = data.city.slug;
-  const premium = usePremiumAccess();
   const { tour, stops } = resolved;
   const signature = JSON.stringify(stops.map(({ place }) => place.slug));
   const [progress, setProgress] = useState<CuratedProgress>();
@@ -84,6 +86,35 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
   const visited = progress?.statuses.filter(status => status === "visited").length ?? 0;
   const skipped = progress?.statuses.filter(status => status === "skipped").length ?? 0;
   const remaining = stops.length - visited - skipped;
+  const premium = usePremiumAccess();
+  const liveKey = running && progress ? JSON.stringify([progress.statuses, locale]) : "off";
+  const liveEnabled = useRef(false);
+  useEffect(() => {
+    if (!premium.active) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const input = running && progress ? buildCuratedLiveInput({
+          progress, places: stops.map(({ place }) => place), locale,
+          cityName: nativeCityName(citySlug, data.city.content.name, locale),
+          nameFor: place => nativePlaceName(citySlug, place.slug, place.content.name, locale),
+        }) : undefined;
+        if (!input) {
+          // Paused, ended or finished: stop only a Live Activity this walk owns.
+          if (ownsLiveSession(await loadLiveWalkSession(), tour.slug)) await completeCitywalkLiveWalk();
+          liveEnabled.current = false;
+          return;
+        }
+        await syncLiveWalkSession(input);
+        if (cancelled) return;
+        if (!liveEnabled.current) liveEnabled.current = (await enableCitywalkLiveWalk()) === "enabled";
+        if (liveEnabled.current) await refreshCitywalkLiveActivity(stops[0]?.place.coordinates);
+      } catch { /* The walk works without the lock-screen companion. */ }
+    })();
+    return () => { cancelled = true; };
+    // Re-sync only when execution identity or progress changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [premium.active, liveKey]);
   const selectedPlace = stops.find(({ place }) => place.slug === selected)?.place;
   const preview = { pathname: "/city/[citySlug]/tour/[tourSlug]", params: { citySlug, tourSlug: tour.slug } } as const;
   const title = complete ? copy.complete : phase === "paused" ? copy.paused : phase === "ended" ? copy.ended : copy.active;
