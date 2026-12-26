@@ -15,7 +15,7 @@ import { MarketingQaPanel } from "@/components/admin/MarketingQaPanel";
 import { runCmsContentQaAction } from "@/app/admin/(protected)/content-qa-actions";
 import { getAuthorizedPlace, listAuthorizedCities, listAuthorizedTags } from "@/lib/admin/content/service.server";
 import { isLocale } from "@/lib/i18n";
-import { listAuthorizedEntityMedia, listAuthorizedMediaAssets } from "@/lib/media/service.server";
+import { getAuthorizedPlacePreviewMedia, listAuthorizedEntityMedia, listAuthorizedMediaAssets } from "@/lib/media/service.server";
 import { requireStaff } from "@/lib/admin/authorization.server";
 import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { hasCityCapability } from "@/lib/admin/permissions";
@@ -27,6 +27,7 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
   const [place, cities, tags, mediaAssets, mediaAttachments, admin] = await withAdminPageAccess(Promise.all([getAuthorizedPlace(id), listAuthorizedCities(), listAuthorizedTags(), listAuthorizedMediaAssets(), listAuthorizedEntityMedia("place", id), requireStaff()]));
   // Loaded only after getAuthorizedPlace has authorized this record.
   const checklist = await loadPlaceChecklist(id);
+  const previewPhoto = await getAuthorizedPlacePreviewMedia(id).catch(() => undefined);
   const editingLocale = isLocale(query.locale) ? query.locale : "en";
   const city = cities.find((candidate) => candidate.id === place.cityId);
   const cityName = city?.localizations[0]?.name ?? city?.name ?? "City";
@@ -70,7 +71,7 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       <LocaleNavigator authoredLocales={place.localizations.map(({ locale }) => locale)} currentLocale={editingLocale} />
       <div id="visit">
         {canEditPlace
-          ? <AdminPlaceEditor action={updatePlaceAction.bind(null, id)} initial={previewInitial} saveAndPublishAction={canSaveAndPublish ? savePlaceAndPublishAction.bind(null, id) : undefined}>
+          ? <AdminPlaceEditor photoUrl={previewPhoto?.url} action={updatePlaceAction.bind(null, id)} initial={previewInitial} saveAndPublishAction={canSaveAndPublish ? savePlaceAndPublishAction.bind(null, id) : undefined}>
             <PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} />
           </AdminPlaceEditor>
           : <AdminFormShell action={updatePlaceAction.bind(null, id)} readOnly readOnlyReason="Your role reviews and publishes places but does not edit them." submitLabel="Save & continue"><PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} /></AdminFormShell>}
