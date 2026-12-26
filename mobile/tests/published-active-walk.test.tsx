@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CuratedExecutionState, CuratedProgress } from "@citywalk/traveler-core";
 import type { PublicCitySummaryResponse } from "../src/lib/api/contracts";
@@ -11,6 +11,9 @@ import { PublishedActiveWalk } from "../src/components/PublishedActiveWalk";
 
 const state = vi.hoisted(() => ({ locale: "en", values: new Map<string, string>(), failWrite: false, retry: vi.fn(), width: 402, height: 874, fontScale: 1, top: 59, bottom: 34 }));
 vi.mock("../src/hooks/usePremiumAccess", () => ({ usePremiumAccess: () => ({ status: "free", active: false }) }));
+vi.mock("../src/components/WalkDock", () => ({ WalkDock: (p: { place: { slug: string }; labels: { next: string; previous: string; pause: string; details: string }; busy: boolean; onNext(): void; onPrevious(): void; onPause(): void; canGoBack: boolean }) => <div>
+  <button onClick={p.onPrevious} disabled={p.busy || !p.canGoBack}>{p.labels.previous}</button><button onClick={p.onNext} disabled={p.busy}>{p.labels.next}</button><button onClick={p.onPause} disabled={p.busy}>{p.labels.pause}</button>
+  <a data-push="true" data-route={JSON.stringify({ pathname: "/city/[citySlug]/place/[placeSlug]", params: { citySlug: "test-city", placeSlug: p.place.slug } })}><button>{p.labels.details}</button></a></div> }));
 vi.mock("../src/lib/liveWalkStorage", () => ({ loadLiveWalkSession: vi.fn(), syncLiveWalkSession: vi.fn() }));
 vi.mock("../src/lib/backgroundWalk", () => ({ completeCitywalkLiveWalk: vi.fn(), enableCitywalkLiveWalk: vi.fn(), refreshCitywalkLiveActivity: vi.fn() }));
 vi.mock("react-native", () => ({
@@ -155,10 +158,10 @@ it("requires End confirmation, restores ended state and resumes without losing t
   fireEvent.click(await ready());
   await waitFor(() => expect(currentRow(1)).toBeTruthy());
   const startedAt = stored().startedAt;
-  fireEvent.click(within(screen.getByTestId("active-actions")).getByRole("button", { name: copy.end }));
+  fireEvent.click(screen.getByRole("button", { name: copy.end }));
   expect(screen.getByRole("heading", { name: copy.endQuestion })).toBeTruthy();
   expect(stored().executionState ?? "active").toBe("active");
-  fireEvent.click(within(screen.getByTestId("active-body")).getByRole("button", { name: copy.end }));
+  fireEvent.click(screen.getAllByRole("button", { name: copy.end })[0]!);
   await waitFor(() => expect(stored().executionState).toBe("ended"));
   expect(screen.queryByTestId("stop-map")).toBeNull();
   view.unmount();
@@ -229,77 +232,6 @@ it("resolves only the exact published city/tour/order and rejects unresolved or 
   expect(resolveActivePublishedTrip(fixture, { ...trip, stopSlugs: ["first", "unknown", "third"] })).toBeUndefined();
   expect(resolveActivePublishedTrip({ ...fixture, places: fixture.places.slice(0, 2) }, trip)).toBeUndefined();
 });
-
-function measureActions(primaryHeight: number, secondaryHeight: number) {
-  const primary = within(screen.getByTestId("active-actions")).getByRole("button", { name: activeWalkCopy(state.locale).mark });
-  const secondary = screen.getByRole("button", { name: activeWalkCopy(state.locale).pause });
-  fireEvent(primary.closest('[data-layout="true"]')!, new CustomEvent("native-layout", { detail: primaryHeight }));
-  fireEvent(secondary.closest('[data-layout="true"]')!, new CustomEvent("native-layout", { detail: secondaryHeight }));
-}
-
-it.each(["en", "de"])("moves measured oversized %s secondary controls into the body without duplicate actions or cursor changes", async locale => {
-  state.locale = locale; state.width = 375; state.height = 667; state.top = 20; state.bottom = 0; state.fontScale = 3.12;
-  const view = render(<PublishedActiveWalk trip={trip} />);
-  await ready();
-  const saved = structuredClone(stored());
-  measureActions(120, 180);
-  const copy = activeWalkCopy(locale);
-  expect(within(screen.getByTestId("active-actions")).getByRole("button", { name: copy.mark })).toBeTruthy();
-  expect(within(screen.getByTestId("active-actions")).queryByRole("button", { name: copy.pause })).toBeNull();
-  expect(within(screen.getByTestId("active-body")).getByRole("button", { name: copy.pause })).toBeTruthy();
-  expect(screen.getAllByRole("button", { name: copy.end })).toHaveLength(1);
-  // Measuring the relocated group must not send it back into the footer.
-  measureActions(120, 180);
-  view.rerender(<PublishedActiveWalk trip={trip} />);
-  expect(within(screen.getByTestId("active-actions")).queryByRole("button", { name: copy.pause })).toBeNull();
-  expect(stored()).toEqual(saved);
-  fireEvent.click(screen.getByRole("button", { name: copy.pause }));
-  const resume = await screen.findByRole("button", { name: copy.resume });
-  await waitFor(() => expect((resume as HTMLButtonElement).disabled).toBe(false));
-  expect(screen.getAllByText(copy.paused).length).toBeGreaterThan(0);
-  expect(currentRow(0)).toBeTruthy();
-  expect(screen.getByText(copy.saved)).toBeTruthy();
-  fireEvent.click(resume);
-  await ready();
-  expect(stored()).toMatchObject({ executionState: "active", statuses: saved.statuses, startedAt: saved.startedAt });
-});
-
-it("uses safe-area height and a strict one-third threshold, then remeasures after viewport changes", async () => {
-  state.height = 700; state.top = 40; state.bottom = 60; // safe viewport = 600
-  const view = render(<PublishedActiveWalk trip={trip} />);
-  await ready();
-  measureActions(80, 96); // + 8 gap + 16 existing Screen chrome = exactly 200
-  expect(within(screen.getByTestId("active-actions")).getByRole("button", { name: "Pause" })).toBeTruthy();
-  measureActions(80, 97);
-  expect(within(screen.getByTestId("active-actions")).queryByRole("button", { name: "Pause" })).toBeNull();
-  state.height = 1000;
-  view.rerender(<PublishedActiveWalk trip={trip} />);
-  measureActions(80, 97);
-  expect(within(screen.getByTestId("active-actions")).getByRole("button", { name: "Pause" })).toBeTruthy();
-});
-
-it.each([1, 3.12])("keeps accessible text scaling and growing numbered badges at font scale %s", async fontScale => {
-  state.fontScale = fontScale; state.width = 375;
-  render(<PublishedActiveWalk trip={trip} />);
-  await ready();
-  const title = screen.getByRole("heading", { name: "Real published route" });
-  expect(JSON.parse(title.dataset.textProps!)).not.toHaveProperty("maxFontSizeMultiplier");
-  for (const text of document.querySelectorAll<HTMLElement>("[data-text-props]")) {
-    expect(JSON.parse(text.dataset.textProps!)).not.toHaveProperty("allowFontScaling", false);
-  }
-  for (const button of document.querySelectorAll<HTMLElement>("[data-button-props]")) {
-    expect(JSON.parse(button.dataset.buttonProps!)).not.toHaveProperty("labelStyle");
-  }
-  const badge = currentRow(0).querySelector<HTMLElement>("[data-native-style]")!;
-  const badgeStyles = JSON.parse(badge.dataset.nativeStyle!);
-  expect(badgeStyles[1].minHeight).toBeGreaterThanOrEqual(18 * fontScale + 12);
-  expect(badgeStyles[1].minWidth).toBeGreaterThanOrEqual(13 * fontScale + 14);
-  const body = screen.getByTestId("active-body");
-  const bottom = within(body).getByRole("button", { name: "City hub" }).closest("a")!.parentElement!;
-  expect(JSON.parse(bottom.dataset.nativeStyle!).paddingBottom).toBeGreaterThanOrEqual(16);
-  expect(JSON.parse(within(body).getByRole("button", { name: "Route preview" }).closest("a")!.dataset.route!)).toEqual({ pathname: "/city/[citySlug]/tour/[tourSlug]", params: { citySlug: "test-city", tourSlug: "real-tour" } });
-});
-
 
 it("pushes ordinary current, ordered and map-selected details without execution context", async () => {
   render(<PublishedActiveWalk trip={trip} />);

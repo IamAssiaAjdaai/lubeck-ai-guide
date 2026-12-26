@@ -1,4 +1,4 @@
-import { createCuratedProgress, markCuratedStop, parseCuratedProgress, setCuratedExecutionState, type CuratedExecutionState, type CuratedProgress } from "@citywalk/traveler-core";
+import { createCuratedProgress, markCuratedStop, parseCuratedProgress, reopenPreviousCuratedStop, setCuratedExecutionState, type CuratedExecutionState, type CuratedProgress } from "@citywalk/traveler-core";
 import type { WalkStore } from "./walkStorage";
 export const CURATED_PROGRESS_STORAGE_PREFIX = "citywalk:native:v1:curated:";
 const key = (city: string, tour: string) => `${CURATED_PROGRESS_STORAGE_PREFIX}${city}:${tour}`;
@@ -33,6 +33,16 @@ export function updateCuratedProgress(expected: CuratedProgress, index: number, 
     const current = await loadCuratedProgress(expected.citySlug, expected.tourSlug, target);
     if (!current || JSON.stringify(current) !== JSON.stringify(parseCuratedProgress(expected))) throw Error("Curated progress changed");
     const next = markCuratedStop(current, index, status);
+    await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next)); return next;
+  });
+}
+
+export function stepBackCuratedProgress(expected: CuratedProgress, store?: WalkStore) {
+  return mutate(async () => {
+    const target = store ?? await defaultStore();
+    const current = await loadCuratedProgress(expected.citySlug, expected.tourSlug, target);
+    if (!current || JSON.stringify(current) !== JSON.stringify(parseCuratedProgress(expected))) throw Error("Curated progress changed");
+    const next = reopenPreviousCuratedStop(current);
     await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next)); return next;
   });
 }
