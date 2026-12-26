@@ -40,4 +40,13 @@ describe("listening totals", () => {
     expect(await post(valid)).toBe(503);
     expect(mocks.count).not.toHaveBeenCalled();
   });
+
+  it("limits by the platform address, not by a caller-chosen forwarded one", async () => {
+    vi.stubEnv("CITYWALK_DATABASE_RUNTIME", "hyperdrive");
+    for (const chosen of ["198.51.100.1", "198.51.100.2"]) {
+      await post(valid, { "x-forwarded-for": `${chosen}, 203.0.113.9`, "cf-connecting-ip": "203.0.113.9" });
+    }
+    expect(mocks.limit.mock.calls.map(([input]) => input.identifier)).toEqual(["203.0.113.9", "203.0.113.9"]);
+    vi.unstubAllEnvs();
+  });
 });

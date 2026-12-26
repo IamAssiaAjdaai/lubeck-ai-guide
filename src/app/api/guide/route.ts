@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { cityGuidePrompt, parseCityGuideDate } from "@/lib/cityGuide.server";
+import { clientNetwork } from "@/lib/auth/lifecycle/clientNetwork";
 import {
   resolveWalkGuideContext,
   toWalkGuidePromptContext,
@@ -164,8 +165,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const forwardedFor = request.headers.get("x-forwarded-for");
-    const ip = forwardedFor?.split(",")[0]?.trim() ?? "unknown";
+    // Without a platform address, callers share one limit rather than none.
+    const ip = clientNetwork(request.headers) ?? "unknown";
     const partnerFree = place !== undefined && isFreePlace(snapshot, place.slug);
     const rateLimit = await (partnerFree ? partnerGuideRateLimit : aiGuideRateLimit).limit(ip);
     if (!rateLimit.success) {
