@@ -56,9 +56,10 @@ export function WalkDock({ citySlug, place, name, labels, canAudio, busy, canGoB
     </View>
     <View style={styles.row}>
       <Round label={labels.previous} icon={["chevron.left", "chevron_left"]} disabled={busy || !canGoBack} onPress={onPrevious} />
+      {/* The slot is always there so the row keeps its shape; it is greyed out without audio. */}
       {audio && canAudio
         ? <Round label={`${audioLabel}: ${name}`} icon={playing ? ["pause.fill", "pause"] : ["play.fill", "play_arrow"]} tone="violet" disabled={loading} onPress={play} />
-        : null}
+        : <Round label={messages.audioUnavailable} icon={["speaker.slash", "volume_off"]} disabled />}
       <Link href={href} push asChild>
         <Round label={labels.details} icon={["info.circle", "info"]} />
       </Link>
