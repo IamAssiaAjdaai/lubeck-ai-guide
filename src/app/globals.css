@@ -261,3 +261,35 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .interest-options .walk-choice > svg { width: 18px; height: 18px; flex-shrink: 0; }
   .interest-options .walk-choice > svg:last-child:not(:first-child) { position: absolute; top: 3px; inset-inline-end: 3px; width: 12px; height: 12px; }
 }
+
+/* Staff console and partner page only: calmer, clearer form controls. Traveler screens are untouched. */
+.console-ui :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="range"], [type="search"]), select, textarea) {
+  border: 1.5px solid #c9d6e4; background-color: #fff; border-radius: 12px; color: var(--text-primary);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.console-ui :is(input, select, textarea)::placeholder { color: #8fa0b5; }
+.console-ui :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="range"], [type="search"]), select, textarea):hover:not(:disabled, :focus) { border-color: #9fb3c9; }
+.console-ui :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="range"], [type="search"]), select, textarea):focus {
+  border-color: var(--primary); box-shadow: 0 0 0 4px rgb(9 103 200 / .14); outline: none;
+}
+.console-ui :is(input, select, textarea):disabled { background-color: var(--surface); color: var(--text-secondary); cursor: not-allowed; }
+.console-ui :is(input, select, textarea):user-invalid { border-color: #d14343; box-shadow: 0 0 0 4px rgb(209 67 67 / .10); }
+.console-ui textarea { line-height: 1.55; resize: vertical; }
+.console-ui select {
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-inline-end: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2361748C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right .85rem center; background-size: 1rem;
+}
+[dir="rtl"] .console-ui select { background-position: left .85rem center; }
+.console-ui input[type="checkbox"], .console-ui input[type="radio"] { accent-color: var(--primary); }
+.console-ui label { color: var(--text-primary); }
+.console-ui :is(.button-primary, .button-secondary, .button-tertiary, .button-dark) {
+  min-height: 2.75rem; border-radius: 12px; font-weight: 650; letter-spacing: .005em; cursor: pointer;
+}
+.console-ui .button-primary { box-shadow: 0 1px 2px rgb(9 103 200 / .25); }
+.console-ui .button-primary:active { transform: translateY(1px); box-shadow: none; }
+.console-ui .button-secondary { border: 1.5px solid #c9d6e4; }
+.console-ui .button-secondary:hover { border-color: #9fb3c9; }
+.console-ui :is(button, a, summary, input, select, textarea):focus-visible { outline: 3px solid rgb(9 103 200 / .45); outline-offset: 2px; }
+.console-ui :is(input, select, textarea):focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { .console-ui * { transition: none !important; } }
