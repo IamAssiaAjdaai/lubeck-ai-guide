@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Nürnberg draft with 18 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26. Pellerhaus has no readable official page yet and are left out. Coordinates for the Kaiserburg and the thirteen places added on 2026-12-26 are OpenStreetMap points and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Nürnberg draft with 20 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26. Pellerhaus has no readable official page yet and is left out. Coordinates for the Kaiserburg and the fifteen places added on 2026-12-26 are OpenStreetMap points and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -1208,6 +1208,146 @@
           "verifiedAt": "2026-12-26"
         }
       ]
+    },
+    {
+      "slug": "stadtmuseum-fembo-haus",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4565618,
+        "lng": 11.0770592
+      },
+      "durationMinutes": 75,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "city-history",
+        "renaissance"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Stadtmuseum im Fembo-Haus",
+          "shortDescription": "950 Jahre Nürnberger Stadtgeschichte in einem Kaufmannshaus.",
+          "description": "Das Stadtmuseum zeigt auf vier Stockwerken rund 950 Jahre Nürnberger Stadtgeschichte, von den Anfängen als Kaiserstadt bis zur Rolle der Stadt im Nationalsozialismus. Das Haus ist ein Kaufmannshaus der Spätrenaissance, errichtet 1591 bis 1596.",
+          "visitNotes": "Adresse: Burgstraße 15. Laut Tourismusseite Di–Fr 10–17 Uhr, Sa/So 10–18 Uhr, während des Christkindlesmarkts auch montags. Die Seite nennt Preise ab 2027: Erwachsene 9 Euro, ermäßigt 3 Euro; mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "Seit 1953 dient das Haus als Stadtmuseum. Zu sehen sind unter anderem eine Patrizierküche und ein Tanzsaal mit Kassettendecke von 1668.",
+          "facts": [
+            {
+              "label": "Haus errichtet",
+              "value": "1591 bis 1596"
+            },
+            {
+              "label": "Stadtmuseum seit",
+              "value": "1953"
+            },
+            {
+              "label": "Ausstellung",
+              "value": "4 Stockwerke"
+            }
+          ]
+        },
+        "en": {
+          "name": "City Museum in the Fembo House",
+          "shortDescription": "950 years of Nuremberg history in a merchant's house.",
+          "description": "The city museum shows around 950 years of Nuremberg history on four floors, from its beginnings as an imperial city to its role under National Socialism. The building is a late-Renaissance merchant's house, built from 1591 to 1596.",
+          "visitNotes": "Address: Burgstraße 15. According to the tourism page: Tue-Fri 10-17, Sat/Sun 10-18, also Mondays during the Christkindlesmarkt. The page lists prices from 2027: adults 9 euros, reduced 3 euros; free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "The house has been the city museum since 1953. Exhibits include a patrician kitchen and a ballroom with a coffered ceiling from 1668.",
+          "facts": [
+            {
+              "label": "House built",
+              "value": "1591 to 1596"
+            },
+            {
+              "label": "City museum since",
+              "value": "1953"
+            },
+            {
+              "label": "Exhibition",
+              "value": "4 floors"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Stadtmuseum im Fembo-Haus",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/stadtmuseum-im-fembo-haus/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "memorium-nuernberger-prozesse",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4544374,
+        "lng": 11.0483199
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "history",
+        "memorial"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Memorium Nürnberger Prozesse",
+          "shortDescription": "Ausstellung am Originalschauplatz der Nürnberger Prozesse.",
+          "description": "Das Memorium liegt am Originalschauplatz, im Schwurgerichtssaal 600 des Justizpalastes, und zeigt Teile der originalen Anklagebank sowie historische Ton- und Filmdokumente. Der Prozess gegen die Hauptverantwortlichen des NS-Regimes begann dort am 20. November 1945 mit 21 Angeklagten.",
+          "visitNotes": "Adresse: Bärenschanzstraße 72 (außerhalb der Altstadt). Laut Tourismusseite 1. November bis 31. März Mi–Mo 10–18 Uhr; 1. April bis 31. Oktober Mo und Mi–Fr 9–18 Uhr, Sa/So 10–18 Uhr; dienstags geschlossen. Die Seite nennt Preise 2027: Erwachsene 9 Euro, ermäßigt 3 Euro; mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "Die Ausstellung behandelt auch die Entwicklung des Völkerrechts bis zum Internationalen Strafgerichtshof in Den Haag.",
+          "facts": [
+            {
+              "label": "Prozessbeginn",
+              "value": "20. November 1945"
+            },
+            {
+              "label": "Angeklagte",
+              "value": "21"
+            },
+            {
+              "label": "Schwurgerichtssaal",
+              "value": "600"
+            }
+          ]
+        },
+        "en": {
+          "name": "Memorium Nuremberg Trials",
+          "shortDescription": "Exhibition at the original site of the Nuremberg Trials.",
+          "description": "The Memorium is at the original site, in Courtroom 600 of the Palace of Justice, and shows parts of the original dock as well as historical audio and film documents. The trial of the main representatives of the Nazi regime began there on 20 November 1945 with 21 defendants.",
+          "visitNotes": "Address: Bärenschanzstraße 72 (outside the Old Town). According to the tourism page: 1 November to 31 March Wed-Mon 10-18; 1 April to 31 October Mon and Wed-Fri 9-18, Sat/Sun 10-18; closed Tuesdays. The page lists 2027 prices: adults 9 euros, reduced 3 euros; free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "The exhibition also covers the development of international law up to the International Criminal Court in The Hague.",
+          "facts": [
+            {
+              "label": "Trial began",
+              "value": "20 November 1945"
+            },
+            {
+              "label": "Defendants",
+              "value": "21"
+            },
+            {
+              "label": "Courtroom",
+              "value": "600"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Memorium Nürnberger Prozesse",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/memorium-nuernberger-prozesse/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
     }
   ],
   "tours": [
@@ -1431,6 +1571,28 @@
       "topics": [
         "history",
         "bridge"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "stadtmuseum-fembo-haus",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/stadtmuseum-im-fembo-haus/",
+      "locale": "en",
+      "text": "The Stadtmuseum im Fembo-Haus shows about 950 years of Nuremberg history on four floors in a late-Renaissance merchant's house built from 1591 to 1596, according to the tourism office.",
+      "topics": [
+        "history",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "memorium-nuernberger-prozesse",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/memorium-nuernberger-prozesse/",
+      "locale": "en",
+      "text": "The Memorium Nürnberger Prozesse is located in Courtroom 600 of the Palace of Justice, where the main trial began on 20 November 1945 with 21 defendants, according to the tourism office.",
+      "topics": [
+        "history",
+        "memorial"
       ],
       "priority": 8
     }
