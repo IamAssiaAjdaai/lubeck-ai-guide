@@ -3,6 +3,7 @@ import React from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ path: "/", params: {} as Record<string, string>, scroll: vi.fn(), offset: vi.fn(), back: vi.fn(), navigate: vi.fn(), dismissTo: vi.fn(), locale: "en", log: vi.fn() }));
+vi.mock("../src/components/ActiveWalkBar", () => ({ ActiveWalkBar: () => null }));
 vi.mock("../src/app/welcome", () => ({ default: () => <div>Welcome fixture</div> }));
 vi.mock("../src/components/AccountOnboardingFrame", () => ({ AccountOnboardingFrame: () => null }));
 vi.mock("expo-constants", () => ({ default: {
