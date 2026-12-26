@@ -40,7 +40,7 @@ export function AdminPlaceEditor({ action, children, initial, photoUrl, saveAndP
     setValues(readPreviewValues(event.currentTarget));
   };
 
-  return <form action={action} onChange={changed} onInput={changed} onSubmit={() => { submitting.current = true; }}>
+  return <form action={action} data-step="basics visit" onChange={changed} onInput={changed} onSubmit={() => { submitting.current = true; }}>
     <div className="mt-6 flex gap-1 rounded-xl border border-border bg-white p-1 lg:hidden" role="group" aria-label="Edit or preview">
       {(["edit", "preview"] as const).map((name) => <button
         aria-pressed={view === name}

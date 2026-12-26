@@ -52,7 +52,7 @@ export function AdminTourEditor({ action, children, initial, placeNames, saveAnd
     setValues(readTourPreviewValues(event.currentTarget));
   };
 
-  return <form action={action} onChange={changed} onInput={changed} onSubmit={() => { submitting.current = true; }} ref={formRef}>
+  return <form action={action} data-step="basics stops" onChange={changed} onInput={changed} onSubmit={() => { submitting.current = true; }} ref={formRef}>
     <div className="mt-6 flex gap-1 rounded-xl border border-border bg-white p-1 lg:hidden" role="group" aria-label="Edit or preview">
       {(["edit", "preview"] as const).map((name) => <button
         aria-pressed={view === name}
