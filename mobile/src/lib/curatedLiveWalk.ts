@@ -64,6 +64,7 @@ export function buildCuratedLiveInput(input: Readonly<{
     totalStops: total,
     stops,
     takeBack: false,
+    curatedWalk: true,
   };
 }
 

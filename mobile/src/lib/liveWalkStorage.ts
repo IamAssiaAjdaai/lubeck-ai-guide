@@ -27,6 +27,8 @@ export type LiveWalkSession = Readonly<{
   takeBack: boolean;
   /** #499: every stop was free partner content at the last sync. */
   partnerFree?: true;
+  /** A curated tour: access was already decided by the tour screen, so no Premium check. */
+  curatedWalk?: true;
   routeSignature: string;
   routeUpdatedUntil?: number;
   proximity: LiveWalkProximity;
@@ -199,6 +201,7 @@ function parseLiveWalkSession(value: unknown): LiveWalkSession | undefined {
     !Number.isFinite(session.routeUpdatedUntil)
   ) return;
   if (session.partnerFree !== undefined && session.partnerFree !== true) return;
+  if (session.curatedWalk !== undefined && session.curatedWalk !== true) return;
   if (!session.stops.every(isStop)) return;
   if (session.finish && !isFinish(session.finish)) return;
   if (session.lastPublished && !isLastPublished(session.lastPublished)) return;
