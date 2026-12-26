@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import { usePathname, useRouter, type Href } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { usePathname } from "expo-router";
+import type { CuratedProgress } from "@citywalk/traveler-core";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors, spacing } from "../design/tokens";
 import { usePublicCity } from "../hooks/usePublicContent";
 import { loadActiveCuratedWalk, type ActiveCuratedWalk } from "../lib/activeCuratedWalk";
-import { activeWalkBarCopy } from "../lib/activeWalkBarCopy";
-import { changeCuratedExecutionState, loadCuratedProgress, subscribeCuratedProgress } from "../lib/curatedProgressStorage";
+import { activeWalkCopy } from "../lib/activeWalkCopy";
+import { usePremiumAccess } from "../hooks/usePremiumAccess";
+import { changeCuratedExecutionState, loadCuratedProgress, stepBackCuratedProgress, subscribeCuratedProgress, updateCuratedProgress } from "../lib/curatedProgressStorage";
 import { nativePlaceName } from "../lib/displayNames";
-import { createMobileTripPlaceParams } from "../lib/tripNavigation";
 import { useNativeLocale } from "../localization/LocaleProvider";
-import { NativeIcon } from "./NativeIcon";
+import { WalkDock } from "./WalkDock";
 import { useTabHostActive } from "../lib/tabHostStore";
 
 /**
@@ -37,37 +38,39 @@ export function ActiveWalkBar({ placement = "global" }: Readonly<{ placement?: "
 }
 
 function ActiveWalkBarContent({ walk, docked }: { walk: ActiveCuratedWalk; docked: boolean }) {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { locale, direction } = useNativeLocale();
+  const premium = usePremiumAccess();
+  const [busy, setBusy] = useState(false);
   const state = usePublicCity(walk.citySlug, locale);
   if (state.status !== "available") return null;
   const placeSlug = walk.stopSlugs[walk.index]!;
   const place = state.data.places.find(value => value.slug === placeSlug);
   if (!place) return null;
-  const copy = activeWalkBarCopy[locale] ?? activeWalkBarCopy.en;
+  const copy = activeWalkCopy(locale);
   const name = nativePlaceName(walk.citySlug, place.slug, place.content.name, locale);
-  const detail = copy.stop.replace("{n}", String(walk.index + 1)).replace("{total}", String(walk.stopSlugs.length)).replace("{name}", name);
   const progress = walk.index / walk.stopSlugs.length;
-  const pause = () => { void loadCuratedProgress(walk.citySlug, walk.tourSlug).then(progress => progress ? changeCuratedExecutionState(progress, "paused") : undefined).catch(() => undefined); };
-  const resume = () => router.push({
-    pathname: "/city/[citySlug]/place/[placeSlug]",
-    params: createMobileTripPlaceParams({ id: `published-${walk.tourSlug}`, citySlug: walk.citySlug, stopSlugs: walk.stopSlugs, source: "published" }, walk.index),
-  } as Href);
+  // Each action re-reads the saved walk, so it can never act on a stale stop.
+  const act = (operation: (saved: CuratedProgress) => Promise<unknown>) => {
+    if (busy) return;
+    setBusy(true);
+    void loadCuratedProgress(walk.citySlug, walk.tourSlug)
+      .then(saved => saved ? operation(saved) : undefined)
+      .catch(() => undefined)
+      .finally(() => setBusy(false));
+  };
   return (
     <View style={[styles.bar, { paddingBottom: docked ? 0 : Math.max(insets.bottom, spacing.sm), direction }, docked && styles.docked]}>
       <View pointerEvents="none" style={styles.track}><View style={[styles.progress, { width: `${progress * 100}%` }]} /></View>
-      <View style={styles.line}><Pressable accessibilityRole="button" accessibilityLabel={`${copy.open}. ${detail}`} onPress={resume} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-        <NativeIcon ios="figure.walk" android="directions_walk" color={colors.primary} size={20} />
-        <View style={styles.text}>
-          <Text style={styles.title} numberOfLines={1}>{copy.title}</Text>
-          <Text style={styles.detail} numberOfLines={1}>{detail}</Text>
-        </View>
-        <NativeIcon ios={direction === "rtl" ? "chevron.left" : "chevron.right"} android={direction === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={16} />
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={copy.pause} hitSlop={6} onPress={pause} style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-        <NativeIcon ios="xmark" android="close" color={colors.textMuted} size={18} />
-      </Pressable></View>
+      <View style={styles.controls}>
+        <WalkDock citySlug={walk.citySlug} place={place} name={name}
+          labels={{ progress: copy.progress.replace("{current}", String(walk.index + 1)).replace("{total}", String(walk.stopSlugs.length)), previous: copy.previous, next: copy.mark, details: copy.details, pause: copy.pause }}
+          canAudio={walk.citySlug === "lubeck" || premium.active || place.freeAccess === true}
+          busy={busy} canGoBack={walk.index > 0}
+          onPrevious={() => act(saved => stepBackCuratedProgress(saved))}
+          onNext={() => act(saved => updateCuratedProgress(saved, walk.index, "visited"))}
+          onPause={() => act(saved => changeCuratedExecutionState(saved, "paused"))} />
+      </View>
     </View>
   );
 }
@@ -79,8 +82,7 @@ const styles = StyleSheet.create({
   line: { alignItems: "center", flexDirection: "row" }, close: { alignItems: "center", height: 44, justifyContent: "center", marginEnd: spacing.sm, marginTop: spacing.xs, width: 44 },
   row: { flex: 1, alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 52, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   text: { flex: 1, minWidth: 0 },
-  title: { color: colors.text, fontSize: 15, fontWeight: "600" },
-  detail: { color: colors.textMuted, fontSize: 13 },
+  controls: { paddingHorizontal: spacing.md, paddingBottom: spacing.xs, paddingTop: spacing.xs },
   docked: { marginBottom: spacing.xs },
   pressed: { opacity: 0.7 },
 });

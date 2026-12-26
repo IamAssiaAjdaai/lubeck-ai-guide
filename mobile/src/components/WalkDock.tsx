@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { PublicPlaceCard } from "../lib/api/contracts";
 import { colors, radius, spacing } from "../design/tokens";
@@ -10,7 +10,6 @@ import { useNarration } from "../lib/narration/NarrationProvider";
 import { selectExactLocaleAudio } from "../lib/releasePhotography";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { NativeIcon } from "./NativeIcon";
-import { AppText } from "./ui";
 
 type Labels = Readonly<{
   progress: string; previous: string; next: string; details: string; pause: string;
@@ -49,10 +48,10 @@ export function WalkDock({ citySlug, place, name, labels, canAudio, busy, canGoB
   return <View style={[styles.dock, { direction }]}>
     <View pointerEvents="none" style={styles.track}><View style={[styles.fill, { width: `${progress * 100}%` }]} /></View>
     <View style={styles.text}>
-      <AppText variant="caption" style={styles.meta} numberOfLines={1}>
+      <Text style={styles.meta} numberOfLines={1}>
         {labels.progress}{active && narration.duration > 0 ? ` · ${formatAudioTime(narration.currentTime)} / ${formatAudioTime(narration.duration)}` : ""}
-      </AppText>
-      <AppText variant="label" numberOfLines={1}>{name}</AppText>
+      </Text>
+      <Text style={styles.name} numberOfLines={1}>{name}</Text>
     </View>
     <View style={styles.row}>
       <Round label={labels.previous} icon={["chevron.left", "chevron_left"]} disabled={busy || !canGoBack} onPress={onPrevious} />
@@ -84,7 +83,8 @@ const styles = StyleSheet.create({
   track: { backgroundColor: colors.primarySoft, height: 3, borderRadius: 2 },
   fill: { backgroundColor: colors.violet, height: "100%" },
   text: { gap: 2, minWidth: 0, paddingTop: spacing.xs },
-  meta: { color: colors.primary, fontWeight: "600" },
+  meta: { color: colors.primary, fontSize: 13, fontWeight: "600" },
+  name: { color: colors.text, fontSize: 17, fontWeight: "600" },
   row: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", paddingBottom: spacing.xs },
   round: { alignItems: "center", backgroundColor: colors.primarySoft, borderRadius: radius.pill, height: 48, justifyContent: "center", width: 48 },
   primary: { backgroundColor: colors.primary, width: 64 },
