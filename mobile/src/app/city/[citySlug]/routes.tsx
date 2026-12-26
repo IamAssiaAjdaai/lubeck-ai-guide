@@ -39,7 +39,7 @@ function RoutesContent({ data }: { data: PublicCitySummaryResponse }) {
   const copy = routesCopy(locale);
   const [budget, setBudget] = useState<TourTimeBudget>();
   const visible = filterPublishedRoutes(data.tours, budget);
-  return <Screen navigation={false}>
+  return <Screen>
     <View style={[styles.header, nativeTextBlock(direction)]}>
       <View style={[styles.city, nativeRowStyle(direction)]}><NativeIcon ios="mappin" android="place" size={16} color="#FFFFFF" /><AppText style={styles.cityLabel}>{nativeCityName(data.city.slug, data.city.content.name, locale)}</AppText></View>
       <AppText accessibilityRole="header" style={styles.heading}>{copy.title}</AppText>

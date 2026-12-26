@@ -151,7 +151,7 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
     </View>
     {!secondaryInBody ? secondaryActions : null}
   </View> : undefined);
-  return <Screen key={`active-walk-${fontScale}`} scrollViewRef={scroll} navigation={false} footer={footer}>
+  return <Screen key={`active-walk-${fontScale}`} scrollViewRef={scroll} footer={footer}>
     <View style={styles.heading}>
       <AppText variant="caption" style={styles.eyebrow}>{nativeCityName(citySlug, data.city.content.name, locale)} · {title}</AppText>
       <AppText accessibilityRole="header" style={[styles.routeTitle, nativeContentTextStyle(locale, tour.resolvedLocale)]}>{tour.content.title}</AppText>
