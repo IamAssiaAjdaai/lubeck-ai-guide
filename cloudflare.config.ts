@@ -42,7 +42,15 @@ export default defineConfig({
       BETTER_AUTH_SECRET: bindings.secret(),
       BETTER_AUTH_URL: bindings.secret(),
       RESEND_API_KEY: bindings.secret(),
-      CITYWALK_EMAIL_FROM: bindings.secret(),
+      // Public sender address. A plain variable in the Cloudflare dashboard.
+      CITYWALK_EMAIL_FROM: bindings.text("no-reply@mail.getcitywalk.com"),
+      // Public sign-in identifiers (not secrets), already set in the dashboard.
+      CITYWALK_APPLE_APP_BUNDLE_IDENTIFIER: bindings.text("com.citywalk.app"),
+      CITYWALK_APPLE_KEY_ID: bindings.text("WB9YD63V3F"),
+      CITYWALK_APPLE_OAUTH_CLIENT_ID: bindings.text("com.citywalk.app.signin"),
+      CITYWALK_APPLE_TEAM_ID: bindings.text("26RHL829H8"),
+      CITYWALK_APPLE_PRIVATE_KEY: bindings.secret(),
+      CITYWALK_GOOGLE_OAUTH_CLIENT_ID: bindings.text("938984965279-d6gcpoj2bjt75838e6bncfbvjgh55lc0.apps.googleusercontent.com"),
       CITYWALK_MEDIA_S3_ENDPOINT: bindings.secret(),
       CITYWALK_MEDIA_S3_REGION: bindings.secret(),
       CITYWALK_MEDIA_S3_BUCKET: bindings.secret(),
