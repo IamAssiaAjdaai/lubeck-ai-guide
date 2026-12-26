@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Regensburg draft with 8 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25. Porta Praetoria and the Historische Wurstkuchl are left out: no official page was found. Coordinates are OpenStreetMap points and need an on-site check."
+    "notes": "Regensburg draft with 20 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25 and 2026-12-26. Historische Wurstkuchl is left out: no official page was found. Coordinates are OpenStreetMap points and need an on-site check. The Domschatzmuseum page mentions a closure until May 2026, so its status is unknown. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -830,6 +830,432 @@
           "verifiedAt": "2026-12-26"
         }
       ]
+    },
+    {
+      "slug": "porta-praetoria-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0201321,
+        "lng": 12.0985841
+      },
+      "durationMinutes": 15,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "roman",
+        "gate",
+        "unesco"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Porta Praetoria",
+          "shortDescription": "Einzige erhaltene römische Toranlage nördlich der Alpen.",
+          "description": "Das ehemalige Nordtor des Römerlagers ist laut Tourismusseite die einzige erhaltene römische Toranlage nördlich der Alpen. Unter Kaiser Marc Aurel wurde im 2. Jahrhundert n. Chr. das Legionslager Castra Regina am südlichen Donauufer erbaut.",
+          "visitNotes": "Der Zugang erfolgt über die Straße Unter den Schwibbögen. Öffnungszeiten und Eintritt nennt die Seite nicht; vor dem Besuch prüfen.",
+          "story": "Die Gründung des Lagers wird auf die Markomannenkriege zurückgeführt, als die III. italische Legion dort stationiert wurde.",
+          "facts": [
+            {
+              "label": "Römisches Lager",
+              "value": "Castra Regina, 2. Jahrhundert n. Chr."
+            },
+            {
+              "label": "Bedeutung",
+              "value": "einzige erhaltene römische Toranlage nördlich der Alpen"
+            }
+          ]
+        },
+        "en": {
+          "name": "Porta Praetoria",
+          "shortDescription": "The only surviving Roman gate complex north of the Alps.",
+          "description": "The former north gate of the Roman camp is, according to the tourism page, the only surviving Roman gate complex north of the Alps. Under Emperor Marcus Aurelius the legion camp Castra Regina was built on the southern bank of the Danube in the 2nd century AD.",
+          "visitNotes": "Access is via the street Unter den Schwibbögen. The page gives no opening hours or admission; check before visiting.",
+          "story": "The founding of the camp is traced to the Marcomannic Wars, when the Third Italic Legion was stationed there.",
+          "facts": [
+            {
+              "label": "Roman camp",
+              "value": "Castra Regina, 2nd century AD"
+            },
+            {
+              "label": "Significance",
+              "value": "only surviving Roman gate complex north of the Alps"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Porta Praetoria",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/document-porta-praetoria",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "neue-synagoge-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0173825,
+        "lng": 12.0995628
+      },
+      "durationMinutes": 30,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "synagogue",
+        "jewish-heritage",
+        "modern"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Neue Synagoge",
+          "shortDescription": "2019 eröffnet, 500 Jahre nach der Vertreibung der jüdischen Bevölkerung.",
+          "description": "Die neue Synagoge wurde am 27. Februar 2019 eröffnet, genau 500 Jahre nach der Vertreibung der jüdischen Bevölkerung im Jahr 1519. Die Vorgängersynagoge von 1912 wurde 1938 in der Reichspogromnacht zerstört.",
+          "visitNotes": "Besuche sind laut Tourismusseite über Führungen der Jüdischen Gemeinde möglich; Öffnungszeiten, Eintritt und Anmeldung vorab bei der Gemeinde klären.",
+          "story": "Das Kunstwerk im Haupteingang enthält Zeilen eines Gedichts von Rose Ausländer.",
+          "facts": [
+            {
+              "label": "Eröffnet",
+              "value": "27. Februar 2019"
+            },
+            {
+              "label": "Vorgängerbau",
+              "value": "1912, zerstört 1938"
+            }
+          ]
+        },
+        "en": {
+          "name": "New Synagogue",
+          "shortDescription": "Opened in 2019, 500 years after the expulsion of the Jewish population.",
+          "description": "The new synagogue was opened on 27 February 2019, exactly 500 years after the expulsion of the Jewish population in 1519. The predecessor synagogue of 1912 was destroyed in 1938 during the November pogrom.",
+          "visitNotes": "According to the tourism page visits are possible through guided tours of the Jewish community; clarify opening times, admission and registration with the community in advance.",
+          "story": "The artwork at the main entrance contains lines from a poem by Rose Ausländer.",
+          "facts": [
+            {
+              "label": "Opened",
+              "value": "27 February 2019"
+            },
+            {
+              "label": "Predecessor",
+              "value": "1912, destroyed 1938"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Neue Synagoge",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/neue-synagoge",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "bismarckplatz-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.018649,
+        "lng": 12.0896742
+      },
+      "durationMinutes": 15,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "square",
+        "neoclassical",
+        "theatre"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Bismarckplatz",
+          "shortDescription": "Klassizistischer Platz in der westlichen Altstadt.",
+          "description": "Der klassizistisch gestaltete Platz in der westlichen Altstadt wurde nach Reichskanzler Otto von Bismarck benannt. Im 19. Jahrhundert ließ Fürstprimas Carl von Dalberg die beiden klassizistischen Bauwerke errichten, die den Platz noch heute prägen.",
+          "visitNotes": "Der Platz ist frei zugänglich. Das Theater Regensburg (Bismarckplatz 7) liegt am Platz; Karten gibt es laut Seite in der Tourist-Info oder im Theater.",
+          "story": "Nach einem Brand 1849 wurde das Theater auf den Grundmauern neu errichtet.",
+          "facts": [
+            {
+              "label": "Namensgeber",
+              "value": "Reichskanzler Otto von Bismarck"
+            },
+            {
+              "label": "Theaterbrand",
+              "value": "1849"
+            }
+          ]
+        },
+        "en": {
+          "name": "Bismarckplatz",
+          "shortDescription": "Neoclassical square in the western Old Town.",
+          "description": "The neoclassically designed square in the western Old Town is named after Chancellor Otto von Bismarck. In the 19th century Prince-Primate Carl von Dalberg had the two neoclassical buildings built that still shape the square today.",
+          "visitNotes": "The square is freely accessible. The Theater Regensburg (Bismarckplatz 7) stands on the square; according to the page tickets are available at the Tourist Info or the theatre.",
+          "story": "After a fire in 1849 the theatre was rebuilt on its original foundations.",
+          "facts": [
+            {
+              "label": "Named after",
+              "value": "Chancellor Otto von Bismarck"
+            },
+            {
+              "label": "Theatre fire",
+              "value": "1849"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Bismarckplatz",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/bismarckplatz",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "donauufer-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0196803,
+        "lng": 12.1070189
+      },
+      "durationMinutes": 30,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "danube",
+        "riverside",
+        "history"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Donauufer",
+          "shortDescription": "Die Donau als Grundlage für Entstehung und Aufstieg der Stadt.",
+          "description": "Die Donau war für Entstehung und Aufstieg Regensburgs zentral; die Römer legten die Stadt an dieser günstigen Lage an. Im Mittelalter sorgte der Fernhandel für Reichtum und Bürgerstolz.",
+          "visitNotes": "Das Ufer ist frei zugänglich. Der Verkaufspavillon für Schifffahrten liegt laut Seite an der Thundorferstraße 6 / Marc-Aurel-Ufer; Zeiten und Preise der Schifffahrten dort prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Römische Gründung",
+              "value": "wegen der günstigen Lage an der Donau"
+            }
+          ]
+        },
+        "en": {
+          "name": "Danube Bank",
+          "shortDescription": "The Danube as the basis of the city's origin and rise.",
+          "description": "The Danube was central to Regensburg's origin and rise; the Romans founded the city at this favourable spot. In the Middle Ages long-distance trade brought wealth and civic pride.",
+          "visitNotes": "The bank is freely accessible. According to the page the sales pavilion for boat trips is at Thundorferstraße 6 / Marc-Aurel-Ufer; check times and prices of the boat trips there.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Roman foundation",
+              "value": "because of the favourable Danube location"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Donauufer",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/donauufer",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "legionslagermauer-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0198544,
+        "lng": 12.1019156
+      },
+      "durationMinutes": 20,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "roman",
+        "wall",
+        "archaeology"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Legionslagermauer",
+          "shortDescription": "Reste der römischen Lagermauer an drei Stellen der Altstadt.",
+          "description": "Teile der römischen Legionslagermauer sind an drei Stellen der Altstadt erhalten: die Südostecke am Ernst-Reuter-Platz, die Nordostecke am Hunnenplatz und ein langes Stück der Ostseite im Parkhaus Dachauplatz. Das Informationszentrum befindet sich im Parkhaus.",
+          "visitNotes": "Laut Tourismusseite ist der Zugang an allen drei Stellen frei; das Informationszentrum im Parkhaus schließt nachts. Öffnungszeiten für die Außenbereiche nennt die Seite nicht.",
+          "story": "Die Nordostecke wurde 1905 freigelegt, die Südostecke 1955 und 1961, die Ostmauer beim Parkhausbau 1971. Die Inschrift des Lagertors im Historischen Museum datiert die Fertigstellung des Lagers auf das Jahr 179 n. Chr.",
+          "facts": [
+            {
+              "label": "Nordostecke freigelegt",
+              "value": "1905"
+            },
+            {
+              "label": "Lager fertiggestellt",
+              "value": "179 n. Chr."
+            }
+          ]
+        },
+        "en": {
+          "name": "Legion Camp Wall",
+          "shortDescription": "Remains of the Roman camp wall at three spots in the Old Town.",
+          "description": "Parts of the Roman legion camp wall survive at three places in the Old Town: the south-east corner at Ernst-Reuter-Platz, the north-east corner at Hunnenplatz and a long stretch of the east side in the Dachauplatz car park. The information centre is in the car park.",
+          "visitNotes": "According to the tourism page access is free at all three spots; the information centre in the car park closes at night. The page gives no opening hours for the outdoor sites.",
+          "story": "The north-east corner was uncovered in 1905, the south-east corner in 1955 and 1961, and the east wall during the car park construction in 1971. The inscription of the camp gate in the Historisches Museum dates the completion of the camp to AD 179.",
+          "facts": [
+            {
+              "label": "North-east corner uncovered",
+              "value": "1905"
+            },
+            {
+              "label": "Camp completed",
+              "value": "AD 179"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Legionslagermauer",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/document-legionslagermauer",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "niedermuenster-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0194995,
+        "lng": 12.1008431
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "archaeology",
+        "romanesque",
+        "guided-tour"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Niedermünster",
+          "shortDescription": "Archäologische Stätte unter der romanischen Niedermünsterkirche.",
+          "description": "Unter der romanischen Niedermünsterkirche neben dem Dom liegt eine archäologische Stätte, die mit Originalfunden und 3D-Rekonstruktionen präsentiert wird. Sie umfasst das Römerlager, die Pfalzkapelle der bayerischen Herzöge und die Kirche des adeligen Niedermünsterstifts, vom 2. bis zum 12. Jahrhundert.",
+          "visitNotes": "Besuch nur mit Führung, begrenzt auf 15 Personen. Laut Tourismusseite Treffpunkt Infozentrum Domplatz 5; genannte Zeit: sonntags, montags und an Feiertagen um 14:30 Uhr. Preis normal 8 Euro, ermäßigt 5 Euro. Gruppenführungen zwei Wochen vorher anmelden. Zeiten vor dem Besuch prüfen.",
+          "story": "Die Seite nennt Gräber von Herzog Heinrich I. und Judith sowie von Gisela von Burgund und beschreibt den Bistumspatron Erhard.",
+          "facts": [
+            {
+              "label": "Zeitraum",
+              "value": "2. bis 12. Jahrhundert"
+            },
+            {
+              "label": "Führung",
+              "value": "max. 15 Personen"
+            }
+          ]
+        },
+        "en": {
+          "name": "Niedermünster",
+          "shortDescription": "Archaeological site beneath the Romanesque Niedermünster church.",
+          "description": "Beneath the Romanesque Niedermünster church next to the cathedral lies an archaeological site presented with original finds and 3D reconstructions. It covers the Roman camp, the palatine chapel of the Bavarian dukes and the church of the noble Niedermünster canonesses' foundation, from the 2nd to the 12th century.",
+          "visitNotes": "Visit only with a guided tour, limited to 15 people. According to the tourism page the meeting point is the Infozentrum Domplatz 5; the listed time is Sundays, Mondays and public holidays at 14:30. Price normal 8 euros, reduced 5 euros. Group tours must be booked two weeks ahead. Check times before visiting.",
+          "story": "The page names the graves of Duke Henry I and Judith and of Gisela of Burgundy, and describes the diocesan patron Erhard.",
+          "facts": [
+            {
+              "label": "Period",
+              "value": "2nd to 12th century"
+            },
+            {
+              "label": "Tour",
+              "value": "max. 15 people"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Niedermünster",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/document-niedermuenster",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "domschatzmuseum-regensburg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.0197936,
+        "lng": 12.0985806
+      },
+      "durationMinutes": 45,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "treasury",
+        "goldsmith"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Domschatzmuseum",
+          "shortDescription": "Kirchenschätze in der ehemaligen bischöflichen Residenz.",
+          "description": "Das Museum befindet sich in den historischen Räumen der ehemaligen bischöflichen Residenz und zeigt mittelalterliche und frühneuzeitliche Schatzstücke. Hervorgehoben werden ein Emailkästchen von um 1400 aus einer französischen Fürstenwerkstatt und ein Schmetterlingsreliquiar von um 1310/20 aus Paris.",
+          "visitNotes": "Adresse: Krauterermarkt 3. Laut Tourismusseite Mo–Sa 11–17 Uhr, So und Feiertage 12–17 Uhr; normal 8 Euro, ermäßigt 5 Euro, Kinder und Jugendliche bis 18 Jahre frei. Die Seite nennt außerdem eine Schließung voraussichtlich bis Mai 2026; der aktuelle Stand ist unklar und muss vor dem Besuch geprüft werden.",
+          "story": "Die Seite nennt Regensburg als ein Zentrum der Goldschmiedekunst bis ins 18. Jahrhundert.",
+          "facts": [
+            {
+              "label": "Emailkästchen",
+              "value": "um 1400"
+            },
+            {
+              "label": "Schmetterlingsreliquiar",
+              "value": "um 1310/20"
+            }
+          ]
+        },
+        "en": {
+          "name": "Cathedral Treasury Museum",
+          "shortDescription": "Church treasures in the former episcopal residence.",
+          "description": "The museum is in the historic rooms of the former episcopal residence and shows medieval and early modern treasury pieces. Highlights named are an enamel box from around 1400 from a French princely workshop and a butterfly reliquary from around 1310/20 made in Paris.",
+          "visitNotes": "Address: Krauterermarkt 3. According to the tourism page Mon-Sat 11-17, Sun and holidays 12-17; normal 8 euros, reduced 5 euros, children and young people up to 18 free. The page also states a closure until about May 2026; the current status is unclear and must be checked before visiting.",
+          "story": "The page names Regensburg as a centre of goldsmithing into the 18th century.",
+          "facts": [
+            {
+              "label": "Enamel box",
+              "value": "around 1400"
+            },
+            {
+              "label": "Butterfly reliquary",
+              "value": "around 1310/20"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Regensburg Tourismus GmbH",
+          "title": "Domschatzmuseum",
+          "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/domschatzmuseum",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
     }
   ],
   "tours": [
@@ -991,6 +1417,61 @@
       "topics": [
         "history",
         "district"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "porta-praetoria-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/document-porta-praetoria",
+      "locale": "en",
+      "text": "The Porta Praetoria in Regensburg is described by the tourism office as the only surviving Roman gate complex north of the Alps, part of the camp Castra Regina built in the 2nd century AD under Marcus Aurelius.",
+      "topics": [
+        "history",
+        "roman"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "neue-synagoge-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/neue-synagoge",
+      "locale": "en",
+      "text": "Regensburg's new synagogue opened on 27 February 2019, exactly 500 years after the expulsion of the Jewish population in 1519; the predecessor of 1912 was destroyed in 1938, according to the tourism office.",
+      "topics": [
+        "history",
+        "jewish-heritage"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "legionslagermauer-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/document-legionslagermauer",
+      "locale": "en",
+      "text": "Parts of the Roman legion camp wall survive at three places in Regensburg's Old Town, with access free at all three, according to the tourism office.",
+      "topics": [
+        "history",
+        "roman"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "niedermuenster-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/document-niedermuenster",
+      "locale": "en",
+      "text": "Beneath the Romanesque Niedermünster church lies an archaeological site covering the 2nd to 12th century; it can only be visited on a guided tour limited to 15 people, according to the tourism office.",
+      "topics": [
+        "history",
+        "archaeology"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "domschatzmuseum-regensburg",
+      "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/domschatzmuseum",
+      "locale": "en",
+      "text": "The Domschatzmuseum at Krauterermarkt 3 shows medieval and early modern church treasures in the former episcopal residence, including an enamel box from around 1400, according to the tourism office.",
+      "topics": [
+        "art",
+        "museum"
       ],
       "priority": 8
     }
