@@ -11,10 +11,11 @@ type FormAction = (formData: FormData) => Promise<void>;
  * saves; "Save and publish" exists only for roles that may review and publish a
  * draft. Editing a published place never goes live on Save.
  */
-export function AdminPlaceEditor({ action, children, initial, saveAndPublishAction }: Readonly<{
+export function AdminPlaceEditor({ action, children, initial, photoUrl, saveAndPublishAction }: Readonly<{
   action: FormAction;
   children: ReactNode;
   initial: PlacePreviewValues;
+  photoUrl?: string;
   saveAndPublishAction?: FormAction;
 }>) {
   const [values, setValues] = useState(initial);
@@ -66,8 +67,8 @@ export function AdminPlaceEditor({ action, children, initial, saveAndPublishActi
         </div>
         <div className="lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto">
           {kind === "card"
-            ? <PlaceCardPreview noPhotoText="Photos show in Preview as traveler" values={values} />
-            : <PlacePagePreview noPhotoText="Photos show in Preview as traveler" values={values} />}
+            ? <PlaceCardPreview noPhotoText="No approved photo attached yet" photoUrl={photoUrl} values={values} />
+            : <PlacePagePreview noPhotoText="No approved photo attached yet" photoUrl={photoUrl} values={values} />}
         </div>
         <p className="mt-3 text-center text-xs text-text-secondary">A preview of the language you are editing. The real app may look slightly different.</p>
       </aside>
