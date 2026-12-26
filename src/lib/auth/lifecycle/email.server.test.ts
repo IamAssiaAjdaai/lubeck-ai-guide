@@ -33,6 +33,20 @@ describe("staff and partner invitation links", () => {
   });
 });
 
+describe("invitation wording", () => {
+  it.each([
+    ["partner_editor", "the CITYWALK partner page", "Control Center"],
+    ["content_editor", "the CITYWALK Control Center", "partner page"],
+  ])("a %s invitation names %s and not %s", async (role, mentioned, absent) => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 202 })); vi.stubGlobal("fetch", fetcher);
+    await deliverStaffInvitationEmail({ email: source.user.email, expiresAt: new Date(0), role, token: source.token });
+    const body = JSON.parse(fetcher.mock.calls[0][1].body);
+    expect(body.subject).toContain(mentioned);
+    expect(body.text).toContain(mentioned);
+    expect(`${body.subject} ${body.text}`).not.toContain(absent);
+  });
+});
+
 describe("reset email provider boundary", () => {
   it("documents every server variable required for account email delivery", () => {
     expect(envExample).toContain("RESEND_API_KEY=");
