@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Nürnberg draft with 9 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26. Pellerhaus and Henkersteg have no readable official page yet and are left out. Coordinates for the Kaiserburg and the four places added on 2026-12-26 are OpenStreetMap points and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Nürnberg draft with 14 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26. Pellerhaus and Henkersteg have no readable official page yet and are left out. Coordinates for the Kaiserburg and the nine places added on 2026-12-26 are OpenStreetMap points and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -634,6 +634,332 @@
           "verifiedAt": "2026-12-26"
         }
       ]
+    },
+    {
+      "slug": "germanisches-nationalmuseum",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4480826,
+        "lng": 11.0761596
+      },
+      "durationMinutes": 120,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "culture",
+        "art"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Germanisches Nationalmuseum",
+          "shortDescription": "Das größte kulturgeschichtliche Museum im deutschsprachigen Raum.",
+          "description": "Das Museum zeigt Kunst- und Kulturgeschichte aus dem deutschsprachigen Raum, von der Vor- und Frühgeschichte bis zur Gegenwart. Die Tourismusseite nennt es das größte kulturgeschichtliche Museum im deutschsprachigen Raum; es befindet sich in einem ehemaligen spätmittelalterlichen Kartäuserkloster.",
+          "visitNotes": "Adresse: Kartäusergasse 1. Laut Tourismusseite Di bis So 10–18 Uhr, Mittwoch bis 20:30 Uhr (ab 17:30 Uhr freier Eintritt). Eintritt regulär 10 Euro, ermäßigt 6 Euro; mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Grafik",
+              "value": "rund 350.000 Blätter"
+            },
+            {
+              "label": "Gebäude",
+              "value": "ehemaliges Kartäuserkloster"
+            }
+          ]
+        },
+        "en": {
+          "name": "Germanisches Nationalmuseum",
+          "shortDescription": "The largest museum of cultural history in the German-speaking world.",
+          "description": "The museum shows art and cultural history from the German-speaking world, from prehistory to the present. The tourism page calls it the largest museum of cultural history in the German-speaking world; it is housed in a former late-medieval Carthusian monastery.",
+          "visitNotes": "Address: Kartäusergasse 1. According to the tourism page: Tue to Sun 10-18, Wednesday until 20:30 (free admission from 17:30). Admission 10 euros, reduced 6 euros; free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Prints and drawings",
+              "value": "about 350,000 sheets"
+            },
+            {
+              "label": "Building",
+              "value": "former Carthusian monastery"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Germanisches Nationalmuseum",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/germanisches-nationalmuseum/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "historische-felsengaenge-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4569902,
+        "lng": 11.0748841
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "underground",
+        "beer",
+        "guided-tour"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Historische Felsengänge",
+          "shortDescription": "Labyrinth aus Bierkellern unter der Altstadt, nur mit Führung.",
+          "description": "Die Felsengänge unter der Kaiserburg sind ein Labyrinth aus Bierkellern auf mehr als 20.000 Quadratmetern. Besichtigt wird nur mit Führung; danach kann man Nürnberger Rotbier probieren.",
+          "visitNotes": "Adresse: Bergstraße 19. Laut Tourismusseite Führungen Mo–Fr 11–17 Uhr (jede zweite Stunde), Sa/So 11–17 Uhr (jede volle Stunde), Dauer 60 Minuten. Erwachsene 13 Euro, ermäßigt 10 Euro, Kinder bis 7 Jahre frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "über 20.000 m²"
+            },
+            {
+              "label": "Temperatur",
+              "value": "8–10 °C das ganze Jahr"
+            },
+            {
+              "label": "Dauer",
+              "value": "60 Minuten"
+            }
+          ]
+        },
+        "en": {
+          "name": "Historic Rock-Cut Cellars",
+          "shortDescription": "A maze of beer cellars under the Old Town, guided tours only.",
+          "description": "The rock-cut passages below the Kaiserburg are a maze of beer cellars covering more than 20,000 square metres. They can only be visited on a guided tour, after which visitors can taste Nuremberg Rotbier.",
+          "visitNotes": "Address: Bergstraße 19. According to the tourism page tours run Mon-Fri 11-17 (every second hour) and Sat/Sun 11-17 (every full hour), lasting 60 minutes. Adults 13 euros, reduced 10 euros, children up to 7 free. Check times and prices before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "over 20,000 m²"
+            },
+            {
+              "label": "Temperature",
+              "value": "8-10 °C all year"
+            },
+            {
+              "label": "Duration",
+              "value": "60 minutes"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Historische Felsengänge",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/historische-felsengaenge/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "spielzeugmuseum-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4546058,
+        "lng": 11.074262
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "toys",
+        "family"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Spielzeugmuseum",
+          "shortDescription": "Spielzeug aus Jahrhunderten im Hallerhaus.",
+          "description": "Das Museum zeigt Spielzeug aus Jahrhunderten, von Puppen und Puppenstuben bis zu Blechspielzeug, Playmobil und Barbie. Die Sammlung umfasst rund 85.000 Objekte, von denen etwa fünf Prozent ausgestellt sind. Es befindet sich im Hallerhaus aus dem 16. Jahrhundert.",
+          "visitNotes": "Adresse: Karlstraße 13–15. Laut Tourismusseite Di–Fr 10–17 Uhr, Sa/So 10–18 Uhr, während des Christkindlesmarkts auch montags. Erwachsene 9 Euro, ermäßigt 3 Euro (auf der Seite als Preise 2027 bezeichnet); mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Sammlung",
+              "value": "rund 85.000 Objekte"
+            },
+            {
+              "label": "Ausgestellt",
+              "value": "etwa 5 Prozent"
+            }
+          ]
+        },
+        "en": {
+          "name": "Toy Museum",
+          "shortDescription": "Toys across the centuries in the Hallerhaus.",
+          "description": "The museum shows toys across the centuries, from dolls and doll's houses to tin toys, Playmobil and Barbie. The collection holds around 85,000 objects, about five percent of which are on display. It is housed in the 16th-century Hallerhaus.",
+          "visitNotes": "Address: Karlstraße 13-15. According to the tourism page: Tue-Fri 10-17, Sat/Sun 10-18, also Mondays during the Christkindlesmarkt. Adults 9 euros, reduced 3 euros (labelled 2027 prices on the page); free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Collection",
+              "value": "about 85,000 objects"
+            },
+            {
+              "label": "On display",
+              "value": "about 5 percent"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Spielzeugmuseum",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/spielzeugmuseum/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "neues-museum-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4476764,
+        "lng": 11.0799338
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "modern-art",
+        "design"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Neues Museum",
+          "shortDescription": "Staatliches Museum für Kunst und Design seit den 1950er-Jahren.",
+          "description": "Das Museum zeigt moderne Kunst und Design von den 1950er-Jahren bis zur Gegenwart auf 3.000 Quadratmetern. Die Kunstsammlung umfasst rund 1.500 Werke; im Skulpturengarten stehen Arbeiten zeitgenössischer Bildhauer. Die Seite nennt außerdem Wechselausstellungen und eine 100 Meter lange Glasfassade.",
+          "visitNotes": "Adresse: Klarissenplatz (Postanschrift Luitpoldstraße 5). Laut Tourismusseite Di–So 10–18 Uhr, donnerstags bis 20 Uhr, montags geschlossen. Erwachsene 9 Euro, ermäßigt 6 Euro, Kinder und Jugendliche bis 18 frei; mit der Nürnberg Card frei. Zeiten, Preise und Teilschließungen vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Ausstellungsfläche",
+              "value": "3.000 m²"
+            },
+            {
+              "label": "Kunstsammlung",
+              "value": "rund 1.500 Werke"
+            },
+            {
+              "label": "Glasfassade",
+              "value": "100 m"
+            }
+          ]
+        },
+        "en": {
+          "name": "Neues Museum",
+          "shortDescription": "State museum of art and design from the 1950s onwards.",
+          "description": "The museum shows modern art and design from the 1950s to the present on 3,000 square metres. The art collection includes around 1,500 works; the sculpture garden has works by contemporary sculptors. The page also mentions temporary exhibitions and a 100-metre glass facade.",
+          "visitNotes": "Address: Klarissenplatz (postal address Luitpoldstraße 5). According to the tourism page: Tue-Sun 10-18, Thursday until 20:00, closed Monday. Adults 9 euros, reduced 6 euros, children and young people up to 18 free; free with the Nürnberg Card. Check hours, prices and partial closures before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Exhibition space",
+              "value": "3,000 m²"
+            },
+            {
+              "label": "Art collection",
+              "value": "about 1,500 works"
+            },
+            {
+              "label": "Glass facade",
+              "value": "100 m"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Neues Museum",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/neues-museum-staatliches-museum-fuer-kunst-und-design-in-nuernberg/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "deutsches-museum-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4536898,
+        "lng": 11.0747575
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "technology",
+        "future"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Deutsches Museum Nürnberg",
+          "shortDescription": "Das Zukunftsmuseum, Zweigstelle des Deutschen Museums München.",
+          "description": "Das Museum fragt, wie wir in 10, 20 oder 50 Jahren leben werden. Es behandelt fünf Themenbereiche mit über 250 Exponaten und Mitmach-Stationen. Die Seite nennt Prototypen wie den PopUp Next.",
+          "visitNotes": "Adresse: Augustinerhof 4. Laut Tourismusseite Di–Fr 9–17 Uhr, Sa/So 10–18 Uhr, montags geschlossen. Erwachsene 10,50 Euro, ermäßigt 6,50 Euro, Kinder bis 5 Jahre frei; mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Themenbereiche",
+              "value": "5"
+            },
+            {
+              "label": "Exponate",
+              "value": "über 250"
+            }
+          ]
+        },
+        "en": {
+          "name": "Deutsches Museum Nuremberg",
+          "shortDescription": "The museum of the future, a branch of the Deutsches Museum Munich.",
+          "description": "The museum asks how we will live in 10, 20 or 50 years. It covers five themes with over 250 exhibits and hands-on stations. The page mentions prototypes such as the PopUp Next.",
+          "visitNotes": "Address: Augustinerhof 4. According to the tourism page: Tue-Fri 9-17, Sat/Sun 10-18, closed Monday. Adults 10.50 euros, reduced 6.50 euros, children up to 5 free; free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Themes",
+              "value": "5"
+            },
+            {
+              "label": "Exhibits",
+              "value": "over 250"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Deutsches Museum Nürnberg - Das Zukunftsmuseum",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/deutsches-museum-nuernberg/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
     }
   ],
   "tours": [
@@ -760,6 +1086,61 @@
         "crafts"
       ],
       "priority": 10
+    },
+    {
+      "placeSlug": "germanisches-nationalmuseum",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/germanisches-nationalmuseum/",
+      "locale": "en",
+      "text": "The tourism office calls the Germanisches Nationalmuseum the largest museum of cultural history in the German-speaking world. It is housed in a former late-medieval Carthusian monastery at Kartäusergasse 1.",
+      "topics": [
+        "culture",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "historische-felsengaenge-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/historische-felsengaenge/",
+      "locale": "en",
+      "text": "The Historic Rock-Cut Cellars below the Kaiserburg cover more than 20,000 square metres and can only be visited on a 60-minute guided tour, according to the tourism office.",
+      "topics": [
+        "history",
+        "underground"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "spielzeugmuseum-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/spielzeugmuseum/",
+      "locale": "en",
+      "text": "The Toy Museum in Nuremberg is housed in the 16th-century Hallerhaus. Its collection has about 85,000 objects, of which around five percent are on display, according to the tourism office.",
+      "topics": [
+        "culture",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "neues-museum-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/neues-museum-staatliches-museum-fuer-kunst-und-design-in-nuernberg/",
+      "locale": "en",
+      "text": "The Neues Museum shows modern art and design from the 1950s to the present on 3,000 square metres, with an art collection of around 1,500 works, according to the tourism office.",
+      "topics": [
+        "culture",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "deutsches-museum-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/deutsches-museum-nuernberg/",
+      "locale": "en",
+      "text": "The Deutsches Museum Nuremberg is a branch of the Deutsches Museum Munich that looks at how people will live in the future, with over 250 exhibits across five themes, according to the tourism office.",
+      "topics": [
+        "culture",
+        "museum"
+      ],
+      "priority": 8
     }
   ]
 }
