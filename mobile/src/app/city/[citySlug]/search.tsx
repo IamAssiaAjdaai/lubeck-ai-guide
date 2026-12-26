@@ -118,7 +118,7 @@ export default function SearchScreen() {
   };
 
   return (
-    <Screen navigation={false} ask scrollDiagnostics="search">
+    <Screen ask scrollDiagnostics="search">
       <View style={[styles.search, nativeRowStyle(direction)]}>
         <NativeIcon
           ios="magnifyingglass"

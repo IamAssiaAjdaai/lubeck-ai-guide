@@ -55,8 +55,8 @@ describe("native city experience parity", () => {
     expect(walkSource).toContain("changeCurrentWalk(citySlug");
   });
 
-  it("keeps place detail as a focused subflow with compact real-world actions", () => {
-    expect(placeSource).toContain("navigation={false}");
+  it("keeps place detail compact with real-world actions and the tab bar visible", () => {
+    expect(placeSource).not.toContain("navigation={false}");
     expect(placeSource).toContain("styles.quickActions");
     expect(placeSource).toContain("place.directions");
     expect(placeSource).toContain("maps.apple.com");
