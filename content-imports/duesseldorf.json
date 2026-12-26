@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Düsseldorf draft with 14 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26; the Königsallee has no history text because the source gives none. Coordinates for the eight places added on 2026-12-26 are OpenStreetMap points (the Altstadt uses the Burgplatz point) and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Düsseldorf draft with 20 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26; the Königsallee has no history text because the source gives none. Coordinates for the fourteen places added on 2026-12-26 are OpenStreetMap points (the Altstadt uses the Burgplatz point) and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -913,6 +913,377 @@
           "verifiedAt": "2026-12-26"
         }
       ]
+    },
+    {
+      "slug": "ehrenhof-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2349867,
+        "lng": 6.7723012
+      },
+      "durationMinutes": 30,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "architecture",
+        "expressionism",
+        "ensemble"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Ehrenhof",
+          "shortDescription": "Expressionistisches Gebäudeensemble von Wilhelm Kreis.",
+          "description": "Der Ehrenhof ist ein expressionistisches Gebäudeensemble, das 1925 bis 1926 nach Plänen von Wilhelm Kreis entstand. Um einen langgestreckten Hof gruppieren sich symmetrisch Backsteinbauten; heute beherbergt die Anlage das NRW-Forum und das Museum Kunstpalast.",
+          "visitNotes": "Adresse: Ehrenhof 2–5. Laut Tourismusseite kostenfrei; bei Nässe nicht empfohlen. Öffnungszeiten nennt die Seite nicht.",
+          "story": "Auf der Seite genannt ist außerdem ein Brunnen von Wilhelm Kreis aus dem Jahr 1926.",
+          "facts": [
+            {
+              "label": "Gebaut",
+              "value": "1925 bis 1926"
+            },
+            {
+              "label": "Architekt",
+              "value": "Wilhelm Kreis"
+            }
+          ]
+        },
+        "en": {
+          "name": "Ehrenhof",
+          "shortDescription": "Expressionist building ensemble by Wilhelm Kreis.",
+          "description": "The Ehrenhof is an expressionist ensemble built from 1925 to 1926 to plans by Wilhelm Kreis. Brick buildings are grouped symmetrically around an elongated courtyard; today the complex houses the NRW-Forum and the Museum Kunstpalast.",
+          "visitNotes": "Address: Ehrenhof 2-5. According to the tourism page it is free; not recommended in wet weather. The page gives no opening hours.",
+          "story": "The page also names a fountain by Wilhelm Kreis from 1926.",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1925 to 1926"
+            },
+            {
+              "label": "Architect",
+              "value": "Wilhelm Kreis"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Ehrenhof",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/ehrenhof-0b0612c1ff",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "kunstakademie-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2305479,
+        "lng": 6.7742628
+      },
+      "durationMinutes": 30,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "art",
+        "academy",
+        "neo-renaissance"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kunstakademie Düsseldorf",
+          "shortDescription": "1773 gegründet, Zentrum der Düsseldorfer Kunstszene.",
+          "description": "Die Kunstakademie wurde 1773 vom Kurfürsten Carl Theodor gegründet und gilt als Zentrum der Düsseldorfer Kunstszene. Das Hauptgebäude ist im Stil der Neorenaissance gebaut.",
+          "visitNotes": "Adresse: Eiskellerstraße 1. Die Tourismusseite nennt weder Öffnungszeiten noch Eintritt. Laut Seite findet am Ende jedes Wintersemesters ein jährlicher Rundgang statt; Termine vorab prüfen.",
+          "story": "Ab den 1950er-Jahren wirkten hier unter anderem Joseph Beuys, Gerhard Richter und Günther Uecker; in den 1990er-Jahren wurde die Fotoschule unter Bernd und Hilla Becher bekannt.",
+          "facts": [
+            {
+              "label": "Gegründet",
+              "value": "1773"
+            },
+            {
+              "label": "Gründer",
+              "value": "Kurfürst Carl Theodor"
+            }
+          ]
+        },
+        "en": {
+          "name": "Kunstakademie Düsseldorf",
+          "shortDescription": "Founded in 1773, the centre of Düsseldorf's art scene.",
+          "description": "The Kunstakademie was founded in 1773 by Elector Carl Theodor and is regarded as the centre of Düsseldorf's art scene. The main building is in the neo-Renaissance style.",
+          "visitNotes": "Address: Eiskellerstraße 1. The tourism page gives neither opening hours nor admission. According to the page an annual Rundgang takes place at the end of each winter semester; check dates in advance.",
+          "story": "From the 1950s Joseph Beuys, Gerhard Richter and Günther Uecker, among others, worked here; in the 1990s the photography school under Bernd and Hilla Becher became known.",
+          "facts": [
+            {
+              "label": "Founded",
+              "value": "1773"
+            },
+            {
+              "label": "Founder",
+              "value": "Elector Carl Theodor"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Kunstakademie",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/kunstakademie-90bc6b8bee",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "nordpark-duesseldorf",
+      "category": "fun",
+      "coordinates": {
+        "lat": 51.2566258,
+        "lng": 6.7488009
+      },
+      "durationMinutes": 60,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "park",
+        "gardens"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Nordpark",
+          "shortDescription": "Park von 1937 mit Wasserbecken, Blumenbeeten und Japanischem Garten.",
+          "description": "Der Nordpark wurde 1937 eröffnet und ist laut Seite halb so groß wie der 70 Hektar große Südpark. Er ist bekannt für lang gezogene Wasserbecken und symmetrische Blumenbeete sowie für den Japanischen Garten und den Seerosengarten.",
+          "visitNotes": "Laut Tourismusseite kostenfrei. Adresse: Stockumer Kirchstraße/Rotterdamer Straße. Öffnungszeiten nennt die Seite nicht.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Eröffnet",
+              "value": "1937"
+            },
+            {
+              "label": "Größe",
+              "value": "halb so groß wie der 70 ha große Südpark"
+            }
+          ]
+        },
+        "en": {
+          "name": "Nordpark",
+          "shortDescription": "1937 park with water basins, flower beds and a Japanese garden.",
+          "description": "The Nordpark opened in 1937 and, according to the page, is half the size of the 70-hectare Südpark. It is known for long water basins, symmetrical flower beds, the Japanese garden and the water lily garden.",
+          "visitNotes": "According to the tourism page it is free. Address: Stockumer Kirchstraße/Rotterdamer Straße. The page gives no opening hours.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Opened",
+              "value": "1937"
+            },
+            {
+              "label": "Size",
+              "value": "half the size of the 70 ha Südpark"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Nordpark",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/nordpark-20c4dd06d1",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "japanischer-garten-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.256369,
+        "lng": 6.7443521
+      },
+      "durationMinutes": 30,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "garden",
+        "japanese"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Japanischer Garten",
+          "shortDescription": "Über 5.000 m² großer Garten im Nordpark.",
+          "description": "Der Japanische Garten liegt in der nordwestlichen Ecke des Nordparks und ist über 5.000 Quadratmeter groß. Er wurde in den 1970er-Jahren vom japanischen Garten- und Landschaftsarchitekten Iwakii Ishiguro und seinem Sohn Shojiro angelegt; die Bäume sind formgeschnitten, und vier Steinlaternen stehen im Garten.",
+          "visitNotes": "Laut Tourismusseite kostenfrei. Adresse: Stockumer Kirchstraße. Öffnungszeiten nennt die Seite nicht.",
+          "story": "Die Seite nennt vor allem Kiefern und japanische Fächerahorne.",
+          "facts": [
+            {
+              "label": "Größe",
+              "value": "über 5.000 m²"
+            },
+            {
+              "label": "Angelegt",
+              "value": "1970er-Jahre"
+            },
+            {
+              "label": "Steinlaternen",
+              "value": "4"
+            }
+          ]
+        },
+        "en": {
+          "name": "Japanese Garden",
+          "shortDescription": "Garden of over 5,000 m² in the Nordpark.",
+          "description": "The Japanese Garden lies in the north-western corner of the Nordpark and covers over 5,000 square metres. It was laid out in the 1970s by the Japanese garden and landscape architect Iwakii Ishiguro and his son Shojiro; the trees are shaped by pruning and four stone lanterns stand in the garden.",
+          "visitNotes": "According to the tourism page it is free. Address: Stockumer Kirchstraße. The page gives no opening hours.",
+          "story": "The page mentions mainly pines and Japanese maples.",
+          "facts": [
+            {
+              "label": "Size",
+              "value": "over 5,000 m²"
+            },
+            {
+              "label": "Laid out",
+              "value": "1970s"
+            },
+            {
+              "label": "Stone lanterns",
+              "value": "4"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Japanischer Garten",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/japanischer-garten-5d08042e77",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "eko-haus-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2396124,
+        "lng": 6.7455035
+      },
+      "durationMinutes": 60,
+      "environment": "mixed",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "japanese",
+        "temple",
+        "culture"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "EKŌ-Haus",
+          "shortDescription": "Japanisches Kulturzentrum mit Tempel und Gärten.",
+          "description": "Das 1993 eröffnete EKŌ-Haus bietet mit Tempel und japanischen Gärten einen Ort der Ruhe und Kultur. Regelmäßig finden Teezeremonien, Filmvorführungen, Sprachkurse und Workshops statt; es gibt eine Bibliothek und private Führungen.",
+          "visitNotes": "Adresse: Brüggener Weg 6. Laut Tourismusseite ist der Tempelgarten kostenfrei; die Innenräume kosten für Erwachsene 5 Euro, ermäßigt 3 Euro, Kinder und Jugendliche frei. Eine Terminbuchung für die Innenräume wird empfohlen. Öffnungszeiten nennt die Seite nicht.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Eröffnet",
+              "value": "1993"
+            }
+          ]
+        },
+        "en": {
+          "name": "EKŌ-Haus",
+          "shortDescription": "Japanese cultural centre with a temple and gardens.",
+          "description": "The EKŌ-Haus, opened in 1993, offers a place of calm and culture with a temple and Japanese gardens. Tea ceremonies, film screenings, language courses and workshops take place regularly; there is also a library and private tours.",
+          "visitNotes": "Address: Brüggener Weg 6. According to the tourism page the temple garden is free; the interior costs 5 euros for adults, 3 euros reduced, children and young people free. Booking an appointment for the interior is recommended. The page gives no opening hours.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Opened",
+              "value": "1993"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "EKO-Haus",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/eko-haus-f517991357",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "aquazoo-loebbecke-museum",
+      "category": "fun",
+      "coordinates": {
+        "lat": 51.2564928,
+        "lng": 6.7496195
+      },
+      "durationMinutes": 120,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "zoo",
+        "aquarium",
+        "natural-history",
+        "family"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Aquazoo Löbbecke Museum",
+          "shortDescription": "Zoo, Aquarium und Naturkundemuseum in einem.",
+          "description": "Das Aquazoo Löbbecke Museum ist eine städtische Einrichtung, die Zoo, Aquarium und Naturkundemuseum verbindet. Rund 500 Tierarten sind zu sehen, das Leitthema ist die Evolution, und die hauseigene Amphibienschutz- und Aufzuchtstation wurde mehrfach von der UN ausgezeichnet.",
+          "visitNotes": "Adresse: Kaiserswerther Straße 380. Laut Tourismusseite Erwachsene 12 Euro, ermäßigt 7 Euro, Familie 24 Euro, Kinder bis einschließlich 5 Jahre frei; mit der DüsseldorfCard frei. Auf die Tickets wird ein freiwilliger Artenschutz-Beitrag erhoben. Öffnungszeiten nennt die Seite nicht; ein Aufzug ist vorhanden.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Tierarten",
+              "value": "rund 500"
+            },
+            {
+              "label": "Leitthema",
+              "value": "Evolution"
+            }
+          ]
+        },
+        "en": {
+          "name": "Aquazoo Löbbecke Museum",
+          "shortDescription": "Zoo, aquarium and natural history museum in one.",
+          "description": "The Aquazoo Löbbecke Museum is a municipal institution combining a zoo, an aquarium and a natural history museum. Around 500 animal species are on show, the guiding theme is evolution, and its own amphibian conservation and breeding station has received several UN awards.",
+          "visitNotes": "Address: Kaiserswerther Straße 380. According to the tourism page adults 12 euros, reduced 7 euros, family 24 euros, children up to and including 5 free; free with the DüsseldorfCard. A voluntary species-protection contribution is added to tickets. The page gives no opening hours; there is a lift.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Animal species",
+              "value": "around 500"
+            },
+            {
+              "label": "Guiding theme",
+              "value": "evolution"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Aquazoo Löbbecke Museum",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/aquazoo-loebbecke-museum-0fc6389838",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
     }
   ],
   "tours": [
@@ -1065,6 +1436,72 @@
       "topics": [
         "art",
         "architecture"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "ehrenhof-duesseldorf",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/ehrenhof-0b0612c1ff",
+      "locale": "en",
+      "text": "The Ehrenhof in Düsseldorf is an expressionist building ensemble built from 1925 to 1926 to plans by Wilhelm Kreis; it now houses the NRW-Forum and the Museum Kunstpalast, according to the tourism office.",
+      "topics": [
+        "architecture",
+        "history"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "kunstakademie-duesseldorf",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/kunstakademie-90bc6b8bee",
+      "locale": "en",
+      "text": "The Kunstakademie Düsseldorf was founded in 1773 by Elector Carl Theodor, according to the tourism office, which also names Joseph Beuys, Gerhard Richter and Günther Uecker among those who worked there.",
+      "topics": [
+        "art",
+        "history"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "nordpark-duesseldorf",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/nordpark-20c4dd06d1",
+      "locale": "en",
+      "text": "The Nordpark in Düsseldorf opened in 1937 and is known for long water basins, symmetrical flower beds, the Japanese garden and the water lily garden, according to the tourism office.",
+      "topics": [
+        "park",
+        "history"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "japanischer-garten-duesseldorf",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/japanischer-garten-5d08042e77",
+      "locale": "en",
+      "text": "The Japanese Garden in the north-western corner of the Nordpark covers over 5,000 square metres and was laid out in the 1970s by Iwakii Ishiguro and his son Shojiro, according to the tourism office.",
+      "topics": [
+        "garden",
+        "history"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "eko-haus-duesseldorf",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/eko-haus-f517991357",
+      "locale": "en",
+      "text": "The EKŌ-Haus in Düsseldorf opened in 1993 and offers a temple and Japanese gardens, with tea ceremonies, film screenings and workshops, according to the tourism office.",
+      "topics": [
+        "culture",
+        "japanese"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "aquazoo-loebbecke-museum",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/aquazoo-loebbecke-museum-0fc6389838",
+      "locale": "en",
+      "text": "The Aquazoo Löbbecke Museum combines a zoo, an aquarium and a natural history museum with around 500 animal species, according to the tourism office.",
+      "topics": [
+        "nature",
+        "museum"
       ],
       "priority": 8
     }
