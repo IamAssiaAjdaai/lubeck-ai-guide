@@ -133,6 +133,12 @@ describe.runIf(process.env.LIFECYCLE_DB_INTEGRATION === "1")("isolated real Bett
     vi.stubEnv("RESEND_API_KEY", ""); expect((await resetRequest("unknown@example.test")).status).toBe(503); vi.stubEnv("RESEND_API_KEY", "synthetic-provider-key");
     expect(mocks.tasks).toHaveLength(0);
   });
+  it("hands the caller's platform headers to the limiter", async () => {
+    const request = req("/api/auth/request-password-reset", { email: "unknown@example.test" });
+    request.headers.set("cf-connecting-ip", "203.0.113.5");
+    await auth.handler(request);
+    expect(mocks.limit.mock.lastCall![2].get("cf-connecting-ip")).toBe("203.0.113.5");
+  });
   it("validates token, enforces shared bounds, resets once, rejects old password and revokes sessions", async () => {
     const owner = await createTraveler(); const token = await tokenFor(owner.email);
     await auth.api.signInEmail({ body: { email: owner.email, password } });

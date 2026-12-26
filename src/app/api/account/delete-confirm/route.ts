@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     if (body.confirm !== true || typeof body.token !== "string") {
       throw new LifecycleError("INVALID_REQUEST", 400);
     }
-    await confirmWebAccountDeletion(body.token);
+    await confirmWebAccountDeletion(body.token, request.headers);
     return lifecycleJson({ deleted: true });
   } catch (error) {
     return lifecycleFailure(error);
