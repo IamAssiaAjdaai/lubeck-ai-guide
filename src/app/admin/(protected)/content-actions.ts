@@ -140,6 +140,23 @@ export async function updateTourAction(id: number, formData: FormData) {
   redirect(destination);
 }
 
+/** Same chain as places: save, submit for review, approve and publish; the first refusal stops it. */
+export async function saveTourAndPublishAction(id: number, formData: FormData) {
+  let destination = `/admin/tours/${id}`;
+  const locale = formLocale(formData);
+  try {
+    await updateAuthorizedTour(id, tourInputFromFormData(formData), expectedUpdatedAtFromFormData(formData));
+    await changeAuthorizedPublicationStatus("tour", id, "in_review");
+    await approveAndPublishAuthorizedContent("tour", id);
+    revalidatePath("/admin/tours");
+    revalidatePath(destination);
+    destination += `?saved=1${localeQuery(locale)}`;
+  } catch (error) {
+    destination += `?error=${encodeURIComponent(actionError(error))}${localeQuery(locale)}`;
+  }
+  redirect(destination);
+}
+
 export async function changePublicationAction(
   entity: "city" | "place" | "tour",
   id: number,
