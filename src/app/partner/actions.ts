@@ -50,6 +50,20 @@ export async function updatePartnerPlaceAction(id: number, formData: FormData) {
   );
 }
 
+/** One step for the partner: keep what they typed, then send the saved draft. */
+export async function saveAndSendPartnerPlaceAction(id: number, formData: FormData) {
+  const language = formData.get("locale");
+  await run(
+    `/partner/places/${placeId(id)}`,
+    async () => {
+      await updatePortalPlace(placeId(id), Object.fromEntries(formData), expectedUpdatedAtFromFormData(formData));
+      await submitPortalPlace(placeId(id));
+    },
+    "sent",
+    typeof language === "string" ? { language } : {},
+  );
+}
+
 export async function submitPartnerPlaceAction(id: number) {
   await run(`/partner/places/${placeId(id)}`, () => submitPortalPlace(placeId(id)), "sent");
 }

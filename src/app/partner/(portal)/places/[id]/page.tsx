@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { submitPartnerPlaceAction, updatePartnerPlaceAction } from "@/app/partner/actions";
+import { saveAndSendPartnerPlaceAction, updatePartnerPlaceAction } from "@/app/partner/actions";
 import { AdminFormShell } from "@/components/admin/AdminContentForms";
 import { PartnerPhotoForm } from "@/components/partner/PartnerPhotoForm";
+import { PartnerPlaceEditor } from "@/components/partner/PartnerPlaceEditor";
 import { PartnerPlaceFields } from "@/components/partner/PartnerPlaceFields";
 import { PortalNotice, PortalPhotos, ReviewState } from "@/components/partner/PartnerPortalUi";
 import { CmsContentNotFoundError } from "@/lib/admin/content/repository.server";
 import { withPartnerPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { locales, type Locale } from "@/lib/i18n";
+import { requirePartner } from "@/lib/partners/access.server";
 import { getPortalPlace } from "@/lib/partners/portal.server";
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
@@ -20,10 +22,11 @@ export default async function PartnerPlacePage({ params, searchParams }: {
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
   if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) notFound();
-  const { canAddPhotos, canEdit, missing, photos, place } = await withPartnerPageAccess(getPortalPlace(id)).catch((error: unknown) => {
+  const [{ partner }, { canAddPhotos, canEdit, missing, photos, place }] = await withPartnerPageAccess(Promise.all([requirePartner(), getPortalPlace(id)])).catch((error: unknown) => {
     if (error instanceof CmsContentNotFoundError) notFound();
     throw error;
   });
+  const firstPhoto = photos.find((photo) => photo.own && photo.status !== "uploading");
   const written = new Set<string>(place.localizations.map(({ locale }) => locale));
   const language: Locale = locales.find((locale) => locale === query.language) ??
     locales.find((locale) => locale === "en" && written.has(locale)) ?? locales.find((locale) => written.has(locale)) ?? "en";
@@ -36,15 +39,10 @@ export default async function PartnerPlacePage({ params, searchParams }: {
     <ReviewState live={Boolean(place.publishedRevision) && place.publicationStatus !== "archived"} status={place.publicationStatus} />
     <PortalNotice error={query.error} saved={query.saved} sent={query.sent} />
 
-    {canEdit && place.publicationStatus === "draft" ? <section className="surface-card mt-6 p-5 sm:p-7">
-      <h2 className="text-lg font-bold">Send for review</h2>
-      {missing.length > 0 ? <>
-        <p className="mt-2 text-sm">Still missing in the saved draft:</p>
-        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{missing.map((item) => <li key={item.id}>{item.label}. {item.detail}</li>)}</ul>
-      </> : <form action={submitPartnerPlaceAction.bind(null, id)}>
-        <p className="mt-2 text-sm text-text-secondary">This sends the saved draft in all languages. You cannot edit the text while CITYWALK checks it.</p>
-        <button className="button-primary mt-4 min-h-11 px-5" type="submit">Send place for review</button>
-      </form>}
+    {canEdit && place.publicationStatus === "draft" && missing.length > 0 ? <section className="surface-card mt-6 p-5 sm:p-7">
+      <h2 className="text-lg font-bold">Before you can send this</h2>
+      <p className="mt-2 text-sm">Still missing in the saved draft:</p>
+      <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{missing.map((item) => <li key={item.id}>{item.label}. {item.detail}</li>)}</ul>
     </section> : null}
 
     <div className="mt-8 flex flex-wrap items-center gap-2">
@@ -61,9 +59,26 @@ export default async function PartnerPlacePage({ params, searchParams }: {
         <button className="button-secondary min-h-11 px-4" type="submit">Add</button>
       </form> : null}
     </div>
-    <AdminFormShell action={updatePartnerPlaceAction.bind(null, id)} key={language} readOnly={!canEdit} readOnlyReason={place.publicationStatus === "in_review" || place.publicationStatus === "approved" ? "Waiting for review. You can edit again after CITYWALK has checked it." : "This place cannot be changed right now."} submitLabel="Save draft">
-      <PartnerPlaceFields locale={language} localization={localization} place={place} />
-    </AdminFormShell>
+    {canEdit
+      ? <PartnerPlaceEditor
+        action={updatePartnerPlaceAction.bind(null, id)}
+        initial={{
+          category: place.category,
+          durationMinutes: String(place.durationMinutes ?? ""),
+          environment: place.environment,
+          name: localization?.name ?? "",
+          shortDescription: localization?.shortDescription ?? "",
+        }}
+        key={language}
+        partnerName={partner.name}
+        photoUrl={firstPhoto ? `/api/partner/media/${firstPhoto.id}/image` : undefined}
+        saveAndSendAction={place.publicationStatus === "draft" ? saveAndSendPartnerPlaceAction.bind(null, id) : undefined}
+      >
+        <PartnerPlaceFields locale={language} localization={localization} place={place} />
+      </PartnerPlaceEditor>
+      : <AdminFormShell action={updatePartnerPlaceAction.bind(null, id)} key={language} readOnly readOnlyReason={place.publicationStatus === "in_review" || place.publicationStatus === "approved" ? "Waiting for review. You can edit again after CITYWALK has checked it." : "This place cannot be changed right now."} submitLabel="Save draft">
+        <PartnerPlaceFields locale={language} localization={localization} place={place} />
+      </AdminFormShell>}
 
     <section className="surface-card mt-6 p-5 sm:p-7" id="photos">
       <h2 className="text-lg font-bold">Photos</h2>

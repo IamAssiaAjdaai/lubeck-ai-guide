@@ -24,7 +24,7 @@ export default async function PartnerHomePage({ searchParams }: {
     ["Opening hours", formatOpeningHours(live?.contact?.openingHours)], ["Hours note", live?.contact?.openingHoursNote],
   ].filter((row): row is [string, string] => Boolean(row[1]));
 
-  return <>
+  return <div className="max-w-4xl">
     <h1 className="text-3xl font-extrabold tracking-tight">Your page</h1>
     <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">{editor
       ? "Prepare your profile, places and photos here. CITYWALK reviews every change before travelers see it."
@@ -103,5 +103,5 @@ export default async function PartnerHomePage({ searchParams }: {
       <PortalPhotos photos={photos.map((photo) => ({ ...photo, own: true }))} />
       {canEdit ? <PartnerPhotoForm /> : null}
     </section> : null}
-  </>;
+  </div>;
 }
