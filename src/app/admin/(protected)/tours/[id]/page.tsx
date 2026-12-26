@@ -3,7 +3,8 @@ import { PhonePreviewPanel } from "@/components/admin/PhonePreviewPanel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { approveAndPublishAction, changePublicationAction, deleteDraftAction, updateTourAction } from "@/app/admin/(protected)/content-actions";
+import { approveAndPublishAction, changePublicationAction, deleteDraftAction, saveTourAndPublishAction, updateTourAction } from "@/app/admin/(protected)/content-actions";
+import { AdminTourEditor } from "@/components/admin/AdminTourEditor";
 import { AdminFormShell, AdminNotice, LocaleNavigator, PublicationActions, TourFields } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
 import { MediaAttachmentPanel } from "@/components/admin/MediaAttachmentPanel";
@@ -38,6 +39,14 @@ export default async function EditTourPage({ params, searchParams }: { params: P
     ? (await listMarketingVerifiedPlaces(tour.cityId)).filter((place) => stopIds.has(place.id))
     : [];
 
+  const canEditTour = hasCityCapability(admin.staff, tour.cityId, "tours:manage");
+  const canSaveAndPublish = tour.publicationStatus === "draft" && hasCityCapability(admin.staff, tour.cityId, "publishing:review") && hasCityCapability(admin.staff, tour.cityId, "publishing:publish");
+  const shown = tour.localizations.find(({ locale }) => locale === editingLocale);
+  const placeNames = Object.fromEntries(cityPlaces.map((place) => [String(place.id), place.localizations.find(({ locale }) => locale === "en")?.name ?? place.localizations[0]?.name ?? place.slug]));
+  const previewInitial = {
+    access: tour.requiresCityPass ? "city_pass" : "free", description: shown?.description ?? "", estimatedDurationMinutes: String(tour.estimatedDurationMinutes ?? ""),
+    shortDescription: shown?.shortDescription ?? "", stopIds: [...tour.stops].sort((a, b) => a.position - b.position).map(({ placeId }) => String(placeId)), title: shown?.title ?? "",
+  };
   return <section>
     <Link className="text-sm font-bold text-primary" href={`/admin/tours?city=${city?.slug ?? ""}`}>← Back to {cityName} walks</Link>
     <AdminPageHeader description="Build the walk step by step: explain the experience, choose the stops, arrange the route, add media, then review it before publishing." eyebrow={`${cityName} · Walk`} title={(tour.localizations.find(({ locale }) => locale === editingLocale) ?? tour.localizations.find(({ locale }) => locale === "en") ?? tour.localizations[0])?.title ?? tour.slug} />
@@ -65,7 +74,11 @@ export default async function EditTourPage({ params, searchParams }: { params: P
       <p className="mt-2 text-sm text-text-secondary">Give travelers a clear title, description and expected duration.</p>
       <LocaleNavigator authoredLocales={tour.localizations.map(({ locale }) => locale)} currentLocale={editingLocale} />
       <div id="stops">
-        <AdminFormShell action={updateTourAction.bind(null, id)} readOnly={!hasCityCapability(admin.staff, tour.cityId, "tours:manage")} readOnlyReason="Your role reviews and publishes walks but does not edit them." submitLabel="Save & continue"><TourFields cities={[...(city ? [city] : cities)]} editingLocale={editingLocale} initialCityId={tour.cityId} places={cityPlaces} tour={tour} /></AdminFormShell>
+        {canEditTour
+          ? <AdminTourEditor action={updateTourAction.bind(null, id)} initial={previewInitial} placeNames={placeNames} saveAndPublishAction={canSaveAndPublish ? saveTourAndPublishAction.bind(null, id) : undefined}>
+            <TourFields cities={[...(city ? [city] : cities)]} editingLocale={editingLocale} initialCityId={tour.cityId} places={cityPlaces} tour={tour} />
+          </AdminTourEditor>
+          : <AdminFormShell action={updateTourAction.bind(null, id)} readOnly readOnlyReason="Your role reviews and publishes walks but does not edit them." submitLabel="Save & continue"><TourFields cities={[...(city ? [city] : cities)]} editingLocale={editingLocale} initialCityId={tour.cityId} places={cityPlaces} tour={tour} /></AdminFormShell>}
       </div>
     </section>
 
