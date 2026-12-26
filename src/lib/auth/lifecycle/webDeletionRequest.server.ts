@@ -28,13 +28,13 @@ function verificationIdentifier(token: string) {
   return `${WEB_DELETE_VERIFICATION_PREFIX}${createHash("sha256").update(token).digest("hex")}`;
 }
 
-export async function requestWebAccountDeletion(emailInput: string) {
+export async function requestWebAccountDeletion(emailInput: string, headers: Headers) {
   const email = normalizeEmail(emailInput);
   if (!email || email.length > 254 || !EMAIL_PATTERN.test(email)) {
     throw new LifecycleError("INVALID_REQUEST", 400);
   }
 
-  await limitLifecycle("request", email);
+  await limitLifecycle("request", email, headers);
   // Fail consistently for known and unknown addresses when email delivery is not
   // configured; otherwise provider configuration could become an enumeration oracle.
   deletionEmailConfiguration();
@@ -76,10 +76,10 @@ export async function requestWebAccountDeletion(emailInput: string) {
   }
 }
 
-export async function confirmWebAccountDeletion(tokenInput: string) {
+export async function confirmWebAccountDeletion(tokenInput: string, headers: Headers) {
   const token = tokenInput.trim();
   if (!TOKEN_PATTERN.test(token)) throw new LifecycleError("INVALID_REQUEST", 400);
   const identifier = verificationIdentifier(token);
-  await limitLifecycle("delete", identifier);
+  await limitLifecycle("delete-confirm", identifier, headers);
   await deleteTravelerAccountByWebVerification(identifier);
 }
