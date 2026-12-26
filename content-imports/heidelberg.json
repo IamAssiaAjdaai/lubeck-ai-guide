@@ -316,7 +316,42 @@
       ]
     }
   ],
-  "tours": [],
+  "tours": [
+    {
+      "slug": "heidelberg-altstadt-und-schloss-walk",
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "title": "Heidelberg: Altstadt bis Schlossgarten",
+          "shortDescription": "Entwurf einer Route vom Studentenkarzer zum Schloss, zum Apothekenmuseum und zum Schlossgarten.",
+          "description": "Entwurf. Gehzeiten und tatsächliche Wege müssen vor einer Veröffentlichung vor Ort und redaktionell geprüft werden."
+        },
+        "en": {
+          "title": "Heidelberg: Old Town to the Castle Garden",
+          "shortDescription": "Draft route from the Student Prison to the castle, the Pharmacy Museum and the castle garden.",
+          "description": "Draft. Walking times and actual pedestrian paths still need on-site and editorial review before publication."
+        }
+      },
+      "stops": [
+        {
+          "placeSlug": "studentenkarzer-heidelberg",
+          "visitDurationMinutes": 20
+        },
+        {
+          "placeSlug": "heidelberger-schloss",
+          "visitDurationMinutes": 60
+        },
+        {
+          "placeSlug": "deutsches-apotheken-museum",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "schlossgarten-hortus-palatinus",
+          "visitDurationMinutes": 30
+        }
+      ]
+    }
+  ],
   "knowledge": [
     {
       "placeSlug": "studentenkarzer-heidelberg",
