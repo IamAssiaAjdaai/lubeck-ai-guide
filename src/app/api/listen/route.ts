@@ -1,3 +1,4 @@
+import { clientNetwork } from "@/lib/auth/lifecycle/clientNetwork";
 import { consumeDatabaseRateLimit } from "@/lib/databaseRateLimit.server";
 import { isLocale } from "@/lib/i18n";
 import { LISTEN_EVENTS, countListenEvent, findPartnerStop } from "@/lib/listen/partnerStop.server";
@@ -31,7 +32,7 @@ export async function POST(request: Request): Promise<Response> {
     // High enough for a whole museum behind one network address.
     const limit = await consumeDatabaseRateLimit({
       scope: "partner-listen",
-      identifier: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown",
+      identifier: clientNetwork(request.headers) ?? "unknown",
       maxRequests: 300,
       windowMs: 10 * 60_000,
     });
