@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Düsseldorf draft with 6 of 20 target places. Facts were taken only from official pages opened on 2026-12-25; the Königsallee has no history text because the source gives none. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Düsseldorf draft with 14 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26; the Königsallee has no history text because the source gives none. Coordinates for the eight places added on 2026-12-26 are OpenStreetMap points (the Altstadt uses the Burgplatz point) and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -452,6 +452,467 @@
           "verifiedAt": "2026-12-25"
         }
       ]
+    },
+    {
+      "slug": "altstadt-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2268825,
+        "lng": 6.7714532
+      },
+      "durationMinutes": 90,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "old-town",
+        "altbier",
+        "nightlife"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Altstadt",
+          "shortDescription": "Knapp ein halber Quadratkilometer mit über 260 Gastronomiebetrieben.",
+          "description": "Die Altstadt ist knapp einen halben Quadratkilometer groß und bietet mehr als 260 Kneipen, Restaurants und Bars. Die Hausbrauereien pflegen das obergärige Altbier. Genannte Highlights sind die St.-Lambertus-Basilika, der Schlossturm, das historische Rathaus und das Jan-Wellem-Reiterdenkmal.",
+          "visitNotes": "Die Altstadt ist frei zugänglich. Die Tourismusseite listet geführte Touren mit eigenen Preisen und Zeiten; diese vor der Buchung prüfen.",
+          "story": "Laut Tourismusseite ist die Altstadt seit etwa 350 Jahren ein Treffpunkt; Kraftwerk und Die Toten Hosen spielten hier ihre ersten Konzerte.",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "knapp 0,5 km²"
+            },
+            {
+              "label": "Gastronomie",
+              "value": "über 260 Betriebe"
+            }
+          ]
+        },
+        "en": {
+          "name": "Altstadt",
+          "shortDescription": "Almost half a square kilometre with over 260 pubs and restaurants.",
+          "description": "The Altstadt covers just under half a square kilometre and has more than 260 pubs, restaurants and bars. The house breweries keep the top-fermented Altbier tradition alive. Highlights named include the Basilica of St. Lambertus, the Schlossturm, the historic town hall and the Jan Wellem equestrian monument.",
+          "visitNotes": "The Old Town is freely accessible. The tourism page lists guided tours with their own prices and times; check these before booking.",
+          "story": "According to the tourism page the Old Town has been a meeting place for about 350 years; Kraftwerk and Die Toten Hosen played their first concerts here.",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "just under 0.5 km²"
+            },
+            {
+              "label": "Gastronomy",
+              "value": "over 260 venues"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Altstadt",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/altstadt-19519f54f5",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "carlsplatz-duesseldorf",
+      "category": "fun",
+      "coordinates": {
+        "lat": 51.223426,
+        "lng": 6.7735699
+      },
+      "durationMinutes": 30,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "market",
+        "food"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Carlsplatz",
+          "shortDescription": "Wochenmarkt südlich der Altstadt.",
+          "description": "Der Carlsplatz ist der zentrale Platz südlich der Altstadt und ein Wochenmarkt mit Obst, Gemüse, Fisch, Fleisch, Käse und Feinkost. Rund um den Markt liegen Restaurants und Imbisse mit Küchen aus mehreren Ländern.",
+          "visitNotes": "Laut Tourismusseite ist der Markt montags bis samstags geöffnet; genaue Uhrzeiten nennt die Seite nicht und müssen vor dem Besuch geprüft werden.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Marktzeit",
+              "value": "Montag bis Samstag"
+            }
+          ]
+        },
+        "en": {
+          "name": "Carlsplatz",
+          "shortDescription": "Market square south of the Old Town.",
+          "description": "The Carlsplatz is the central square south of the Old Town and a market with fruit, vegetables, fish, meat, cheese and delicatessen. Restaurants and snack bars with cuisines from several countries surround the market.",
+          "visitNotes": "According to the tourism page the market is open Monday to Saturday; the page gives no clock times, which must be checked before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Market days",
+              "value": "Monday to Saturday"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Carlsplatz",
+          "canonicalUrl": "https://www.visitduesseldorf.de/erleben/essen-und-ausgehen/carlsplatz",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "little-tokyo-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2229279,
+        "lng": 6.7898338
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "japanese",
+        "food",
+        "district"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Little Tokyo",
+          "shortDescription": "Das japanische Viertel an der Immermannstraße.",
+          "description": "Das japanische Viertel liegt entlang der Immermannstraße zwischen Hauptbahnhof und Stadtmitte. Laut Seite leben rund 15.000 Japanerinnen und Japaner in und um Düsseldorf, die drittgrößte japanische Community Europas.",
+          "visitNotes": "Das Viertel ist frei zugänglich. Im Nordpark stehen der Japanische Garten und das EKŌ-Haus mit einem buddhistischen Tempel (nicht Teil dieses Eintrags).",
+          "story": "Die Seite nennt außerdem, dass die japanische Küche 2013 zum Immateriellen Weltkulturerbe erklärt wurde.",
+          "facts": [
+            {
+              "label": "Japanische Community",
+              "value": "rund 15.000 Personen"
+            }
+          ]
+        },
+        "en": {
+          "name": "Little Tokyo",
+          "shortDescription": "The Japanese quarter on Immermannstraße.",
+          "description": "The Japanese quarter runs along Immermannstraße between the main station and the city centre. According to the page about 15,000 Japanese people live in and around Düsseldorf, the third-largest Japanese community in Europe.",
+          "visitNotes": "The quarter is freely accessible. The Japanese Garden and the EKŌ-Haus with a Buddhist temple are in the Nordpark (not part of this entry).",
+          "story": "The page also notes that Japanese cuisine was declared Intangible Cultural Heritage in 2013.",
+          "facts": [
+            {
+              "label": "Japanese community",
+              "value": "about 15,000 people"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Little Tokyo",
+          "canonicalUrl": "https://www.visitduesseldorf.de/erleben/sehenswertes/little-tokyo-duesseldorf",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "k20-kunstsammlung-nrw",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2285038,
+        "lng": 6.7759316
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "modern-art"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "K20 Kunstsammlung Nordrhein-Westfalen",
+          "shortDescription": "Klassische Moderne und internationale Gegenwartskunst.",
+          "description": "Die Sammlung zeigt klassische Moderne und internationale Gegenwartskunst, unter anderem Werke von Picasso, Klee, Mondrian, Beuys und Richter. Dazu kommen wechselnde Sonderausstellungen.",
+          "visitNotes": "Adresse: Grabbeplatz 5. Die Tourismusseite nennt Ausstellung und Sammlung 17 Euro (ermäßigt 15 Euro), nur Sammlung 10 Euro, Kombiticket K20/K21 21 Euro; Kinder und Jugendliche bis 17 Jahre frei. Öffnungszeiten nennt die Seite nicht; vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Künstler (Auswahl)",
+              "value": "Picasso, Klee, Mondrian, Beuys, Richter"
+            }
+          ]
+        },
+        "en": {
+          "name": "K20 Kunstsammlung Nordrhein-Westfalen",
+          "shortDescription": "Classical modernism and international contemporary art.",
+          "description": "The collection shows classical modernism and international contemporary art, including works by Picasso, Klee, Mondrian, Beuys and Richter. There are also changing special exhibitions.",
+          "visitNotes": "Address: Grabbeplatz 5. The tourism page lists exhibition and collection 17 euros (reduced 15 euros), collection only 10 euros, combined K20/K21 ticket 21 euros; children and young people up to 17 free. The page gives no opening hours; check before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Artists (selection)",
+              "value": "Picasso, Klee, Mondrian, Beuys, Richter"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "K20 Kunstsammlung Nordrhein-Westfalen",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/k20-kunstsammlung-nordrhein-westfalen-df50a03c81",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "k21-kunstsammlung-nrw",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2166398,
+        "lng": 6.773972
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "contemporary-art"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "K21 Kunstsammlung Nordrhein-Westfalen",
+          "shortDescription": "Gegenwartskunst im historischen Ständehaus.",
+          "description": "Das K21 ist im historischen Ständehaus untergebracht und zeigt internationale Gegenwartskunst in lichtdurchfluteter Architektur. Genannte Künstler sind Ai Weiwei, Anne Imhof, Hito Steyerl und William Kentridge. Eine begehbare Glaskuppel bietet einen Blick über die Stadt.",
+          "visitNotes": "Adresse: Ständehausstraße 1. Die Tourismusseite nennt Sammlung und Ausstellung 15 Euro, nur Sammlung 9 Euro, Kombiticket K20/K21 21 Euro; Kinder und Jugendliche bis 17 Jahre frei. Öffnungszeiten nennt die Seite nicht; vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Künstler (Auswahl)",
+              "value": "Ai Weiwei, Anne Imhof, Hito Steyerl, William Kentridge"
+            }
+          ]
+        },
+        "en": {
+          "name": "K21 Kunstsammlung Nordrhein-Westfalen",
+          "shortDescription": "Contemporary art in the historic Ständehaus.",
+          "description": "The K21 is housed in the historic Ständehaus and shows international contemporary art in light-filled architecture. Artists named include Ai Weiwei, Anne Imhof, Hito Steyerl and William Kentridge. A walk-in glass dome offers a view over the city.",
+          "visitNotes": "Address: Ständehausstraße 1. The tourism page lists collection and exhibition 15 euros, collection only 9 euros, combined K20/K21 ticket 21 euros; children and young people up to 17 free. The page gives no opening hours; check before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Artists (selection)",
+              "value": "Ai Weiwei, Anne Imhof, Hito Steyerl, William Kentridge"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "K21 Kunstsammlung Nordrhein-Westfalen",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/k21-kunstsammlung-nordrhein-westfalen-cf62edb1db",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "kunstpalast-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.234998,
+        "lng": 6.7731045
+      },
+      "durationMinutes": 120,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "art",
+        "ehrenhof"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kunstpalast",
+          "shortDescription": "Museum mit Sammlung über elf Jahrhunderte.",
+          "description": "Die Wurzeln des Kunstpalasts reichen bis 1902 zurück. Auf 5.000 Quadratmetern gibt es wechselnde Ausstellungen und Werke aus der eigenen Sammlung, die laut Seite über 130.000 Objekte umfasst; rund 800 davon sind in einem chronologischen Rundgang durch 49 Räume zu sehen. Die Kunst reicht über elf Jahrhunderte, mit Werken von Rubens und Yves Klein.",
+          "visitNotes": "Adresse: Ehrenhof 4–5. Die Tourismusseite nennt Erwachsene 17 Euro, ermäßigt 13 Euro, Kinder und Jugendliche bis 18 Jahre frei; freier Eintritt in die Sammlung jeden 1. Donnerstag im Monat von 18 bis 21 Uhr (außer an Feiertagen). Öffnungszeiten vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Ausstellungsfläche",
+              "value": "5.000 m²"
+            },
+            {
+              "label": "Sammlung",
+              "value": "über 130.000 Objekte"
+            },
+            {
+              "label": "Rundgang",
+              "value": "49 Räume"
+            }
+          ]
+        },
+        "en": {
+          "name": "Kunstpalast",
+          "shortDescription": "Museum with a collection spanning eleven centuries.",
+          "description": "The roots of the Kunstpalast go back to 1902. On 5,000 square metres there are changing exhibitions and works from its own collection, which the page says holds over 130,000 objects; about 800 of them are shown in a chronological tour through 49 rooms. The art spans eleven centuries, with works by Rubens and Yves Klein.",
+          "visitNotes": "Address: Ehrenhof 4-5. The tourism page lists adults 17 euros, reduced 13 euros, children and young people up to 18 free; free collection entry every first Thursday of the month from 18:00 to 21:00 (except public holidays). Check opening hours before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Exhibition space",
+              "value": "5,000 m²"
+            },
+            {
+              "label": "Collection",
+              "value": "over 130,000 objects"
+            },
+            {
+              "label": "Tour",
+              "value": "49 rooms"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Kunstpalast",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/kunstpalast-9f3b742ecd",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "nrw-forum-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2332092,
+        "lng": 6.7720702
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "digital-art",
+        "ehrenhof"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "NRW-Forum",
+          "shortDescription": "Zeitgenössische, digitale und experimentelle Kunst.",
+          "description": "Das Haus richtet sich vor allem an ein junges Publikum und zeigt zeitgenössische, digitale und experimentelle Kunst. Es gibt Gruppen- und Einzelausstellungen, dazu Festivals, Filmvorführungen und Workshops.",
+          "visitNotes": "Adresse: Ehrenhof 2. Die Tourismusseite nennt Erwachsene 11 Euro, ermäßigt 8 Euro, Kinder und Jugendliche bis 18 Jahre frei. Öffnungszeiten nennt die Seite nicht; vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Schwerpunkt",
+              "value": "zeitgenössische und digitale Kunst"
+            }
+          ]
+        },
+        "en": {
+          "name": "NRW-Forum",
+          "shortDescription": "Contemporary, digital and experimental art.",
+          "description": "The venue is aimed mainly at a young audience and shows contemporary, digital and experimental art. There are group and solo exhibitions, plus festivals, film screenings and workshops.",
+          "visitNotes": "Address: Ehrenhof 2. The tourism page lists adults 11 euros, reduced 8 euros, children and young people up to 18 free. The page gives no opening hours; check before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Focus",
+              "value": "contemporary and digital art"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "NRW-Forum",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/nrw-forum-6de2d08ae0",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "kunsthalle-duesseldorf",
+      "category": "see",
+      "coordinates": {
+        "lat": 51.2275422,
+        "lng": 6.7757796
+      },
+      "durationMinutes": 45,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "brutalist",
+        "beuys"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kunsthalle Düsseldorf",
+          "shortDescription": "Brutalistischer Bau von 1967 mit wechselnden Ausstellungen.",
+          "description": "Der 1967 errichtete brutalistische Bau aus Sichtbeton hat keine eigene Sammlung, sondern zeigt wechselnde Ausstellungen. Ein schwarzes Ofenrohr von Joseph Beuys ragt aus der Westfassade; es wurde 1981 installiert. Seit 2004 ist im selben Haus der Salon des Amateurs, ein Club.",
+          "visitNotes": "Adresse: Grabbeplatz 4. Die Tourismusseite nennt Erwachsene 7 Euro (inklusive Online-Reservierungsgebühr), ermäßigt 4 Euro, Kinder und Jugendliche bis 18 Jahre frei. Öffnungszeiten nennt die Seite nicht; vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Errichtet",
+              "value": "1967"
+            },
+            {
+              "label": "Beuys-Ofenrohr",
+              "value": "1981"
+            }
+          ]
+        },
+        "en": {
+          "name": "Kunsthalle Düsseldorf",
+          "shortDescription": "Brutalist building from 1967 with changing exhibitions.",
+          "description": "The brutalist exposed-concrete building, completed in 1967, has no collection of its own but shows changing exhibitions. A black stovepipe by Joseph Beuys protrudes from the west facade; it was installed in 1981. Since 2004 the same building also houses the club Salon des Amateurs.",
+          "visitNotes": "Address: Grabbeplatz 4. The tourism page lists adults 7 euros (including the online reservation fee), reduced 4 euros, children and young people up to 18 free. The page gives no opening hours; check before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1967"
+            },
+            {
+              "label": "Beuys stovepipe",
+              "value": "1981"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Düsseldorf Tourismus GmbH",
+          "title": "Kunsthalle Düsseldorf",
+          "canonicalUrl": "https://www.visitduesseldorf.de/attraktionen/kunsthalle-duesseldorf-ce40a131c6",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
     }
   ],
   "tours": [
@@ -551,6 +1012,61 @@
         "history"
       ],
       "priority": 10
+    },
+    {
+      "placeSlug": "altstadt-duesseldorf",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/altstadt-19519f54f5",
+      "locale": "en",
+      "text": "The tourism office describes Düsseldorf's Altstadt as just under half a square kilometre with more than 260 pubs, restaurants and bars, where house breweries keep the Altbier tradition.",
+      "topics": [
+        "culture",
+        "nightlife"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "k20-kunstsammlung-nrw",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/k20-kunstsammlung-nordrhein-westfalen-df50a03c81",
+      "locale": "en",
+      "text": "The K20 Kunstsammlung Nordrhein-Westfalen at Grabbeplatz 5 shows classical modernism and international contemporary art, including works by Picasso, Klee, Mondrian, Beuys and Richter, according to the tourism office.",
+      "topics": [
+        "art",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "k21-kunstsammlung-nrw",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/k21-kunstsammlung-nordrhein-westfalen-cf62edb1db",
+      "locale": "en",
+      "text": "The K21 is housed in the historic Ständehaus and shows international contemporary art; the tourism office names Ai Weiwei, Anne Imhof, Hito Steyerl and William Kentridge.",
+      "topics": [
+        "art",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "kunstpalast-duesseldorf",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/kunstpalast-9f3b742ecd",
+      "locale": "en",
+      "text": "The Kunstpalast's roots go back to 1902; the tourism office says its collection holds over 130,000 objects spanning eleven centuries.",
+      "topics": [
+        "art",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "kunsthalle-duesseldorf",
+      "sourceUrl": "https://www.visitduesseldorf.de/attraktionen/kunsthalle-duesseldorf-ce40a131c6",
+      "locale": "en",
+      "text": "The Kunsthalle Düsseldorf is a brutalist exposed-concrete building from 1967 with no collection of its own; a Joseph Beuys stovepipe was installed on its west facade in 1981, according to the tourism office.",
+      "topics": [
+        "art",
+        "architecture"
+      ],
+      "priority": 8
     }
   ]
 }
