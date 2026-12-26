@@ -3,7 +3,9 @@ import { PhonePreviewPanel } from "@/components/admin/PhonePreviewPanel";
 import { CheckCircle2, FileText, ImageIcon, Info, MapPin } from "lucide-react";
 
 import Link from "next/link";
-import { addPlaceSourceAction, approveAndPublishAction, changePublicationAction, deleteDraftAction, updatePlaceAction } from "@/app/admin/(protected)/content-actions";
+import { addPlaceSourceAction, approveAndPublishAction, changePublicationAction, deleteDraftAction, savePlaceAndPublishAction, updatePlaceAction } from "@/app/admin/(protected)/content-actions";
+import { AdminPlaceEditor } from "@/components/admin/AdminPlaceEditor";
+import { formatOpeningHours } from "@/lib/content/practicalInfo";
 import { AdminFormShell, AdminNotice, LocaleNavigator, PlaceFields, PlaceSourcesPanel, PublicationActions } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader, StatusBadge } from "@/components/admin/AdminContentUi";
 import { MediaAttachmentPanel } from "@/components/admin/MediaAttachmentPanel";
@@ -31,6 +33,16 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
   const canRunQa = ["draft", "in_review"].includes(place.publicationStatus) &&
     (hasCityCapability(admin.staff, place.cityId, "places:manage") ||
       hasCityCapability(admin.staff, place.cityId, "publishing:review"));
+  const canEditPlace = hasCityCapability(admin.staff, place.cityId, "places:manage");
+  const canSaveAndPublish = place.publicationStatus === "draft" && hasCityCapability(admin.staff, place.cityId, "publishing:review") && hasCityCapability(admin.staff, place.cityId, "publishing:publish");
+  const shown = place.localizations.find(({ locale }) => locale === editingLocale);
+  const previewInitial = {
+    address: place.practicalInfo?.address ?? "", admissionPrice: place.practicalInfo?.admissionPrice ?? "", category: place.category,
+    description: shown?.description ?? "", durationMinutes: String(place.durationMinutes ?? ""), environment: place.environment ?? "",
+    name: shown?.name ?? "", openingHours: formatOpeningHours(place.practicalInfo?.openingHours), openingHoursNote: place.practicalInfo?.openingHoursNote ?? "",
+    phone: place.practicalInfo?.phone ?? "", pricing: place.pricing ?? "", shortDescription: shown?.shortDescription ?? "", story: shown?.story ?? "",
+    website: place.practicalInfo?.website ?? "",
+  };
   return <section>
     <Link className="text-sm font-bold text-primary" href={`/admin/places?city=${city?.slug ?? ""}`}>← Back to {cityName} places</Link>
     <AdminPageHeader description="Build the traveler experience step by step. Save your content, add media and references, then review it before publishing." eyebrow={`${cityName} · Place`} title={(place.localizations.find(({ locale }) => locale === editingLocale) ?? place.localizations.find(({ locale }) => locale === "en") ?? place.localizations[0])?.name ?? place.slug} />
@@ -57,7 +69,11 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       <div className="mt-8"><p className="eyebrow">1 · Basics & story</p><h2 className="mt-1 text-xl font-extrabold">What should travelers know?</h2><p className="mt-2 text-sm text-text-secondary">Write the place name, story and essential details in the selected language.</p></div>
       <LocaleNavigator authoredLocales={place.localizations.map(({ locale }) => locale)} currentLocale={editingLocale} />
       <div id="visit">
-        <AdminFormShell action={updatePlaceAction.bind(null, id)} readOnly={!hasCityCapability(admin.staff, place.cityId, "places:manage")} readOnlyReason="Your role reviews and publishes places but does not edit them." submitLabel="Save & continue"><PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} /></AdminFormShell>
+        {canEditPlace
+          ? <AdminPlaceEditor action={updatePlaceAction.bind(null, id)} initial={previewInitial} saveAndPublishAction={canSaveAndPublish ? savePlaceAndPublishAction.bind(null, id) : undefined}>
+            <PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} />
+          </AdminPlaceEditor>
+          : <AdminFormShell action={updatePlaceAction.bind(null, id)} readOnly readOnlyReason="Your role reviews and publishes places but does not edit them." submitLabel="Save & continue"><PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} /></AdminFormShell>}
       </div>
     </section>
 

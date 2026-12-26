@@ -89,6 +89,28 @@ export async function updatePlaceAction(id: number, formData: FormData) {
   redirect(destination);
 }
 
+/**
+ * Save the edit, then (draft only) submit for review and approve and publish in
+ * one step. Every step keeps its own server-side capability, checklist and
+ * integrity checks; the first one that refuses stops the chain and its message
+ * is shown. The save itself is never rolled back, so nothing typed is lost.
+ */
+export async function savePlaceAndPublishAction(id: number, formData: FormData) {
+  let destination = `/admin/places/${id}`;
+  const locale = formLocale(formData);
+  try {
+    await updateAuthorizedPlace(id, placeInputFromFormData(formData), expectedUpdatedAtFromFormData(formData));
+    await changeAuthorizedPublicationStatus("place", id, "in_review");
+    await approveAndPublishAuthorizedContent("place", id);
+    revalidatePath("/admin/places");
+    revalidatePath(destination);
+    destination += `?saved=1${localeQuery(locale)}`;
+  } catch (error) {
+    destination += `?error=${encodeURIComponent(actionError(error))}${localeQuery(locale)}`;
+  }
+  redirect(destination);
+}
+
 export async function createTourAction(formData: FormData) {
   let destination = "/admin/tours/new";
   try {
