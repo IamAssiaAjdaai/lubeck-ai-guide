@@ -3,6 +3,8 @@ import React from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ path: "/", params: {} as Record<string, string>, locale: "en", navigate: vi.fn(), dismissTo: vi.fn(), transitionEnd: undefined as (() => void) | undefined }));
+vi.mock("../src/components/ActiveWalkBar", () => ({ ActiveWalkBar: () => null }));
+vi.mock("../src/lib/tabHostStore", () => ({ useRegisterTabHost: () => undefined, useTabHostActive: () => false }));
 vi.mock("expo-router", () => ({
   usePathname: () => state.path,
   useLocalSearchParams: () => state.params,
