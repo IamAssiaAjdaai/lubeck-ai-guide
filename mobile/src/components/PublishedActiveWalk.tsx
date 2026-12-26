@@ -90,7 +90,6 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
   const liveKey = running && progress ? JSON.stringify([progress.statuses, locale]) : "off";
   const liveEnabled = useRef(false);
   useEffect(() => {
-    if (!premium.active) return;
     let cancelled = false;
     void (async () => {
       try {
@@ -114,7 +113,7 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
     return () => { cancelled = true; };
     // Re-sync only when execution identity or progress changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [premium.active, liveKey]);
+  }, [liveKey]);
   const selectedPlace = stops.find(({ place }) => place.slug === selected)?.place;
   const preview = { pathname: "/city/[citySlug]/tour/[tourSlug]", params: { citySlug, tourSlug: tour.slug } } as const;
   const title = complete ? copy.complete : phase === "paused" ? copy.paused : phase === "ended" ? copy.ended : copy.active;

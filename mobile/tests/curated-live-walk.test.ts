@@ -19,6 +19,7 @@ describe("curated live walk", () => {
     expect(live.totalStops).toBe(3);
     expect(live.journeyId).toBe("published-t");
     expect(live.takeBack).toBe(false);
+    expect(live.curatedWalk).toBe(true);
   });
 
   it("flags exact-locale audio as story ready", () => {
