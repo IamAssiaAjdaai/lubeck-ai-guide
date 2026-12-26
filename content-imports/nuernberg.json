@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Nürnberg draft with 14 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26. Pellerhaus and Henkersteg have no readable official page yet and are left out. Coordinates for the Kaiserburg and the nine places added on 2026-12-26 are OpenStreetMap points and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Nürnberg draft with 18 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26. Pellerhaus has no readable official page yet and are left out. Coordinates for the Kaiserburg and the thirteen places added on 2026-12-26 are OpenStreetMap points and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -960,6 +960,254 @@
           "verifiedAt": "2026-12-26"
         }
       ]
+    },
+    {
+      "slug": "weissgerbergasse-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.455188,
+        "lng": 11.0728436
+      },
+      "durationMinutes": 15,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "street",
+        "half-timbered",
+        "crafts"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Weißgerbergasse",
+          "shortDescription": "Größtes Ensemble alter Handwerkerhäuser in Nürnberg.",
+          "description": "Die Weißgerbergasse ist das größte Ensemble alter Handwerkerhäuser in Nürnberg, überwiegend aus Fachwerk. Der Name geht auf die Weißgerber zurück, die hier im Mittelalter arbeiteten. Mehr als zwanzig historische Häuser überstanden den Zweiten Weltkrieg; heute prägen Cafés, Bars, kleine Läden und Handwerksbetriebe die Gasse.",
+          "visitNotes": "Die Gasse ist frei zugänglich. Adresse laut Tourismusseite: Weißgerbergasse, 90403 Nürnberg.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Erhaltene historische Häuser",
+              "value": "mehr als 20"
+            }
+          ]
+        },
+        "en": {
+          "name": "Weißgerbergasse",
+          "shortDescription": "The largest ensemble of old craftsmen's houses in Nuremberg.",
+          "description": "The Weißgerbergasse is the largest ensemble of old craftsmen's houses in Nuremberg, mostly half-timbered. The name comes from the tanners (Weißgerber) who worked here in the Middle Ages. More than twenty historic houses survived the Second World War; today cafés, bars, small shops and craft businesses line the street.",
+          "visitNotes": "The street is freely accessible. Address on the tourism page: Weißgerbergasse, 90403 Nuremberg.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Surviving historic houses",
+              "value": "more than 20"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Weißgerbergasse",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/architektur/location/weissgerbergasse/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "henkersteg-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4531104,
+        "lng": 11.0730591
+      },
+      "durationMinutes": 10,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "bridge",
+        "pegnitz",
+        "photo-spot"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Henkersteg",
+          "shortDescription": "Überdachter Holzsteg über die Pegnitz von 1595.",
+          "description": "Der Henkersteg ist ein überdachter Holzsteg über die Pegnitz, der 1595 nach einem verheerenden Hochwasser errichtet wurde. Sein Name geht auf den nahen Henkerturm zurück, wo der Nürnberger Henker wohnte und arbeitete. Er verbindet den Trödelmarkt mit dem Unschlittplatz.",
+          "visitNotes": "Der Steg ist frei zugänglich. Die Tourismusseite nennt ihn einen beliebten Fotospot, besonders bei Sonnenuntergang.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Errichtet",
+              "value": "1595"
+            },
+            {
+              "label": "Verbindet",
+              "value": "Trödelmarkt und Unschlittplatz"
+            }
+          ]
+        },
+        "en": {
+          "name": "Henkersteg (Hangman's Bridge)",
+          "shortDescription": "Covered wooden footbridge over the Pegnitz from 1595.",
+          "description": "The Henkersteg is a covered wooden footbridge over the Pegnitz, built in 1595 after a devastating flood. Its name comes from the nearby Henkerturm, where Nuremberg's executioner lived and worked. It connects the Trödelmarkt with the Unschlittplatz.",
+          "visitNotes": "The bridge is freely accessible. The tourism page calls it a popular photo spot, especially at sunset.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1595"
+            },
+            {
+              "label": "Connects",
+              "value": "Trödelmarkt and Unschlittplatz"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Henkersteg",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/bruecken/location/henkersteg/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "st-johannis-friedhof-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4585993,
+        "lng": 11.0611788
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "cemetery",
+        "history",
+        "durer"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "St.-Johannis-Friedhof",
+          "shortDescription": "Historischer Friedhof mit den Gräbern von Albrecht Dürer und Veit Stoß.",
+          "description": "Der Friedhof entstand ab 1518 aus einem Pestfriedhof und dem Friedhof des Leprosenhauses St. Johannis. Hier liegen unter anderem Albrecht Dürer, Veit Stoß und Ludwig Feuerbach. Kunsthistorisch wichtig sind die bronzenen Grabtafeln, die gotische St. Johanniskirche und die Holzschuher-Kapelle.",
+          "visitNotes": "Adresse: Johannisstraße, 90419 Nürnberg. Laut Tourismusseite geöffnet April bis September 7–19 Uhr, Oktober bis März 8–17 Uhr, 6. Dezember bis 6. Januar 8–16 Uhr; vor dem Besuch prüfen. Für Rollstuhlfahrer eingeschränkt zugänglich.",
+          "story": "Die Seite nennt die Wahl zum schönsten Friedhof Deutschlands im Jahr 2013.",
+          "facts": [
+            {
+              "label": "Entstehung",
+              "value": "ab 1518"
+            },
+            {
+              "label": "Gräber",
+              "value": "Albrecht Dürer, Veit Stoß, Ludwig Feuerbach"
+            }
+          ]
+        },
+        "en": {
+          "name": "St. Johannis Cemetery",
+          "shortDescription": "Historic cemetery with the graves of Albrecht Dürer and Veit Stoß.",
+          "description": "The cemetery grew from 1518 out of a plague cemetery and the cemetery of the St. Johannis leprosy hospital. Albrecht Dürer, Veit Stoß and Ludwig Feuerbach, among others, are buried here. Art-historically important are the bronze grave plaques, the Gothic St. Johanniskirche and the Holzschuher Chapel.",
+          "visitNotes": "Address: Johannisstraße, 90419 Nuremberg. According to the tourism page it is open April to September 7-19, October to March 8-17, 6 December to 6 January 8-16; check before visiting. Wheelchair access is limited.",
+          "story": "The page mentions its election as the most beautiful cemetery in Germany in 2013.",
+          "facts": [
+            {
+              "label": "Origin",
+              "value": "from 1518"
+            },
+            {
+              "label": "Graves",
+              "value": "Albrecht Dürer, Veit Stoß, Ludwig Feuerbach"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "St.-Johannis-Friedhof",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/beruehmte-friedhoefe/location/st-johannis-friedhof/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "kettensteg-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4542688,
+        "lng": 11.0708869
+      },
+      "durationMinutes": 10,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "bridge",
+        "pegnitz",
+        "engineering"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kettensteg",
+          "shortDescription": "Deutschlands erste freischwebende Hängebrücke, 1824.",
+          "description": "Der Kettensteg ist eine schmale Fußgängerbrücke über die Pegnitz, die die Altstadtteile St. Lorenz und St. Sebald verbindet. Er wurde 1824 als erste freischwebende Hängebrücke Deutschlands gebaut und 2010 in seinem ursprünglichen Schwebezustand wiederhergestellt.",
+          "visitNotes": "Die Brücke ist frei zugänglich. Laut Tourismusseite ist sie 68 Meter lang; Lage: Maxplatz, zwischen Hallertor und Kreuzgasse.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Gebaut",
+              "value": "1824"
+            },
+            {
+              "label": "Länge",
+              "value": "68 m"
+            },
+            {
+              "label": "Wiederhergestellt",
+              "value": "2010"
+            }
+          ]
+        },
+        "en": {
+          "name": "Kettensteg",
+          "shortDescription": "Germany's first free-suspension bridge, 1824.",
+          "description": "The Kettensteg is a narrow pedestrian bridge over the Pegnitz connecting the Old Town districts of St. Lorenz and St. Sebald. It was built in 1824 as Germany's first freely suspended suspension bridge and restored to its original floating state in 2010.",
+          "visitNotes": "The bridge is freely accessible. According to the tourism page it is 68 metres long; location: Maxplatz, between Hallertor and Kreuzgasse.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1824"
+            },
+            {
+              "label": "Length",
+              "value": "68 m"
+            },
+            {
+              "label": "Restored",
+              "value": "2010"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Kettensteg",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/bruecken/location/kettensteg/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
     }
   ],
   "tours": [
@@ -1139,6 +1387,50 @@
       "topics": [
         "culture",
         "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "weissgerbergasse-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/architektur/location/weissgerbergasse/",
+      "locale": "en",
+      "text": "The tourism office describes the Weißgerbergasse as the largest ensemble of old craftsmen's houses in Nuremberg, mostly half-timbered, with more than twenty historic houses surviving the Second World War.",
+      "topics": [
+        "architecture",
+        "history"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "henkersteg-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/bruecken/location/henkersteg/",
+      "locale": "en",
+      "text": "The Henkersteg over the Pegnitz is a covered wooden footbridge built in 1595 after a devastating flood, named after the nearby Henkerturm, according to the tourism office.",
+      "topics": [
+        "history",
+        "bridge"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "st-johannis-friedhof-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/beruehmte-friedhoefe/location/st-johannis-friedhof/",
+      "locale": "en",
+      "text": "The St. Johannis Cemetery in Nuremberg grew from 1518 and holds the graves of Albrecht Dürer, Veit Stoß and Ludwig Feuerbach, according to the tourism office.",
+      "topics": [
+        "history",
+        "cemetery"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "kettensteg-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/bruecken/location/kettensteg/",
+      "locale": "en",
+      "text": "The Kettensteg, built in 1824, is described by the tourism office as Germany's first freely suspended suspension bridge; it was restored in 2010.",
+      "topics": [
+        "history",
+        "bridge"
       ],
       "priority": 8
     }
