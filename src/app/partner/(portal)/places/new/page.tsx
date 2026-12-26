@@ -16,7 +16,7 @@ export default async function NewPartnerPlacePage({ searchParams }: { searchPara
     <PortalNotice error={query.error} />
     <PartnerPlaceEditor
       action={createPartnerPlaceAction}
-      initial={{ category: "see", durationMinutes: "", environment: "indoor", name: "", shortDescription: "" }}
+      initial={{ address: "", admissionPrice: "", category: "see", description: "", durationMinutes: "", environment: "indoor", name: "", openingHours: "", openingHoursNote: "", phone: "", pricing: "paid", shortDescription: "", story: "", website: "" }}
       partnerName={partner.name}
     >
       <PartnerPlaceFields locale="en" />

@@ -10,6 +10,7 @@ import { PortalNotice, PortalPhotos, ReviewState } from "@/components/partner/Pa
 import { CmsContentNotFoundError } from "@/lib/admin/content/repository.server";
 import { withPartnerPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { locales, type Locale } from "@/lib/i18n";
+import { formatOpeningHours } from "@/lib/content/practicalInfo";
 import { requirePartner } from "@/lib/partners/access.server";
 import { getPortalPlace } from "@/lib/partners/portal.server";
 
@@ -63,11 +64,20 @@ export default async function PartnerPlacePage({ params, searchParams }: {
       ? <PartnerPlaceEditor
         action={updatePartnerPlaceAction.bind(null, id)}
         initial={{
+          address: place.practicalInfo?.address ?? "",
+          admissionPrice: place.practicalInfo?.admissionPrice ?? "",
           category: place.category,
+          description: localization?.description ?? "",
           durationMinutes: String(place.durationMinutes ?? ""),
           environment: place.environment,
           name: localization?.name ?? "",
+          openingHours: formatOpeningHours(place.practicalInfo?.openingHours),
+          openingHoursNote: place.practicalInfo?.openingHoursNote ?? "",
+          phone: place.practicalInfo?.phone ?? "",
+          pricing: place.pricing,
           shortDescription: localization?.shortDescription ?? "",
+          story: localization?.story ?? "",
+          website: place.practicalInfo?.website ?? "",
         }}
         key={language}
         partnerName={partner.name}
