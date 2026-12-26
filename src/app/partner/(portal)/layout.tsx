@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Partner page | CITYWALK", robots: { 
 export default async function PartnerLayout({ children }: Readonly<{ children: ReactNode }>) {
   const { partner, user } = await withPartnerPageAccess(requirePartner());
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
+    <div className="console-ui min-h-screen bg-[#f6f7fb]">
       <header className="border-b border-border bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link className="min-w-0" href="/partner">

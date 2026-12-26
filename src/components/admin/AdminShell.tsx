@@ -67,7 +67,7 @@ export function AdminShell({
   ].filter(({ sections: items }) => items.length > 0);
 
   return (
-    <div className="min-h-screen bg-surface text-text-primary lg:flex">
+    <div className="console-ui min-h-screen bg-surface text-text-primary lg:flex">
       {/* Phone and tablet: compact bar with a native disclosure menu (works without JavaScript). */}
       <details className="group sticky top-0 z-30 bg-[#082A5E] lg:hidden">
         <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-4 [&::-webkit-details-marker]:hidden">
