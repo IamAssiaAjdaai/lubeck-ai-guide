@@ -1,3 +1,4 @@
+import { clientNetwork } from "@/lib/auth/lifecycle/clientNetwork";
 import { feedbackRateLimit, parseFeedback, readFeedbackBody, storeFeedback } from "@/lib/appFeedback.server";
 
 const headers = { "Cache-Control": "no-store" };
@@ -14,8 +15,8 @@ export async function POST(request: Request) {
   const input = parseFeedback(await readFeedbackBody(request));
   if (!input) return Response.json({ error: "Invalid request." }, { status: 400, headers });
 
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor?.split(",")[0]?.trim() || "unknown";
+  // Without a platform address, callers share one limit rather than none.
+  const ip = clientNetwork(request.headers) ?? "unknown";
   try {
     const limit = await feedbackRateLimit(ip);
     if (!limit.success) {

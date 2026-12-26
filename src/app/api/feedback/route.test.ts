@@ -95,8 +95,15 @@ describe("POST /api/feedback", () => {
     expect((await POST(request(valid))).status).toBe(503);
   });
 
-  it("passes only the first forwarded address to the limiter", async () => {
-    await POST(request(valid));
-    expect(mocks.limit).toHaveBeenCalledWith("203.0.113.9");
+  it("limits by the platform address, not by a caller-chosen forwarded one", async () => {
+    vi.stubEnv("CITYWALK_DATABASE_RUNTIME", "hyperdrive");
+    for (const chosen of ["198.51.100.1", "198.51.100.2"]) {
+      const sent = request(valid);
+      sent.headers.set("x-forwarded-for", `${chosen}, 203.0.113.9`);
+      sent.headers.set("cf-connecting-ip", "203.0.113.9");
+      await POST(sent);
+    }
+    expect(mocks.limit.mock.calls).toEqual([["203.0.113.9"], ["203.0.113.9"]]);
+    vi.unstubAllEnvs();
   });
 });

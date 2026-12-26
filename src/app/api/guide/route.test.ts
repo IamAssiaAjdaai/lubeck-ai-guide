@@ -103,6 +103,20 @@ describe("POST /api/guide", () => {
     });
   });
 
+  it("limits by the platform address, not by a caller-chosen forwarded one", async () => {
+    vi.stubEnv("CITYWALK_DATABASE_RUNTIME", "hyperdrive");
+    for (const chosen of ["198.51.100.1", "198.51.100.2"]) {
+      await POST(new Request("http://localhost/api/guide", {
+        method: "POST",
+        headers: { "x-forwarded-for": `${chosen}, 203.0.113.9`, "cf-connecting-ip": "203.0.113.9" },
+        body: JSON.stringify({ question: "Why was it built?", citySlug: "lubeck", placeSlug: "holstentor", locale: "en" }),
+      }));
+    }
+    expect(rateLimit.mock.calls).toEqual([["203.0.113.9"], ["203.0.113.9"]]);
+    expect(enforceAllowance.mock.calls.map(([input]) => input.fallbackIdentity)).toEqual(["203.0.113.9", "203.0.113.9"]);
+    vi.unstubAllEnvs();
+  });
+
   it.each([429, 500, undefined])("releases a reservation and maps provider status %s to service failure", async status => {
     const release = vi.fn().mockResolvedValue(undefined);
     enforceAllowance.mockResolvedValue({
