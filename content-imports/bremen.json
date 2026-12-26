@@ -368,7 +368,46 @@
       ]
     }
   ],
-  "tours": [],
+  "tours": [
+    {
+      "slug": "bremen-altstadt-walk",
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "title": "Bremen: Marktplatz bis Schnoor",
+          "shortDescription": "Entwurf einer Route vom Rathaus über Böttcherstraße und Schlachte zum Schnoor.",
+          "description": "Entwurf. Gehzeiten und tatsächliche Wege müssen vor einer Veröffentlichung vor Ort und redaktionell geprüft werden."
+        },
+        "en": {
+          "title": "Bremen: Market Square to the Schnoor",
+          "shortDescription": "Draft route from the Town Hall via Böttcherstraße and the Schlachte to the Schnoor quarter.",
+          "description": "Draft. Walking times and actual pedestrian paths still need on-site and editorial review before publication."
+        }
+      },
+      "stops": [
+        {
+          "placeSlug": "rathaus-und-roland",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "bremer-stadtmusikanten",
+          "visitDurationMinutes": 10
+        },
+        {
+          "placeSlug": "boettcherstrasse",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "schlachte",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "schnoor",
+          "visitDurationMinutes": 40
+        }
+      ]
+    }
+  ],
   "knowledge": [
     {
       "placeSlug": "rathaus-und-roland",

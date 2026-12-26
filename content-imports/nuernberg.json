@@ -380,7 +380,42 @@
       ]
     }
   ],
-  "tours": [],
+  "tours": [
+    {
+      "slug": "nuernberg-altstadt-walk",
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "title": "Nürnberg: Kaiserburg bis Lorenzkirche",
+          "shortDescription": "Entwurf einer Route von der Kaiserburg über das Dürer-Haus und den Schönen Brunnen zur Lorenzkirche.",
+          "description": "Entwurf. Gehzeiten und tatsächliche Wege müssen vor einer Veröffentlichung vor Ort und redaktionell geprüft werden."
+        },
+        "en": {
+          "title": "Nuremberg: Imperial Castle to St. Lorenz",
+          "shortDescription": "Draft route from the Imperial Castle via the Dürer House and the Beautiful Fountain to St. Lorenz church.",
+          "description": "Draft. Walking times and actual pedestrian paths still need on-site and editorial review before publication."
+        }
+      },
+      "stops": [
+        {
+          "placeSlug": "kaiserburg-nuernberg",
+          "visitDurationMinutes": 60
+        },
+        {
+          "placeSlug": "albrecht-duerer-haus",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "schoener-brunnen",
+          "visitDurationMinutes": 10
+        },
+        {
+          "placeSlug": "lorenzkirche",
+          "visitDurationMinutes": 20
+        }
+      ]
+    }
+  ],
   "knowledge": [
     {
       "placeSlug": "kaiserburg-nuernberg",

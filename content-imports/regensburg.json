@@ -569,7 +569,46 @@
       ]
     }
   ],
-  "tours": [],
+  "tours": [
+    {
+      "slug": "regensburg-altstadt-walk",
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "title": "Regensburg: Altstadt bis Steinerne Brücke",
+          "shortDescription": "Entwurf einer Route von Schloss St. Emmeram über Neupfarrplatz, Dom und Altes Rathaus zur Steinernen Brücke.",
+          "description": "Entwurf. Gehzeiten und tatsächliche Wege müssen vor einer Veröffentlichung vor Ort und redaktionell geprüft werden."
+        },
+        "en": {
+          "title": "Regensburg: Old Town to the Stone Bridge",
+          "shortDescription": "Draft route from St. Emmeram Palace via Neupfarrplatz, the cathedral and the Old Town Hall to the Stone Bridge.",
+          "description": "Draft. Walking times and actual pedestrian paths still need on-site and editorial review before publication."
+        }
+      },
+      "stops": [
+        {
+          "placeSlug": "schloss-st-emmeram",
+          "visitDurationMinutes": 45
+        },
+        {
+          "placeSlug": "neupfarrplatz",
+          "visitDurationMinutes": 20
+        },
+        {
+          "placeSlug": "dom-st-peter",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "altes-rathaus-regensburg",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "steinerne-bruecke",
+          "visitDurationMinutes": 20
+        }
+      ]
+    }
+  ],
   "knowledge": [
     {
       "placeSlug": "steinerne-bruecke",
