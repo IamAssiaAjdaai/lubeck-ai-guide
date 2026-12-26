@@ -13,7 +13,7 @@ export default async function PartnerLayout({ children }: Readonly<{ children: R
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
       <header className="border-b border-border bg-white">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link className="min-w-0" href="/partner">
             <span className="block text-xs font-bold tracking-[0.15em] text-primary uppercase">CITYWALK partner page</span>
             <span className="block truncate text-lg font-extrabold">{partner.name}</span>
@@ -24,7 +24,7 @@ export default async function PartnerLayout({ children }: Readonly<{ children: R
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
     </div>
   );
 }
