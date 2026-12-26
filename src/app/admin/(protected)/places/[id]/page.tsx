@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { PhonePreviewPanel } from "@/components/admin/PhonePreviewPanel";
-import { CheckCircle2, FileText, ImageIcon, Info, MapPin } from "lucide-react";
 
 import Link from "next/link";
 import { addPlaceSourceAction, approveAndPublishAction, changePublicationAction, deleteDraftAction, savePlaceAndPublishAction, updatePlaceAction } from "@/app/admin/(protected)/content-actions";
+import { AdminSteps } from "@/components/admin/AdminSteps";
 import { AdminPlaceEditor } from "@/components/admin/AdminPlaceEditor";
 import { formatOpeningHours } from "@/lib/content/practicalInfo";
 import { AdminFormShell, AdminNotice, LocaleNavigator, PlaceFields, PlaceSourcesPanel, PublicationActions } from "@/components/admin/AdminContentForms";
@@ -19,6 +19,14 @@ import { getAuthorizedPlacePreviewMedia, listAuthorizedEntityMedia, listAuthoriz
 import { requireStaff } from "@/lib/admin/authorization.server";
 import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { hasCityCapability } from "@/lib/admin/permissions";
+
+const PLACE_STEPS = [
+  { id: "basics", label: "Basics & story", hashes: ["content"] },
+  { id: "visit", label: "Visit info" },
+  { id: "media", label: "Media" },
+  { id: "references", label: "References" },
+  { id: "publish", label: "Review & publish" },
+] as const;
 
 export default async function EditPlacePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string; locale?: string }> }) {
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
@@ -54,42 +62,32 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       {place.publishedRevision ? <span className="text-xs text-text-secondary">Last published {place.publishedRevision.publishedAt.toLocaleDateString("en")}</span> : null}
     </div>
 
-    <div className="surface-card mt-6 p-5">
-      <p className="eyebrow">Place workflow</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <a className="rounded-xl border border-border p-3" href="#content"><Info className="text-primary" size={18} /><p className="mt-2 text-xs font-bold text-text-secondary">1 · BASICS & STORY</p></a>
-        <a className="rounded-xl border border-border p-3" href="#visit"><MapPin className="text-primary" size={18} /><p className="mt-2 text-xs font-bold text-text-secondary">2 · VISIT INFO</p></a>
-        <a className="rounded-xl border border-border p-3" href="#media"><ImageIcon className="text-primary" size={18} /><p className="mt-2 text-xs font-bold text-text-secondary">3 · MEDIA</p></a>
-        <a className="rounded-xl border border-border p-3" href="#references"><FileText className="text-primary" size={18} /><p className="mt-2 text-xs font-bold text-text-secondary">4 · REFERENCES</p></a>
-        <a className="rounded-xl border border-border p-3" href="#publish"><CheckCircle2 className="text-primary" size={18} /><p className="mt-2 text-xs font-bold text-text-secondary">5 · REVIEW & PUBLISH</p></a>
-      </div>
-    </div>
-
     <AdminNotice error={query.error} saved={query.saved} />
+    <AdminSteps steps={PLACE_STEPS}>
     <section id="content">
-      <div className="mt-8"><p className="eyebrow">1 · Basics & story</p><h2 className="mt-1 text-xl font-extrabold">What should travelers know?</h2><p className="mt-2 text-sm text-text-secondary">Write the place name, story and essential details in the selected language.</p></div>
-      <LocaleNavigator authoredLocales={place.localizations.map(({ locale }) => locale)} currentLocale={editingLocale} />
+      <div className="mt-8" data-step="basics visit"><p className="eyebrow">Basics & visit</p><h2 className="mt-1 text-xl font-extrabold">What should travelers know?</h2><p className="mt-2 text-sm text-text-secondary">Write the place name, story and essential details in the selected language.</p></div>
+      <div data-step="basics visit"><LocaleNavigator authoredLocales={place.localizations.map(({ locale }) => locale)} currentLocale={editingLocale} /></div>
       <div id="visit">
         {canEditPlace
           ? <AdminPlaceEditor photoUrl={previewPhoto?.url} action={updatePlaceAction.bind(null, id)} initial={previewInitial} saveAndPublishAction={canSaveAndPublish ? savePlaceAndPublishAction.bind(null, id) : undefined}>
             <PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} />
           </AdminPlaceEditor>
-          : <AdminFormShell action={updatePlaceAction.bind(null, id)} readOnly readOnlyReason="Your role reviews and publishes places but does not edit them." submitLabel="Save & continue"><PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} /></AdminFormShell>}
+          : <div data-step="basics visit"><AdminFormShell action={updatePlaceAction.bind(null, id)} readOnly readOnlyReason="Your role reviews and publishes places but does not edit them." submitLabel="Save & continue"><PlaceFields cities={cities} editingLocale={editingLocale} place={place} tags={tags} /></AdminFormShell></div>}
       </div>
     </section>
 
-    <section id="media" className="mt-10 scroll-mt-6">
+    <section id="media" className="mt-10 scroll-mt-6" data-step="media">
       <div className="mb-4"><p className="eyebrow">3 · Media</p><h2 className="mt-1 text-xl font-extrabold">Show the place</h2><p className="mt-2 text-sm text-text-secondary">Attach approved photos, audio or video from {cityName}.</p></div>
       <MediaAttachmentPanel assets={mediaAssets.filter((asset) => asset.cityId === place.cityId)} attachments={mediaAttachments} entityId={id} entityType="place" readOnly={!hasCityCapability(admin.staff, place.cityId, "media:manage")} />
     </section>
 
-    <section id="references" className="mt-10 scroll-mt-6">
+    <section id="references" className="mt-10 scroll-mt-6" data-step="references">
       <div className="mb-4"><p className="eyebrow">4 · References</p><h2 className="mt-1 text-xl font-extrabold">Verify the information</h2><p className="mt-2 text-sm text-text-secondary">Add reliable sources so reviewers can check important facts.</p></div>
       <PlaceSourcesPanel action={addPlaceSourceAction.bind(null, id)} canManage={hasCityCapability(admin.staff, place.cityId, "sources:manage")} sourceLinks={place.sourceLinks} />
     </section>
 
     {canRunQa ? (
-      <div className="mt-10">
+      <div className="mt-10" data-step="publish">
         <MarketingQaPanel
           action={runCmsContentQaAction.bind(null, "place", id, editingLocale)}
           showPlaceSelection={false}
@@ -97,7 +95,7 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       </div>
     ) : null}
 
-    <section id="publish" className="surface-card mt-10 scroll-mt-6 p-5 sm:p-7">
+    <section id="publish" className="surface-card mt-10 scroll-mt-6 p-5 sm:p-7" data-step="publish">
       <p className="eyebrow">5 · Review & publish</p>
       <h2 className="mt-1 text-xl font-extrabold">Ready for travelers?</h2>
       <p className="mt-2 text-sm text-text-secondary">Preview the place, check the story, visit information, media and references, then move it through review and publishing.</p>
@@ -106,6 +104,7 @@ export default async function EditPlacePage({ params, searchParams }: { params: 
       <PublicationActions submitBlocked={checklist.blocking.length > 0} action={changePublicationAction.bind(null, "place", id)} approveAndPublishAction={approveAndPublishAction.bind(null, "place", id)} cityId={place.cityId} deleteAction={deleteDraftAction.bind(null, "place", id)} entity="place" id={id} staff={admin.staff} status={place.publicationStatus} />
     </section>
 
-    {place.workflowEvents.length ? <details className="surface-card mt-6 p-5"><summary className="cursor-pointer font-bold">Activity history</summary><ol className="mt-3 space-y-2 text-sm text-text-secondary">{place.workflowEvents.map((event) => <li key={event.id}>{event.action}: {event.fromStatus} → {event.toStatus} · {event.createdAt.toLocaleString("en")}</li>)}</ol></details> : null}
+    {place.workflowEvents.length ? <details className="surface-card mt-6 p-5" data-step="publish"><summary className="cursor-pointer font-bold">Activity history</summary><ol className="mt-3 space-y-2 text-sm text-text-secondary">{place.workflowEvents.map((event) => <li key={event.id}>{event.action}: {event.fromStatus} → {event.toStatus} · {event.createdAt.toLocaleString("en")}</li>)}</ol></details> : null}
+    </AdminSteps>
   </section>;
 }

@@ -148,6 +148,7 @@ export function PlaceFields({
     <>
       <input name="publicationStatus" type="hidden" value={place?.publicationStatus ?? "draft"} />
       {place ? <input name="expectedUpdatedAt" type="hidden" value={place.updatedAt.toISOString()} /> : null}
+      <div className="space-y-6" data-step="visit">
       <div className="grid gap-5 sm:grid-cols-2">
         {selectedCity && !place ? (
           <PlaceLocationLookup cityName={cityDisplayName(selectedCity)} countryCode={selectedCity.countryCode ?? ""} />
@@ -277,6 +278,8 @@ export function PlaceFields({
           {tags.map((tag) => <option key={tag.id} value={tag.slug} />)}
         </datalist>
       </Field>
+      </div>
+      <div className="space-y-6" data-step="basics">
       <LocalizationFields
         editingLocale={editingLocale}
         locale={localization?.locale}
@@ -305,6 +308,7 @@ export function PlaceFields({
         </Field>
       </LocalizationFields>
       <AuthoredLocales rows={place?.localizations} />
+      </div>
     </>
   );
 }
@@ -330,6 +334,7 @@ export function TourFields({
     <>
       <input name="publicationStatus" type="hidden" value={tour?.publicationStatus ?? "draft"} />
       {tour ? <input name="expectedUpdatedAt" type="hidden" value={tour.updatedAt.toISOString()} /> : null}
+      <div className="space-y-6" data-step="basics">
       <div className="grid gap-5 sm:grid-cols-2">
         {initialCityId ? (
           <input name="cityId" type="hidden" value={initialCityId} />
@@ -366,6 +371,8 @@ export function TourFields({
         </Field>
       </LocalizationFields>
       <AuthoredLocales rows={tour?.localizations} />
+      </div>
+      <div data-step="stops">
       <TourStopEditor
         initialStopIds={[...(tour?.stops ?? [])]
           .sort((a, b) => a.position - b.position)
@@ -380,6 +387,7 @@ export function TourFields({
           published: place.publicationStatus === "published",
         }))}
       />
+      </div>
     </>
   );
 }
