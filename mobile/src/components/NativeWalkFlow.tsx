@@ -5,6 +5,7 @@ import { usePremiumAccess } from "../hooks/usePremiumAccess";
 import { isPartnerFreeWalk } from "../lib/partnerAccess";
 import { accountWalkState, saveAccountWalk, loadAccountWalkForOpen } from "../lib/accountWalks";
 import { SaveAccountGate } from "./SaveAccountGate";
+import { freeWalkUsed, markFreeWalkUsed } from "../lib/freeWalk";
 import { PublicStoreReview } from "./PublicStoreReview";
 import { t as translate, type TranslationKey } from "@citywalk/i18n";
 import { nativeCategoryLabel } from "../lib/contentLabels";
@@ -135,6 +136,7 @@ export function NativeWalkFlow({
   accountSaved = false,
   contentStatus = "available",
   authorizeStart,
+  authorizeNewWalk,
   interestOnboarding = false,
   cityMedia = [],
   plannerNavigation,
@@ -148,6 +150,8 @@ export function NativeWalkFlow({
   addSlug?: string;
   contentStatus?: "available" | "loading" | "error";
   authorizeStart?: () => Promise<boolean>;
+  /** Asked before a second walk of the traveler's own; true when a City Pass allows it. */
+  authorizeNewWalk?: () => Promise<boolean>;
   interestOnboarding?: boolean;
   cityMedia?: readonly import("../lib/api/contracts").PublicMedia[];
 }) {
@@ -703,6 +707,9 @@ export function NativeWalkFlow({
         setStorageRecovery({ source: "plan", current: observed.kind === "current" ? observed.current : undefined });
         return;
       }
+      // Changing the walk in hand stays free; only another new one needs the pass.
+      if (intent === "new" && !await allowNewWalk()) return;
+      if (!isCurrent()) return;
       setMessage("");
       setBuildStage("matching");
       const presented = new Promise<void>((resolve) => { buildPresented.current = resolve; });
@@ -735,6 +742,7 @@ export function NativeWalkFlow({
         setStage("plan");
         return;
       }
+      // eslint-disable-next-line react-hooks/purity -- Existing async event handler, never invoked during render.
       const time = Date.now();
       setGeneratedAt(time);
       setNow(time);
@@ -758,6 +766,8 @@ export function NativeWalkFlow({
       const committed = await commitCurrentWalkPreview(generated, observed.receipt, intent, { isCurrent });
       if (!isCurrent()) return;
       attemptedPreview.current = undefined;
+      if (intent === "new" && authorizeNewWalk) await markFreeWalkUsed(citySlug);
+      if (!isCurrent()) return;
       setJourney(committed.journey);
       setStage("preview");
     } catch (error) {
@@ -854,8 +864,15 @@ export function NativeWalkFlow({
         : code === "walk-start-unresolved" || code === "walk-start-loading" ? t.planContentUnavailable : messages.tripSaveFailed);
     } finally { updateLock.current = false; setUpdating(false); }
   }
+  async function allowNewWalk() {
+    if (!authorizeNewWalk || !await freeWalkUsed(citySlug) || await authorizeNewWalk()) return true;
+    setMessage(translate(locale, "cityPass.freeWalkUsed"));
+    return false;
+  }
   async function requestRebuild() {
     if (updateLock.current) return;
+    // Ask before the current walk is cleared, so a traveler without a pass keeps it.
+    if (!await allowNewWalk()) return;
     try {
       const current = await loadCurrentWalk(citySlug);
       if (journey && current?.journey.id !== journey.id) throw new Error("walk-changed");

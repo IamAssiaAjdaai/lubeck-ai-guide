@@ -618,6 +618,7 @@
     "expires": "Går ut"
   },
   "cityPass": {
+    "freeWalkUsed": "Du har använt din gratis promenad. Med City Pass kan du skapa hur många du vill.",
     "walkLocked": "Den här promenaden ingår i City Pass.",
     "audioLocked": "Ljudet för den här platsen ingår i City Pass.",
     "get": "Skaffa City Pass",
@@ -669,7 +670,7 @@
     "continue": "Fortsätt",
     "account": "Logga in eller skapa ett konto först. Ditt City Pass kopplas till det.",
     "benefits": {
-      "walks": "Alla färdiga promenader i {city}",
+      "walks": "Alla färdiga promenader i {city} och hur många egna du vill",
       "audio": "Ljud på alla platser med en inspelning på ditt språk",
       "guide": "Upp till {paid} frågor till AI-guiden på 24 timmar i stället för {free}",
       "duration": "72 timmar från köpet",

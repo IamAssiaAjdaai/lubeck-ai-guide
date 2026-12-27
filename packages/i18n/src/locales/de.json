@@ -618,6 +618,7 @@
     "expires": "Läuft ab"
   },
   "cityPass": {
+    "freeWalkUsed": "Dein kostenloser Spaziergang ist verbraucht. Mit dem City Pass planst du so viele, wie du möchtest.",
     "walkLocked": "Dieser Spaziergang gehört zum City Pass.",
     "audioLocked": "Das Audio zu diesem Ort gehört zum City Pass.",
     "get": "City Pass holen",
@@ -669,7 +670,7 @@
     "continue": "Weiter",
     "account": "Melde dich zuerst an oder erstelle ein Konto. Dein City Pass wird damit verknüpft.",
     "benefits": {
-      "walks": "Alle fertigen Spaziergänge in {city}",
+      "walks": "Alle fertigen Spaziergänge in {city} und beliebig viele eigene",
       "audio": "Audio an jedem Ort mit einer Aufnahme in deiner Sprache",
       "guide": "Bis zu {paid} Fragen an den KI-Guide in 24 Stunden statt {free}",
       "duration": "72 Stunden ab dem Kauf",

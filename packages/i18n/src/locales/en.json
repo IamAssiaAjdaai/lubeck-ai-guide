@@ -618,6 +618,7 @@
     "expires": "Expires"
   },
   "cityPass": {
+    "freeWalkUsed": "You have used your free walk. With the City Pass you can build as many as you like.",
     "walkLocked": "This walk is part of the City Pass.",
     "audioLocked": "Audio for this place is part of the City Pass.",
     "get": "Get the City Pass",
@@ -669,7 +670,7 @@
     "continue": "Continue",
     "account": "Sign in or create an account first. Your City Pass is linked to it.",
     "benefits": {
-      "walks": "Every ready-made walk in {city}",
+      "walks": "Every ready-made walk in {city}, and as many walks of your own as you like",
       "audio": "Audio at every place that has a recording in your language",
       "guide": "Up to {paid} AI guide questions in 24 hours instead of {free}",
       "duration": "72 hours, starting when you buy",

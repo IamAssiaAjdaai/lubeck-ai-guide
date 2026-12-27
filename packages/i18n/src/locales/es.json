@@ -618,6 +618,7 @@
     "expires": "Caduca"
   },
   "cityPass": {
+    "freeWalkUsed": "Ya has usado tu paseo gratis. Con el City Pass puedes crear todos los que quieras.",
     "walkLocked": "Este paseo forma parte del City Pass.",
     "audioLocked": "El audio de este lugar forma parte del City Pass.",
     "get": "Obtener el City Pass",
@@ -669,7 +670,7 @@
     "continue": "Continuar",
     "account": "Primero inicia sesión o crea una cuenta. Tu City Pass quedará vinculado a ella.",
     "benefits": {
-      "walks": "Todos los paseos preparados de {city}",
+      "walks": "Todos los paseos preparados de {city} y todos los tuyos que quieras",
       "audio": "Audio en todos los lugares con grabación en tu idioma",
       "guide": "Hasta {paid} preguntas a la guía de IA en 24 horas en lugar de {free}",
       "duration": "72 horas desde la compra",

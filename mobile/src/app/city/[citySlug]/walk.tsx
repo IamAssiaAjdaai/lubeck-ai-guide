@@ -5,6 +5,7 @@ import { nativeCityName } from "../../../lib/displayNames";
 import { Stack, useLocalSearchParams, useNavigation, useRoute, type NativeStackNavigationProp } from "expo-router";
 import { CitywalkLoading } from "../../../components/CitywalkLoading";
 import { NativeWalkFlow } from "../../../components/NativeWalkFlow";
+import { CityUnlockGate } from "../../../components/CityUnlockGate";
 import { Screen } from "../../../components/ui";
 import { usePublicCity } from "../../../hooks/usePublicContent";
 import { useNativeLocale } from "../../../localization/LocaleProvider";
@@ -47,19 +48,22 @@ export default function WalkScreen() {
     <>
       <Stack.Screen options={{ title: nativeCityName(data.city.slug, data.city.content.name, locale) }} />
       {state.status === "error" ? <ContentRecovery retry={state.retry} cityUnavailable={state.removed} citySlug={identity.citySlug} /> : null}
-      <NativeWalkFlow
-        key={scope}
-        plannerNavigation={{ routeKey: route.key, navigation }}
-        interestOnboarding
-        citySlug={identity.citySlug}
-        cityName={data.city.content.name}
-        cityMedia={data.city.media}
-        places={data.places}
-        contentStatus={state.status}
-        savedId={params.saved}
-        accountSaved={params.source === "account"}
-        addSlug={params.add}
-      />
+      <CityUnlockGate citySlug={identity.citySlug} cityName={data.city.content.name}>{(authorize) =>
+        <NativeWalkFlow
+          key={scope}
+          plannerNavigation={{ routeKey: route.key, navigation }}
+          interestOnboarding
+          citySlug={identity.citySlug}
+          cityName={data.city.content.name}
+          cityMedia={data.city.media}
+          places={data.places}
+          contentStatus={state.status}
+          savedId={params.saved}
+          accountSaved={params.source === "account"}
+          addSlug={params.add}
+          authorizeNewWalk={authorize}
+        />
+      }</CityUnlockGate>
     </>
   );
 }

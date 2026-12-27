@@ -618,6 +618,7 @@
     "expires": "Verloopt"
   },
   "cityPass": {
+    "freeWalkUsed": "Je gratis wandeling is gebruikt. Met de City Pass maak je er zoveel als je wilt.",
     "walkLocked": "Deze wandeling hoort bij de City Pass.",
     "audioLocked": "De audio van deze plek hoort bij de City Pass.",
     "get": "City Pass kopen",
@@ -669,7 +670,7 @@
     "continue": "Doorgaan",
     "account": "Log eerst in of maak een account. Je City Pass wordt eraan gekoppeld.",
     "benefits": {
-      "walks": "Alle kant-en-klare wandelingen in {city}",
+      "walks": "Alle kant-en-klare wandelingen in {city} en zoveel eigen wandelingen als je wilt",
       "audio": "Audio op elke plek met een opname in jouw taal",
       "guide": "Tot {paid} vragen aan de AI-gids in 24 uur in plaats van {free}",
       "duration": "72 uur vanaf de aankoop",
