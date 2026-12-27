@@ -33,6 +33,10 @@ const KEEP = [
   "/admin/marketing/campaigns/new",
   "/admin/preview/places/7",
   "/open/lubeck/winter-walk",
+  "/blog",
+  "/en/blog",
+  "/blog/eine-woche-in-luebeck",
+  "/en/blog/one-day-in-lubeck",
 ];
 
 const REDIRECT = [
@@ -67,6 +71,10 @@ const REDIRECT = [
   "/datenschutz/extra",
   "/support%2F..%2Fexplore",
   "/unknown",
+  "/de/blog",
+  "/blog/a/b",
+  "/en/blog/Bad_Slug",
+  "/fr/blog",
 ];
 
 describe("mobile-only web surface", () => {
@@ -121,6 +129,10 @@ const PAGE_CLASSIFICATION: Readonly<Record<string, { sample: string; public: boo
   "/account/reset-password": { sample: "/account/reset-password", public: true },
   "/[locale]/account": { sample: "/en/account", public: true },
   "/open/[citySlug]/[marketingSlug]": { sample: "/open/lubeck/winter", public: true },
+  "/blog": { sample: "/blog", public: true },
+  "/blog/[slug]": { sample: "/blog/eine-woche", public: true },
+  "/en/blog": { sample: "/en/blog", public: true },
+  "/en/blog/[slug]": { sample: "/en/blog/one-day", public: true },
   "/[locale]/account/purchases": { sample: "/en/account/purchases", public: false },
   "/[locale]/[citySlug]": { sample: "/en/hamburg", public: false },
   "/[locale]/[citySlug]/[placeSlug]": { sample: "/en/hamburg/rathaus", public: false },

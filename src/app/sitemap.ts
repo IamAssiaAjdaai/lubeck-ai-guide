@@ -1,11 +1,41 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 
+import { blogUrl, type BlogLocale } from "@/lib/blog/blog";
+import { listPublishedPosts } from "@/lib/blog/publicBlog.server";
 import { getLegalOperator } from "@/lib/legal";
 import { HOME_PAGE_PATHS } from "@/lib/homePages";
 import { GERMAN_LEGAL_PAGES_PUBLISHED } from "@/lib/germanLegalRelease";
 import { LEGAL_PAGE_PATHS } from "@/lib/legalPages";
 import { CITYWALK_PUBLIC_ORIGIN, citywalkPublicUrl } from "@/lib/site";
+
+/**
+ * Published blog posts (#645) with hreflang alternates for the language versions
+ * that exist. A content outage must not take the rest of the sitemap down.
+ */
+async function publishedBlogRoutes(): Promise<MetadataRoute.Sitemap> {
+  try {
+    const routes: MetadataRoute.Sitemap = [];
+    for (const locale of ["de", "en"] as const satisfies readonly BlogLocale[]) {
+      const posts = await listPublishedPosts(locale);
+      if (posts.length === 0) continue;
+      routes.push({ url: blogUrl(locale), lastModified: posts[0]!.publishedAt, changeFrequency: "weekly", priority: 0.6 });
+      for (const post of posts) {
+        const languages = Object.fromEntries([post, ...post.alternates].map((version) => [version.locale, blogUrl(version.locale, version.slug)]));
+        routes.push({
+          url: blogUrl(locale, post.slug),
+          lastModified: post.publishedAt,
+          changeFrequency: "monthly",
+          priority: 0.6,
+          ...(post.alternates.length > 0 ? { alternates: { languages } } : {}),
+        });
+      }
+    }
+    return routes;
+  } catch {
+    return [];
+  }
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
@@ -46,6 +76,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
   }
+
+  routes.push(...await publishedBlogRoutes());
 
   return routes;
 }

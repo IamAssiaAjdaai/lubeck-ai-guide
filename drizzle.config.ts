@@ -22,6 +22,7 @@ export default defineConfig({
     "./src/db/commerceSchema.ts",
     "./src/db/rateLimitSchema.ts",
     "./src/db/feedbackSchema.ts",
+    "./src/db/blogSchema.ts",
     "./src/db/marketingSchema.ts",
     "./src/db/marketingGenerationSchema.ts",
     "./src/db/brandContextSchema.ts",

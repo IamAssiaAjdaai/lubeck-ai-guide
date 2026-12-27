@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/server", () => ({ connection: vi.fn(async () => undefined) }));
+vi.mock("@/lib/blog/publicBlog.server", () => ({ listPublishedPosts: async () => [] }));
 vi.mock("next/font/google", () => ({ Plus_Jakarta_Sans: () => ({ className: "jakarta" }) }));
 
 import { metadata as homeMetadata } from "@/app/page";
