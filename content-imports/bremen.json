@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Bremen draft with 17 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu and the operators' own sites). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error. Wilhelm Wagenfeld Haus is left out: wwh-bremen.de has a certificate error. Schwankhalle (performing-arts venue) and Überseestadt (an area) were not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Bremen draft with 19 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu and the operators' own sites). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error. Wilhelm Wagenfeld Haus is left out: wwh-bremen.de has a certificate error. Schwankhalle (performing-arts venue), Überseestadt (an area) and the Deutsches Schifffahrtsmuseum (in Bremerhaven, not Bremen) were not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check (Metalhenge especially). No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -1141,6 +1141,136 @@
           "publisher": "Bremen Tourismus (bremen.eu)",
           "title": "Rhododendron-Park Bremen",
           "canonicalUrl": "https://www.bremen.eu/tourism/activities/parks-and-recreation/rhododendronpark",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "bremer-ratskeller",
+      "category": "eat",
+      "coordinates": {
+        "lat": 53.0760874,
+        "lng": 8.807377
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "restaurant",
+        "wine",
+        "unesco"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Bremer Ratskeller",
+          "shortDescription": "Weinrestaurant in den Gewölben unter dem Rathaus.",
+          "description": "Der Bremer Ratskeller liegt in den Gewölben unter dem Bremer Rathaus, das zum UNESCO-Welterbe gehört. Der Keller geht auf den mittelalterlichen städtischen Weinkeller zurück und zog beim Bau des Rathauses 1405 in die Gewölbe. Ausgeschenkt werden ausschließlich deutsche Weine aus allen 13 deutschen Anbaugebieten. Im Weinarchiv lagert nach Angaben der Seite der älteste Fasswein Deutschlands, ein Rüdesheimer von 1653. Es gibt Kellerführungen; für Gruppen werden die Varianten Classic (ein Wein), Selection (drei Weine) und Premium (fünf Weine und Schokolade) genannt.",
+          "visitNotes": "Das Restaurant ist täglich ab 11 Uhr geöffnet, die Küche montags bis donnerstags 12 bis 21:30 Uhr, freitags und samstags 12 bis 22 Uhr, sonntags 12 bis 21:30 Uhr. Am 24. Dezember 2026 ist Ruhetag, am 25. und 26. Dezember ist ab 11 Uhr geöffnet; Neujahr ist Ruhetag. Preise für Speisen und Führungen stehen auf den gelesenen Seiten nicht.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Am Markt"
+            },
+            {
+              "label": "Rathaus",
+              "value": "1405"
+            }
+          ]
+        },
+        "en": {
+          "name": "Bremer Ratskeller",
+          "shortDescription": "A wine restaurant in the vaults beneath the town hall.",
+          "description": "The Bremer Ratskeller lies in the vaults beneath Bremen's town hall, a UNESCO World Heritage Site. The cellar goes back to the medieval municipal wine cellar and moved into the vaults when the town hall was built in 1405. Only German wines are served, from all 13 German wine-growing regions. According to the page, the wine archive holds the oldest cask wine in Germany, a Rüdesheim wine from 1653. Cellar tours are offered; for groups the variants Classic (one wine), Selection (three wines) and Premium (five wines and chocolate) are listed.",
+          "visitNotes": "The restaurant opens daily from 11:00; the kitchen serves Monday to Thursday 12:00 to 21:30, Friday and Saturday 12:00 to 22:00 and Sunday 12:00 to 21:30. 24 December 2026 is a closed day, it opens from 11:00 on 25 and 26 December, and New Year's Day is a closed day. Prices for food and tours are not on the pages read.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Am Markt"
+            },
+            {
+              "label": "Town hall",
+              "value": "1405"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Bremen Ratskeller - A Look into the Vaults of the Town Hall",
+          "canonicalUrl": "https://www.bremen.eu/tourism/sights/bremen-ratskeller",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Bremer Ratskeller",
+          "title": "Anfahrt und Öffnungszeiten",
+          "canonicalUrl": "https://www.ratskeller-bremen.de/wir/anfahrt-oeffnungszeiten/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "metalhenge-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.1193444,
+        "lng": 8.8072422
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "viewpoint",
+        "outdoor",
+        "landfill"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Metalhenge",
+          "shortDescription": "Aussichtspunkt auf einer ehemaligen Mülldeponie in Walle.",
+          "description": "Metalhenge ist ein 40 Meter hoher Aussichtspunkt auf einer ehemaligen Mülldeponie, dem „Müllberg“, in Bremen-Walle. Er ist Teil der Liste der besten Aussichtspunkte der Stadt auf der Tourismusseite.",
+          "visitNotes": "Laut Tourismusseite ist der Aussichtspunkt an 365 Tagen im Jahr rund um die Uhr zugänglich. Die Seite nennt als Adresse den Fahrwiesendamm in Walle und gibt keinen Eintrittspreis an.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Höhe",
+              "value": "40 m"
+            },
+            {
+              "label": "Zugang",
+              "value": "rund um die Uhr"
+            }
+          ]
+        },
+        "en": {
+          "name": "Metalhenge",
+          "shortDescription": "A viewpoint on a former landfill in Walle.",
+          "description": "Metalhenge is a 40-metre-high viewpoint on a former landfill, the \"trash mountain\", in Bremen-Walle. It is one of the best viewpoints in the city listed on the tourism page.",
+          "visitNotes": "According to the tourism page the viewpoint is accessible around the clock, 365 days a year. The page gives Fahrwiesendamm in Walle as the address and states no admission price.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Height",
+              "value": "40 m"
+            },
+            {
+              "label": "Access",
+              "value": "around the clock"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Best Views in Bremen",
+          "canonicalUrl": "https://www.bremen.eu/best-views-in-bremen",
           "verifiedAt": "2026-12-27"
         }
       ]
