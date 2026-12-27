@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { createCompletion, enforceAllowance, rateLimit } = vi.hoisted(() => ({
+const { createCompletion, enforceAllowance, rateLimit, ipDaily, globalDaily } = vi.hoisted(() => ({
+  ipDaily: vi.fn(),
+  globalDaily: vi.fn(),
   createCompletion: vi.fn(),
   enforceAllowance: vi.fn(),
   rateLimit: vi.fn(),
@@ -26,6 +28,9 @@ vi.mock("@/lib/rateLimit", () => ({
   aiGuideRateLimit: {
     limit: rateLimit,
   },
+  aiGuideIpDailyRateLimit: { limit: ipDaily },
+  partnerGuideIpDailyRateLimit: { limit: ipDaily },
+  aiGuideGlobalDailyRateLimit: { limit: globalDaily },
 }));
 vi.mock("@/lib/guideAllowance.server", () => ({
   enforceGuideDailyAllowance: enforceAllowance,
@@ -73,6 +78,9 @@ describe("POST /api/guide", () => {
 
       reset: Date.now() + 60_000,
     });
+
+    ipDaily.mockResolvedValue({ success: true, limit: 50, remaining: 49, reset: Date.now() + 60_000 });
+    globalDaily.mockResolvedValue({ success: true, limit: 2000, remaining: 1999, reset: Date.now() + 60_000 });
 
     enforceAllowance.mockResolvedValue({
       success: true,
@@ -671,9 +679,55 @@ describe("POST /api/guide", () => {
 
     expect(createCompletion).toHaveBeenCalledOnce();
 
-    expect(data.answer).toBe("I do not have enough verified information.");
+    // Never the model's own wording: the fixed translated text.
+    expect(data.answer).toBe("I don't have enough verified information to answer that.");
 
     expect(data.sources).toEqual([]);
+  });
+
+  describe("daily abuse caps", () => {
+    const ask = (init: { body?: string; headers?: Record<string, string> } = {}) => POST(new Request("http://localhost/api/guide", {
+      method: "POST",
+      headers: init.headers,
+      body: init.body ?? JSON.stringify({ question: "Why was it built?", citySlug: "lubeck", placeSlug: "holstentor", locale: "en" }),
+    }));
+
+    it("refunds the allowance and answers 429 when the network address reached its daily cap", async () => {
+      const release = vi.fn().mockResolvedValue(undefined);
+      enforceAllowance.mockResolvedValue({ success: true, limit: 3, remaining: 2, reset: 1, tier: "free", release });
+      ipDaily.mockResolvedValue({ success: false, limit: 50, remaining: 0, reset: 123 });
+      const response = await ask();
+      expect(response.status).toBe(429);
+      expect((await response.json()).code).toBe("guide_abuse_rate_limited");
+      expect(release).toHaveBeenCalledOnce();
+      expect(globalDaily).not.toHaveBeenCalled();
+      expect(createCompletion).not.toHaveBeenCalled();
+    });
+
+    it("refunds the allowance and answers 429 when the service-wide daily cap is reached", async () => {
+      const release = vi.fn().mockResolvedValue(undefined);
+      enforceAllowance.mockResolvedValue({ success: true, limit: 3, remaining: 2, reset: 1, tier: "free", release });
+      globalDaily.mockResolvedValue({ success: false, limit: 2000, remaining: 0, reset: 123 });
+      const response = await ask();
+      expect(response.status).toBe(429);
+      expect(release).toHaveBeenCalledOnce();
+      expect(createCompletion).not.toHaveBeenCalled();
+    });
+
+    it("does not count paid travelers against the shared caps", async () => {
+      enforceAllowance.mockResolvedValue({ success: true, limit: 20, remaining: 19, reset: 1, tier: "premium" });
+      await ask();
+      expect(ipDaily).not.toHaveBeenCalled();
+      expect(globalDaily).not.toHaveBeenCalled();
+    });
+
+    it("rejects an oversized body before parsing it", async () => {
+      const declared = await ask({ headers: { "content-length": "70000" }, body: "{}" });
+      expect(declared.status).toBe(413);
+      const actual = await ask({ body: JSON.stringify({ question: "x", pad: "a".repeat(70_000) }) });
+      expect(actual.status).toBe(413);
+      expect(enforceAllowance).not.toHaveBeenCalled();
+    });
   });
 
   it("keeps requests without tour context working", async () => {

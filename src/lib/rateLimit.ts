@@ -26,6 +26,51 @@ export const partnerGuideRateLimit = {
   },
 };
 
+/**
+ * Daily caps on free and partner AI Guide questions that a caller cannot reset
+ * by choosing a new visitor ID: one per network address and one for everybody.
+ * Paid travelers are limited per account and never counted here.
+ */
+export const GUIDE_DAILY_ABUSE_LIMITS = Object.freeze({
+  perIp: 50,
+  /** Visitors of one museum or hotel share its Wi-Fi address (#499). */
+  perIpPartner: 300,
+  global: 2_000,
+});
+
+export const aiGuideIpDailyRateLimit = {
+  limit(identifier: string) {
+    return consumeDatabaseRateLimit({
+      scope: "citywalk-ai-guide-ip-daily",
+      identifier,
+      maxRequests: GUIDE_DAILY_ABUSE_LIMITS.perIp,
+      windowMs: DAY_MS,
+    });
+  },
+};
+
+export const partnerGuideIpDailyRateLimit = {
+  limit(identifier: string) {
+    return consumeDatabaseRateLimit({
+      scope: "citywalk-ai-guide-ip-daily-partner",
+      identifier,
+      maxRequests: GUIDE_DAILY_ABUSE_LIMITS.perIpPartner,
+      windowMs: DAY_MS,
+    });
+  },
+};
+
+export const aiGuideGlobalDailyRateLimit = {
+  limit() {
+    return consumeDatabaseRateLimit({
+      scope: "citywalk-ai-guide-global-daily",
+      identifier: "all",
+      maxRequests: GUIDE_DAILY_ABUSE_LIMITS.global,
+      windowMs: DAY_MS,
+    });
+  },
+};
+
 export function getAiGuideDailyRateLimit(
   tier: "free" | "premium" | "partner",
   maxRequests: number,

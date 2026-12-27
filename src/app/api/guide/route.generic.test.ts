@@ -17,6 +17,9 @@ vi.mock("groq-sdk", () => ({
 }));
 vi.mock("@/lib/rateLimit", () => ({
   aiGuideRateLimit: { limit: mocks.rateLimit },
+  aiGuideIpDailyRateLimit: { limit: async () => ({ success: true, limit: 1, remaining: 1, reset: 1 }) },
+  partnerGuideIpDailyRateLimit: { limit: async () => ({ success: true, limit: 1, remaining: 1, reset: 1 }) },
+  aiGuideGlobalDailyRateLimit: { limit: async () => ({ success: true, limit: 1, remaining: 1, reset: 1 }) },
   partnerGuideRateLimit: { limit: mocks.partnerRateLimit },
 }));
 vi.mock("@/lib/guideAllowance.server", () => ({

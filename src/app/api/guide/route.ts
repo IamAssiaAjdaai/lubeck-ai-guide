@@ -24,7 +24,13 @@ import {
 import { buildGuideSystemPrompt } from "@/lib/guidePrompt.server";
 import { hasUnsupportedYear } from "@/lib/guideGroundingGuard.server";
 import { getTranslations, isLocale } from "@/lib/i18n";
-import { aiGuideRateLimit, partnerGuideRateLimit } from "@/lib/rateLimit";
+import {
+  aiGuideGlobalDailyRateLimit,
+  aiGuideIpDailyRateLimit,
+  aiGuideRateLimit,
+  partnerGuideIpDailyRateLimit,
+  partnerGuideRateLimit,
+} from "@/lib/rateLimit";
 import { enforceGuideDailyAllowance } from "@/lib/guideAllowance.server";
 import { InvalidTourContextError, resolveTourContext } from "@/lib/tourContext.server";
 import { getVerifiedKnowledgeProvider } from "@/lib/verifiedKnowledge.server";
@@ -51,6 +57,8 @@ type GuideRequest = Readonly<{
 
 const MAX_COMPLETION_ATTEMPTS = 2;
 const MAX_QUESTION_LENGTH = 500;
+/** Far above a real request (question, six history turns, tour and walk context). */
+const MAX_REQUEST_BODY_CHARS = 65_536;
 const MAX_HISTORY_TEXT_LENGTH = 2_000;
 
 const ATTRIBUTION_RETRY_INSTRUCTION = `
@@ -67,8 +75,16 @@ export async function POST(request: Request) {
   let releaseAllowance: (() => Promise<void>) | undefined;
   try {
     let body: GuideRequest;
+    const declaredLength = Number(request.headers.get("content-length"));
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BODY_CHARS) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+    }
     try {
-      body = await request.json() as GuideRequest;
+      const rawBody = await request.text();
+      if (rawBody.length > MAX_REQUEST_BODY_CHARS) {
+        return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+      }
+      body = JSON.parse(rawBody) as GuideRequest;
     } catch {
       return NextResponse.json({ error: "Invalid request." }, { status: 400 });
     }
@@ -224,6 +240,31 @@ export async function POST(request: Request) {
     }
 
     releaseAllowance = allowance.release;
+    if (allowance.tier === "free") {
+      // A new visitor ID restarts the per-visitor allowance, so also cap the
+      // network address and the whole service per day.
+      const ipDaily = await (partnerFree ? partnerGuideIpDailyRateLimit : aiGuideIpDailyRateLimit).limit(ip);
+      const globalDaily = ipDaily.success ? await aiGuideGlobalDailyRateLimit.limit() : undefined;
+      const exceeded = !ipDaily.success ? ipDaily : globalDaily && !globalDaily.success ? globalDaily : undefined;
+      if (exceeded) {
+        await releaseAllowance?.();
+        releaseAllowance = undefined;
+        return NextResponse.json(
+          {
+            error: "AI Guide is busy right now. Please try again later.",
+            code: "guide_abuse_rate_limited",
+          },
+          {
+            status: 429,
+            headers: {
+              "X-RateLimit-Limit": exceeded.limit.toString(),
+              "X-RateLimit-Remaining": exceeded.remaining.toString(),
+              "X-RateLimit-Reset": exceeded.reset.toString(),
+            },
+          },
+        );
+      }
+    }
     const walkContext = placeContext ? resolveWalkGuideContext(body.walkContext, snapshot.places, placeSlug) : null;
     // Keep one navigation source: a resolved published tour retains precedence.
     const walkPromptContext = !tourContext && walkContext
@@ -313,7 +354,11 @@ export async function POST(request: Request) {
     }
 
     const acceptedAnswer = guideAnswer;
-    const answer = acceptedAnswer?.answer ?? getTranslations(locale).ai.insufficientEvidence;
+    // "No evidence" is always the fixed translated text, never model-written
+    // prose, so a forged history cannot steer the model into free chat here.
+    const answer = acceptedAnswer && acceptedAnswer.groundingStatus !== "insufficient_evidence"
+      ? acceptedAnswer.answer
+      : getTranslations(locale).ai.insufficientEvidence;
     const usedChunkIds = acceptedAnswer?.usedChunkIds ?? [];
 
     const payload = {
