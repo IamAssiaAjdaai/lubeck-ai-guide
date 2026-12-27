@@ -60,7 +60,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Heidelberg draft with 4 of 20 target places. Facts were taken only from official pages opened on 2026-12-25. Alte Brücke, Heiliggeistkirche, Philosophenweg and Marktplatz are left out: no official page with usable facts was opened. The castle has no construction date in the opened pages, so none is written. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Heidelberg draft with 5 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-27 (museum-heidelberg.de). Alte Brücke, Heiliggeistkirche, Philosophenweg and Marktplatz are left out: no official page with usable facts could be read (heidelberg-marketing.de renders no text; the church site failed with a TLS error). The castle has no construction date in the opened pages, so none is written. The Kurpfälzisches Museum permanent-exhibition prices were unreadable, so pricing is unknown; the coordinate is an OpenStreetMap point. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -312,6 +312,74 @@
           "title": "Castle & garden",
           "canonicalUrl": "https://www.schloss-heidelberg.de/en/visitor-experience/castle-garden",
           "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "kurpfaelzisches-museum",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4113671,
+        "lng": 8.7028964
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "history",
+        "art"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kurpfälzisches Museum",
+          "shortDescription": "Stadtgeschichte, Archäologie und Kunst im barocken Museumsgebäude der Altstadt.",
+          "description": "Das Kurpfälzische Museum liegt im barocken Museumsgebäude in der Heidelberger Altstadt. Die Sammlungen umfassen Archäologie, Gemälde und Skulpturen, Graphik, Kunsthandwerk, Stadtgeschichte und die Textilsammlung Max Berk. Zum Haus gehört außerdem das Mark Twain Center in der Südstadt, ein Kultur- und Bildungszentrum.",
+          "visitNotes": "Geöffnet Dienstag bis Sonntag 10 bis 18 Uhr, montags geschlossen. Geschlossen am 24., 25. und 31. Dezember, 1. Januar, Fastnachtsdienstag und 1. Mai. Sonderausstellungen kosten 8 Euro (ermäßigt 4,50 Euro); die Preistabelle der Dauerausstellung war nicht eindeutig lesbar. Kinder und Jugendliche bis 16 Jahre und Studierende der Universität Heidelberg haben freien Eintritt. Der Zwölfbotenaltar von Tilman Riemenschneider ist wegen technischer Untersuchung und Restaurierungsvorbereitung nicht vollständig zu sehen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Hauptstraße 97"
+            },
+            {
+              "label": "Ruhetag",
+              "value": "Montag"
+            }
+          ]
+        },
+        "en": {
+          "name": "Kurpfälzisches Museum (Museum of the Palatinate)",
+          "shortDescription": "City history, archaeology and art in a baroque museum building in the old town.",
+          "description": "The Kurpfälzisches Museum is housed in a baroque museum building in Heidelberg's old town. Its collections cover archaeology, paintings and sculpture, graphic art, applied arts, city history and the Max Berk textile collection. The museum also runs the Mark Twain Center in the Südstadt, a culture and education centre.",
+          "visitNotes": "Open Tuesday to Sunday 10:00 to 18:00, closed on Mondays. Closed on 24, 25 and 31 December, 1 January, Shrove Tuesday and 1 May. Special exhibitions cost 8 euros (4.50 reduced); the permanent-exhibition price table could not be read clearly. Children and young people up to 16 and University of Heidelberg students enter free. Tilman Riemenschneider's Twelve Apostles altar is not fully on view because of technical study and restoration preparation.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Hauptstraße 97"
+            },
+            {
+              "label": "Closed",
+              "value": "Monday"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Kurpfälzisches Museum Heidelberg",
+          "title": "Kurpfälzisches Museum Heidelberg",
+          "canonicalUrl": "https://www.museum-heidelberg.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Kurpfälzisches Museum Heidelberg",
+          "title": "Öffnungszeiten und Eintrittspreise",
+          "canonicalUrl": "https://www.museum-heidelberg.de/Museum-Heidelberg/startseite/besuch/oeffnungszeiten+und+eintrittspreise.html",
+          "verifiedAt": "2026-12-27"
         }
       ]
     }
