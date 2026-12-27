@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -14,6 +15,9 @@ vi.mock("@/lib/admin/permissions", () => ({ hasActiveStaffCapability: () => true
 
 import { blogPostsTable } from "@/db/blogSchema";
 import { closeDb, getDb } from "@/db/client";
+import { citiesTable, mediaAssetRightsTable, mediaAssetsTable } from "@/db/schema";
+import { getPublicMediaDeliveryAsset } from "@/lib/media/publicMedia.server";
+import { randomUUID } from "node:crypto";
 import { getPublishedPost, listPublishedPosts } from "@/lib/blog/publicBlog.server";
 import { changeBlogPostStatus, createBlogPost, updateBlogPost } from "./service.server";
 
@@ -63,5 +67,50 @@ describe.runIf(process.env.LIFECYCLE_DB_INTEGRATION === "1")("blog admin service
     expect(en.groupId).toBe(de.groupId);
     await expect(createBlogPost({ ...base, slug: "other", locale: "en", translationOf: de.id })).rejects.toThrow(/already has/);
     await expect(createBlogPost(base)).rejects.toThrow(/already exists/);
+  });
+
+  describe("cover image", () => {
+    async function image(verified: boolean) {
+      const db = getDb();
+      const [city] = await db.insert(citiesTable).values({ slug: `c-${randomUUID().slice(0, 8)}`, name: "Test" }).returning();
+      const [asset] = await db.insert(mediaAssetsTable).values({
+        assetKey: randomUUID(), cityId: city!.id, kind: "image", sourceType: "upload", storageProvider: "test",
+        objectKey: `blog/${randomUUID()}.jpg`, originalFilename: "cover.jpg", mimeType: "image/jpeg", sizeBytes: 1000,
+        width: 1600, height: 900, approvalStatus: "approved", accessLevel: "public",
+      }).returning();
+      await db.insert(mediaAssetRightsTable).values({
+        mediaAssetId: asset!.id, rightsBasis: "owned", creator: "CITYWALK", rightsHolder: "CITYWALK",
+        attributionRequired: true, attributionText: "Foto: CITYWALK", evidenceReference: "own photo, original file kept",
+        ...(verified ? { verifiedAt: new Date(), verifiedByUserId: "u1" } : {}),
+      });
+      return asset!;
+    }
+    const publish = async (id: string) => { await changeBlogPostStatus(id, "in_review"); await changeBlogPostStatus(id, "published"); };
+
+    it("refuses a cover without verified rights", async () => {
+      const asset = await image(false);
+      await expect(createBlogPost({ ...base, coverMediaAssetId: asset.id, coverAlt: "Altstadt" })).rejects.toThrow(/verified usage rights/);
+    });
+
+    it("shows a verified cover with credit, serves the file, and drops it again when rights are withdrawn", async () => {
+      const asset = await image(true);
+      const post = await createBlogPost({ ...base, coverMediaAssetId: asset.id, coverAlt: "Altstadt" });
+      expect(await getPublicMediaDeliveryAsset(asset.assetKey)).toBeUndefined(); // draft: not served
+      await publish(post.id);
+      const live = await getPublishedPost("de", post.slug);
+      expect(live?.cover).toMatchObject({ alt: "Altstadt", path: `/api/media/${asset.assetKey}`, credit: "Foto: CITYWALK", width: 1600 });
+      expect(await getPublicMediaDeliveryAsset(asset.assetKey)).toBeDefined();
+      await getDb().update(mediaAssetRightsTable).set({ verifiedAt: null }).where(eq(mediaAssetRightsTable.mediaAssetId, asset.id));
+      expect((await getPublishedPost("de", post.slug))?.cover).toBeUndefined();
+      expect(await getPublicMediaDeliveryAsset(asset.assetKey)).toBeUndefined();
+    });
+
+    it("hides a cover whose image is archived", async () => {
+      const asset = await image(true);
+      const post = await createBlogPost({ ...base, coverMediaAssetId: asset.id, coverAlt: "Altstadt" });
+      await publish(post.id);
+      await getDb().update(mediaAssetsTable).set({ archivedAt: new Date() }).where(eq(mediaAssetsTable.id, asset.id));
+      expect((await getPublishedPost("de", post.slug))?.cover).toBeUndefined();
+    });
   });
 });

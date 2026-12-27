@@ -5,11 +5,22 @@ export type BlogLocale = (typeof BLOG_LOCALES)[number];
 export const BLOG_STATUSES = ["draft", "in_review", "published", "archived"] as const;
 export type BlogStatus = (typeof BLOG_STATUSES)[number];
 
-export const BLOG_LIMITS = Object.freeze({ title: 160, summary: 320, body: 60_000 });
+export const BLOG_LIMITS = Object.freeze({ title: 160, summary: 320, body: 60_000, coverAlt: 200 });
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** What a visitor may see. Never carries status or any staff data. */
+export type PublicBlogCover = Readonly<{
+  /** Application path, e.g. /api/media/<key>. */
+  path: string;
+  alt: string;
+  width: number | null;
+  height: number | null;
+  /** Credit line, only when the licence requires attribution. */
+  credit?: string;
+}>;
+
 export type PublicBlogPost = Readonly<{
+  cover?: PublicBlogCover;
   slug: string;
   locale: BlogLocale;
   title: string;
@@ -118,6 +129,7 @@ export function articleJsonLd(post: PublicBlogPost): string {
     headline: post.title,
     description: post.summary,
     inLanguage: post.locale,
+    ...(post.cover ? { image: citywalkPublicUrl(post.cover.path) } : {}),
     datePublished: post.publishedAt.toISOString(),
     mainEntityOfPage: blogUrl(post.locale, post.slug),
     publisher: { "@type": "Organization", name: "CITYWALK", url: citywalkPublicUrl("/") },

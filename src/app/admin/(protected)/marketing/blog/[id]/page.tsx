@@ -5,7 +5,7 @@ import { AdminNotice } from "@/components/admin/AdminContentForms";
 import { AdminPageHeader } from "@/components/admin/AdminContentUi";
 import { BlogEditorForm } from "@/components/admin/BlogEditor";
 import { changeBlogPostStatusAction, updateBlogPostAction } from "@/app/admin/(protected)/marketing/blog/actions";
-import { BlogAdminError, getBlogAdminAccess, getBlogPostForAdmin } from "@/lib/admin/blog/service.server";
+import { BlogAdminError, getBlogAdminAccess, getBlogPostForAdmin, listCoverCandidates } from "@/lib/admin/blog/service.server";
 import { BLOG_STATUS_LABELS, BLOG_TRANSITION_LABELS, getBlogTransitionCapability, nextBlogStatuses } from "@/lib/admin/blog/workflow";
 import { withAdminPageAccess } from "@/lib/admin/pageAuthorization.server";
 import { blogPath, type BlogStatus } from "@/lib/blog/blog";
@@ -17,9 +17,10 @@ export default async function EditBlogPostPage({
   searchParams,
 }: Readonly<{ params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> }>) {
   const { id } = await params;
-  const [query, access, post] = await withAdminPageAccess(Promise.all([
+  const [query, access, covers, post] = await withAdminPageAccess(Promise.all([
     searchParams,
     getBlogAdminAccess(),
+    listCoverCandidates(),
     getBlogPostForAdmin(id).catch((error: unknown) => {
       if (error instanceof BlogAdminError) notFound();
       throw error;
@@ -48,7 +49,7 @@ export default async function EditBlogPostPage({
         </div>
       ) : null}
       {canEdit ? (
-        <BlogEditorForm action={updateBlogPostAction.bind(null, post.id)} post={post} submitLabel={status === "published" ? "Save changes (live at once)" : "Save draft"} />
+        <BlogEditorForm action={updateBlogPostAction.bind(null, post.id)} covers={covers} post={post} submitLabel={status === "published" ? "Save changes (live at once)" : "Save draft"} />
       ) : (
         <p className="surface-card mt-6 p-5 text-sm text-text-secondary">
           {status === "archived" ? "Restore this post to draft to edit it." : "You do not have permission to edit this post."}
