@@ -444,6 +444,15 @@ afterEach(() => {
   mocks.loadTravelerStyle.mockImplementation(async () => mocks.travelerStyle);
   vi.unstubAllGlobals();
 });
+/**
+ * The planner asks for its next animation frame only after the previous stage has
+ * rendered, so the queue can be briefly empty. Wait for it instead of assuming it.
+ */
+async function runNextFrame(frames: FrameRequestCallback[]) {
+  await waitFor(() => expect(frames.length).toBeGreaterThan(0));
+  await act(async () => frames.shift()!(0));
+}
+
 async function preview() {
   const t = walkCopy(mocks.locale);
   await screen.findByRole("button", { name: t.continue });
@@ -836,7 +845,7 @@ describe("current-stop action identity", () => {
     if (screen.queryByTestId("first-experience")) fireEvent.click(screen.getByRole("button", { name: "Continue planning" }));
     fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
     await waitFor(() => expect(screen.getByTestId("build-stage").textContent).toBe("matching"));
-    for (let stage = 0; stage < 4; stage++) await act(async () => frames.shift()!(0));
+    for (let stage = 0; stage < 4; stage++) await runNextFrame(frames);
     expect(screen.getByTestId("build-stage").textContent).toBe("choosing");
     expect(screen.queryByRole("button", { name: t.startWalk })).toBeNull();
     await act(async () => mocks.presented?.());
@@ -906,7 +915,7 @@ describe("the actual Expo walk route loading boundary", () => {
     fireEvent.click(screen.getByRole("button", { name: t.buildAction }));
     await waitFor(() => expect(screen.getByTestId("build-stage").textContent).toBe("matching"));
     expect(screen.queryByTestId("content-loader")).toBeNull();
-    for (let stage = 0; stage < 4; stage++) await act(async () => frames.shift()!(0));
+    for (let stage = 0; stage < 4; stage++) await runNextFrame(frames);
     expect(screen.getByRole("button", { name: t.startWalk })).toBeTruthy();
   });
   it("keeps Arabic Build disabled until delayed focus validation completes", async () => {
@@ -934,7 +943,7 @@ describe("the actual Expo walk route loading boundary", () => {
     fireEvent.click(build);
     await waitFor(() => expect(screen.getByTestId("build-stage").textContent).toBe("matching"));
     expect(screen.queryByTestId("content-loader")).toBeNull();
-    for (let stage = 0; stage < 4; stage++) await act(async () => frames.shift()!(0));
+    for (let stage = 0; stage < 4; stage++) await runNextFrame(frames);
     expect(screen.getByRole("button", { name: t.startWalk })).toBeTruthy();
   });
 
