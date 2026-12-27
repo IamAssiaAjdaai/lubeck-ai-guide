@@ -3,6 +3,10 @@ import { connection } from "next/server";
 
 import { blogUrl, type BlogLocale } from "@/lib/blog/blog";
 import { listPublishedPosts } from "@/lib/blog/publicBlog.server";
+import { cityLaunches } from "@/data/cityAvailability";
+import { getPublicCitySnapshot } from "@/lib/content/publicRepository.server";
+import { getContentSource } from "@/lib/content/source";
+import { locales } from "@/lib/i18n";
 import { getLegalOperator } from "@/lib/legal";
 import { HOME_PAGE_PATHS } from "@/lib/homePages";
 import { GERMAN_LEGAL_PAGES_PUBLISHED } from "@/lib/germanLegalRelease";
@@ -35,6 +39,47 @@ async function publishedBlogRoutes(): Promise<MetadataRoute.Sitemap> {
   } catch {
     return [];
   }
+}
+
+/**
+ * Public city and place pages of launched cities, one URL per language that has
+ * its own content (never a fallback copy), with hreflang alternates. Launched
+ * means "available" in the launch table, and the snapshot only holds published
+ * content, so drafts and coming-soon cities never appear. A content outage must
+ * not take the rest of the sitemap down, so it degrades to no city pages.
+ */
+async function publishedCityRoutes(): Promise<MetadataRoute.Sitemap> {
+  const routes: MetadataRoute.Sitemap = [];
+  const source = getContentSource();
+  for (const [citySlug, launch] of Object.entries(cityLaunches)) {
+    if (launch.status !== "available") continue;
+    let snapshot;
+    try {
+      snapshot = await getPublicCitySnapshot(citySlug, source);
+    } catch {
+      continue;
+    }
+    const pages = [
+      { path: citySlug, languages: locales.filter((locale) => snapshot.city.content[locale]), priority: 0.7 },
+      ...snapshot.places.map((place) => ({
+        path: `${citySlug}/${place.slug}`,
+        languages: locales.filter((locale) => place.content[locale]),
+        priority: 0.6,
+      })),
+    ];
+    for (const { path, languages, priority } of pages) {
+      const alternates = { languages: Object.fromEntries(languages.map((locale) => [locale, citywalkPublicUrl(`/${locale}/${path}`)])) };
+      for (const locale of languages) {
+        routes.push({
+          url: citywalkPublicUrl(`/${locale}/${path}`),
+          changeFrequency: "weekly",
+          priority,
+          alternates,
+        });
+      }
+    }
+  }
+  return routes;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -78,6 +123,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   routes.push(...await publishedBlogRoutes());
+  routes.push(...await publishedCityRoutes());
 
   return routes;
 }
