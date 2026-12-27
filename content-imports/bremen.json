@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Bremen draft with 15 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu and the operators' own sites). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error. Wilhelm Wagenfeld Haus and Hafenmuseum Speicher XI are left out: no official page could be read. Überseestadt is an area and was not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Bremen draft with 17 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu and the operators' own sites). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error. Wilhelm Wagenfeld Haus is left out: wwh-bremen.de has a certificate error. Schwankhalle (performing-arts venue) and Überseestadt (an area) were not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -1011,6 +1011,136 @@
           "publisher": "bras e.V. (Bremer Geschichtenhaus)",
           "title": "Preise",
           "canonicalUrl": "https://bremer-geschichtenhaus.de/gaesteinfos/preise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "hafenmuseum-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0966555,
+        "lng": 8.7712718
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "harbour",
+        "ueberseestadt"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Hafenmuseum Bremen",
+          "shortDescription": "Mitmach-Museum zur Hafengeschichte im Speicher XI.",
+          "description": "Das Hafenmuseum Bremen befindet sich im Speicher XI in der Überseestadt. Die Dauerausstellung „Hafengeschichte zum Anfassen“ stellt Hafenarbeiter und ihre Berufe in den Mittelpunkt. Die zweite Dauerausstellung „Hafenwirtschaft heute“ zeigt Logistik, Warenströme und Hafenunternehmen der Gegenwart. Zum Haus gehören außerdem ein Museumsshop und das Restaurant PORT im Speicher XI.",
+          "visitNotes": "Geöffnet Dienstag bis Sonntag 11 bis 18 Uhr; ein Ruhetag am Montag ist nicht ausdrücklich genannt, die Seite führt ihn nur nicht auf. Eintritt 6 Euro, ermäßigt 4,50 Euro, Unterstützerticket 10 Euro; unter 18 Jahren frei. Die Seite nennt nur die Schließzeiten für 2025 (24., 25., 26. und 31. Dezember sowie 1. Januar); für 2026/27 ist nichts angegeben. Sonderausstellung „Auf den Punkt!“ vom 13. September 2026 bis 14. Februar 2027. Der Eingang ist stufenlos über die Rampe bei Hausnummer 4 erreichbar. Anfahrt: Straßenbahn 3 oder 5 bis Waller Ring (etwa 500 m) oder Bus 28 bis Hochschule für Künste (etwa 150 m).",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Am Speicher XI 1"
+            },
+            {
+              "label": "Eintritt",
+              "value": "6 € / 4,50 € ermäßigt"
+            }
+          ]
+        },
+        "en": {
+          "name": "Hafenmuseum Bremen",
+          "shortDescription": "A hands-on museum of harbour history in Speicher XI.",
+          "description": "The Hafenmuseum Bremen is housed in Speicher XI in the Überseestadt. Its permanent exhibition \"Hafengeschichte zum Anfassen\" puts harbour workers and their jobs at the centre. A second permanent exhibition, \"Hafenwirtschaft heute\", shows today's logistics, trade flows and harbour companies. The building also has a museum shop and the restaurant PORT im Speicher XI.",
+          "visitNotes": "Open Tuesday to Sunday 11:00 to 18:00; Monday is not listed on the page, which implies closed. Admission is 6 euros, 4.50 reduced, 10 as a supporter ticket; under-18s are free. The page lists closures for 2025 only (24, 25, 26 and 31 December and 1 January); nothing is given for 2026/27. Special exhibition \"Auf den Punkt!\" runs from 13 September 2026 to 14 February 2027. The entrance is step-free via the ramp at house number 4. Getting there: tram 3 or 5 to Waller Ring (about 500 m) or bus 28 to Hochschule für Künste (about 150 m).",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Am Speicher XI 1"
+            },
+            {
+              "label": "Admission",
+              "value": "€6 / €4.50 reduced"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Hafenmuseum Bremen",
+          "title": "Hafenmuseum Bremen",
+          "canonicalUrl": "https://www.hafenmuseum-bremen.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Hafenmuseum Bremen",
+          "title": "Besuch",
+          "canonicalUrl": "https://hafenmuseum-bremen.de/besuch/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "rhododendronpark-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0930073,
+        "lng": 8.8814416
+      },
+      "durationMinutes": 90,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "park",
+        "garden",
+        "nature"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Rhododendron-Park Bremen",
+          "shortDescription": "Etwa 46 Hektar großer Park mit über 10.000 Rhododendren und Azaleen.",
+          "description": "Der Rhododendron-Park umfasst rund 46 Hektar und mehr als 10.000 Rhododendren und Azaleen; die Tourismusseite zählt ihn zu den größten Parks dieser Art. In der Mitte liegt der Botanische Garten auf 3,2 Hektar mit über 6.500 Pflanzen, nach Themen geordnet. Die botanika befindet sich im Park.",
+          "visitNotes": "Die Hauptblüte ist im Mai und dauert etwa sechs Wochen, in manchen Jahren beginnt sie einige Wochen früher. Bremer Honig gibt es sonntags ab 11 Uhr an einem Verkaufswagen (Ende März bis Ende Oktober). Öffnungszeiten und Eintritt stehen nicht auf der gelesenen Seite.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "ca. 46 ha"
+            },
+            {
+              "label": "Botanischer Garten",
+              "value": "3,2 ha"
+            }
+          ]
+        },
+        "en": {
+          "name": "Rhododendron-Park Bremen",
+          "shortDescription": "A park of about 46 hectares with over 10,000 rhododendrons and azaleas.",
+          "description": "The Rhododendron-Park covers about 46 hectares with more than 10,000 rhododendron and azalea bushes; the tourism page calls it one of the largest parks of its kind. A Botanical Garden of 3.2 hectares with over 6,500 plants arranged by theme lies in the middle. The botanika nature centre is in the park.",
+          "visitNotes": "Peak bloom is in May and lasts about six weeks; in some years it starts a few weeks earlier. Bremen honey is sold from a van on Sundays from 11:00 (end of March to end of October). Opening hours and admission are not on the page read.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "about 46 ha"
+            },
+            {
+              "label": "Botanical Garden",
+              "value": "3.2 ha"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Rhododendron-Park Bremen",
+          "canonicalUrl": "https://www.bremen.eu/tourism/activities/parks-and-recreation/rhododendronpark",
           "verifiedAt": "2026-12-27"
         }
       ]
