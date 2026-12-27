@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Bremen draft with 8 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu). The bremen.eu pages give no address, hours or prices, so pricing and status are unknown. St. Petri Dom is left out: no official page was read. Rathaus und Roland uses the Roland's OpenStreetMap point; the new coordinates are OpenStreetMap points too. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Bremen draft with 19 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu and the operators' own sites). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error. Wilhelm Wagenfeld Haus is left out: wwh-bremen.de has a certificate error. Schwankhalle (performing-arts venue), Überseestadt (an area) and the Deutsches Schifffahrtsmuseum (in Bremerhaven, not Bremen) were not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check (Metalhenge especially). No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -541,6 +541,736 @@
           "publisher": "Bremen Tourismus (bremen.eu)",
           "title": "Übersee-Museum Bremen - Ethnology, Trade and Natural History",
           "canonicalUrl": "https://www.bremen.eu/uebersee-museum-bremen",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "botanika-bremen",
+      "category": "fun",
+      "coordinates": {
+        "lat": 53.0935269,
+        "lng": 8.8859887
+      },
+      "durationMinutes": 120,
+      "environment": "mixed",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "garden",
+        "family",
+        "nature"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "botanika Bremen",
+          "shortDescription": "Entdeckerwelt mit Gewächshäusern, Japanischem Garten und Schmetterlingshaus.",
+          "description": "Die botanika liegt in der Umgebung des Rhododendron-Parks und widmet sich Pflanzenökologie und Artenvielfalt. Es gibt ein asiatisch gestaltetes Gewächshaus (Borneo, Neuguinea, Himalaya), einen Japanischen Garten und ein Schmetterlingshaus. Das Entdeckerzentrum bietet interaktive Stationen. Ein 2,4 Meter großer Friedensbuddha für Europa steht seit August 2017 hier.",
+          "visitNotes": "Laut Tourismusseite geöffnet Montag bis Freitag 9 bis 18 Uhr, samstags, sonntags und feiertags 10 bis 18 Uhr. Eintrittspreise stehen nicht auf den gelesenen Seiten. Die Betreiberseite erwähnt eine Modernisierung der Gewächshaus-Klimatechnik; der aktuelle Stand ist nicht geprüft.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Deliusweg 40"
+            },
+            {
+              "label": "Friedensbuddha",
+              "value": "2,4 m"
+            }
+          ]
+        },
+        "en": {
+          "name": "botanika Bremen",
+          "shortDescription": "A discovery world with greenhouses, a Japanese garden and a butterfly house.",
+          "description": "botanika lies in the surroundings of the Rhododendron Park and focuses on plant ecology and biodiversity. It has an Asian-themed greenhouse (Borneo, New Guinea, Himalaya), a Japanese garden and a butterfly house. The Discovery Centre offers interactive stations. A 2.4-metre Peace Buddha for Europe has stood here since August 2017.",
+          "visitNotes": "According to the tourism page it is open Monday to Friday 9:00 to 18:00 and on weekends and public holidays 10:00 to 18:00. Ticket prices are not on the pages read. The operator's site mentions modernisation of the greenhouse climate control; the current status has not been checked.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Deliusweg 40"
+            },
+            {
+              "label": "Peace Buddha",
+              "value": "2.4 m"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "botanika - Bremen's World of Nature Discovery",
+          "canonicalUrl": "https://www.bremen.eu/botanika-the-gruene-science-center",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "botanika Bremen",
+          "title": "botanika Bremen: Bremens große Entdeckerwelt",
+          "canonicalUrl": "https://www.botanika-bremen.de/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "focke-museum-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0924136,
+        "lng": 8.8640052
+      },
+      "durationMinutes": 90,
+      "environment": "mixed",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "history",
+        "playmobil"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Focke Museum",
+          "shortDescription": "Bremer Landesmuseum für Kunst und Kulturgeschichte mit Park und Mühle.",
+          "description": "Das Focke Museum ist das Bremer Landesmuseum für Kunst und Kulturgeschichte. Aktuell läuft die PLAYMOBIL-Ausstellung „stadtgeschichte(n)“ bis zum 30. Dezember 2027. Zum Museum gehören ein Park mit der Mühle Oberneuland und ein Café.",
+          "visitNotes": "Geöffnet Donnerstag bis Sonntag 10 bis 17 Uhr, montags bis mittwochs geschlossen. Das Haupthaus wird umgebaut: Stadtgeschichts-Ausstellung und Schaumagazin sind bis 2028 geschlossen. Für die PLAYMOBIL-Ausstellung kostet das Ticket online 10 Euro (ermäßigt 8, Familie 15) und an der Museumskasse 12 Euro (ermäßigt 10, Familie 16); Kinder und Jugendliche bis 18 Jahre haben freien Eintritt. Über den Jahreswechsel: 24., 25. und 31. Dezember 2026 geschlossen, 1. Januar 2027 von 12 bis 17 Uhr.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Schwachhauser Heerstr. 240"
+            },
+            {
+              "label": "Haupthaus",
+              "value": "bis 2028 geschlossen"
+            }
+          ]
+        },
+        "en": {
+          "name": "Focke Museum",
+          "shortDescription": "Bremen's state museum for art and cultural history, with a park and a mill.",
+          "description": "The Focke Museum is Bremen's state museum for art and cultural history. Its current PLAYMOBIL exhibition \"stadtgeschichte(n)\" runs until 30 December 2027. The museum has a park with the Mühle Oberneuland mill and a café.",
+          "visitNotes": "Open Thursday to Sunday 10:00 to 17:00, closed Monday to Wednesday. The main house is being rebuilt: the city-history exhibition and the Schaumagazin are closed until 2028. For the PLAYMOBIL exhibition a ticket costs 10 euros online (8 reduced, 15 family) and 12 euros at the box office (10 reduced, 16 family); children and young people up to 18 enter free. Around New Year: closed 24, 25 and 31 December 2026, open 12:00 to 17:00 on 1 January 2027.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Schwachhauser Heerstr. 240"
+            },
+            {
+              "label": "Main house",
+              "value": "closed until 2028"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Focke Museum",
+          "title": "Focke Museum – Bremer Landesmuseum für Kunst und Kulturgeschichte",
+          "canonicalUrl": "https://www.focke-museum.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Focke Museum",
+          "title": "Öffnungszeiten",
+          "canonicalUrl": "https://www.focke-museum.de/besuch/oeffnungszeiten/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Focke Museum",
+          "title": "Eintrittspreise",
+          "canonicalUrl": "https://www.focke-museum.de/besuch/eintrittspreise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "weserburg-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0765021,
+        "lng": 8.799022
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "modern-art",
+        "teerhof"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Weserburg Museum für moderne Kunst",
+          "shortDescription": "Museum für zeitgenössische Kunst auf der Weserinsel Teerhof.",
+          "description": "Die Weserburg liegt auf dem Teerhof, einer Insel zwischen zwei Weserarmen, in Gehweite zur Altstadt. Das Museum besitzt eine Sammlung von Künstlerpublikationen und Archiven. Es gibt außerdem einen Buchladen und das Café flux.",
+          "visitNotes": "Geöffnet Dienstag bis Sonntag 11 bis 18 Uhr, montags geschlossen. Geschlossen am Karfreitag, Ostermontag, 1. Mai, Pfingstmontag, 24., 25. und 31. Dezember sowie 1. Januar. Eintritt 12 Euro, ermäßigt 6 Euro; frei für unter 18-Jährige, Arbeitssuchende und Leistungsbeziehende. Kombiticket mit der GAK: 13 Euro, ermäßigt 7 Euro.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Teerhof 20"
+            },
+            {
+              "label": "Ruhetag",
+              "value": "Montag"
+            }
+          ]
+        },
+        "en": {
+          "name": "Weserburg Museum of Modern Art",
+          "shortDescription": "A contemporary art museum on the Weser island of Teerhof.",
+          "description": "The Weserburg stands on the Teerhof, an island between two arms of the Weser, within walking distance of the old town. The museum holds a collection of artists' publications and archives. It also has a bookshop and the café flux.",
+          "visitNotes": "Open Tuesday to Sunday 11:00 to 18:00, closed Mondays. Closed on Good Friday, Easter Monday, 1 May, Whit Monday, 24, 25 and 31 December and 1 January. Admission is 12 euros, 6 reduced; free for under-18s, job seekers and benefit recipients. Combined ticket with the GAK: 13 euros, 7 reduced.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Teerhof 20"
+            },
+            {
+              "label": "Closed",
+              "value": "Monday"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Weserburg Museum für moderne Kunst",
+          "title": "Preise und Öffnungszeiten",
+          "canonicalUrl": "https://weserburg.de/besuch/preise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "buergerpark-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0940564,
+        "lng": 8.8233515
+      },
+      "durationMinutes": 90,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "park",
+        "nature",
+        "walk"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Bürgerpark Bremen",
+          "shortDescription": "Rund 200 Hektar großer Park nahe dem Hauptbahnhof.",
+          "description": "Der Bürgerpark ist etwa 200 Hektar groß und bildet zusammen mit dem angrenzenden Stadtwald den größten zusammenhängenden Park Bremens. Er liegt nahe dem Hauptbahnhof. Der Bau begann am 28. Juni 1866, 2016 wurde das 150-jährige Bestehen gefeiert.",
+          "visitNotes": "Laut Tourismusübersicht gibt es unter anderem Tiergehege, Bootsverleih, Boulebahnen und eine Finnbahn. Öffnungszeiten und Eintritt stehen nicht auf den gelesenen Seiten.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "ca. 200 ha"
+            },
+            {
+              "label": "Baubeginn",
+              "value": "28. Juni 1866"
+            }
+          ]
+        },
+        "en": {
+          "name": "Bürgerpark Bremen",
+          "shortDescription": "A park of about 200 hectares near the main station.",
+          "description": "The Bürgerpark covers about 200 hectares and, together with the adjoining Stadtwald, is Bremen's largest contiguous park. It lies close to the main railway station. Construction began on 28 June 1866, and the park celebrated its 150th anniversary in 2016.",
+          "visitNotes": "According to the tourism overview the park has animal enclosures, boat hire, boules courts and a Finnbahn running track. Opening hours and admission are not on the pages read.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "about 200 ha"
+            },
+            {
+              "label": "Construction began",
+              "value": "28 June 1866"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Bürgerpark Bremen",
+          "canonicalUrl": "https://www.bremen.eu/tourism/activities/parks-and-recreation/buergerpark",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "gerhard-marcks-haus",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0726765,
+        "lng": 8.8146361
+      },
+      "durationMinutes": 75,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "sculpture",
+        "art"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Gerhard-Marcks-Haus",
+          "shortDescription": "Museum für Bildhauerei mit dem Nachlass von Gerhard Marcks.",
+          "description": "Das Gerhard-Marcks-Haus ist das Museum für Bildhauerei in Bremen. Es bewahrt einen großen Teil des künstlerischen Nachlasses des Bildhauers Gerhard Marcks, darunter rund 425 Skulpturen, etwa 15.000 Zeichnungen und mehr als 1.000 Druckgrafiken. Das Haus wurde 1971 eröffnet.",
+          "visitNotes": "Geöffnet Dienstag, Mittwoch, Freitag bis Sonntag 10 bis 18 Uhr, donnerstags 10 bis 21 Uhr, montags geschlossen. Am 24. und 31. Dezember geschlossen, am 1. Januar 13 bis 18 Uhr. Der ermäßigte Eintritt von 5 Euro gilt für alle, wer das Haus unterstützen möchte, zahlt 10 Euro. Unter 18-Jährige haben freien Eintritt, ebenso alle am ersten Donnerstag im Monat. Öffentliche Führungen sind kostenlos (donnerstags 17 Uhr, sonntags 12 Uhr).",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Am Wall 208"
+            },
+            {
+              "label": "Eröffnet",
+              "value": "1971"
+            }
+          ]
+        },
+        "en": {
+          "name": "Gerhard-Marcks-Haus",
+          "shortDescription": "A sculpture museum holding the estate of Gerhard Marcks.",
+          "description": "The Gerhard-Marcks-Haus is Bremen's museum for sculpture. It holds a large part of the artistic estate of the sculptor Gerhard Marcks, including about 425 sculptures, roughly 15,000 drawings and more than 1,000 prints. The museum opened in 1971.",
+          "visitNotes": "Open Tuesday, Wednesday and Friday to Sunday 10:00 to 18:00, Thursday 10:00 to 21:00, closed Mondays. Closed on 24 and 31 December, open 13:00 to 18:00 on 1 January. Reduced admission of 5 euros applies to everyone; supporters pay 10 euros. Under-18s enter free, and so does everyone on the first Thursday of the month. Public guided tours are free (Thursday 17:00, Sunday 12:00).",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Am Wall 208"
+            },
+            {
+              "label": "Opened",
+              "value": "1971"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Gerhard-Marcks-Haus",
+          "title": "Gerhard-Marcks-Haus",
+          "canonicalUrl": "https://www.marcks.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Gerhard-Marcks-Haus",
+          "title": "Öffnungszeiten und Preise",
+          "canonicalUrl": "https://marcks.de/besuch/oeffnungszeiten-preise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "paula-modersohn-becker-museum",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.075184,
+        "lng": 8.8060576
+      },
+      "durationMinutes": 75,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "art",
+        "boettcherstrasse"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Paula Modersohn-Becker Museum",
+          "shortDescription": "Museum in der Böttcherstraße, getragen von den Museen Böttcherstraße.",
+          "description": "Das Paula Modersohn-Becker Museum gehört zu den Museen Böttcherstraße, zu denen auch das Ludwig Roselius Museum und die Sammlung Bernhard Hoetger zählen. Aktuell läuft die Ausstellung „AURA“ zu Paula Modersohn-Beckers Porträts vom 14. November 2026 bis 21. Februar 2027. Für 2027 ist eine Ausstellung zu den Blauen Reiterinnen angekündigt (13. März bis 29. August).",
+          "visitNotes": "Geöffnet Dienstag bis Sonntag 11 bis 18 Uhr, montags geschlossen. 24. und 31. Dezember 2026 geschlossen, 25. und 26. Dezember sowie 1. Januar 2027 13 bis 18 Uhr. Eintritt 12 Euro, ermäßigt 8 Euro; Kinder und Jugendliche bis 17 Jahre frei. Laut Seite gibt es wegen des denkmalgeschützten Hauses keinen barrierefreien Zugang und noch keinen Aufzug.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Böttcherstraße 6"
+            },
+            {
+              "label": "Eintritt",
+              "value": "12 € / 8 € ermäßigt"
+            }
+          ]
+        },
+        "en": {
+          "name": "Paula Modersohn-Becker Museum",
+          "shortDescription": "A museum on Böttcherstraße run by the Museen Böttcherstraße.",
+          "description": "The Paula Modersohn-Becker Museum is one of the Museen Böttcherstraße, which also include the Ludwig Roselius Museum and the Sammlung Bernhard Hoetger. The exhibition \"AURA\" on Paula Modersohn-Becker's portraits runs from 14 November 2026 to 21 February 2027. An exhibition on the Blaue Reiterinnen is announced for 2027 (13 March to 29 August).",
+          "visitNotes": "Open Tuesday to Sunday 11:00 to 18:00, closed Mondays. Closed 24 and 31 December 2026; open 13:00 to 18:00 on 25 and 26 December and 1 January 2027. Admission is 12 euros, 8 reduced; children and young people up to 17 are free. The page states there is no accessible entrance and no lift yet because of the listed building.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Böttcherstraße 6"
+            },
+            {
+              "label": "Admission",
+              "value": "€12 / €8 reduced"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Museen Böttcherstraße",
+          "title": "Museen Böttcherstraße",
+          "canonicalUrl": "https://www.museen-boettcherstrasse.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Museen Böttcherstraße",
+          "title": "Öffnungszeiten und Eintrittspreise",
+          "canonicalUrl": "https://www.museen-boettcherstrasse.de/information/oeffnungszeiten-und-eintrittspreise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "bremer-geschichtenhaus",
+      "category": "fun",
+      "coordinates": {
+        "lat": 53.0725805,
+        "lng": 8.8095492
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "tour",
+        "schnoor"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Bremer Geschichtenhaus",
+          "shortDescription": "Geführte Erlebnistour im Schnoor mit Schauspielern in historischen Kostümen.",
+          "description": "Das Bremer Geschichtenhaus liegt im Schnoorviertel. Schauspielerinnen und Schauspieler in historischen Kostümen führen interaktiv durch das Haus und erzählen Geschichten aus der Zeit von etwa der Mitte des 17. bis zum frühen 20. Jahrhundert. Die Darstellenden sind Langzeitarbeitslose, die der Verein bras e.V. ausbildet. Jede Führung ist live und fällt anders aus.",
+          "visitNotes": "Geöffnet Dienstag bis Freitag 11 bis 17 Uhr, samstags und sonntags 11:30 bis 17 Uhr, montags geschlossen; letzte Führung 16 Uhr. Eintritt laut Preisseite (Stand 8. Januar 2026): Erwachsene 11,80 Euro, Senioren 10,80 Euro, Kinder bis 16 Jahre 5 Euro, Familie 19,80 Euro.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Wüstestätte 10"
+            },
+            {
+              "label": "Ruhetag",
+              "value": "Montag"
+            }
+          ]
+        },
+        "en": {
+          "name": "Bremer Geschichtenhaus",
+          "shortDescription": "A guided experience in the Schnoor with actors in historical costume.",
+          "description": "The Bremer Geschichtenhaus is in the Schnoor quarter. Actors in historical costume lead interactive tours and tell stories from roughly the mid-17th to the early 20th century. The actors are long-term unemployed people trained by the association bras e.V. Every tour is live and differs each time.",
+          "visitNotes": "Open Tuesday to Friday 11:00 to 17:00, Saturday and Sunday 11:30 to 17:00, closed Mondays; last tour at 16:00. Admission per the price page (as of 8 January 2026): adults 11.80 euros, seniors 10.80, children up to 16 5 euros, family 19.80.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Wüstestätte 10"
+            },
+            {
+              "label": "Closed",
+              "value": "Monday"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "bras e.V. (Bremer Geschichtenhaus)",
+          "title": "Bremer Geschichtenhaus",
+          "canonicalUrl": "https://www.bremer-geschichtenhaus.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "bras e.V. (Bremer Geschichtenhaus)",
+          "title": "Preise",
+          "canonicalUrl": "https://bremer-geschichtenhaus.de/gaesteinfos/preise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "hafenmuseum-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0966555,
+        "lng": 8.7712718
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "harbour",
+        "ueberseestadt"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Hafenmuseum Bremen",
+          "shortDescription": "Mitmach-Museum zur Hafengeschichte im Speicher XI.",
+          "description": "Das Hafenmuseum Bremen befindet sich im Speicher XI in der Überseestadt. Die Dauerausstellung „Hafengeschichte zum Anfassen“ stellt Hafenarbeiter und ihre Berufe in den Mittelpunkt. Die zweite Dauerausstellung „Hafenwirtschaft heute“ zeigt Logistik, Warenströme und Hafenunternehmen der Gegenwart. Zum Haus gehören außerdem ein Museumsshop und das Restaurant PORT im Speicher XI.",
+          "visitNotes": "Geöffnet Dienstag bis Sonntag 11 bis 18 Uhr; ein Ruhetag am Montag ist nicht ausdrücklich genannt, die Seite führt ihn nur nicht auf. Eintritt 6 Euro, ermäßigt 4,50 Euro, Unterstützerticket 10 Euro; unter 18 Jahren frei. Die Seite nennt nur die Schließzeiten für 2025 (24., 25., 26. und 31. Dezember sowie 1. Januar); für 2026/27 ist nichts angegeben. Sonderausstellung „Auf den Punkt!“ vom 13. September 2026 bis 14. Februar 2027. Der Eingang ist stufenlos über die Rampe bei Hausnummer 4 erreichbar. Anfahrt: Straßenbahn 3 oder 5 bis Waller Ring (etwa 500 m) oder Bus 28 bis Hochschule für Künste (etwa 150 m).",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Am Speicher XI 1"
+            },
+            {
+              "label": "Eintritt",
+              "value": "6 € / 4,50 € ermäßigt"
+            }
+          ]
+        },
+        "en": {
+          "name": "Hafenmuseum Bremen",
+          "shortDescription": "A hands-on museum of harbour history in Speicher XI.",
+          "description": "The Hafenmuseum Bremen is housed in Speicher XI in the Überseestadt. Its permanent exhibition \"Hafengeschichte zum Anfassen\" puts harbour workers and their jobs at the centre. A second permanent exhibition, \"Hafenwirtschaft heute\", shows today's logistics, trade flows and harbour companies. The building also has a museum shop and the restaurant PORT im Speicher XI.",
+          "visitNotes": "Open Tuesday to Sunday 11:00 to 18:00; Monday is not listed on the page, which implies closed. Admission is 6 euros, 4.50 reduced, 10 as a supporter ticket; under-18s are free. The page lists closures for 2025 only (24, 25, 26 and 31 December and 1 January); nothing is given for 2026/27. Special exhibition \"Auf den Punkt!\" runs from 13 September 2026 to 14 February 2027. The entrance is step-free via the ramp at house number 4. Getting there: tram 3 or 5 to Waller Ring (about 500 m) or bus 28 to Hochschule für Künste (about 150 m).",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Am Speicher XI 1"
+            },
+            {
+              "label": "Admission",
+              "value": "€6 / €4.50 reduced"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Hafenmuseum Bremen",
+          "title": "Hafenmuseum Bremen",
+          "canonicalUrl": "https://www.hafenmuseum-bremen.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Hafenmuseum Bremen",
+          "title": "Besuch",
+          "canonicalUrl": "https://hafenmuseum-bremen.de/besuch/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "rhododendronpark-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0930073,
+        "lng": 8.8814416
+      },
+      "durationMinutes": 90,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "park",
+        "garden",
+        "nature"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Rhododendron-Park Bremen",
+          "shortDescription": "Etwa 46 Hektar großer Park mit über 10.000 Rhododendren und Azaleen.",
+          "description": "Der Rhododendron-Park umfasst rund 46 Hektar und mehr als 10.000 Rhododendren und Azaleen; die Tourismusseite zählt ihn zu den größten Parks dieser Art. In der Mitte liegt der Botanische Garten auf 3,2 Hektar mit über 6.500 Pflanzen, nach Themen geordnet. Die botanika befindet sich im Park.",
+          "visitNotes": "Die Hauptblüte ist im Mai und dauert etwa sechs Wochen, in manchen Jahren beginnt sie einige Wochen früher. Bremer Honig gibt es sonntags ab 11 Uhr an einem Verkaufswagen (Ende März bis Ende Oktober). Öffnungszeiten und Eintritt stehen nicht auf der gelesenen Seite.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "ca. 46 ha"
+            },
+            {
+              "label": "Botanischer Garten",
+              "value": "3,2 ha"
+            }
+          ]
+        },
+        "en": {
+          "name": "Rhododendron-Park Bremen",
+          "shortDescription": "A park of about 46 hectares with over 10,000 rhododendrons and azaleas.",
+          "description": "The Rhododendron-Park covers about 46 hectares with more than 10,000 rhododendron and azalea bushes; the tourism page calls it one of the largest parks of its kind. A Botanical Garden of 3.2 hectares with over 6,500 plants arranged by theme lies in the middle. The botanika nature centre is in the park.",
+          "visitNotes": "Peak bloom is in May and lasts about six weeks; in some years it starts a few weeks earlier. Bremen honey is sold from a van on Sundays from 11:00 (end of March to end of October). Opening hours and admission are not on the page read.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "about 46 ha"
+            },
+            {
+              "label": "Botanical Garden",
+              "value": "3.2 ha"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Rhododendron-Park Bremen",
+          "canonicalUrl": "https://www.bremen.eu/tourism/activities/parks-and-recreation/rhododendronpark",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "bremer-ratskeller",
+      "category": "eat",
+      "coordinates": {
+        "lat": 53.0760874,
+        "lng": 8.807377
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "restaurant",
+        "wine",
+        "unesco"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Bremer Ratskeller",
+          "shortDescription": "Weinrestaurant in den Gewölben unter dem Rathaus.",
+          "description": "Der Bremer Ratskeller liegt in den Gewölben unter dem Bremer Rathaus, das zum UNESCO-Welterbe gehört. Der Keller geht auf den mittelalterlichen städtischen Weinkeller zurück und zog beim Bau des Rathauses 1405 in die Gewölbe. Ausgeschenkt werden ausschließlich deutsche Weine aus allen 13 deutschen Anbaugebieten. Im Weinarchiv lagert nach Angaben der Seite der älteste Fasswein Deutschlands, ein Rüdesheimer von 1653. Es gibt Kellerführungen; für Gruppen werden die Varianten Classic (ein Wein), Selection (drei Weine) und Premium (fünf Weine und Schokolade) genannt.",
+          "visitNotes": "Das Restaurant ist täglich ab 11 Uhr geöffnet, die Küche montags bis donnerstags 12 bis 21:30 Uhr, freitags und samstags 12 bis 22 Uhr, sonntags 12 bis 21:30 Uhr. Am 24. Dezember 2026 ist Ruhetag, am 25. und 26. Dezember ist ab 11 Uhr geöffnet; Neujahr ist Ruhetag. Preise für Speisen und Führungen stehen auf den gelesenen Seiten nicht.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Am Markt"
+            },
+            {
+              "label": "Rathaus",
+              "value": "1405"
+            }
+          ]
+        },
+        "en": {
+          "name": "Bremer Ratskeller",
+          "shortDescription": "A wine restaurant in the vaults beneath the town hall.",
+          "description": "The Bremer Ratskeller lies in the vaults beneath Bremen's town hall, a UNESCO World Heritage Site. The cellar goes back to the medieval municipal wine cellar and moved into the vaults when the town hall was built in 1405. Only German wines are served, from all 13 German wine-growing regions. According to the page, the wine archive holds the oldest cask wine in Germany, a Rüdesheim wine from 1653. Cellar tours are offered; for groups the variants Classic (one wine), Selection (three wines) and Premium (five wines and chocolate) are listed.",
+          "visitNotes": "The restaurant opens daily from 11:00; the kitchen serves Monday to Thursday 12:00 to 21:30, Friday and Saturday 12:00 to 22:00 and Sunday 12:00 to 21:30. 24 December 2026 is a closed day, it opens from 11:00 on 25 and 26 December, and New Year's Day is a closed day. Prices for food and tours are not on the pages read.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Am Markt"
+            },
+            {
+              "label": "Town hall",
+              "value": "1405"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Bremen Ratskeller - A Look into the Vaults of the Town Hall",
+          "canonicalUrl": "https://www.bremen.eu/tourism/sights/bremen-ratskeller",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Bremer Ratskeller",
+          "title": "Anfahrt und Öffnungszeiten",
+          "canonicalUrl": "https://www.ratskeller-bremen.de/wir/anfahrt-oeffnungszeiten/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "metalhenge-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.1193444,
+        "lng": 8.8072422
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "viewpoint",
+        "outdoor",
+        "landfill"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Metalhenge",
+          "shortDescription": "Aussichtspunkt auf einer ehemaligen Mülldeponie in Walle.",
+          "description": "Metalhenge ist ein 40 Meter hoher Aussichtspunkt auf einer ehemaligen Mülldeponie, dem „Müllberg“, in Bremen-Walle. Er ist Teil der Liste der besten Aussichtspunkte der Stadt auf der Tourismusseite.",
+          "visitNotes": "Laut Tourismusseite ist der Aussichtspunkt an 365 Tagen im Jahr rund um die Uhr zugänglich. Die Seite nennt als Adresse den Fahrwiesendamm in Walle und gibt keinen Eintrittspreis an.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Höhe",
+              "value": "40 m"
+            },
+            {
+              "label": "Zugang",
+              "value": "rund um die Uhr"
+            }
+          ]
+        },
+        "en": {
+          "name": "Metalhenge",
+          "shortDescription": "A viewpoint on a former landfill in Walle.",
+          "description": "Metalhenge is a 40-metre-high viewpoint on a former landfill, the \"trash mountain\", in Bremen-Walle. It is one of the best viewpoints in the city listed on the tourism page.",
+          "visitNotes": "According to the tourism page the viewpoint is accessible around the clock, 365 days a year. The page gives Fahrwiesendamm in Walle as the address and states no admission price.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Height",
+              "value": "40 m"
+            },
+            {
+              "label": "Access",
+              "value": "around the clock"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Best Views in Bremen",
+          "canonicalUrl": "https://www.bremen.eu/best-views-in-bremen",
           "verifiedAt": "2026-12-27"
         }
       ]
