@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Bremen draft with 8 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu). The bremen.eu pages give no address, hours or prices, so pricing and status are unknown. St. Petri Dom is left out: no official page was read. Rathaus und Roland uses the Roland's OpenStreetMap point; the new coordinates are OpenStreetMap points too. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Bremen draft with 12 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu, focke-museum.de, weserburg.de, botanika-bremen.de). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error and no other official page was read. Überseestadt is an area and was not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -541,6 +541,272 @@
           "publisher": "Bremen Tourismus (bremen.eu)",
           "title": "Übersee-Museum Bremen - Ethnology, Trade and Natural History",
           "canonicalUrl": "https://www.bremen.eu/uebersee-museum-bremen",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "botanika-bremen",
+      "category": "fun",
+      "coordinates": {
+        "lat": 53.0935269,
+        "lng": 8.8859887
+      },
+      "durationMinutes": 120,
+      "environment": "mixed",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "garden",
+        "family",
+        "nature"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "botanika Bremen",
+          "shortDescription": "Entdeckerwelt mit Gewächshäusern, Japanischem Garten und Schmetterlingshaus.",
+          "description": "Die botanika liegt in der Umgebung des Rhododendron-Parks und widmet sich Pflanzenökologie und Artenvielfalt. Es gibt ein asiatisch gestaltetes Gewächshaus (Borneo, Neuguinea, Himalaya), einen Japanischen Garten und ein Schmetterlingshaus. Das Entdeckerzentrum bietet interaktive Stationen. Ein 2,4 Meter großer Friedensbuddha für Europa steht seit August 2017 hier.",
+          "visitNotes": "Laut Tourismusseite geöffnet Montag bis Freitag 9 bis 18 Uhr, samstags, sonntags und feiertags 10 bis 18 Uhr. Eintrittspreise stehen nicht auf den gelesenen Seiten. Die Betreiberseite erwähnt eine Modernisierung der Gewächshaus-Klimatechnik; der aktuelle Stand ist nicht geprüft.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Deliusweg 40"
+            },
+            {
+              "label": "Friedensbuddha",
+              "value": "2,4 m"
+            }
+          ]
+        },
+        "en": {
+          "name": "botanika Bremen",
+          "shortDescription": "A discovery world with greenhouses, a Japanese garden and a butterfly house.",
+          "description": "botanika lies in the surroundings of the Rhododendron Park and focuses on plant ecology and biodiversity. It has an Asian-themed greenhouse (Borneo, New Guinea, Himalaya), a Japanese garden and a butterfly house. The Discovery Centre offers interactive stations. A 2.4-metre Peace Buddha for Europe has stood here since August 2017.",
+          "visitNotes": "According to the tourism page it is open Monday to Friday 9:00 to 18:00 and on weekends and public holidays 10:00 to 18:00. Ticket prices are not on the pages read. The operator's site mentions modernisation of the greenhouse climate control; the current status has not been checked.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Deliusweg 40"
+            },
+            {
+              "label": "Peace Buddha",
+              "value": "2.4 m"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "botanika - Bremen's World of Nature Discovery",
+          "canonicalUrl": "https://www.bremen.eu/botanika-the-gruene-science-center",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "botanika Bremen",
+          "title": "botanika Bremen: Bremens große Entdeckerwelt",
+          "canonicalUrl": "https://www.botanika-bremen.de/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "focke-museum-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0924136,
+        "lng": 8.8640052
+      },
+      "durationMinutes": 90,
+      "environment": "mixed",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "history",
+        "playmobil"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Focke Museum",
+          "shortDescription": "Bremer Landesmuseum für Kunst und Kulturgeschichte mit Park und Mühle.",
+          "description": "Das Focke Museum ist das Bremer Landesmuseum für Kunst und Kulturgeschichte. Aktuell läuft die PLAYMOBIL-Ausstellung „stadtgeschichte(n)“ bis zum 30. Dezember 2027. Zum Museum gehören ein Park mit der Mühle Oberneuland und ein Café.",
+          "visitNotes": "Geöffnet Donnerstag bis Sonntag 10 bis 17 Uhr, montags bis mittwochs geschlossen. Das Haupthaus wird umgebaut: Stadtgeschichts-Ausstellung und Schaumagazin sind bis 2028 geschlossen. Für die PLAYMOBIL-Ausstellung kostet das Ticket online 10 Euro (ermäßigt 8, Familie 15) und an der Museumskasse 12 Euro (ermäßigt 10, Familie 16); Kinder und Jugendliche bis 18 Jahre haben freien Eintritt. Über den Jahreswechsel: 24., 25. und 31. Dezember 2026 geschlossen, 1. Januar 2027 von 12 bis 17 Uhr.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Schwachhauser Heerstr. 240"
+            },
+            {
+              "label": "Haupthaus",
+              "value": "bis 2028 geschlossen"
+            }
+          ]
+        },
+        "en": {
+          "name": "Focke Museum",
+          "shortDescription": "Bremen's state museum for art and cultural history, with a park and a mill.",
+          "description": "The Focke Museum is Bremen's state museum for art and cultural history. Its current PLAYMOBIL exhibition \"stadtgeschichte(n)\" runs until 30 December 2027. The museum has a park with the Mühle Oberneuland mill and a café.",
+          "visitNotes": "Open Thursday to Sunday 10:00 to 17:00, closed Monday to Wednesday. The main house is being rebuilt: the city-history exhibition and the Schaumagazin are closed until 2028. For the PLAYMOBIL exhibition a ticket costs 10 euros online (8 reduced, 15 family) and 12 euros at the box office (10 reduced, 16 family); children and young people up to 18 enter free. Around New Year: closed 24, 25 and 31 December 2026, open 12:00 to 17:00 on 1 January 2027.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Schwachhauser Heerstr. 240"
+            },
+            {
+              "label": "Main house",
+              "value": "closed until 2028"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Focke Museum",
+          "title": "Focke Museum – Bremer Landesmuseum für Kunst und Kulturgeschichte",
+          "canonicalUrl": "https://www.focke-museum.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Focke Museum",
+          "title": "Öffnungszeiten",
+          "canonicalUrl": "https://www.focke-museum.de/besuch/oeffnungszeiten/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Focke Museum",
+          "title": "Eintrittspreise",
+          "canonicalUrl": "https://www.focke-museum.de/besuch/eintrittspreise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "weserburg-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0765021,
+        "lng": 8.799022
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "modern-art",
+        "teerhof"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Weserburg Museum für moderne Kunst",
+          "shortDescription": "Museum für zeitgenössische Kunst auf der Weserinsel Teerhof.",
+          "description": "Die Weserburg liegt auf dem Teerhof, einer Insel zwischen zwei Weserarmen, in Gehweite zur Altstadt. Das Museum besitzt eine Sammlung von Künstlerpublikationen und Archiven. Es gibt außerdem einen Buchladen und das Café flux.",
+          "visitNotes": "Geöffnet Dienstag bis Sonntag 11 bis 18 Uhr, montags geschlossen. Geschlossen am Karfreitag, Ostermontag, 1. Mai, Pfingstmontag, 24., 25. und 31. Dezember sowie 1. Januar. Eintritt 12 Euro, ermäßigt 6 Euro; frei für unter 18-Jährige, Arbeitssuchende und Leistungsbeziehende. Kombiticket mit der GAK: 13 Euro, ermäßigt 7 Euro.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Teerhof 20"
+            },
+            {
+              "label": "Ruhetag",
+              "value": "Montag"
+            }
+          ]
+        },
+        "en": {
+          "name": "Weserburg Museum of Modern Art",
+          "shortDescription": "A contemporary art museum on the Weser island of Teerhof.",
+          "description": "The Weserburg stands on the Teerhof, an island between two arms of the Weser, within walking distance of the old town. The museum holds a collection of artists' publications and archives. It also has a bookshop and the café flux.",
+          "visitNotes": "Open Tuesday to Sunday 11:00 to 18:00, closed Mondays. Closed on Good Friday, Easter Monday, 1 May, Whit Monday, 24, 25 and 31 December and 1 January. Admission is 12 euros, 6 reduced; free for under-18s, job seekers and benefit recipients. Combined ticket with the GAK: 13 euros, 7 reduced.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Teerhof 20"
+            },
+            {
+              "label": "Closed",
+              "value": "Monday"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Weserburg Museum für moderne Kunst",
+          "title": "Preise und Öffnungszeiten",
+          "canonicalUrl": "https://weserburg.de/besuch/preise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "buergerpark-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0940564,
+        "lng": 8.8233515
+      },
+      "durationMinutes": 90,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "park",
+        "nature",
+        "walk"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Bürgerpark Bremen",
+          "shortDescription": "Rund 200 Hektar großer Park nahe dem Hauptbahnhof.",
+          "description": "Der Bürgerpark ist etwa 200 Hektar groß und bildet zusammen mit dem angrenzenden Stadtwald den größten zusammenhängenden Park Bremens. Er liegt nahe dem Hauptbahnhof. Der Bau begann am 28. Juni 1866, 2016 wurde das 150-jährige Bestehen gefeiert.",
+          "visitNotes": "Laut Tourismusübersicht gibt es unter anderem Tiergehege, Bootsverleih, Boulebahnen und eine Finnbahn. Öffnungszeiten und Eintritt stehen nicht auf den gelesenen Seiten.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "ca. 200 ha"
+            },
+            {
+              "label": "Baubeginn",
+              "value": "28. Juni 1866"
+            }
+          ]
+        },
+        "en": {
+          "name": "Bürgerpark Bremen",
+          "shortDescription": "A park of about 200 hectares near the main station.",
+          "description": "The Bürgerpark covers about 200 hectares and, together with the adjoining Stadtwald, is Bremen's largest contiguous park. It lies close to the main railway station. Construction began on 28 June 1866, and the park celebrated its 150th anniversary in 2016.",
+          "visitNotes": "According to the tourism overview the park has animal enclosures, boat hire, boules courts and a Finnbahn running track. Opening hours and admission are not on the pages read.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "about 200 ha"
+            },
+            {
+              "label": "Construction began",
+              "value": "28 June 1866"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Bürgerpark Bremen",
+          "canonicalUrl": "https://www.bremen.eu/tourism/activities/parks-and-recreation/buergerpark",
           "verifiedAt": "2026-12-27"
         }
       ]
