@@ -2,12 +2,13 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 import { eq } from "drizzle-orm";
-import { createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { AUTH_MIN_PASSWORD_LENGTH, AUTH_MAX_PASSWORD_LENGTH } from "@citywalk/traveler-core";
 
 import * as authSchema from "@/db/authSchema";
 import { getDb } from "@/db/client";
 import { getBetterAuthEnvironment } from "@/lib/auth/env";
+import { allowAuthEmailAttempt, authIpAddressHeaders, authRateLimitStorage } from "@/lib/auth/rateLimit";
 import { getCitywalkSocialAuthConfiguration } from "@/lib/auth/socialProviders.server";
 import { getStaffHosts } from "@/lib/staffHosts";
 
@@ -33,6 +34,7 @@ export function createCitywalkAuth(
   const hasSocialProviders =
     Boolean(socialAuth.socialProviders.google) ||
     Boolean(socialAuth.socialProviders.apple);
+  const ipAddressHeaders = authIpAddressHeaders();
 
   return betterAuth({
     appName: "CITYWALK",
@@ -45,6 +47,12 @@ export function createCitywalkAuth(
       ...(staffHosts ? [staffHosts.admin, staffHosts.partner] : []),
     ],
     plugins: [expo()],
+    // On the Worker, do not depend on the library's NODE_ENV check.
+    rateLimit: {
+      ...(process.env.CITYWALK_DATABASE_RUNTIME === "hyperdrive" ? { enabled: true } : {}),
+      customStorage: authRateLimitStorage,
+    },
+    ...(ipAddressHeaders ? { advanced: { ipAddress: { ipAddressHeaders } } } : {}),
     ...(hasSocialProviders
       ? { socialProviders: socialAuth.socialProviders }
       : {}),
@@ -66,6 +74,9 @@ export function createCitywalkAuth(
     // The factory also supports the existing plain-Node admin bootstrap. Load
     // Next/server-only recovery dependencies only for a recovery request.
     hooks: { before: createAuthMiddleware(async ctx => {
+      if (!await allowAuthEmailAttempt(ctx.path, ctx.body?.email)) {
+        throw new APIError("TOO_MANY_REQUESTS", { code: "RATE_LIMITED", message: "Request temporarily unavailable." });
+      }
       if (ctx.path !== "/request-password-reset" && ctx.path !== "/reset-password") return;
       return (await import("./lifecycle/hooks.server")).lifecycleBefore(ctx);
     }) },
