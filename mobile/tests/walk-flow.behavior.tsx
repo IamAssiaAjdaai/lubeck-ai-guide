@@ -48,6 +48,8 @@ const mocks = vi.hoisted(() => ({
     minutes: 60 | 90 | 120 | 180;
   },
   loadTravelerStyle: vi.fn(),
+  freeWalkUsed: false,
+  markFreeWalkUsed: vi.fn(),
 }));
 
 vi.mock("../src/hooks/useAccountWalks", () => ({ useAccountWalks: () => { const [, refresh] = React.useReducer(n => n + 1, 0); useEffect(() => subscribeAccountWalks(() => refresh()), []); return { userId: mocks.guest ? undefined : "test-user", walks: mocks.saved, loading: false, error: false, refresh: vi.fn() }; } }));
@@ -55,6 +57,7 @@ vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: { getSession: async
 vi.mock("../src/lib/travelerStyle", () => ({
   loadTravelerStyle: mocks.loadTravelerStyle,
 }));
+vi.mock("../src/lib/freeWalk", () => ({ freeWalkUsed: async () => mocks.freeWalkUsed, markFreeWalkUsed: mocks.markFreeWalkUsed }));
 vi.mock("../src/lib/api/instance", () => ({ citywalkApi: { fetchAuthenticated: async (_path: string, init: RequestInit) => {
   if (init.method === "GET") return Response.json({ walks: mocks.saved.map(w => ({ id: w.id, route: { citySlug: w.citySlug, stopSlugs: [...w.visited, ...w.remaining], settings: w.settings, finish: w.finish }, createdAt: "2026-09-27T00:00:00Z", updatedAt: "2026-09-27T00:00:00Z" })) });
   const { route, id } = JSON.parse(init.body as string);
@@ -431,7 +434,7 @@ afterEach(() => {
   mocks.current = undefined; mocks.changed = undefined; mocks.saved = [];
   mocks.slotLoaded = false; mocks.rawOverride = undefined; mocks.writeThenReject = false; mocks.readSlot.mockReset();
   vi.clearAllMocks();
-  mocks.locale = "en"; mocks.guest = false;
+  mocks.locale = "en"; mocks.guest = false; mocks.freeWalkUsed = false;
   mocks.contentStatus = "available";
   mocks.travelerStyle = {
     interests: ["history", "architecture"],
@@ -2137,5 +2140,48 @@ describe("Android Back focus guard — real stack reduction", () => {
     expect(mocks.backHandlers).toHaveLength(2); view.unmount(); expect(mocks.backHandlers).toHaveLength(1);
     act(() => { h.dispatch(StackActions.push(hubName, { citySlug: "city" })); }); expect(h.back()).toBe(true);
     expect(h.stack.routes[0].key).toBe(h.owner); expect(h.stack.routes).toHaveLength(1);
+  });
+});
+
+describe("one free walk of the traveler's own without a City Pass", () => {
+  const flow = (authorizeNewWalk?: () => Promise<boolean>) =>
+    render(<NativeWalkFlow citySlug="city" cityName="City" places={places} authorizeNewWalk={authorizeNewWalk} />);
+  it("builds the first walk without asking and remembers it", async () => {
+    const authorize = vi.fn(async () => false);
+    flow(authorize); await preview();
+    expect(authorize).not.toHaveBeenCalled();
+    expect(mocks.markFreeWalkUsed).toHaveBeenCalledWith("city");
+  });
+  it("lets a City Pass holder build again", async () => {
+    mocks.freeWalkUsed = true;
+    const authorize = vi.fn(async () => true);
+    flow(authorize); await preview();
+    expect(authorize).toHaveBeenCalledOnce();
+  });
+  it("keeps the current walk when a second one is not authorized", async () => {
+    const authorize = vi.fn(async () => false);
+    flow(authorize); await preview();
+    mocks.freeWalkUsed = true;
+    const before = structuredClone(mocks.current), writes = mocks.persist.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: walkCopy("en").rebuild }));
+    await screen.findByText(translate("en", "cityPass.freeWalkUsed"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mocks.current).toEqual(before);
+    expect(mocks.persist).toHaveBeenCalledTimes(writes);
+  });
+  it("builds no second walk when the pass is declined", async () => {
+    mocks.freeWalkUsed = true;
+    const authorize = vi.fn(async () => false);
+    flow(authorize);
+    const t = walkCopy("en");
+    await screen.findByRole("button", { name: t.continue });
+    if (screen.queryByTestId("interest-entry")) fireEvent.click(screen.getByRole("button", { name: t.continue }));
+    fireEvent.click(screen.getByRole("button", { name: t.continue }));
+    if (screen.queryByTestId("location-entry")) fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    if (screen.queryByRole("button", { name: t.continue })) fireEvent.click(screen.getByRole("button", { name: t.continue }));
+    fireEvent.click(await screen.findByRole("button", { name: t.buildAction }));
+    await screen.findByText(translate("en", "cityPass.freeWalkUsed"));
+    expect(screen.queryByRole("button", { name: t.startWalk })).toBeNull();
+    expect(mocks.current).toBeUndefined();
   });
 });

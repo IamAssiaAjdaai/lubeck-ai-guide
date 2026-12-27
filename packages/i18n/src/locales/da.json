@@ -618,6 +618,7 @@
     "expires": "Udløber"
   },
   "cityPass": {
+    "freeWalkUsed": "Du har brugt din gratis gåtur. Med City Pass kan du lave så mange, du vil.",
     "walkLocked": "Denne gåtur er en del af City Pass.",
     "audioLocked": "Lyden til dette sted er en del af City Pass.",
     "get": "Få City Pass",
@@ -669,7 +670,7 @@
     "continue": "Fortsæt",
     "account": "Log ind eller opret en konto først. Dit City Pass knyttes til den.",
     "benefits": {
-      "walks": "Alle færdige gåture i {city}",
+      "walks": "Alle færdige gåture i {city} og så mange egne, du vil",
       "audio": "Lyd ved alle steder med en optagelse på dit sprog",
       "guide": "Op til {paid} spørgsmål til AI-guiden på 24 timer i stedet for {free}",
       "duration": "72 timer fra købet",
