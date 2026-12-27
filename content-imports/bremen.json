@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Bremen draft with 12 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu, focke-museum.de, weserburg.de, botanika-bremen.de). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error and no other official page was read. Überseestadt is an area and was not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Bremen draft with 15 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu and the operators' own sites). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error. Wilhelm Wagenfeld Haus and Hafenmuseum Speicher XI are left out: no official page could be read. Überseestadt is an area and was not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -807,6 +807,210 @@
           "publisher": "Bremen Tourismus (bremen.eu)",
           "title": "Bürgerpark Bremen",
           "canonicalUrl": "https://www.bremen.eu/tourism/activities/parks-and-recreation/buergerpark",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "gerhard-marcks-haus",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0726765,
+        "lng": 8.8146361
+      },
+      "durationMinutes": 75,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "sculpture",
+        "art"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Gerhard-Marcks-Haus",
+          "shortDescription": "Museum für Bildhauerei mit dem Nachlass von Gerhard Marcks.",
+          "description": "Das Gerhard-Marcks-Haus ist das Museum für Bildhauerei in Bremen. Es bewahrt einen großen Teil des künstlerischen Nachlasses des Bildhauers Gerhard Marcks, darunter rund 425 Skulpturen, etwa 15.000 Zeichnungen und mehr als 1.000 Druckgrafiken. Das Haus wurde 1971 eröffnet.",
+          "visitNotes": "Geöffnet Dienstag, Mittwoch, Freitag bis Sonntag 10 bis 18 Uhr, donnerstags 10 bis 21 Uhr, montags geschlossen. Am 24. und 31. Dezember geschlossen, am 1. Januar 13 bis 18 Uhr. Der ermäßigte Eintritt von 5 Euro gilt für alle, wer das Haus unterstützen möchte, zahlt 10 Euro. Unter 18-Jährige haben freien Eintritt, ebenso alle am ersten Donnerstag im Monat. Öffentliche Führungen sind kostenlos (donnerstags 17 Uhr, sonntags 12 Uhr).",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Am Wall 208"
+            },
+            {
+              "label": "Eröffnet",
+              "value": "1971"
+            }
+          ]
+        },
+        "en": {
+          "name": "Gerhard-Marcks-Haus",
+          "shortDescription": "A sculpture museum holding the estate of Gerhard Marcks.",
+          "description": "The Gerhard-Marcks-Haus is Bremen's museum for sculpture. It holds a large part of the artistic estate of the sculptor Gerhard Marcks, including about 425 sculptures, roughly 15,000 drawings and more than 1,000 prints. The museum opened in 1971.",
+          "visitNotes": "Open Tuesday, Wednesday and Friday to Sunday 10:00 to 18:00, Thursday 10:00 to 21:00, closed Mondays. Closed on 24 and 31 December, open 13:00 to 18:00 on 1 January. Reduced admission of 5 euros applies to everyone; supporters pay 10 euros. Under-18s enter free, and so does everyone on the first Thursday of the month. Public guided tours are free (Thursday 17:00, Sunday 12:00).",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Am Wall 208"
+            },
+            {
+              "label": "Opened",
+              "value": "1971"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Gerhard-Marcks-Haus",
+          "title": "Gerhard-Marcks-Haus",
+          "canonicalUrl": "https://www.marcks.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Gerhard-Marcks-Haus",
+          "title": "Öffnungszeiten und Preise",
+          "canonicalUrl": "https://marcks.de/besuch/oeffnungszeiten-preise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "paula-modersohn-becker-museum",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.075184,
+        "lng": 8.8060576
+      },
+      "durationMinutes": 75,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "art",
+        "boettcherstrasse"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Paula Modersohn-Becker Museum",
+          "shortDescription": "Museum in der Böttcherstraße, getragen von den Museen Böttcherstraße.",
+          "description": "Das Paula Modersohn-Becker Museum gehört zu den Museen Böttcherstraße, zu denen auch das Ludwig Roselius Museum und die Sammlung Bernhard Hoetger zählen. Aktuell läuft die Ausstellung „AURA“ zu Paula Modersohn-Beckers Porträts vom 14. November 2026 bis 21. Februar 2027. Für 2027 ist eine Ausstellung zu den Blauen Reiterinnen angekündigt (13. März bis 29. August).",
+          "visitNotes": "Geöffnet Dienstag bis Sonntag 11 bis 18 Uhr, montags geschlossen. 24. und 31. Dezember 2026 geschlossen, 25. und 26. Dezember sowie 1. Januar 2027 13 bis 18 Uhr. Eintritt 12 Euro, ermäßigt 8 Euro; Kinder und Jugendliche bis 17 Jahre frei. Laut Seite gibt es wegen des denkmalgeschützten Hauses keinen barrierefreien Zugang und noch keinen Aufzug.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Böttcherstraße 6"
+            },
+            {
+              "label": "Eintritt",
+              "value": "12 € / 8 € ermäßigt"
+            }
+          ]
+        },
+        "en": {
+          "name": "Paula Modersohn-Becker Museum",
+          "shortDescription": "A museum on Böttcherstraße run by the Museen Böttcherstraße.",
+          "description": "The Paula Modersohn-Becker Museum is one of the Museen Böttcherstraße, which also include the Ludwig Roselius Museum and the Sammlung Bernhard Hoetger. The exhibition \"AURA\" on Paula Modersohn-Becker's portraits runs from 14 November 2026 to 21 February 2027. An exhibition on the Blaue Reiterinnen is announced for 2027 (13 March to 29 August).",
+          "visitNotes": "Open Tuesday to Sunday 11:00 to 18:00, closed Mondays. Closed 24 and 31 December 2026; open 13:00 to 18:00 on 25 and 26 December and 1 January 2027. Admission is 12 euros, 8 reduced; children and young people up to 17 are free. The page states there is no accessible entrance and no lift yet because of the listed building.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Böttcherstraße 6"
+            },
+            {
+              "label": "Admission",
+              "value": "€12 / €8 reduced"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Museen Böttcherstraße",
+          "title": "Museen Böttcherstraße",
+          "canonicalUrl": "https://www.museen-boettcherstrasse.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "Museen Böttcherstraße",
+          "title": "Öffnungszeiten und Eintrittspreise",
+          "canonicalUrl": "https://www.museen-boettcherstrasse.de/information/oeffnungszeiten-und-eintrittspreise/",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "bremer-geschichtenhaus",
+      "category": "fun",
+      "coordinates": {
+        "lat": 53.0725805,
+        "lng": 8.8095492
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "tour",
+        "schnoor"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Bremer Geschichtenhaus",
+          "shortDescription": "Geführte Erlebnistour im Schnoor mit Schauspielern in historischen Kostümen.",
+          "description": "Das Bremer Geschichtenhaus liegt im Schnoorviertel. Schauspielerinnen und Schauspieler in historischen Kostümen führen interaktiv durch das Haus und erzählen Geschichten aus der Zeit von etwa der Mitte des 17. bis zum frühen 20. Jahrhundert. Die Darstellenden sind Langzeitarbeitslose, die der Verein bras e.V. ausbildet. Jede Führung ist live und fällt anders aus.",
+          "visitNotes": "Geöffnet Dienstag bis Freitag 11 bis 17 Uhr, samstags und sonntags 11:30 bis 17 Uhr, montags geschlossen; letzte Führung 16 Uhr. Eintritt laut Preisseite (Stand 8. Januar 2026): Erwachsene 11,80 Euro, Senioren 10,80 Euro, Kinder bis 16 Jahre 5 Euro, Familie 19,80 Euro.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Adresse",
+              "value": "Wüstestätte 10"
+            },
+            {
+              "label": "Ruhetag",
+              "value": "Montag"
+            }
+          ]
+        },
+        "en": {
+          "name": "Bremer Geschichtenhaus",
+          "shortDescription": "A guided experience in the Schnoor with actors in historical costume.",
+          "description": "The Bremer Geschichtenhaus is in the Schnoor quarter. Actors in historical costume lead interactive tours and tell stories from roughly the mid-17th to the early 20th century. The actors are long-term unemployed people trained by the association bras e.V. Every tour is live and differs each time.",
+          "visitNotes": "Open Tuesday to Friday 11:00 to 17:00, Saturday and Sunday 11:30 to 17:00, closed Mondays; last tour at 16:00. Admission per the price page (as of 8 January 2026): adults 11.80 euros, seniors 10.80, children up to 16 5 euros, family 19.80.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Address",
+              "value": "Wüstestätte 10"
+            },
+            {
+              "label": "Closed",
+              "value": "Monday"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "bras e.V. (Bremer Geschichtenhaus)",
+          "title": "Bremer Geschichtenhaus",
+          "canonicalUrl": "https://www.bremer-geschichtenhaus.de/",
+          "verifiedAt": "2026-12-27"
+        },
+        {
+          "publisher": "bras e.V. (Bremer Geschichtenhaus)",
+          "title": "Preise",
+          "canonicalUrl": "https://bremer-geschichtenhaus.de/gaesteinfos/preise/",
           "verifiedAt": "2026-12-27"
         }
       ]
