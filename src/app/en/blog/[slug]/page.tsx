@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${post.title} | CITYWALK`,
     description: post.summary,
     alternates: { canonical: blogUrl(post.locale, post.slug), languages },
-    openGraph: { type: "article", title: post.title, description: post.summary, url: blogUrl(post.locale, post.slug), publishedTime: post.publishedAt.toISOString(), locale: post.locale },
+    openGraph: { type: "article", ...(post.cover ? { images: [{ url: post.cover.path, alt: post.cover.alt }] } : {}), title: post.title, description: post.summary, url: blogUrl(post.locale, post.slug), publishedTime: post.publishedAt.toISOString(), locale: post.locale },
     robots: { index: true, follow: true },
   };
 }

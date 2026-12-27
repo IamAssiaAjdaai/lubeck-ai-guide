@@ -4,6 +4,7 @@ import { and, asc, eq, exists, inArray, isNull, ne, or, sql } from "drizzle-orm"
 
 import type { Place } from "@/data/places";
 import { getDb } from "@/db/client";
+import { blogPostsTable } from "@/db/blogSchema";
 import {
   citiesTable,
   cityMediaTable,
@@ -121,7 +122,7 @@ export async function getPublicMediaDeliveryAsset(
   const premium = asset.accessLevel !== "public";
   if (premium && asset.kind !== "audio") return undefined;
 
-  const [cityUsage, placeUsage, tourUsage, partnerUsage] = await Promise.all([
+  const [cityUsage, placeUsage, tourUsage, partnerUsage, blogUsage] = await Promise.all([
     premium ? [] : db
       .select({ id: cityMediaTable.id })
       .from(cityMediaTable)
@@ -190,8 +191,21 @@ export async function getPublicMediaDeliveryAsset(
         ),
       )
       .limit(1),
+    // #645: cover of a published blog post, only with verified rights.
+    premium || asset.kind !== "image" ? [] : db
+      .select({ id: blogPostsTable.id })
+      .from(blogPostsTable)
+      .innerJoin(mediaAssetRightsTable, eq(mediaAssetRightsTable.mediaAssetId, blogPostsTable.coverMediaAssetId))
+      .where(
+        and(
+          eq(blogPostsTable.coverMediaAssetId, asset.id),
+          eq(blogPostsTable.status, "published"),
+          sql`${mediaAssetRightsTable.verifiedAt} is not null`,
+        ),
+      )
+      .limit(1),
   ]);
-  if (!cityUsage[0] && !placeUsage[0] && !tourUsage[0] && !partnerUsage[0]) return undefined;
+  if (!cityUsage[0] && !placeUsage[0] && !tourUsage[0] && !partnerUsage[0] && !blogUsage[0]) return undefined;
   return {
     objectKey: asset.objectKey,
     kind: asset.kind,

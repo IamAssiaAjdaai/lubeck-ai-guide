@@ -25,6 +25,8 @@ export function BlogIndexPage({ locale, posts }: Readonly<{ locale: BlogLocale; 
           {posts.map((post) => (
             <li key={post.slug}>
               <article>
+                {/* eslint-disable-next-line @next/next/no-img-element -- served by the media route */}
+                {post.cover ? <img alt={post.cover.alt} className="mb-3 aspect-[16/9] w-full max-w-2xl rounded-xl object-cover" height={post.cover.height ?? undefined} loading="lazy" src={post.cover.path} width={post.cover.width ?? undefined} /> : null}
                 <h2 className="text-2xl font-bold tracking-[-0.03em]">
                   <Link href={blogPath(locale, post.slug)}>{post.title}</Link>
                 </h2>
@@ -47,6 +49,13 @@ export function BlogArticlePage({ post }: Readonly<{ post: PublicBlogPost }>) {
         <p><Link href={blogPath(post.locale)}>{copy.back}</Link></p>
         <h1 className="mt-4 text-4xl font-bold tracking-[-0.045em] sm:text-5xl">{post.title}</h1>
         <p className="mt-3 text-sm"><time dateTime={post.publishedAt.toISOString()}>{formatDate(post.publishedAt, post.locale)}</time></p>
+        {post.cover ? (
+          <figure className="mt-6 max-w-2xl">
+            {/* eslint-disable-next-line @next/next/no-img-element -- served by the media route */}
+            <img alt={post.cover.alt} className="aspect-[16/9] w-full rounded-xl object-cover" height={post.cover.height ?? undefined} src={post.cover.path} width={post.cover.width ?? undefined} />
+            {post.cover.credit ? <figcaption className="mt-2 text-xs">{post.cover.credit}</figcaption> : null}
+          </figure>
+        ) : null}
         <div className="mt-8 max-w-2xl space-y-5 text-lg leading-8">
           {parseBlogBody(post.body).map((block, index) => block.type === "heading"
             ? <h2 key={index} className="pt-4 text-2xl font-bold tracking-[-0.03em]">{block.text}</h2>

@@ -20,11 +20,13 @@ export function BlogEditorForm({
   action,
   post,
   translatable = [],
+  covers = [],
   submitLabel,
 }: Readonly<{
   action: (formData: FormData) => Promise<void>;
   post?: AdminBlogPost;
   translatable?: readonly Pick<AdminBlogPost, "id" | "title" | "locale">[];
+  covers?: readonly Readonly<{ id: number; label: string }>[];
   submitLabel: string;
 }>) {
   const locked = Boolean(post);
@@ -58,6 +60,20 @@ export function BlogEditorForm({
       <Field label="Summary" hint="Shown in the list and in search results.">
         <textarea className={inputClass} defaultValue={post?.summary} maxLength={BLOG_LIMITS.summary} name="summary" required rows={3} />
       </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Cover image" hint="Only approved public images with verified usage rights are listed. Upload and verify images in Media first.">
+          <select className={inputClass} defaultValue={post?.coverMediaAssetId ?? ""} name="coverMediaAssetId">
+            <option value="">No cover image</option>
+            {post?.coverMediaAssetId && !covers.some((cover) => cover.id === post.coverMediaAssetId) ? (
+              <option value={post.coverMediaAssetId}>Current image (rights need review)</option>
+            ) : null}
+            {covers.map((cover) => <option key={cover.id} value={cover.id}>{cover.label}</option>)}
+          </select>
+        </Field>
+        <Field label="Cover description (alt text)" hint="Required with a cover. Describe what the image shows.">
+          <input className={inputClass} defaultValue={post?.coverAlt ?? ""} maxLength={BLOG_LIMITS.coverAlt} name="coverAlt" />
+        </Field>
+      </div>
       <Field label="Article text" hint="A blank line starts a new paragraph. A line starting with ## is a heading. HTML is not supported.">
         <textarea className={`${inputClass} font-mono`} defaultValue={post?.body} maxLength={BLOG_LIMITS.body} name="body" required rows={18} />
       </Field>
