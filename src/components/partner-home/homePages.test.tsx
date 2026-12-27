@@ -43,6 +43,20 @@ describe("page for museums and hotels (#491)", () => {
     expect(within(table).getAllByRole("row").at(-1)!.textContent).toBe("Gesamt17111077");
   });
 
+  it.each([
+    ["de", MuseenHotelsPage, ["459 €", "1.490 €", "ab 4.900 €"], "Angebot anfragen", "CITYWALK%20Angebot"],
+    ["en", MuseumsHotelsPage, ["€459", "€1,490", "from €4,900"], "Request an offer", "CITYWALK%20Offer"],
+  ] as const)("shows the three %s plans with their yearly price", (_locale, Page, prices, cta, subject) => {
+    render(<Page />);
+    const section = document.querySelector("#preise")!;
+    expect([...section.querySelectorAll("strong")].map((node) => node.textContent)).toEqual(prices);
+    expect(section.textContent).toContain(PARTNER_HOME_COPY[_locale].pricing.plans[0].monthly);
+    expect(section.textContent).toMatch(/45[.,]90/);
+    expect(within(section as HTMLElement).getAllByRole("link", { name: cta }).map((link) => link.getAttribute("href"))).toEqual(
+      ["Start", "Plus", "Institution"].map((plan) => `mailto:support@getcitywalk.com?subject=${subject}%20${plan}`),
+    );
+  });
+
   it("has the same content in both languages", () => {
     const shape = (value: unknown): unknown => Array.isArray(value)
       ? value.map(shape)

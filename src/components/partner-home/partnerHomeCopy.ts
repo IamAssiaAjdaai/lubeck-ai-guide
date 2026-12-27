@@ -6,7 +6,7 @@ export const PARTNER_HOME_COPY = {
   de: {
     metaTitle: "CITYWALK | Hörstationen für Museen und Hotels",
     metaDescription: "Hörstationen für Museen und Hotels: Gäste scannen einen QR-Code und hören im Browser zu, ohne App und ohne Anmeldung.",
-    nav: [{ href: "#ablauf", label: "Ablauf" }, { href: "#leistung", label: "Was Sie bekommen" }, { href: "#fragen", label: "Fragen" }],
+    nav: [{ href: "#ablauf", label: "Ablauf" }, { href: "#leistung", label: "Was Sie bekommen" }, { href: "#preise", label: "Preise" }, { href: "#fragen", label: "Fragen" }],
     demoCta: "Demo vereinbaren",
     title: "Ihre Geschichte hört man jetzt auf jedem Handy",
     lead: "Wir machen aus Ihren Räumen, Objekten und Lieblingsorten kurze Hörstationen. Ihre Gäste scannen einen QR-Code und hören zu, ohne App und ohne Anmeldung.",
@@ -45,6 +45,18 @@ export const PARTNER_HOME_COPY = {
       ],
       total: "Gesamt",
     },
+    pricing: {
+      title: "Preise",
+      text: "Für Unternehmen und Einrichtungen, netto zuzüglich Mehrwertsteuer. Jährlich zahlen Sie weniger als monatlich.",
+      subject: "CITYWALK Angebot",
+      cta: "Angebot anfragen",
+      period: "pro Jahr",
+      plans: [
+        { name: "Start", price: "459 €", monthly: "oder 45,90 € monatlich, monatlich kündbar", points: ["Bis zu 3 Stationen", "Sie schreiben Texte und laden Fotos hoch", "QR-Codes und Monatsbericht"] },
+        { name: "Plus", price: "1.490 €", monthly: "oder 149 € monatlich, mindestens 3 Monate", points: ["Bis zu 10 Stationen", "Wir schreiben die Texte mit Ihnen, auf Deutsch und Englisch", "QR-Codes und Monatsbericht"] },
+        { name: "Institution", price: "ab 4.900 €", monthly: "nur als Jahresvertrag", points: ["Mehr als 10 Stationen oder mehrere Standorte", "Umfang nach Absprache", "QR-Codes und Monatsbericht"] },
+      ],
+    },
     trustTitle: "Vertrauen ist Teil des Angebots",
     trust: [
       { title: "Keine Cookies beim Zuhören", text: "Die Hörseite setzt keine Cookies und erstellt keine Profile. Wir zählen nur Summen pro Station, Sprache und Monat." },
@@ -63,7 +75,7 @@ export const PARTNER_HOME_COPY = {
   en: {
     metaTitle: "CITYWALK | Audio stops for museums and hotels",
     metaDescription: "Audio stops for museums and hotels: guests scan a QR code and listen in the browser, with no app and no account.",
-    nav: [{ href: "#ablauf", label: "How it works" }, { href: "#leistung", label: "What you get" }, { href: "#fragen", label: "Questions" }],
+    nav: [{ href: "#ablauf", label: "How it works" }, { href: "#leistung", label: "What you get" }, { href: "#preise", label: "Pricing" }, { href: "#fragen", label: "Questions" }],
     demoCta: "Book a demo",
     title: "Your story, now on every visitor’s phone",
     lead: "We turn your rooms, objects and favorite places into short audio stops. Guests scan a QR code and listen, with no app and no account.",
@@ -101,6 +113,18 @@ export const PARTNER_HOME_COPY = {
         { stop: "Ballroom", language: "Danish", scans: 17, started: 12, completed: 9 },
       ],
       total: "Total",
+    },
+    pricing: {
+      title: "Pricing",
+      text: "For businesses and institutions, net of VAT. Paying yearly costs less than paying monthly.",
+      subject: "CITYWALK Offer",
+      cta: "Request an offer",
+      period: "per year",
+      plans: [
+        { name: "Start", price: "€459", monthly: "or €45.90 per month, cancel monthly", points: ["Up to 3 stops", "You write texts and upload photos", "QR codes and monthly report"] },
+        { name: "Plus", price: "€1,490", monthly: "or €149 per month, 3 months minimum", points: ["Up to 10 stops", "We write the texts with you, in German and English", "QR codes and monthly report"] },
+        { name: "Institution", price: "from €4,900", monthly: "yearly contract only", points: ["More than 10 stops or several locations", "Scope by agreement", "QR codes and monthly report"] },
+      ],
     },
     trustTitle: "Trust is part of the offer",
     trust: [
