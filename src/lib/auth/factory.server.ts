@@ -16,6 +16,9 @@ export const AUTH_ROUTE_PATH = "/api/auth";
 export const PUBLIC_EMAIL_SIGN_UP_ENABLED = true;
 export const NATIVE_AUTH_TRUSTED_ORIGINS = ["citywalk://", "citywalk://*"] as const;
 
+// The Expo plugin's browser hop accepts any HTTPS address; limit it to our providers.
+const SIGN_IN_PROVIDER_ORIGINS = new Set(["https://accounts.google.com", "https://appleid.apple.com"]);
+
 type CreateAuthOptions = Readonly<{
   allowEmailSignUp?: boolean;
   // Off only for the operator-run staff bootstrap, which runs outside a Next.js
@@ -76,6 +79,12 @@ export function createCitywalkAuth(
     hooks: { before: createAuthMiddleware(async ctx => {
       if (!await allowAuthEmailAttempt(ctx.path, ctx.body?.email)) {
         throw new APIError("TOO_MANY_REQUESTS", { code: "RATE_LIMITED", message: "Request temporarily unavailable." });
+      }
+      if (ctx.path === "/expo-authorization-proxy") {
+        const target = URL.parse(String(ctx.query?.authorizationURL));
+        if (!target || !SIGN_IN_PROVIDER_ORIGINS.has(target.origin)) {
+          throw new APIError("BAD_REQUEST", { message: "Invalid authorizationURL" });
+        }
       }
       if (ctx.path !== "/request-password-reset" && ctx.path !== "/reset-password") return;
       return (await import("./lifecycle/hooks.server")).lifecycleBefore(ctx);
