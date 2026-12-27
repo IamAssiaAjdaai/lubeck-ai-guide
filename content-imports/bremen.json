@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Bremen draft with 5 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25. St. Petri Dom is left out: no official page was read. Rathaus und Roland uses the Roland's OpenStreetMap point. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Bremen draft with 8 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu). The bremen.eu pages give no address, hours or prices, so pricing and status are unknown. St. Petri Dom is left out: no official page was read. Rathaus und Roland uses the Roland's OpenStreetMap point; the new coordinates are OpenStreetMap points too. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -364,6 +364,184 @@
           "title": "Die Schlachte",
           "canonicalUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/maritimes-bremen/die-schlachte",
           "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "universum-bremen",
+      "category": "fun",
+      "coordinates": {
+        "lat": 53.1067276,
+        "lng": 8.845005
+      },
+      "durationMinutes": 150,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "science",
+        "family",
+        "hands-on"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Universum Bremen",
+          "shortDescription": "Mitmach-Wissenschaftsmuseum in einem walförmigen Gebäude.",
+          "description": "Das Universum Bremen ist ein Science Center in einem Gebäude in Form eines Wals. Die Ausstellung dreht sich um die Themen Mensch, Natur und Technik. Der Bereich „Milchstraße“ richtet sich an Kinder von 3 bis 8 Jahren. Zweimal täglich finden Wissenschaftsshows mit Experimenten statt. Im Außenbereich mit 5.000 Quadratmetern steht ein 27 Meter hoher „Turm der Lüfte“ für Experimente mit Wind, dazu gibt es eine Kletterwand, einen Krabbeltunnel und ein Moon-Jumper.",
+          "visitNotes": "Öffnungszeiten und Preise stehen nicht auf der Tourismusseite; bitte auf der Website des Betreibers prüfen. Es gibt wechselnde interaktive Sonderausstellungen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Außenbereich",
+              "value": "5.000 m²"
+            },
+            {
+              "label": "Turm der Lüfte",
+              "value": "27 m"
+            }
+          ]
+        },
+        "en": {
+          "name": "Universum Bremen",
+          "shortDescription": "A hands-on science centre in a whale-shaped building.",
+          "description": "Universum Bremen is a science centre housed in a building shaped like a whale. Its exhibits cover the themes of man, nature and technology. The \"Milky Way\" area is for children aged 3 to 8. Science shows with experiments take place twice a day. The 5,000 square metre outdoor area has a 27-metre \"Tower of the Air\" for wind experiments, plus a climbing wall, a crawling tunnel and a moon-jumper.",
+          "visitNotes": "Opening hours and prices are not on the tourism page; please check the operator's website. Changing interactive special exhibitions are held.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Outdoor area",
+              "value": "5,000 m²"
+            },
+            {
+              "label": "Tower of the Air",
+              "value": "27 m"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Universum Bremen - Science Centre",
+          "canonicalUrl": "https://www.bremen.eu/universum-bremen",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "kunsthalle-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0728,
+        "lng": 8.813415
+      },
+      "durationMinutes": 120,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "art",
+        "museum",
+        "painting"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kunsthalle Bremen",
+          "shortDescription": "Privat getragenes Kunstmuseum mit Werken vom 14. Jahrhundert bis heute.",
+          "description": "Der Kunstverein in Bremen wurde 1823 von Bremer Bürgern gegründet, die Sammlung ist bis heute in privater Trägerschaft. Sie umfasst Werke vom 14. Jahrhundert bis zur Gegenwart, darunter europäische Malerei, Skulptur vom 16. bis 21. Jahrhundert und eine umfangreiche Graphiksammlung. Das Kupferstichkabinett besitzt über 200.000 Handzeichnungen und Druckgraphiken. Das klassizistische Hauptgebäude von 1849 hat zwei neue Flügel; im Neubau ist James Turrells „Above-Between-Below“ integriert.",
+          "visitNotes": "Öffnungszeiten und Eintritt stehen nicht auf der Tourismusseite. Die aktuelle Sonderausstellung bitte auf der Website des Museums nachsehen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Gegründet",
+              "value": "1823"
+            },
+            {
+              "label": "Hauptgebäude",
+              "value": "1849"
+            }
+          ]
+        },
+        "en": {
+          "name": "Kunsthalle Bremen",
+          "shortDescription": "A privately run art museum with works from the 14th century to today.",
+          "description": "The Bremen Art Association was founded in 1823 by Bremen citizens, and the collection is still privately held. It covers works from the 14th century to the present, including European painting, sculpture from the 16th to 21st century and an extensive graphics holding. The Department of Prints and Drawings holds over 200,000 drawings and prints. The neoclassical main building of 1849 has two new wings, and James Turrell's \"Above-Between-Below\" is integrated into the new building.",
+          "visitNotes": "Opening hours and admission are not on the tourism page. Check the museum's website for the current temporary exhibition.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Founded",
+              "value": "1823"
+            },
+            {
+              "label": "Main building",
+              "value": "1849"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Kunsthalle Bremen - Art Museum",
+          "canonicalUrl": "https://www.bremen.eu/kunsthalle-bremen",
+          "verifiedAt": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "slug": "uebersee-museum-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0833994,
+        "lng": 8.8105558
+      },
+      "durationMinutes": 120,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "ethnology",
+        "natural-history"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Übersee-Museum Bremen",
+          "shortDescription": "Völkerkunde, Handel und Naturkunde auf über 10.000 Quadratmetern.",
+          "description": "Das Übersee-Museum zeigt Kultur- und Naturräume der Welt auf über 10.000 Quadratmetern. Der Rundgang führt von Asien, mit dem Thema Seidenstraße, über Afrika bis nach Amerika. Die Dauerausstellung „Erlebe, was die Welt bewegt“ behandelt Klimawandel und Migration; „Spurensuche“ betrachtet die koloniale Vergangenheit des Hauses kritisch. Zu sehen sind außerdem Tierdioramen, ein präkolumbischer Goldschatz und ein lebensgroßer Bison.",
+          "visitNotes": "Die Tourismusseite nennt die Ozeanien-Dauerausstellung als wegen Umbau geschlossen; die dortige Angabe zur Wiedereröffnung (Herbst 2024) ist veraltet, der aktuelle Stand ist nicht geprüft. Öffnungszeiten und Preise bitte auf uebersee-museum.de prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "über 10.000 m²"
+            }
+          ]
+        },
+        "en": {
+          "name": "Übersee-Museum Bremen",
+          "shortDescription": "Ethnology, trade and natural history across more than 10,000 square metres.",
+          "description": "The Übersee-Museum presents cultural and natural regions of the world across more than 10,000 square metres. The route runs from Asia, with the Silk Road theme, through Africa to the Americas. The permanent exhibition \"Experience what moves the world\" covers climate change and migration, and \"Searching for Traces\" critically examines the museum's colonial past. Animal dioramas, a pre-Columbian gold treasure and a life-size bison are also on show.",
+          "visitNotes": "The tourism page lists the Oceania permanent exhibition as closed for remodelling; its stated reopening (autumn 2024) is out of date and the current status has not been checked. Please check uebersee-museum.de for hours and prices.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "over 10,000 m²"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.eu)",
+          "title": "Übersee-Museum Bremen - Ethnology, Trade and Natural History",
+          "canonicalUrl": "https://www.bremen.eu/uebersee-museum-bremen",
+          "verifiedAt": "2026-12-27"
         }
       ]
     }
