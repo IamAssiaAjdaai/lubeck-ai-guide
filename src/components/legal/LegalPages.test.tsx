@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("next/server", () => ({ connection: vi.fn(async () => undefined) }));
+vi.mock("@/lib/blog/publicBlog.server", () => ({ listPublishedPosts: async () => [] }));
 vi.mock("@/lib/content/publicRepository.server", () => ({
   getPublicCitySnapshot: async () => { throw new Error("no city content in this test"); },
 }));
