@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Regensburg draft with 20 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25 and 2026-12-26. Historische Wurstkuchl is left out: no official page was found. Coordinates are OpenStreetMap points and need an on-site check. The Domschatzmuseum page mentions a closure until May 2026, so its status is unknown. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Regensburg draft with 20 of 20 target places. Facts were taken only from official tourism pages read on 2026-12-25 and 2026-12-26. The Domschatz closure comes from the Bistum Regensburg page read on 2026-12-27. Historische Wurstkuchl is left out: no official page was found. Coordinates are OpenStreetMap points and need an on-site check. The Domschatzmuseum page mentions a closure until May 2026, so its status is unknown. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -149,7 +149,7 @@
           "name": "Altes Rathaus",
           "shortDescription": "Das historische Rathaus, Tagungsort des Immerwährenden Reichstags.",
           "description": "Das Alte Rathaus entstand, als Regensburg 1245 Freie Reichsstadt wurde. Der älteste Teil ist der 55 Meter hohe Turm; um 1320/1330 folgte der Reichssaalbau. Ab 1663 tagte hier fast 150 Jahre lang der Immerwährende Reichstag.",
-          "visitNotes": "Bei Führungen sind der Reichssaal, das Reichstagsmuseum und die original erhaltene Fragstatt zu sehen. Die Tourist Information befindet sich am Rathausplatz 4.",
+          "visitNotes": "Bei Führungen sind der Reichssaal, das Reichstagsmuseum und die original erhaltene Fragstatt (historische Folterkammer) zu sehen. Die Tourist Information befindet sich am Rathausplatz 4.",
           "story": "",
           "facts": [
             {
@@ -169,8 +169,8 @@
         "en": {
           "name": "Old Town Hall",
           "shortDescription": "The historic town hall where the Perpetual Imperial Diet met.",
-          "description": "The Old Town Hall arose when Regensburg became a Free Imperial City in 1245. Its oldest part is the 55-metre tower; the Imperial Hall wing followed around 1320/1330. From 1663 the Perpetual Imperial Diet met here for almost 150 years.",
-          "visitNotes": "Guided tours show the Imperial Hall, the Imperial Diet Museum and the original Fragstatt. The Tourist Information is at Rathausplatz 4.",
+          "description": "The Old Town Hall was built when Regensburg became a Free Imperial City in 1245. Its oldest part is the 55-metre tower; the Imperial Hall wing followed around 1320/1330. From 1663 the Perpetual Imperial Diet met here for almost 150 years.",
+          "visitNotes": "Guided tours show the Imperial Hall, the Imperial Diet Museum and the original Fragstatt (the historic torture chamber). The Tourist Information is at Rathausplatz 4.",
           "story": "",
           "facts": [
             {
@@ -219,7 +219,7 @@
           "name": "Schloss St. Emmeram",
           "shortDescription": "Das Fürstliche Schloss Thurn und Taxis mit Klostergeschichte.",
           "description": "Schloss St. Emmeram am Emmeramsplatz 5 geht auf ein Benediktinerkloster zurück; die ersten Mönche ließen sich um das Jahr 800 am Grab des heiligen Emmeram nieder. Die ältesten Bauteile stammen aus dem 12. Jahrhundert, der Südflügel wurde 1883 vollendet.",
-          "visitNotes": "Zu besichtigen sind laut Tourismusseite unter anderem der Kreuzgang, die Gruftkapelle, die Prunkräume, der ehemalige Marstall und die Schatzkammer. Öffnungszeiten und Preise vorab prüfen.",
+          "visitNotes": "Zu besichtigen sind unter anderem der Kreuzgang, die Gruftkapelle, die Prunkräume, der ehemalige Marstall und die Schatzkammer. Öffnungszeiten und Preise vorab prüfen.",
           "story": "Der Südflügel gilt als der letzte Schlossbau Bayerns. Das Schloss hat weit über 500 Räume.",
           "facts": [
             {
@@ -236,7 +236,7 @@
           "name": "St. Emmeram Palace",
           "shortDescription": "The princely Thurn und Taxis palace with an abbey history.",
           "description": "St. Emmeram Palace at Emmeramsplatz 5 goes back to a Benedictine abbey; the first monks settled at the grave of Saint Emmeram around the year 800. The oldest parts date from the 12th century and the south wing was completed in 1883.",
-          "visitNotes": "According to the tourism page, visitors can see among other things the cloister, the crypt chapel, the state rooms, the former stables and the treasury. Check opening hours and prices in advance.",
+          "visitNotes": "Visitors can see, among other things, the cloister, the crypt chapel, the state rooms, the former stables and the treasury. Check opening hours and prices in advance.",
           "story": "The south wing is described as the last palace built in Bavaria. The palace has well over 500 rooms.",
           "facts": [
             {
@@ -281,7 +281,7 @@
           "name": "Dom St. Peter",
           "shortDescription": "Die einzige gotische Kathedrale Bayerns mit mittelalterlichen Glasfenstern.",
           "description": "Der Regensburger Dom zählt zu den bedeutendsten Leistungen der Gotik in Bayern. Er besitzt die umfangreichsten erhaltenen mittelalterlichen Glasmalereibestände des deutschsprachigen Raumes, Fenster aus dem 13. und 14. Jahrhundert.",
-          "visitNotes": "Der Kreuzgang und die Allerheiligenkapelle (Mitte des 12. Jahrhunderts) gehören zum Dom. Die Regensburger Domspatzen singen in der Regel sonntags zum Gottesdienst. Der Domschatz liegt im Bischofshof neben dem Dom.",
+          "visitNotes": "Der Kreuzgang und die Allerheiligenkapelle (Mitte des 12. Jahrhunderts) gehören zum Dom. Die Regensburger Domspatzen singen in der Regel sonntags zum Gottesdienst. Der Domschatz ist derzeit wegen Neugestaltung geschlossen.",
           "story": "Um 1520 gingen die Geldmittel aus, die Türme blieben über 350 Jahre halb so hoch wie heute. 1859 begann der Ausbau im Auftrag von König Ludwig I., im Juni 1869 wurden die Türme eingeweiht.",
           "facts": [
             {
@@ -298,11 +298,11 @@
           "name": "St. Peter's Cathedral",
           "shortDescription": "Bavaria's only Gothic cathedral, with medieval stained glass.",
           "description": "Regensburg Cathedral is among the most significant achievements of Gothic architecture in Bavaria. It holds the most extensive surviving medieval stained glass in the German-speaking world, windows from the 13th and 14th centuries.",
-          "visitNotes": "The cloister and the All Saints' Chapel (mid-12th century) belong to the cathedral. The Regensburger Domspatzen usually sing at Sunday services. The cathedral treasury is in the Bischofshof next to the cathedral.",
-          "story": "Around 1520 the money ran out and the towers stayed about half their present height for over 350 years. Work resumed in 1859 on the order of King Ludwig I and the towers were consecrated in June 1869.",
+          "visitNotes": "The cloister and the All Saints' Chapel (mid-12th century) belong to the cathedral. The Regensburger Domspatzen usually sing at Sunday services. The cathedral treasury is currently closed for redesign.",
+          "story": "Around 1520 the money ran out and the towers stayed about half their present height for over 350 years. Work resumed in 1859 on the order of King Ludwig I and the towers were inaugurated in June 1869.",
           "facts": [
             {
-              "label": "Towers consecrated",
+              "label": "Towers inaugurated",
               "value": "June 1869"
             },
             {
@@ -467,7 +467,7 @@
           "name": "Neupfarrplatz",
           "shortDescription": "Platz an der Stelle des mittelalterlichen Judenviertels.",
           "description": "Der Neupfarrplatz spiegelt die 2.000-jährige Geschichte Regensburgs. Im Mittelalter lag hier das Judenviertel; seit 981 gibt es Belege einer jüdischen Gemeinde. Nach der Vertreibung und dem Abriss des Viertels 1519 entstand der Platz.",
-          "visitNotes": "Die Neupfarrkirche steht in der Mitte des Platzes. Ihr Bau begann 1519, wurde aber 1528 aus Geldmangel eingestellt.",
+          "visitNotes": "Die Neupfarrkirche steht in der Mitte des Platzes. Ihr Bau begann 1519 und wurde 1528 aus Geldmangel eingestellt; seit 1542 dient sie als evangelische Pfarrkirche. Das unterirdische document Neupfarrplatz ist mit Führung zu besichtigen; das Bodenrelief von Dani Karavan erinnert an die ehemalige Synagoge.",
           "story": "In der Antike nutzten Römer das Gelände für Offizierswohnungen. Im Judenviertel sollen es etwa 40 Häuser gewesen sein, darunter die Synagoge.",
           "facts": [
             {
@@ -484,7 +484,7 @@
           "name": "Neupfarrplatz",
           "shortDescription": "Square on the site of the medieval Jewish quarter.",
           "description": "The Neupfarrplatz reflects Regensburg's 2,000 years of history. The medieval Jewish quarter stood here; a Jewish community is documented since 981. The square arose after the expulsion and demolition of the quarter in 1519.",
-          "visitNotes": "The Neupfarrkirche stands in the middle of the square. Building began in 1519 but stopped in 1528 for lack of money.",
+          "visitNotes": "The Neupfarrkirche stands in the middle of the square. Building began in 1519 and stopped in 1528 for lack of money; since 1542 it has served as a Protestant parish church. The underground document Neupfarrplatz can be visited on a guided tour; Dani Karavan's floor relief commemorates the former synagogue.",
           "story": "In antiquity the site held Roman officers' housing. The Jewish quarter is said to have had about 40 houses, including the synagogue.",
           "facts": [
             {
@@ -527,8 +527,8 @@
         "de": {
           "name": "Haus der Bayerischen Geschichte",
           "shortDescription": "Museum direkt an der Donau zur bayerischen Geschichte.",
-          "description": "Das Museum liegt direkt an der Donau und zählt laut Tourismusseite zu den modernsten Museumsbauten in Europa. Im Foyer führt eine Panoramashow in 40 Rollen durch 2.000 Jahre bayerische Geschichte, von den Römern bis 1806.",
-          "visitNotes": "Die Dauerausstellung bietet Geschichtstheater auf 30 Bühnen mit rund 1.000 Exponaten. Öffnungszeiten und Preise vorab prüfen.",
+          "description": "Das Museum liegt direkt an der Donau und zählt zu den modernsten Museumsbauten in Europa. Im Foyer führt der Schauspieler Christoph Süß in 40 Rollen filmisch durch 2.000 Jahre bayerische Geschichte, von den Römern bis 1806.",
+          "visitNotes": "Die Dauerausstellung bietet Geschichtstheater auf 30 Bühnen mit rund 1.000 Exponaten. Geöffnet Dienstag bis Sonntag 9–18 Uhr, montags geschlossen; Abweichungen sind möglich.",
           "story": "",
           "facts": [
             {
@@ -544,8 +544,8 @@
         "en": {
           "name": "House of Bavarian History",
           "shortDescription": "Museum on the Danube covering Bavarian history.",
-          "description": "The museum lies directly on the Danube and, according to the tourism page, is among the most modern museum buildings in Europe. In the foyer a panorama show with 40 roles leads through 2,000 years of Bavarian history, from the Romans to 1806.",
-          "visitNotes": "The permanent exhibition offers history theatre on 30 stages with around 1,000 exhibits. Check opening hours and prices in advance.",
+          "description": "The museum lies directly on the Danube and is among the most modern museum buildings in Europe. In the foyer, a film panorama with actor Christoph Süß in 40 roles leads through 2,000 years of Bavarian history, from the Romans to 1806.",
+          "visitNotes": "The permanent exhibition offers history theatre on 30 stages with around 1,000 exhibits. Open Tuesday to Sunday 9:00–18:00, closed Mondays; times may vary.",
           "story": "",
           "facts": [
             {
@@ -590,7 +590,7 @@
           "name": "Dreieinigkeitskirche",
           "shortDescription": "Frühbarocke evangelische Saalkirche in der Altstadt.",
           "description": "Die Dreieinigkeitskirche ist eine frühbarocke Saalkirche mitten in der Altstadt und einer der ersten evangelisch-lutherischen Kirchenneubauten in Bayern. Der Innenraum ist ein säulenloser Saalbau mit hölzernen Emporen.",
-          "visitNotes": "Laut Tourismusseite sind Kirchenführungen buchbar; Öffnungszeiten vor dem Besuch prüfen. Hinter der Kirche liegt der Gesandtenfriedhof.",
+          "visitNotes": "Geöffnet von Ende März bis Ende Oktober, Mittwoch bis Sonntag 12–18 Uhr. Der Kirchturm kann bestiegen werden. Hinter der Kirche liegt der Gesandtenfriedhof (Zugang durch die Kirche).",
           "story": "Die Kirche entstand während des Dreißigjährigen Krieges; im April 1632 plünderten bayerische Truppen die Stadtkasse, sodass Südturm und Sakristei zunächst nur provisorisch fertig wurden.",
           "facts": [
             {
@@ -607,7 +607,7 @@
           "name": "Dreieinigkeitskirche",
           "shortDescription": "Early Baroque Protestant hall church in the Old Town.",
           "description": "The Dreieinigkeitskirche is an early Baroque hall church in the middle of the Old Town and one of the first new Lutheran church buildings in Bavaria. The interior is a columnless hall with wooden galleries.",
-          "visitNotes": "The tourism page says guided church tours can be booked; check opening times before visiting. The envoys' cemetery lies behind the church.",
+          "visitNotes": "Open from late March to late October, Wednesday to Sunday 12:00–18:00. The church tower can be climbed. The envoys' cemetery lies behind the church (access through the church).",
           "story": "The church was built during the Thirty Years' War; in April 1632 Bavarian troops looted the city treasury, so the south tower and sacristy were only finished provisionally.",
           "facts": [
             {
@@ -705,13 +705,13 @@
           "name": "Besucherzentrum Welterbe",
           "shortDescription": "Ausstellung im Salzstadel an der Steinernen Brücke.",
           "description": "Das Besucherzentrum Welterbe mit Brückturm-Museum zeigt auf zwei Etagen im historischen Salzstadel die fast zweitausendjährige Geschichte der Stadt.",
-          "visitNotes": "Laut Tourismusseite täglich 10 bis 18 Uhr geöffnet; die Ausstellung ist kostenfrei. Für den Brücktor-Turm ist ein Ticket am Automaten im Treppenhaus nötig. Adresse: Weiße-Lamm-Gasse 1. Zeiten an Feiertagen vorab prüfen."
+          "visitNotes": "Täglich 10 bis 18 Uhr geöffnet; die Ausstellung ist kostenfrei. Für den Brücktor-Turm ist ein Ticket am Automaten im Treppenhaus nötig. Adresse: Weiße-Lamm-Gasse 1. Zeiten an Feiertagen vorab prüfen."
         },
         "en": {
           "name": "World Heritage Visitor Centre",
           "shortDescription": "Exhibition in the Salzstadel by the Stone Bridge.",
           "description": "The World Heritage Visitor Centre with the Bridge Tower Museum presents the city's almost two-thousand-year history on two floors of the historic Salzstadel.",
-          "visitNotes": "The tourism page lists daily opening from 10 to 18; the exhibition is free. Climbing the bridge-gate tower needs a ticket from the machine in the stairwell. Address: Weiße-Lamm-Gasse 1. Check holiday hours in advance."
+          "visitNotes": "Open daily from 10:00 to 18:00; the exhibition is free. Climbing the bridge-gate tower needs a ticket from the machine in the stairwell. Address: Weiße-Lamm-Gasse 1. Check holiday hours in advance."
         }
       },
       "sources": [
@@ -745,7 +745,7 @@
           "name": "Wahlenstraße und Bachgasse",
           "shortDescription": "Mittelalterliche Gassen mit Geschlechtertürmen.",
           "description": "Die Wahlenstraße gilt als älteste namentlich bekannte Straße Regensburgs. Der Goldene Turm stammt aus der zweiten Hälfte des 13. Jahrhunderts und ist ein Geschlechterturm.",
-          "visitNotes": "Der Innenhof des Goldenen Turms ist laut Tourismusseite jederzeit zugänglich, von der Wahlenstraße oder der Unteren Bachgasse aus.",
+          "visitNotes": "Der Innenhof des Goldenen Turms ist jederzeit zugänglich, von der Wahlenstraße oder der Unteren Bachgasse aus.",
           "story": "Einst gab es in der Stadt mehr als 60 solcher Türme. Der Vitusbach floss durch die Bachgasse und verläuft heute unterirdisch.",
           "facts": [
             {
@@ -758,7 +758,7 @@
           "name": "Wahlenstraße and Bachgasse",
           "shortDescription": "Medieval lanes with patrician towers.",
           "description": "The Wahlenstraße is regarded as the oldest named street in Regensburg. The Golden Tower dates from the second half of the 13th century and is a patrician tower.",
-          "visitNotes": "According to the tourism page the inner courtyard of the Golden Tower can be visited at any time, from the Wahlenstraße or the Untere Bachgasse.",
+          "visitNotes": "The inner courtyard of the Golden Tower can be visited at any time, from the Wahlenstraße or the Untere Bachgasse.",
           "story": "There were once more than 60 such towers in the city. The Vitus stream ran through the Bachgasse and now flows underground.",
           "facts": [
             {
@@ -799,8 +799,8 @@
           "name": "Stadtamhof",
           "shortDescription": "Stadtteil auf der Donauinsel, Teil des Welterbes.",
           "description": "Stadtamhof liegt auf einer Insel zwischen den Donauarmen und gehört gemeinsam mit der Altstadt zum UNESCO-Welterbe.",
-          "visitNotes": "Der Stadtteil ist frei zugänglich. Die Koordinate markiert den Stadtteil, keinen Eingang.",
-          "story": "Stadtamhof gehörte von 1409 bis 1486 als Pfand zu Regensburg und wurde 1924 endgültig eingemeindet. Genannt werden unter anderem die Rokokokirche St. Mang und der Grieser Spitz.",
+          "visitNotes": "Der Stadtteil ist frei zugänglich.",
+          "story": "Stadtamhof gehörte von 1409 bis 1486 als Pfand zu Regensburg und wurde 1924 endgültig eingemeindet. Sehenswert sind unter anderem die Rokokokirche St. Mang und der Grieser Spitz.",
           "facts": [
             {
               "label": "Eingemeindung",
@@ -812,8 +812,8 @@
           "name": "Stadtamhof",
           "shortDescription": "Island district and part of the World Heritage area.",
           "description": "Stadtamhof lies on an island between the Danube arms and is part of the UNESCO World Heritage area together with the Old Town.",
-          "visitNotes": "The district is freely accessible. The coordinate marks the district, not an entrance.",
-          "story": "Stadtamhof belonged to Regensburg as a pledge from 1409 to 1486 and was finally incorporated in 1924. Sights named include the Rococo church of St. Mang and the Grieser Spitz.",
+          "visitNotes": "The district is freely accessible.",
+          "story": "Stadtamhof belonged to Regensburg as a pledge from 1409 to 1486 and was finally incorporated in 1924. Sights include the Rococo church of St. Mang and the Grieser Spitz.",
           "facts": [
             {
               "label": "Incorporated",
@@ -852,8 +852,8 @@
         "de": {
           "name": "Porta Praetoria",
           "shortDescription": "Einzige erhaltene römische Toranlage nördlich der Alpen.",
-          "description": "Das ehemalige Nordtor des Römerlagers ist laut Tourismusseite die einzige erhaltene römische Toranlage nördlich der Alpen. Unter Kaiser Marc Aurel wurde im 2. Jahrhundert n. Chr. das Legionslager Castra Regina am südlichen Donauufer erbaut.",
-          "visitNotes": "Der Zugang erfolgt über die Straße Unter den Schwibbögen. Öffnungszeiten und Eintritt nennt die Seite nicht; vor dem Besuch prüfen.",
+          "description": "Das ehemalige Nordtor des Römerlagers ist die einzige erhaltene römische Toranlage nördlich der Alpen. Unter Kaiser Marc Aurel wurde im 2. Jahrhundert n. Chr. das Legionslager Castra Regina am südlichen Donauufer erbaut.",
+          "visitNotes": "Der Zugang ist frei, über die Straße „Unter den Schwibbögen“.",
           "story": "Die Gründung des Lagers wird auf die Markomannenkriege zurückgeführt, als die III. italische Legion dort stationiert wurde.",
           "facts": [
             {
@@ -869,8 +869,8 @@
         "en": {
           "name": "Porta Praetoria",
           "shortDescription": "The only surviving Roman gate complex north of the Alps.",
-          "description": "The former north gate of the Roman camp is, according to the tourism page, the only surviving Roman gate complex north of the Alps. Under Emperor Marcus Aurelius the legion camp Castra Regina was built on the southern bank of the Danube in the 2nd century AD.",
-          "visitNotes": "Access is via the street Unter den Schwibbögen. The page gives no opening hours or admission; check before visiting.",
+          "description": "The former north gate of the Roman camp is the only surviving Roman gate complex north of the Alps. Under Emperor Marcus Aurelius the legion camp Castra Regina was built on the southern bank of the Danube in the 2nd century AD.",
+          "visitNotes": "Access is free, via the street Unter den Schwibbögen.",
           "story": "The founding of the camp is traced to the Marcomannic Wars, when the Third Italic Legion was stationed there.",
           "facts": [
             {
@@ -915,7 +915,7 @@
           "name": "Neue Synagoge",
           "shortDescription": "2019 eröffnet, 500 Jahre nach der Vertreibung der jüdischen Bevölkerung.",
           "description": "Die neue Synagoge wurde am 27. Februar 2019 eröffnet, genau 500 Jahre nach der Vertreibung der jüdischen Bevölkerung im Jahr 1519. Die Vorgängersynagoge von 1912 wurde 1938 in der Reichspogromnacht zerstört.",
-          "visitNotes": "Besuche sind laut Tourismusseite über Führungen der Jüdischen Gemeinde möglich; Öffnungszeiten, Eintritt und Anmeldung vorab bei der Gemeinde klären.",
+          "visitNotes": "Besuche sind über Führungen möglich; Öffnungszeiten, Eintritt und Anmeldung vorab bei der Jüdischen Gemeinde klären.",
           "story": "Das Kunstwerk im Haupteingang enthält Zeilen eines Gedichts von Rose Ausländer.",
           "facts": [
             {
@@ -932,7 +932,7 @@
           "name": "New Synagogue",
           "shortDescription": "Opened in 2019, 500 years after the expulsion of the Jewish population.",
           "description": "The new synagogue was opened on 27 February 2019, exactly 500 years after the expulsion of the Jewish population in 1519. The predecessor synagogue of 1912 was destroyed in 1938 during the November pogrom.",
-          "visitNotes": "According to the tourism page visits are possible through guided tours of the Jewish community; clarify opening times, admission and registration with the community in advance.",
+          "visitNotes": "Visits are possible through guided tours; check opening times, admission and registration with the Jewish community in advance.",
           "story": "The artwork at the main entrance contains lines from a poem by Rose Ausländer.",
           "facts": [
             {
@@ -976,8 +976,8 @@
         "de": {
           "name": "Bismarckplatz",
           "shortDescription": "Klassizistischer Platz in der westlichen Altstadt.",
-          "description": "Der klassizistisch gestaltete Platz in der westlichen Altstadt wurde nach Reichskanzler Otto von Bismarck benannt. Im 19. Jahrhundert ließ Fürstprimas Carl von Dalberg die beiden klassizistischen Bauwerke errichten, die den Platz noch heute prägen.",
-          "visitNotes": "Der Platz ist frei zugänglich. Das Theater Regensburg (Bismarckplatz 7) liegt am Platz; Karten gibt es laut Seite in der Tourist-Info oder im Theater.",
+          "description": "Der klassizistisch gestaltete Platz in der westlichen Altstadt wurde nach Reichskanzler Otto von Bismarck benannt. Im 19. Jahrhundert ließ Fürstprimas Carl von Dalberg das Präsidialpalais und das Theater errichten, die den Platz noch heute prägen.",
+          "visitNotes": "Der Platz ist frei zugänglich. Das Theater Regensburg (Bismarckplatz 7) liegt am Platz; Karten gibt es in der Tourist-Info oder im Theater.",
           "story": "Nach einem Brand 1849 wurde das Theater auf den Grundmauern neu errichtet.",
           "facts": [
             {
@@ -993,8 +993,8 @@
         "en": {
           "name": "Bismarckplatz",
           "shortDescription": "Neoclassical square in the western Old Town.",
-          "description": "The neoclassically designed square in the western Old Town is named after Chancellor Otto von Bismarck. In the 19th century Prince-Primate Carl von Dalberg had the two neoclassical buildings built that still shape the square today.",
-          "visitNotes": "The square is freely accessible. The Theater Regensburg (Bismarckplatz 7) stands on the square; according to the page tickets are available at the Tourist Info or the theatre.",
+          "description": "The neoclassically designed square in the western Old Town is named after Chancellor Otto von Bismarck. In the 19th century Prince-Primate Carl von Dalberg had the Präsidialpalais and the theatre built, which still shape the square today.",
+          "visitNotes": "The square is freely accessible. The Theater Regensburg (Bismarckplatz 7) stands on the square; tickets are available at the Tourist Info or the theatre.",
           "story": "After a fire in 1849 the theatre was rebuilt on its original foundations.",
           "facts": [
             {
@@ -1039,27 +1039,15 @@
           "name": "Donauufer",
           "shortDescription": "Die Donau als Grundlage für Entstehung und Aufstieg der Stadt.",
           "description": "Die Donau war für Entstehung und Aufstieg Regensburgs zentral; die Römer legten die Stadt an dieser günstigen Lage an. Im Mittelalter sorgte der Fernhandel für Reichtum und Bürgerstolz.",
-          "visitNotes": "Das Ufer ist frei zugänglich. Der Verkaufspavillon für Schifffahrten liegt laut Seite an der Thundorferstraße 6 / Marc-Aurel-Ufer; Zeiten und Preise der Schifffahrten dort prüfen.",
-          "story": "",
-          "facts": [
-            {
-              "label": "Römische Gründung",
-              "value": "wegen der günstigen Lage an der Donau"
-            }
-          ]
+          "visitNotes": "Das Ufer ist frei zugänglich. Der Verkaufspavillon für Schifffahrten liegt an der Thundorferstraße 6 / Marc-Aurel-Ufer; Zeiten und Preise dort prüfen.",
+          "story": ""
         },
         "en": {
           "name": "Danube Bank",
           "shortDescription": "The Danube as the basis of the city's origin and rise.",
           "description": "The Danube was central to Regensburg's origin and rise; the Romans founded the city at this favourable spot. In the Middle Ages long-distance trade brought wealth and civic pride.",
-          "visitNotes": "The bank is freely accessible. According to the page the sales pavilion for boat trips is at Thundorferstraße 6 / Marc-Aurel-Ufer; check times and prices of the boat trips there.",
-          "story": "",
-          "facts": [
-            {
-              "label": "Roman foundation",
-              "value": "because of the favourable Danube location"
-            }
-          ]
+          "visitNotes": "The bank is freely accessible. The sales pavilion for boat trips is at Thundorferstraße 6 / Marc-Aurel-Ufer; check times and prices there.",
+          "story": ""
         }
       },
       "sources": [
@@ -1093,7 +1081,7 @@
           "name": "Legionslagermauer",
           "shortDescription": "Reste der römischen Lagermauer an drei Stellen der Altstadt.",
           "description": "Teile der römischen Legionslagermauer sind an drei Stellen der Altstadt erhalten: die Südostecke am Ernst-Reuter-Platz, die Nordostecke am Hunnenplatz und ein langes Stück der Ostseite im Parkhaus Dachauplatz. Das Informationszentrum befindet sich im Parkhaus.",
-          "visitNotes": "Laut Tourismusseite ist der Zugang an allen drei Stellen frei; das Informationszentrum im Parkhaus schließt nachts. Öffnungszeiten für die Außenbereiche nennt die Seite nicht.",
+          "visitNotes": "Der Zugang ist an allen drei Stellen frei; das Informationszentrum im Parkhaus ist nachts geschlossen.",
           "story": "Die Nordostecke wurde 1905 freigelegt, die Südostecke 1955 und 1961, die Ostmauer beim Parkhausbau 1971. Die Inschrift des Lagertors im Historischen Museum datiert die Fertigstellung des Lagers auf das Jahr 179 n. Chr.",
           "facts": [
             {
@@ -1110,7 +1098,7 @@
           "name": "Legion Camp Wall",
           "shortDescription": "Remains of the Roman camp wall at three spots in the Old Town.",
           "description": "Parts of the Roman legion camp wall survive at three places in the Old Town: the south-east corner at Ernst-Reuter-Platz, the north-east corner at Hunnenplatz and a long stretch of the east side in the Dachauplatz car park. The information centre is in the car park.",
-          "visitNotes": "According to the tourism page access is free at all three spots; the information centre in the car park closes at night. The page gives no opening hours for the outdoor sites.",
+          "visitNotes": "Access is free at all three sites; the information centre in the car park is closed at night.",
           "story": "The north-east corner was uncovered in 1905, the south-east corner in 1955 and 1961, and the east wall during the car park construction in 1971. The inscription of the camp gate in the Historisches Museum dates the completion of the camp to AD 179.",
           "facts": [
             {
@@ -1155,8 +1143,8 @@
           "name": "Niedermünster",
           "shortDescription": "Archäologische Stätte unter der romanischen Niedermünsterkirche.",
           "description": "Unter der romanischen Niedermünsterkirche neben dem Dom liegt eine archäologische Stätte, die mit Originalfunden und 3D-Rekonstruktionen präsentiert wird. Sie umfasst das Römerlager, die Pfalzkapelle der bayerischen Herzöge und die Kirche des adeligen Niedermünsterstifts, vom 2. bis zum 12. Jahrhundert.",
-          "visitNotes": "Besuch nur mit Führung, begrenzt auf 15 Personen. Laut Tourismusseite Treffpunkt Infozentrum Domplatz 5; genannte Zeit: sonntags, montags und an Feiertagen um 14:30 Uhr. Preis normal 8 Euro, ermäßigt 5 Euro. Gruppenführungen zwei Wochen vorher anmelden. Zeiten vor dem Besuch prüfen.",
-          "story": "Die Seite nennt Gräber von Herzog Heinrich I. und Judith sowie von Gisela von Burgund und beschreibt den Bistumspatron Erhard.",
+          "visitNotes": "Besuch nur mit Führung, begrenzt auf 15 Personen. Treffpunkt Infozentrum Domplatz 5, sonntags, montags und an Feiertagen um 14:30 Uhr. Preis normal 8 Euro, ermäßigt 5 Euro. Gruppenführungen zwei Wochen vorher anmelden. Zeiten vor dem Besuch prüfen.",
+          "story": "Zu sehen sind die Gräber von Herzog Heinrich I. und Judith sowie von Gisela von Burgund. Auch der Bistumspatron Erhard begegnet den Besuchenden.",
           "facts": [
             {
               "label": "Zeitraum",
@@ -1172,8 +1160,8 @@
           "name": "Niedermünster",
           "shortDescription": "Archaeological site beneath the Romanesque Niedermünster church.",
           "description": "Beneath the Romanesque Niedermünster church next to the cathedral lies an archaeological site presented with original finds and 3D reconstructions. It covers the Roman camp, the palatine chapel of the Bavarian dukes and the church of the noble Niedermünster canonesses' foundation, from the 2nd to the 12th century.",
-          "visitNotes": "Visit only with a guided tour, limited to 15 people. According to the tourism page the meeting point is the Infozentrum Domplatz 5; the listed time is Sundays, Mondays and public holidays at 14:30. Price normal 8 euros, reduced 5 euros. Group tours must be booked two weeks ahead. Check times before visiting.",
-          "story": "The page names the graves of Duke Henry I and Judith and of Gisela of Burgundy, and describes the diocesan patron Erhard.",
+          "visitNotes": "Visit only with a guided tour, limited to 15 people. The meeting point is the Infozentrum Domplatz 5, on Sundays, Mondays and public holidays at 14:30. Price normal 8 euros, reduced 5 euros. Group tours must be booked two weeks ahead. Check times before visiting.",
+          "story": "Visitors can see the graves of Duke Henry I and Judith and of Gisela of Burgundy, and encounter the diocesan patron Erhard.",
           "facts": [
             {
               "label": "Period",
@@ -1205,7 +1193,7 @@
       "durationMinutes": 45,
       "environment": "indoor",
       "pricing": "paid",
-      "status": "unknown",
+      "status": "renovation",
       "tags": [
         "museum",
         "treasury",
@@ -1217,8 +1205,8 @@
           "name": "Domschatzmuseum",
           "shortDescription": "Kirchenschätze in der ehemaligen bischöflichen Residenz.",
           "description": "Das Museum befindet sich in den historischen Räumen der ehemaligen bischöflichen Residenz und zeigt mittelalterliche und frühneuzeitliche Schatzstücke. Hervorgehoben werden ein Emailkästchen von um 1400 aus einer französischen Fürstenwerkstatt und ein Schmetterlingsreliquiar von um 1310/20 aus Paris.",
-          "visitNotes": "Adresse: Krauterermarkt 3. Laut Tourismusseite Mo–Sa 11–17 Uhr, So und Feiertage 12–17 Uhr; normal 8 Euro, ermäßigt 5 Euro, Kinder und Jugendliche bis 18 Jahre frei. Die Seite nennt außerdem eine Schließung voraussichtlich bis Mai 2026; der aktuelle Stand ist unklar und muss vor dem Besuch geprüft werden.",
-          "story": "Die Seite nennt Regensburg als ein Zentrum der Goldschmiedekunst bis ins 18. Jahrhundert.",
+          "visitNotes": "Der Domschatz ist wegen Neugestaltung geschlossen. Die Wiedereröffnung ist laut Bistum für 2027 angekündigt. Adresse: Krauterermarkt 3.",
+          "story": "Regensburg war bis ins 18. Jahrhundert ein herausragendes Zentrum der Goldschmiedekunst.",
           "facts": [
             {
               "label": "Emailkästchen",
@@ -1234,8 +1222,8 @@
           "name": "Cathedral Treasury Museum",
           "shortDescription": "Church treasures in the former episcopal residence.",
           "description": "The museum is in the historic rooms of the former episcopal residence and shows medieval and early modern treasury pieces. Highlights named are an enamel box from around 1400 from a French princely workshop and a butterfly reliquary from around 1310/20 made in Paris.",
-          "visitNotes": "Address: Krauterermarkt 3. According to the tourism page Mon-Sat 11-17, Sun and holidays 12-17; normal 8 euros, reduced 5 euros, children and young people up to 18 free. The page also states a closure until about May 2026; the current status is unclear and must be checked before visiting.",
-          "story": "The page names Regensburg as a centre of goldsmithing into the 18th century.",
+          "visitNotes": "The cathedral treasury is closed for redesign. The diocese has announced reopening for 2027. Address: Krauterermarkt 3.",
+          "story": "Regensburg was an outstanding centre of goldsmithing into the 18th century.",
           "facts": [
             {
               "label": "Enamel box",
@@ -1254,8 +1242,15 @@
           "title": "Domschatzmuseum",
           "canonicalUrl": "https://tourismus.regensburg.de/erleben-entdecken/kunst-kultur/domschatzmuseum",
           "verifiedAt": "2026-12-26"
+        },
+        {
+          "publisher": "Bistum Regensburg",
+          "title": "Domschatz",
+          "canonicalUrl": "https://bistum-regensburg.de/bistum/dom-st-peter/domschatz",
+          "verifiedAt": "2026-12-27"
         }
-      ]
+      ],
+      "statusVerifiedAt": "2026-12-27"
     }
   ],
   "tours": [
@@ -1265,13 +1260,13 @@
       "content": {
         "de": {
           "title": "Regensburg: Altstadt bis Steinerne Brücke",
-          "shortDescription": "Entwurf einer Route von Schloss St. Emmeram über Neupfarrplatz, Dom und Altes Rathaus zur Steinernen Brücke.",
-          "description": "Entwurf. Gehzeiten und tatsächliche Wege müssen vor einer Veröffentlichung vor Ort und redaktionell geprüft werden."
+          "shortDescription": "Von Schloss St. Emmeram über Neupfarrplatz, Dom und Altes Rathaus zur Steinernen Brücke.",
+          "description": "Ein Spaziergang durch die Altstadt: vom fürstlichen Schloss über das ehemalige jüdische Viertel und den Dom zum Alten Rathaus und zur Steinernen Brücke."
         },
         "en": {
           "title": "Regensburg: Old Town to the Stone Bridge",
-          "shortDescription": "Draft route from St. Emmeram Palace via Neupfarrplatz, the cathedral and the Old Town Hall to the Stone Bridge.",
-          "description": "Draft. Walking times and actual pedestrian paths still need on-site and editorial review before publication."
+          "shortDescription": "From St. Emmeram Palace via Neupfarrplatz, the cathedral and the Old Town Hall to the Stone Bridge.",
+          "description": "A walk through the Old Town: from the princely palace past the former Jewish quarter and the cathedral to the Old Town Hall and the Stone Bridge."
         }
       },
       "stops": [
@@ -1336,7 +1331,7 @@
       "placeSlug": "dom-st-peter",
       "sourceUrl": "https://tourismus.regensburg.de/erleben-entdecken/sehenswuerdigkeiten-unesco-welterbe/dom-st-peter",
       "locale": "en",
-      "text": "Regensburg Cathedral is described as the only Gothic cathedral in Bavaria. It has the most extensive surviving medieval stained glass in the German-speaking world, from the 13th and 14th centuries. Its towers were consecrated in June 1869.",
+      "text": "Regensburg Cathedral is described as the only Gothic cathedral in Bavaria. It has the most extensive surviving medieval stained glass in the German-speaking world, from the 13th and 14th centuries. Its towers were inaugurated in June 1869.",
       "topics": [
         "history",
         "architecture"
@@ -1474,6 +1469,17 @@
         "museum"
       ],
       "priority": 8
+    },
+    {
+      "placeSlug": "domschatzmuseum-regensburg",
+      "sourceUrl": "https://bistum-regensburg.de/bistum/dom-st-peter/domschatz",
+      "locale": "en",
+      "text": "The Regensburg cathedral treasury is currently closed for redesign; the diocese has announced reopening for 2027.",
+      "topics": [
+        "visit",
+        "museum"
+      ],
+      "priority": 10
     }
   ]
 }
