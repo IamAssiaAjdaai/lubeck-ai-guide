@@ -9,7 +9,12 @@ vi.mock("groq-sdk", () => ({
     chat = { completions: { create: createCompletion } };
   },
 }));
-vi.mock("@/lib/rateLimit", () => ({ aiGuideRateLimit: { limit: rateLimit } }));
+vi.mock("@/lib/rateLimit", () => ({
+  aiGuideRateLimit: { limit: rateLimit },
+  aiGuideIpDailyRateLimit: { limit: async () => ({ success: true, limit: 1, remaining: 1, reset: 1 }) },
+  partnerGuideIpDailyRateLimit: { limit: async () => ({ success: true, limit: 1, remaining: 1, reset: 1 }) },
+  aiGuideGlobalDailyRateLimit: { limit: async () => ({ success: true, limit: 1, remaining: 1, reset: 1 }) },
+}));
 vi.mock("@/lib/guideAllowance.server", () => ({ enforceGuideDailyAllowance: enforceAllowance }));
 
 import { POST } from "./route";
