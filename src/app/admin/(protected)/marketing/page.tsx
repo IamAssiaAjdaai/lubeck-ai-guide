@@ -119,6 +119,7 @@ export default async function MarketingPage({
         ))}
       </div>
 
+      <p className="mt-5 text-sm"><Link className="font-semibold text-primary hover:underline" href="/admin/marketing/blog">Blog posts for getcitywalk.com/blog</Link></p>
       {workspace.canManage ? (
         <div className="mt-5 flex flex-wrap gap-3">
           <NewDraftLink href={newCampaignHref} label="New campaign" />
