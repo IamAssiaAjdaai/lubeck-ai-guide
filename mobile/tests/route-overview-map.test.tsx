@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { PublicPlaceCard } from "../src/lib/api/contracts";
 import { NativeCityMap } from "../src/components/NativeCityMap";
 const bridge=vi.hoisted(()=>({request:vi.fn(),fit:vi.fn(),ease:vi.fn(),watch:vi.fn(),stop:vi.fn()}));
-vi.mock("react-native",()=>({AppState:{currentState:"active",addEventListener:()=>({remove:()=>{}})},StyleSheet:{create:(s:unknown)=>s,absoluteFill:{}},ActivityIndicator:()=>null,
+vi.mock("react-native",()=>({useWindowDimensions:()=>({width:390,height:844,fontScale:1}),AppState:{currentState:"active",addEventListener:()=>({remove:()=>{}})},StyleSheet:{create:(s:unknown)=>s,absoluteFill:{}},ActivityIndicator:()=>null,
   View:({children}:React.PropsWithChildren)=><div>{children}</div>,Text:({children}:React.PropsWithChildren)=><span>{children}</span>,Pressable:({children,onPress,accessibilityLabel}:React.PropsWithChildren<{onPress?():void;accessibilityLabel?:string}>)=><button aria-label={accessibilityLabel} onClick={onPress}>{children}</button>}));
 vi.mock("@maplibre/maplibre-react-native",()=>({
   Map:({children,onDidFailLoadingMap,onDidFinishRenderingMapFully}:React.PropsWithChildren<{onDidFailLoadingMap():void;onDidFinishRenderingMapFully():void}>)=><div><button onClick={onDidFailLoadingMap}>Fail map</button><button onClick={onDidFinishRenderingMapFully}>Load map</button>{children}</div>,

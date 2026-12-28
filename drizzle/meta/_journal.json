@@ -267,6 +267,27 @@
       "when": 1797731821786,
       "tag": "0037_city_pass_walks",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798124997975,
+      "tag": "0038_app_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798367302361,
+      "tag": "0039_blog_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798405085226,
+      "tag": "0040_blog_cover_image",
+      "breakpoints": true
     }
   ]
 }

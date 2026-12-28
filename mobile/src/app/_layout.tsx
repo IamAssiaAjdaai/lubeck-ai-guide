@@ -10,6 +10,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { NativeBillingRecovery } from "../components/NativeBillingRecovery";
 import { NativeHeaderActions } from "../components/NativeHeaderActions";
+import { ActiveWalkBar } from "../components/ActiveWalkBar";
 import { NarrationMiniPlayer } from "../components/NarrationMiniPlayer";
 import { RevenueCatIdentitySync } from "../components/RevenueCatIdentitySync";
 import { colors } from "../design/tokens";
@@ -61,8 +62,10 @@ export default function RootLayout() {
             <Stack.Screen name="city/[citySlug]/guide/[placeSlug]" options={{ title: "CITYWALK" }} />
             <Stack.Screen name="account/index" options={{ title: "CITYWALK" }} />
             <Stack.Screen name="legal" options={{ title: "CITYWALK" }} />
+            <Stack.Screen name="feedback" options={{ title: "CITYWALK" }} />
           </Stack>
           </View>
+          <ActiveWalkBar />
           <NarrationMiniPlayer />
           </NarrationProvider>
           </NativeTabScrollProvider>

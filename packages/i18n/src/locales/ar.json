@@ -184,6 +184,9 @@
     "guideMaybeLater": "ربما لاحقًا",
     "guideWelcome": "أنا دليلك الموثق من CITYWALK. اسألني عن هذا المكان.",
     "cityGuideWelcome": "اسأل CITYWALK عمّا يمكنك زيارته ومشاهدته في {city}.",
+    "citySuggestionFirst": "ما أول ما يستحق الزيارة في {city}؟",
+    "citySuggestionTwoHours": "ماذا يمكنني أن أرى في ساعتين؟",
+    "citySuggestionRain": "ماذا يمكنني أن أفعل عند المطر؟",
     "guideSuggestionsTitle": "ما الذي يثير فضولك؟",
     "guideSuggestionImportant": "لماذا هذا المكان مهم؟",
     "guideSuggestionNotice": "ما الذي يجب أن ألاحظه هنا؟",
@@ -615,6 +618,7 @@
     "expires": "تنتهي"
   },
   "cityPass": {
+    "freeWalkUsed": "لقد استخدمت جولتك المجانية. مع تصريح المدينة يمكنك إنشاء ما تشاء من الجولات.",
     "walkLocked": "هذه الجولة ضمن City Pass.",
     "audioLocked": "صوت هذا المكان ضمن City Pass.",
     "get": "الحصول على City Pass",
@@ -666,7 +670,7 @@
     "continue": "متابعة",
     "account": "سجّل الدخول أو أنشئ حسابًا أولًا. سيرتبط City Pass بحسابك.",
     "benefits": {
-      "walks": "كل الجولات الجاهزة في {city}",
+      "walks": "كل الجولات الجاهزة في {city}، وعدد غير محدود من جولاتك الخاصة",
       "audio": "الصوت في كل مكان له تسجيل بلغتك",
       "guide": "حتى {paid} سؤالًا لمرشد الذكاء الاصطناعي خلال 24 ساعة بدلًا من {free}",
       "duration": "72 ساعة تبدأ من لحظة الشراء",
@@ -795,5 +799,30 @@
     "moreInApp": "المزيد في تطبيق CITYWALK",
     "noAudio": "لا يوجد صوت لهذا المكان بعد.",
     "audioLanguage": "لغة الصوت"
+  },
+  "feedback": {
+    "rowTitle": "إرسال ملاحظات",
+    "rowDetail": "أخبرنا بما يعمل وما لا يعمل، في أي مكان في التطبيق.",
+    "aboutLabel": "ما موضوعها؟",
+    "areaWalkPlan": "خطة الجولة",
+    "areaMap": "الخريطة",
+    "areaGuide": "الدليل",
+    "areaPlaces": "الأماكن",
+    "areaCityPass": "City Pass",
+    "areaOther": "شيء آخر",
+    "ratingLabel": "كيف كانت تجربتك؟",
+    "ratingStars": "{n} من 5 نجوم",
+    "messageLabel": "رسالتك",
+    "messagePlaceholder": "ماذا حدث، أو ما الذي سيجعله أفضل؟",
+    "includeContext": "أرفق الشاشة التي كنت فيها وإصدار التطبيق",
+    "send": "إرسال الملاحظات",
+    "sending": "جارٍ الإرسال…",
+    "sentTitle": "شكرًا لك",
+    "sentDetail": "نقرأ كل رسالة. ملاحظاتك تساعدنا على تحسين CITYWALK.",
+    "done": "تم",
+    "close": "إغلاق",
+    "errorGeneric": "لم يتم إرسال ملاحظاتك. تحقق من الاتصال وحاول مرة أخرى.",
+    "errorTooMany": "رسائل كثيرة في وقت قصير. حاول مرة أخرى بعد بضع دقائق.",
+    "errorEmpty": "اكتب رسالة قصيرة أولًا."
   }
 }

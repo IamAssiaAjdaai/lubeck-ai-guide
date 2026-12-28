@@ -19,7 +19,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 describe("city unlock safety and lifecycle", () => {
   it("keeps the legacy sandbox identity isolated from the canonical RevenueCat City Pass", () => {
     expect(product).toEqual({ citySlug: "lubeck", entitlement: "city:luebeck:premium", productId: "com.citywalk.luebeck.premium", kind: "non-consumable" });
-    expect(CITYWALK_CITY_PASS_72H.lubeck).toMatchObject({ scopeType: "city", scopeKey: "lubeck", packageIdentifier: "city_pass_72h", productIdentifier: "com.citywalk.lubeck.pass72h", durationHours: 72 });
+    expect(CITYWALK_CITY_PASS_72H.lubeck).toMatchObject({ scopeType: "city", scopeKey: "lubeck", packageIdentifier: "city_pass_72h", productIdentifier: "com.citywalk.lubeck.pass72h.v2", durationHours: 72 });
     expect(getCityUnlockProduct("hamburg")).toBeUndefined(); expect(getCityUnlockProduct("__proto__")).toBeUndefined();
     expect(editorialTourAccess("lubeck", "historic-center-walk")).toBe("free-sample");
   });

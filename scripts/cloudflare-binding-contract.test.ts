@@ -22,6 +22,23 @@ const active = () => ({
   })),
 });
 
+describe("production Cloudflare custom domains", () => {
+  it("declares the three production domains so a strict deploy cannot detach them", () => {
+    expect([...(config.worker.domains ?? [])].sort()).toEqual([
+      "admin.getcitywalk.com",
+      "getcitywalk.com",
+      "partner.getcitywalk.com",
+    ]);
+  });
+});
+
+describe("production Cloudflare workers.dev settings", () => {
+  it("keeps workers.dev and preview URLs as they are live", () => {
+    expect(config.worker.workersDev).toBe(true);
+    expect(config.worker.previewUrls).toBe(true);
+  });
+});
+
 describe("production Cloudflare binding preservation", () => {
   it("checks the real proposed configuration against all active bindings", () => {
     expect(checkBindingContract(config.worker, baseline)).toEqual({
@@ -63,7 +80,7 @@ describe("production Cloudflare binding preservation", () => {
     expect(() => checkBindingContract(c, baseline)).toThrow("Unreviewed binding: UNREVIEWED");
   });
   it("accepts matching fresh version metadata but rejects version and binding drift", () => {
-    expect(checkActiveVersion(active(), baseline).preserved).toHaveLength(16);
+    expect(checkActiveVersion(active(), baseline).preserved).toHaveLength(15);
     expect(() => checkActiveVersion({ ...active(), id: "different-version" }, baseline)).toThrow("Active Worker version changed");
     const v = active(); v.bindings.push({ name: "NEW_SECRET", type: "secret_text" });
     expect(() => checkActiveVersion(v, baseline)).toThrow("Unreviewed binding: NEW_SECRET");

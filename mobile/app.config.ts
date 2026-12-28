@@ -115,6 +115,16 @@ export function assertRevenueCatBuildEnvironment(
   ) {
     throw new Error("Production builds must not use a RevenueCat Test Store API key.");
   }
+  // Without its key the build would show the City Pass but never a price. Checked on the
+  // build server only: EAS gives the platform and the environment's variables there.
+  const buildPlatform = process.env.EAS_BUILD_PLATFORM;
+  if (environment === "production" && buildPlatform &&
+    process.env.EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS === "1") {
+    const [key, prefix] = buildPlatform === "ios" ? [iosKey, "appl_"] : [androidKey, "goog_"];
+    if (!key?.trim().startsWith(prefix)) {
+      throw new Error(`City Pass purchases on ${buildPlatform} need a RevenueCat public key starting with ${prefix}`);
+    }
+  }
 }
 
 export function createCitywalkExpoConfig(

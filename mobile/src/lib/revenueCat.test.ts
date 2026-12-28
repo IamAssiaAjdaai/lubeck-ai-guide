@@ -125,7 +125,7 @@ describe("RevenueCat mobile foundation", () => {
         availablePackages: [
           { identifier: "$rc_monthly", product: { identifier: "com.citywalk.premium.monthly", priceString: "7,99 €", currencyCode: "EUR", price: 7.99 } },
           { identifier: "$rc_annual", product: { identifier: "com.citywalk.premium.yearly", priceString: "39,99 €", currencyCode: "EUR", price: 39.99 } },
-          { identifier: "city_pass_72h", product: { identifier: "com.citywalk.lubeck.pass72h", priceString: "4,99 €", currencyCode: "EUR", price: 4.99 } },
+          { identifier: "city_pass_72h", product: { identifier: "com.citywalk.lubeck.pass72h.v2", priceString: "4,99 €", currencyCode: "EUR", price: 4.99 } },
           { identifier: "experiment", product: { identifier: "ignore-me", priceString: "1,00 €" } },
         ],
       }),
@@ -134,7 +134,7 @@ describe("RevenueCat mobile foundation", () => {
     await expect(loadRevenueCatPlans(deps)).resolves.toEqual([
       { kind: "monthly", packageIdentifier: "$rc_monthly", productIdentifier: "com.citywalk.premium.monthly", localizedPrice: "7,99 €", currencyCode: "EUR", price: 7.99 },
       { kind: "annual", packageIdentifier: "$rc_annual", productIdentifier: "com.citywalk.premium.yearly", localizedPrice: "39,99 €", currencyCode: "EUR", price: 39.99 },
-      { kind: "city_pass_72h", packageIdentifier: "city_pass_72h", productIdentifier: "com.citywalk.lubeck.pass72h", localizedPrice: "4,99 €", currencyCode: "EUR", price: 4.99 },
+      { kind: "city_pass_72h", packageIdentifier: "city_pass_72h", productIdentifier: "com.citywalk.lubeck.pass72h.v2", localizedPrice: "4,99 €", currencyCode: "EUR", price: 4.99 },
     ]);
   });
 

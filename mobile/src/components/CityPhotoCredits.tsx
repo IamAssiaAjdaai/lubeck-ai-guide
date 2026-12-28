@@ -24,7 +24,7 @@ export function CityPhotoCredits({ cityName, photo, attribution }: { cityName: s
   }
   return <>
     <PressableSurface accessibilityRole="button" accessibilityLabel={`${copy.photoCredits}: ${cityName}`} accessibilityState={{ expanded: open }} onPress={() => { setFailed(false); setOpen(true); }} style={styles.control}>
-      <NativeIcon ios="info.circle" android="info_outline" color="#155CAF" size={21} />
+      <NativeIcon ios="info.circle" android="info" color="#155CAF" size={21} />
     </PressableSurface>
     {open ? <Modal visible transparent animationType="none" onRequestClose={() => setOpen(false)}>
       <SafeAreaView style={styles.backdrop}>

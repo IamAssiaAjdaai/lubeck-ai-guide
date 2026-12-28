@@ -245,7 +245,7 @@ function PlaceContent() {
   const nextStop = trip ? adjacentMobileTripParams(trip, 1) : undefined;
 
   return (
-    <Screen scrollViewRef={scroll} navigation={false}>
+    <Screen scrollViewRef={scroll}>
       <Stack.Screen
         options={{
           title: nativePlaceName(

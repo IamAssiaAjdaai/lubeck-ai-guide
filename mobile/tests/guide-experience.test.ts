@@ -21,14 +21,14 @@ describe("native conversational guide experience", () => {
     expect(guideSource).toContain("styles.thinkingBubble");
   });
 
-  it("starts with focused place suggestions and no root bottom tabs", () => {
-    expect(guideSource).toContain("messages.guideSuggestionsTitle");
+  it("starts with focused place suggestions; only the city guide (Guide tab) shows the bottom bar", () => {
+    expect(guideSource).toContain('testID="guide-suggestions"');
     expect(guideSource).toContain("messages.guideSuggestionImportant");
     expect(guideSource).toContain("messages.guideSuggestionNotice");
     expect(guideSource).toContain("messages.guideSuggestionOneMinute");
     expect(guideSource).toContain("submitQuestion(suggestion)");
     expect(guideSource).toContain("hasTravelerMessage");
-    expect(guideSource).not.toContain("NativeBottomNavigation");
+    expect(guideSource).toContain("{placeSlug ? null : <NativeBottomNavigation");
     expect(guideSource).toContain("navigation={false}");
   });
 
@@ -43,8 +43,8 @@ describe("native conversational guide experience", () => {
   });
 
   it("restores and persists only completed place-scoped answers", () => {
-    expect(guideSource).toContain("guideConversationStore.load(identityCitySlug, identityPlaceSlug)");
-    expect(guideSource).toContain("guideConversationStore.save(citySlug, identityPlaceSlug, completed)");
+    expect(guideSource).toContain("guideConversationStore.load(owner, identityCitySlug, identityPlaceSlug)");
+    expect(guideSource).toContain("guideConversationStore.save(owner, citySlug, identityPlaceSlug, completed)");
     expect(guideSource).toContain("!hydrated");
   });
 

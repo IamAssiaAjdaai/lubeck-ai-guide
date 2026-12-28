@@ -20,7 +20,7 @@ describe("Explore P1 presentation", () => {
   it("keeps Explore dense and routes search into the dedicated Search flow", () => {
     expect(exploreSource).toContain('pathname: "/city/[citySlug]/search"');
     expect(exploreSource).toContain('variant="chips"');
-    expect(exploreSource).toContain('variant="segment"');
+    expect(exploreSource).not.toContain('variant="segment"');
     expect(exploreSource).toContain("<NativeCityMap");
     expect(exploreSource).toContain("<WalkMembershipControl");
     expect(exploreSource).toContain("discoveryCard");

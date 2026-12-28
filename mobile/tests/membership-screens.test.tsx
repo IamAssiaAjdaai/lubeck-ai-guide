@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+vi.mock("../src/components/WalkDock", () => ({ WalkDock: () => null }));
+vi.mock("../src/lib/backgroundWalk", () => ({ completeCitywalkLiveWalk: vi.fn(), enableCitywalkLiveWalk: vi.fn(), refreshCitywalkLiveActivity: vi.fn() }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 vi.mock("expo-image", () => ({ Image: () => null }));
 import React from "react";
@@ -9,6 +11,7 @@ import type { PublicPlace } from "../src/lib/api/contracts";
 const state = vi.hoisted(() => ({ locale: "en" as "en" | "de" | "ar", openURL: vi.fn() }));
 vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: { useSession: () => ({ data: null }) } }));
 vi.mock("../src/components/CityPhotoCredits", () => ({ CityPhotoCredits: () => null }));
+vi.mock("../src/components/LocaleSelector", () => ({ LocaleSelector: () => null }));
 vi.mock("expo-router", () => ({
   useRoute: () => ({ key: "hub", params: { citySlug: "lubeck" } }),
   useNavigation: () => ({ isFocused: () => true, setParams: vi.fn(), getState: () => undefined, dispatch: vi.fn() }),
@@ -26,6 +29,7 @@ vi.mock("expo-router", () => ({
 vi.mock("react-native", () => ({
   useWindowDimensions: () => ({ width: 390, fontScale: 1 }),
   StyleSheet: { create: (styles: unknown) => styles, flatten: (styles: unknown) => Array.isArray(styles) ? Object.assign({}, ...styles.flat(Infinity).filter(Boolean)) : styles },
+  ScrollView: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
   View: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
   Platform: { OS: "ios" },
   Linking: { openURL: state.openURL },
@@ -93,6 +97,7 @@ vi.mock("../src/hooks/usePublicContent", () => ({
   prefetchPublicCity: async () => undefined, prefetchPublicPlace: async () => undefined,
 }));
 vi.mock("../src/lib/publicContentCache", () => ({ publicContentCacheKey: () => "city", publicContentCache: { peek: () => ({ city, places: [place], tours: [] }) } }));
+vi.mock("../src/components/HowItWorksSheet", () => ({ HowItWorksOnFirstVisit: () => null }));
 import CityScreen from "../src/app/city/[citySlug]/index";
 import PlaceScreen from "../src/app/city/[citySlug]/place/[placeSlug]";
 import { getNativeMessages } from "../src/lib/localization";

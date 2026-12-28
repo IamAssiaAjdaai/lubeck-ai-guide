@@ -5,6 +5,7 @@ import { usePremiumAccess } from "../hooks/usePremiumAccess";
 import { isPartnerFreeWalk } from "../lib/partnerAccess";
 import { accountWalkState, saveAccountWalk, loadAccountWalkForOpen } from "../lib/accountWalks";
 import { SaveAccountGate } from "./SaveAccountGate";
+import { freeWalkUsed, markFreeWalkUsed } from "../lib/freeWalk";
 import { PublicStoreReview } from "./PublicStoreReview";
 import { t as translate, type TranslationKey } from "@citywalk/i18n";
 import { nativeCategoryLabel } from "../lib/contentLabels";
@@ -135,6 +136,7 @@ export function NativeWalkFlow({
   accountSaved = false,
   contentStatus = "available",
   authorizeStart,
+  authorizeNewWalk,
   interestOnboarding = false,
   cityMedia = [],
   plannerNavigation,
@@ -148,6 +150,8 @@ export function NativeWalkFlow({
   addSlug?: string;
   contentStatus?: "available" | "loading" | "error";
   authorizeStart?: () => Promise<boolean>;
+  /** Asked before a second walk of the traveler's own; true when a City Pass allows it. */
+  authorizeNewWalk?: () => Promise<boolean>;
   interestOnboarding?: boolean;
   cityMedia?: readonly import("../lib/api/contracts").PublicMedia[];
 }) {
@@ -703,6 +707,9 @@ export function NativeWalkFlow({
         setStorageRecovery({ source: "plan", current: observed.kind === "current" ? observed.current : undefined });
         return;
       }
+      // Changing the walk in hand stays free; only another new one needs the pass.
+      if (intent === "new" && !await allowNewWalk()) return;
+      if (!isCurrent()) return;
       setMessage("");
       setBuildStage("matching");
       const presented = new Promise<void>((resolve) => { buildPresented.current = resolve; });
@@ -735,6 +742,7 @@ export function NativeWalkFlow({
         setStage("plan");
         return;
       }
+      // eslint-disable-next-line react-hooks/purity -- Existing async event handler, never invoked during render.
       const time = Date.now();
       setGeneratedAt(time);
       setNow(time);
@@ -758,6 +766,8 @@ export function NativeWalkFlow({
       const committed = await commitCurrentWalkPreview(generated, observed.receipt, intent, { isCurrent });
       if (!isCurrent()) return;
       attemptedPreview.current = undefined;
+      if (intent === "new" && authorizeNewWalk) await markFreeWalkUsed(citySlug);
+      if (!isCurrent()) return;
       setJourney(committed.journey);
       setStage("preview");
     } catch (error) {
@@ -854,8 +864,15 @@ export function NativeWalkFlow({
         : code === "walk-start-unresolved" || code === "walk-start-loading" ? t.planContentUnavailable : messages.tripSaveFailed);
     } finally { updateLock.current = false; setUpdating(false); }
   }
+  async function allowNewWalk() {
+    if (!authorizeNewWalk || !await freeWalkUsed(citySlug) || await authorizeNewWalk()) return true;
+    setMessage(translate(locale, "cityPass.freeWalkUsed"));
+    return false;
+  }
   async function requestRebuild() {
     if (updateLock.current) return;
+    // Ask before the current walk is cleared, so a traveler without a pass keeps it.
+    if (!await allowNewWalk()) return;
     try {
       const current = await loadCurrentWalk(citySlug);
       if (journey && current?.journey.id !== journey.id) throw new Error("walk-changed");
@@ -1626,16 +1643,6 @@ export function NativeWalkFlow({
           {stage === "preview" && deadline && eta > deadline ? (
             <StatusMessage>{t.late}</StatusMessage>
           ) : null}
-          {stage === "preview" ? (
-            <PrimaryButton
-              label={showMap ? translate(locale, "planner.showLess") : t.map}
-              tone="secondary"
-              onPress={() => setShowMap((v) => !v)}
-              leadingIcon={
-                <NativeIcon ios="map" android="map" color={colors.primary} />
-              }
-            />
-          ) : null}
           {stage === "active" && !isLiveActive ? (
             <PrimaryButton
               label={showMap ? translate(locale, "planner.showLess") : t.map}
@@ -1651,8 +1658,8 @@ export function NativeWalkFlow({
               routeStart={journey.position}
               routeFinish={journey.finish}
               currentSlug={current?.slug}
-              compact={stage === "active" && isLiveActive}
-              previewCompact={(stage === "preview" || (stage === "active" && !isLiveActive)) && !showMap}
+              compact={stage === "preview" || (stage === "active" && isLiveActive)}
+              previewCompact={stage === "active" && !isLiveActive && !showMap}
               liveFocus={isLiveActive}
               followUserLocation={stage === "active" && activeMode === "live" && premium.active}
               onLocation={(point) => {
@@ -1670,7 +1677,6 @@ export function NativeWalkFlow({
           ) : null}
           {stage === "preview" ? (
             <>
-              {itinerary(route.places, true, true, true)}
               {startStatus === "loading" ? <CitywalkLoading compact label={discoveryCopy(locale).loadingWalkContent} /> :
                 startStatus !== "ready" ? <StatusMessage>{startStatus === "empty" ? t.emptyHelp : t.planContentUnavailable}</StatusMessage> : null}
               <PrimaryButton
@@ -1696,6 +1702,7 @@ export function NativeWalkFlow({
                 }
                 onPress={() => premium.active ? void start("live") : unlockPremium()}
               /> : null}
+              {itinerary(route.places, true, true, true)}
               {saveFeedback}
               <View style={styles.actionRow}>
                 <PrimaryButton
@@ -1713,6 +1720,14 @@ export function NativeWalkFlow({
                   onPress={() => void save()}
                 />
               </View>
+              <PressableSurface
+                accessibilityRole="link"
+                accessibilityLabel={translate(locale, "feedback.rowTitle")}
+                onPress={() => router.navigate({ pathname: "/feedback", params: { area: "walk_plan", screen: "walk-plan" } })}
+                style={styles.feedbackLink}
+              >
+                <AppText variant="label" style={styles.feedbackLinkText}>{translate(locale, "feedback.rowTitle")}</AppText>
+              </PressableSurface>
             </>
           ) : (
             <>

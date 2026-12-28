@@ -39,6 +39,7 @@
         "buildType": "app-bundle"
       },
       "env": {
+        "EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS": "1",
         "EXPO_PUBLIC_CITYWALK_GOOGLE_AUTH": "1",
         "EXPO_PUBLIC_CITYWALK_APPLE_AUTH": "1"
       }

@@ -16,7 +16,7 @@ vi.mock("../src/components/ImageOverlayHero", () => ({ ImageOverlayHero: ({ titl
 vi.mock("../src/components/NativeIcon", () => ({ NativeIcon: () => null }));
 vi.mock("../src/lib/legalLinks", () => ({ openCitywalkLegalDestination: mocks.legal }));
 vi.mock("../src/components/ui", () => ({
-  Screen: ({ children }: React.PropsWithChildren) => <main>{children}</main>,
+  Screen: ({ children, footer }: React.PropsWithChildren<{ footer?: React.ReactNode }>) => <main>{children}{footer}</main>,
   AppText: ({ children }: React.PropsWithChildren) => <span>{children}</span>,
   StatusMessage: ({ children }: React.PropsWithChildren) => <div role="status">{children}</div>,
   PressableSurface: ({ children, onPress }: React.PropsWithChildren<{ onPress(): void }>) => <a onClick={onPress}>{children}</a>,
@@ -38,10 +38,10 @@ it.each(sharedLocales)("renders translated guest paywall and preserves a dismiss
   await screen.findByRole("dialog");
   await waitFor(() => expect(screen.getByRole("status").textContent).toBe(t(locale, "unlock.states.store_product_unavailable")));
   expect(screen.getByText(t(locale, "unlock.title", { city: locale === "ar" ? "لوبيك" : "Lübeck" }))).toBeTruthy();
-  expect(screen.getByRole("button", { name: t(locale, "profile.signUp") })).toBeTruthy();
+  expect(screen.getByRole("button", { name: t(locale, "cityPass.get") })).toBeTruthy();
   expect(screen.getByRole("dialog").textContent).not.toContain("unlock.");
   expect(screen.getByRole("dialog").textContent).not.toContain("{city}");
-  fireEvent.click(screen.getByRole("button", { name: t(locale, "unlock.notNow") }));
+  fireEvent.click(screen.getByText(t(locale, "unlock.notNow")));
   await waitFor(() => expect(h.completed).toHaveBeenCalledWith(false));
   expect(screen.queryByRole("dialog")).toBeNull();
 });
@@ -55,12 +55,12 @@ it("fails closed with recoverable messaging when the server is unavailable", asy
   const h = fixture(); await screen.findByText(t("en", "unlock.states.access_unavailable"));
   expect(screen.getByRole("button", { name: t("en", "unlock.title", { city: "Lübeck" }) }).hasAttribute("disabled")).toBe(true);
   expect(h.completed).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: t("en", "unlock.notNow") }));
+  fireEvent.click(screen.getByText(t("en", "unlock.notNow")));
   await waitFor(() => expect(h.completed).toHaveBeenCalledWith(false));
 });
 it("takes a guest to account creation without granting or discarding the pending Start intent", async () => {
   const h = fixture(); await screen.findByRole("dialog");
-  fireEvent.click(screen.getByRole("button", { name: t("en", "profile.signUp") }));
+  fireEvent.click(screen.getByRole("button", { name: t("en", "cityPass.get") }));
   expect(mocks.push).toHaveBeenCalledWith({ pathname: "/account", params: { entry: "sign-up", returnToWalk: "1" } });
   expect(h.completed).not.toHaveBeenCalled();
   h.unmount(); await waitFor(() => expect(h.completed).toHaveBeenCalledWith(false));
@@ -75,23 +75,23 @@ it("leaves accepted release behavior unchanged even if the preview flag is set",
 it("can opt into the RevenueCat City Pass gate without enabling legacy sandbox billing", async () => {
   vi.stubEnv("EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS", "1");
   mocks.account = "owner";
-  mocks.rcProduct.mockResolvedValue({ id: "com.citywalk.lubeck.pass72h", localizedPrice: "4,99 €" });
+  mocks.rcProduct.mockResolvedValue({ id: "com.citywalk.lubeck.pass72h.v2", localizedPrice: "4,99 €" });
   const completed = vi.fn();
   render(<CityUnlockGate citySlug="lubeck" cityName="Lübeck">{authorize => <button onClick={() => void authorize().then(completed)}>Start RC</button>}</CityUnlockGate>);
   fireEvent.click(screen.getByText("Start RC"));
   await screen.findByRole("dialog");
-  await waitFor(() => expect(mocks.rcProduct).toHaveBeenCalledWith("com.citywalk.lubeck.pass72h"));
-  expect(screen.getByRole("button", { name: /4,99/ })).toBeTruthy();
+  await waitFor(() => expect(mocks.rcProduct).toHaveBeenCalledWith("com.citywalk.lubeck.pass72h.v2"));
+  expect(screen.getByText("4,99 €")).toBeTruthy();
   expect(completed).not.toHaveBeenCalled();
 });
 it("sells 72 hours once, and shows when the bought pass ends", async () => {
   vi.stubEnv("EXPO_PUBLIC_CITYWALK_REVENUECAT_CITY_PASS", "1");
   mocks.account = "owner";
-  mocks.rcProduct.mockResolvedValue({ id: "com.citywalk.lubeck.pass72h", localizedPrice: "4,99 €" });
+  mocks.rcProduct.mockResolvedValue({ id: "com.citywalk.lubeck.pass72h.v2", localizedPrice: "4,99 €" });
   mocks.rcPurchase.mockResolvedValue({ status: "purchased" }); mocks.rcActivate.mockResolvedValue(true);
   mocks.detail.mockResolvedValue({ active: true, tier: "city_pass", expiresAt: 72 });
   const h = fixture();
-  const buy = await screen.findByRole("button", { name: "City Pass — 4,99 €" });
+  const buy = await screen.findByRole("button", { name: t("en", "cityPass.get") });
   const sheet = screen.getByRole("dialog").textContent;
   for (const text of ["72 hours, starting when you buy", "One-time payment, no subscription", "Up to 20 AI guide questions in 24 hours instead of 3", "Admission tickets and public transport are not included."]) expect(sheet).toContain(text);
   fireEvent.click(screen.getByText(t("en", "legal.terms"))); expect(mocks.legal).toHaveBeenCalledWith("terms");

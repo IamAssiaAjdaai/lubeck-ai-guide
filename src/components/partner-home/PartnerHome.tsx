@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 
 import { landmarks } from "@/data/landmarks";
 import { HOLSTENTOR_SAMPLES, HOME_PAGE_PATHS } from "@/lib/homePages";
+import { CITYWALK_SUPPORT_EMAIL } from "@/lib/legal";
 import type { LegalLocale } from "@/lib/legalPages";
 import { citywalkPublicUrl } from "@/lib/site";
 
@@ -35,7 +36,7 @@ function SampleQrCode({ locale }: { locale: LegalLocale }) {
 
 export function PartnerHome({ locale }: { locale: LegalLocale }) {
   const copy = PARTNER_HOME_COPY[locale];
-  const { report } = copy;
+  const { report, pricing } = copy;
   const sum = (key: "scans" | "started" | "completed") => report.rows.reduce((total, row) => total + row[key], 0);
 
   return (
@@ -131,6 +132,22 @@ export function PartnerHome({ locale }: { locale: LegalLocale }) {
           </div>
         </section>
       </div>
+
+      <section id="preise" className={`${styles.wrap} ${styles.section}`}>
+        <h2>{pricing.title}</h2>
+        <p className={styles.pricingText}>{pricing.text}</p>
+        <div className={styles.plans}>
+          {pricing.plans.map(({ name, price, monthly, points }) => (
+            <div key={name} className={styles.plan}>
+              <h3>{name}</h3>
+              <p className={styles.price}><strong>{price}</strong> {pricing.period}</p>
+              <p>{monthly}</p>
+              <ul>{points.map((point) => <li key={point}>{point}</li>)}</ul>
+              <a href={`mailto:${CITYWALK_SUPPORT_EMAIL}?subject=${encodeURIComponent(`${pricing.subject} ${name}`)}`} className={styles.button}>{pricing.cta}</a>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className={`${styles.wrap} ${styles.section}`}>
         <h2>{copy.trustTitle}</h2>

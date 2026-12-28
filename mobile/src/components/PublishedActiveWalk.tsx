@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Platform, StyleSheet, View, useWindowDimensions, type ScrollView } from "react-native";
@@ -7,8 +7,12 @@ import type { PublicCitySummaryResponse, PublicPlaceCard } from "../lib/api/cont
 import type { MobileTripContext } from "../lib/tripNavigation";
 import { resolveActivePublishedTrip } from "../lib/activePublishedTrip";
 import { activeWalkCopy } from "../lib/activeWalkCopy";
-import { changeCuratedExecutionState, openCuratedProgress, updateCuratedProgress } from "../lib/curatedProgressStorage";
+import { changeCuratedExecutionState, openCuratedProgress, stepBackCuratedProgress, updateCuratedProgress } from "../lib/curatedProgressStorage";
 import { usePublicCity } from "../hooks/usePublicContent";
+import { usePremiumAccess } from "../hooks/usePremiumAccess";
+import { completeCitywalkLiveWalk, enableCitywalkLiveWalk, refreshCitywalkLiveActivity } from "../lib/backgroundWalk";
+import { buildCuratedLiveInput, ownsLiveSession } from "../lib/curatedLiveWalk";
+import { loadLiveWalkSession, syncLiveWalkSession } from "../lib/liveWalkStorage";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { nativeCityName, nativePlaceName } from "../lib/displayNames";
 import { nativeContentTextStyle } from "../design/rtlPresentation";
@@ -19,6 +23,7 @@ import { colors, spacing } from "../design/tokens";
 import { AppText, PressableSurface, PrimaryButton, Screen, StatusMessage } from "./ui";
 import { NativeCityMap } from "./NativeCityMap";
 import { NativeIcon } from "./NativeIcon";
+import { WalkDock } from "./WalkDock";
 import { NativeContentImage } from "./NativeContentImage";
 import { PlacePhotoCredit } from "./PlacePhotoCredit";
 import { MediaAttribution } from "./MediaAttribution";
@@ -81,6 +86,34 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
   const visited = progress?.statuses.filter(status => status === "visited").length ?? 0;
   const skipped = progress?.statuses.filter(status => status === "skipped").length ?? 0;
   const remaining = stops.length - visited - skipped;
+  const premium = usePremiumAccess();
+  const liveKey = running && progress ? JSON.stringify([progress.statuses, locale]) : "off";
+  const liveEnabled = useRef(false);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const input = running && progress ? buildCuratedLiveInput({
+          progress, places: stops.map(({ place }) => place), locale,
+          cityName: nativeCityName(citySlug, data.city.content.name, locale),
+          nameFor: place => nativePlaceName(citySlug, place.slug, place.content.name, locale),
+        }) : undefined;
+        if (!input) {
+          // Paused, ended or finished: stop only a Live Activity this walk owns.
+          if (ownsLiveSession(await loadLiveWalkSession(), tour.slug)) await completeCitywalkLiveWalk();
+          liveEnabled.current = false;
+          return;
+        }
+        await syncLiveWalkSession(input);
+        if (cancelled) return;
+        if (!liveEnabled.current) liveEnabled.current = (await enableCitywalkLiveWalk()) === "enabled";
+        if (liveEnabled.current) await refreshCitywalkLiveActivity(stops[0]?.place.coordinates);
+      } catch { /* The walk works without the lock-screen companion. */ }
+    })();
+    return () => { cancelled = true; };
+    // Re-sync only when execution identity or progress changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveKey]);
   const selectedPlace = stops.find(({ place }) => place.slug === selected)?.place;
   const preview = { pathname: "/city/[citySlug]/tour/[tourSlug]", params: { citySlug, tourSlug: tour.slug } } as const;
   const title = complete ? copy.complete : phase === "paused" ? copy.paused : phase === "ended" ? copy.ended : copy.active;
@@ -90,7 +123,8 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
   const safeHeight = Math.max(0, height - insets.top - insets.bottom);
   // Screen owns the non-overlay footer and its spacing.sm vertical padding.
   // Measure both action groups wherever they render; moving them must not oscillate.
-  const secondaryInBody = Boolean(measured?.primary !== undefined && measured?.secondary !== undefined
+  const showDock = Boolean(progress && !complete && running && current);
+  const secondaryInBody = showDock || Boolean(measured?.primary !== undefined && measured?.secondary !== undefined
     && measured.primary + measured.secondary + spacing.sm + 2 * spacing.sm > safeHeight / 3);
   function measureAction(group: "primary" | "secondary", measuredHeight: number) {
     setActionSizes(previous => previous[measurementKey]?.[group] === measuredHeight ? previous
@@ -99,17 +133,25 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
   const secondaryActions = progress && !complete && phase !== "ended" ? <View
     onLayout={event => measureAction("secondary", event.nativeEvent.layout.height)}
     style={[styles.controls, stacked && styles.largeControls]}>
-    {running ? <PrimaryButton label={copy.pause} tone="secondary" disabled={busy || error} style={[styles.control, stacked && styles.largeControl]} onPress={() => void write(() => changeCuratedExecutionState(progress, "paused"))} /> : null}
+    {running ? <PrimaryButton label={copy.skip} tone="secondary" disabled={busy || error} style={[styles.control, stacked && styles.largeControl]} onPress={() => void write(() => updateCuratedProgress(progress, cursor, "skipped"))} /> : null}
     <PrimaryButton label={locale === "de" ? "Beenden" : "End walk"} accessibilityLabel={copy.end} tone="secondary" disabled={busy || error} style={[styles.control, stacked && styles.largeControl]} onPress={() => { setConfirmEnd(true); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
   </View> : null;
-  const footer = progress && !complete ? <View style={styles.footer}>
+  const dockFooter = showDock && progress && current ? <WalkDock citySlug={citySlug} place={current.place}
+    name={nativePlaceName(citySlug, current.place.slug, current.place.content.name, locale)}
+    labels={{ progress: copy.progress.replace("{current}", String(cursor + 1)).replace("{total}", String(stops.length)), previous: copy.previous, next: copy.mark, details: copy.details, pause: copy.pause }}
+    canAudio={citySlug === "lubeck" || premium.active || current.place.freeAccess === true}
+    busy={busy || error} canGoBack={visited + skipped > 0}
+    onPrevious={() => void write(() => stepBackCuratedProgress(progress))}
+    onNext={() => void write(() => updateCuratedProgress(progress, cursor, "visited"))}
+    onPause={() => void write(() => changeCuratedExecutionState(progress, "paused"))} /> : undefined;
+  const footer = dockFooter ?? (progress && !complete ? <View style={styles.footer}>
     <View onLayout={event => measureAction("primary", event.nativeEvent.layout.height)}>
       <PrimaryButton label={running ? copy.mark : copy.resume} style={fontScale > 1.5 ? styles.largeAction : undefined} busy={busy} disabled={error}
         onPress={() => void write(() => running ? updateCuratedProgress(progress, cursor, "visited") : changeCuratedExecutionState(progress, "active"))} />
     </View>
     {!secondaryInBody ? secondaryActions : null}
-  </View> : undefined;
-  return <Screen key={`active-walk-${fontScale}`} scrollViewRef={scroll} navigation={false} footer={footer}>
+  </View> : undefined);
+  return <Screen key={`active-walk-${fontScale}`} scrollViewRef={scroll} footer={footer}>
     <View style={styles.heading}>
       <AppText variant="caption" style={styles.eyebrow}>{nativeCityName(citySlug, data.city.content.name, locale)} · {title}</AppText>
       <AppText accessibilityRole="header" style={[styles.routeTitle, nativeContentTextStyle(locale, tour.resolvedLocale)]}>{tour.content.title}</AppText>
@@ -134,7 +176,7 @@ function ActiveContent({ data, resolved }: { data: PublicCitySummaryResponse; re
         <AppText variant="caption" style={styles.muted}>{copy.overviewHelp}</AppText>
       </View>
       {selectedPlace ? <View style={styles.message}><AppText variant="caption" style={styles.muted}>{copy.selected}</AppText><StopLink citySlug={citySlug} place={selectedPlace} label={`${copy.details}: ${nativePlaceName(citySlug, selectedPlace.slug, selectedPlace.content.name, locale)}`} /></View> : null}
-      {current ? <View style={styles.currentCard}>
+      {current && !showDock ? <View style={styles.currentCard}>
         <View style={styles.currentBanner}><NativeIcon ios="mappin.circle.fill" android="place" color="#FFFFFF" size={20} /><AppText style={styles.currentLabel}>{copy.progress.replace("{current}", String(cursor + 1)).replace("{total}", String(stops.length))}</AppText></View>
         <View style={[styles.currentBody, { direction }, stacked && styles.stacked]}>
           <CurrentPhoto citySlug={citySlug} place={current.place} />

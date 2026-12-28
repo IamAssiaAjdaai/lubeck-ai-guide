@@ -2,12 +2,14 @@ import { isCityLaunched } from "@citywalk/traveler-core/cityAvailability";
 import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from "react";
 import { useLocalSearchParams, useNavigation, usePathname, useRoute, type NativeStackNavigationProp } from "expo-router";
 
-export type NativeTab = "home" | "explore" | "trips" | "saved" | "profile";
+export type NativeTab = "home" | "map" | "guide" | "saved" | "profile";
 export function activeNativeTab(path: string, params: { section?: string; view?: string }): NativeTab {
   if (path === "/" || /^\/city\/[^/]+$/.test(path)) return "home";
-  if (path === "/saved") return params.view === "trips" ? "trips" : "saved";
+  if (path === "/saved") return "saved";
   if (path === "/profile" || path.startsWith("/account")) return "profile";
-  return path.endsWith("/walk") || path.includes("/tour/") ? "trips" : "explore";
+  if (/^\/city\/[^/]+\/(assistant|guide\/)/.test(path)) return "guide";
+  if (/^\/city\/[^/]+\/explore$/.test(path) && params.view === "map") return "map";
+  return path.endsWith("/walk") || path.includes("/tour/") ? "saved" : "home";
 }
 export function tabRootKey(path: string, params: { section?: string; view?: string }): string | undefined {
   if (path === "/" && params.section === "cities") return "/:cities";
@@ -15,7 +17,8 @@ export function tabRootKey(path: string, params: { section?: string; view?: stri
   if (
     path === "/profile" ||
     /^\/city\/[^/]+$/.test(path) ||
-    /^\/city\/[^/]+\/explore$/.test(path)
+    /^\/city\/[^/]+\/explore$/.test(path) ||
+    /^\/city\/[^/]+\/assistant$/.test(path)
   ) return path;
   return undefined;
 }

@@ -194,12 +194,17 @@ export async function deliverStaffInvitationEmail(
   link.hash = new URLSearchParams({ token: input.token }).toString();
   const role = INVITED_AS[input.role] ?? "content editor";
 
+  const place = area === "partner" ? "the CITYWALK partner page" : "the CITYWALK Control Center";
+  const account = area === "partner"
+    ? "This creates a separate account for your partner page; it does not use a traveler account."
+    : "This creates a separate staff account.";
+
   await sendResendEmail({
     key,
     from,
     to: input.email,
-    subject: "You're invited to the CITYWALK Control Center",
-    text: `You have been invited to join the CITYWALK Control Center as a ${role}.\n\nSet your name and password here before ${input.expiresAt.toUTCString()}:\n${link.toString()}\n\nThis creates a separate staff account. If you did not expect this invitation, you can ignore this email.`,
+    subject: `You're invited to ${place}`,
+    text: `You have been invited to join ${place} as a ${role}.\n\nSet your name and password here before ${input.expiresAt.toUTCString()}:\n${link.toString()}\n\n${account} If you did not expect this invitation, you can ignore this email.`,
     failureCode: "staff_invitation_email_delivery_failed",
   });
 }

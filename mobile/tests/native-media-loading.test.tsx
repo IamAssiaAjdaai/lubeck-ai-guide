@@ -7,6 +7,7 @@ const native = vi.hoisted(() => ({
   mapFailed: undefined as (() => void) | undefined,
 }));
 vi.mock("react-native", () => ({
+  useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
   View: ({ children, accessibilityRole, accessibilityLabel }: React.PropsWithChildren<{ accessibilityRole?: string; accessibilityLabel?: string }>) => <div role={accessibilityRole} aria-label={accessibilityLabel}>{children}</div>,
   Text: ({ children }: React.PropsWithChildren) => <span>{children}</span>,
   Pressable: ({ children, onPress }: React.PropsWithChildren<{ onPress: () => void }>) => <button onClick={onPress}>{children}</button>,

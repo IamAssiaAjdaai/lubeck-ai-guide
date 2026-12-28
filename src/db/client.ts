@@ -8,6 +8,8 @@ import * as citywalkSchema from "@/db/schema";
 import * as commerceSchema from "@/db/commerceSchema";
 import * as travelerSchema from "@/db/travelerSchema";
 import * as rateLimitSchema from "@/db/rateLimitSchema";
+import * as feedbackSchema from "@/db/feedbackSchema";
+import * as blogSchema from "@/db/blogSchema";
 import * as marketingSchema from "@/db/marketingSchema";
 import * as marketingGenerationSchema from "@/db/marketingGenerationSchema";
 
@@ -21,6 +23,8 @@ export const databaseSchema = {
   ...travelerSchema,
   ...commerceSchema,
   ...rateLimitSchema,
+  ...feedbackSchema,
+  ...blogSchema,
   ...marketingSchema,
   ...marketingGenerationSchema,
   ...brandContextSchema,

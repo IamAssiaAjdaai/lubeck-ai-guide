@@ -1,0 +1,1600 @@
+{
+  "schemaVersion": 1,
+  "city": {
+    "slug": "nuernberg",
+    "name": "Nürnberg",
+    "countryCode": "DE",
+    "timezone": "Europe/Berlin",
+    "publicationStatus": "draft",
+    "content": {
+      "de": {
+        "name": "Nürnberg",
+        "shortDescription": "Fränkische Großstadt mit Kaiserburg, Altstadt und bedeutenden Erinnerungsorten.",
+        "description": "Nürnberg verbindet eine mittelalterliche Altstadt mit der Kaiserburg, Künstlerorten wie dem Albrecht-Dürer-Haus und Orten, an denen die Geschichte des 20. Jahrhunderts dokumentiert wird."
+      },
+      "en": {
+        "name": "Nuremberg",
+        "shortDescription": "Franconian city with the Imperial Castle, an Old Town and important memorial sites.",
+        "description": "Nuremberg combines a medieval Old Town and the Imperial Castle with artists' sites such as Albrecht Dürer's House and places that document 20th-century history."
+      }
+    },
+    "sources": [
+      {
+        "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+        "title": "NÜRNBERG Tourismus",
+        "canonicalUrl": "https://tourismus.nuernberg.de/",
+        "verifiedAt": "2026-12-25"
+      }
+    ]
+  },
+  "coordinateQa": {
+    "latitude": [
+      49.35,
+      49.55
+    ],
+    "longitude": [
+      10.95,
+      11.2
+    ]
+  },
+  "readiness": {
+    "targetPlaceCount": 20,
+    "requiredContentLocales": [
+      "de",
+      "en"
+    ],
+    "reviewedContentLocales": [],
+    "requiredAudioLocales": [
+      "de",
+      "en"
+    ],
+    "audioTargetPlaceCount": 7,
+    "minimumVerifiedAiPlaceCount": 5,
+    "webQaStatus": "pending",
+    "nativeQaStatus": "pending",
+    "travelerQaStatus": "pending",
+    "premiumContentStatus": "not_required",
+    "notes": "Nürnberg draft with 20 of 20 target places. Facts were taken only from official pages opened on 2026-12-25 and 2026-12-26. Pellerhaus has no readable official page yet and is left out. Coordinates for the Kaiserburg and the fifteen places added on 2026-12-26 are OpenStreetMap points and need an on-site check. No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+  },
+  "places": [
+    {
+      "slug": "kaiserburg-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4575837,
+        "lng": 11.0765506
+      },
+      "durationMinutes": 120,
+      "environment": "mixed",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "castle",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kaiserburg Nürnberg",
+          "shortDescription": "Die Kaiserburg über der Altstadt, über Jahrhunderte Aufenthaltsort römisch-deutscher Könige und Kaiser.",
+          "description": "Die Kaiserburg liegt auf dem Burgberg über der Nürnberger Altstadt. Sie wurde 1105 erstmals schriftlich erwähnt; zwischen 1050 und 1571 hielten sich alle römisch-deutschen Könige und Kaiser zumindest zeitweise hier auf.",
+          "visitNotes": "Öffnungszeiten, Schließtage und Eintrittspreise unterscheiden sich je nach Quelle und Saison und müssen vor dem Besuch auf der Website der Burgverwaltung geprüft werden. Adresse: Auf der Burg 17.",
+          "story": "Die Doppelkapelle der Burg entstand um 1200, der Sinwellturm im späten 13. Jahrhundert; in den 1560er-Jahren wurde er um ein Geschoss erhöht.",
+          "facts": [
+            {
+              "label": "Erste Erwähnung",
+              "value": "1105"
+            },
+            {
+              "label": "Doppelkapelle",
+              "value": "um 1200"
+            },
+            {
+              "label": "Sinwellturm",
+              "value": "spätes 13. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "Imperial Castle of Nuremberg",
+          "shortDescription": "The Kaiserburg above the Old Town, for centuries a residence of Roman-German kings and emperors.",
+          "description": "The Kaiserburg stands on the castle hill above Nuremberg's Old Town. It was first mentioned in writing in 1105; between 1050 and 1571 every Roman-German king and emperor stayed here at least for a time.",
+          "visitNotes": "Opening hours, closing days and admission differ by source and season and must be checked on the castle administration's website before visiting. Address: Auf der Burg 17.",
+          "story": "The castle's double chapel dates from around 1200 and the Sinwell Tower from the late 13th century; a storey was added to the tower in the 1560s.",
+          "facts": [
+            {
+              "label": "First mentioned",
+              "value": "1105"
+            },
+            {
+              "label": "Double chapel",
+              "value": "around 1200"
+            },
+            {
+              "label": "Sinwell Tower",
+              "value": "late 13th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bayerische Schlösserverwaltung",
+          "title": "Kaiserburg Nürnberg",
+          "canonicalUrl": "https://www.schloesser.bayern.de/deutsch/schloss/objekte/nbg_burg.htm",
+          "verifiedAt": "2026-12-25"
+        },
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Kaiserburg",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/kaiserburg/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "albrecht-duerer-haus",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4571593,
+        "lng": 11.0737999
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "art",
+        "museum"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Albrecht-Dürer-Haus",
+          "shortDescription": "Das Wohnhaus des Malers Albrecht Dürer, heute Gedenkstätte.",
+          "description": "Das Haus wurde gegen 1420 erbaut. Dürer lebte und arbeitete dort fast 20 Jahre; seit 1828 ist es Künstlergedenkstätte. Nach Angaben der Tourismuszentrale ist es das einzige Künstlerhaus aus dem 15. Jahrhundert, das in Nordeuropa erhalten blieb.",
+          "visitNotes": "Öffnungszeiten und aktuelle Eintrittspreise vor dem Besuch prüfen; montags ist das Haus außerhalb von Juli bis September und der Christkindlesmarkt-Zeit geschlossen. Adresse: Albrecht-Dürer-Straße 39.",
+          "story": "Dürer erwarb das Haus für 275 Gulden. Ein Audioguide ist im Ticket enthalten.",
+          "facts": [
+            {
+              "label": "Erbaut",
+              "value": "gegen 1420"
+            },
+            {
+              "label": "Gedenkstätte seit",
+              "value": "1828"
+            }
+          ]
+        },
+        "en": {
+          "name": "Albrecht Dürer's House",
+          "shortDescription": "The home of the painter Albrecht Dürer, now a memorial museum.",
+          "description": "The house was built around 1420. Dürer lived and worked there for almost 20 years, and it has been an artist's memorial since 1828. According to the tourism office it is the only artist's house from the 15th century preserved in Northern Europe.",
+          "visitNotes": "Check opening hours and current admission before visiting; the house is closed on Mondays except July to September and during the Christkindlesmarkt period. Address: Albrecht-Dürer-Straße 39.",
+          "story": "Dürer bought the house for 275 guilders. An audio guide is included in the ticket.",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "around 1420"
+            },
+            {
+              "label": "Memorial since",
+              "value": "1828"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Albrecht-Dürer-Haus",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/albrecht-duerer-haus/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "lorenzkirche",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4510033,
+        "lng": 11.0786553
+      },
+      "durationMinutes": 30,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "architecture",
+        "church"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Lorenzkirche",
+          "shortDescription": "Gotische Hallenbasilika am Lorenzer Platz mit dem fast 19 Meter hohen Sakramentshaus.",
+          "description": "Die gotische Basilika St. Lorenz entstand auf dem Platz einer romanischen Kapelle; der Baubeginn wird zwischen 1243 und 1315 angegeben. 1524 wurde die Kirche evangelisch. Im Zweiten Weltkrieg erlitt sie schwere Schäden und wurde am 10. August 1952 wieder geweiht.",
+          "visitNotes": "Besuchszeiten (Mo–Sa 9–17:30, So 13–15:30 laut Tourismuszentrale) und Gottesdienste vorab prüfen. Adresse: Lorenzer Platz 10.",
+          "story": "Das Sakramentshaus von Adam Kraft ist fast 19 Meter hoch. Die Orgel hat mehr als 12.000 Pfeifen und 165 Register.",
+          "facts": [
+            {
+              "label": "Evangelisch seit",
+              "value": "1524"
+            },
+            {
+              "label": "Wiedereinweihung",
+              "value": "10. August 1952"
+            }
+          ]
+        },
+        "en": {
+          "name": "St. Lorenz Church",
+          "shortDescription": "Gothic hall basilica on Lorenzer Platz with the almost 19-metre-high tabernacle.",
+          "description": "The Gothic basilica of St. Lorenz stands on the site of a Romanesque chapel; construction is dated to between 1243 and 1315. The church became Protestant in 1524. It was heavily damaged in the Second World War and re-consecrated on 10 August 1952.",
+          "visitNotes": "Check visiting times (Mon–Sat 9–17:30, Sun 13–15:30 according to the tourism office) and services in advance. Address: Lorenzer Platz 10.",
+          "story": "Adam Kraft's tabernacle is almost 19 metres high. The organ has more than 12,000 pipes and 165 stops.",
+          "facts": [
+            {
+              "label": "Protestant since",
+              "value": "1524"
+            },
+            {
+              "label": "Re-consecrated",
+              "value": "10 August 1952"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Lorenzkirche",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/kirchen/location/lorenzkirche/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "schoener-brunnen",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4542311,
+        "lng": 11.0770421
+      },
+      "durationMinutes": 10,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "fountain",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Schöner Brunnen",
+          "shortDescription": "Der pyramidenförmige Brunnen am Hauptmarkt.",
+          "description": "Der Schöne Brunnen entstand zwischen 1385 und 1396; die Pläne werden Kaiser Karl IV. zugeschrieben. Er verjüngt sich pyramidenförmig nach oben und trägt Figuren, darunter die Freien Künste, die Evangelisten, die sieben Kurfürsten und Moses mit sieben Propheten.",
+          "visitNotes": "Der Brunnen steht am Hauptmarkt und ist frei zugänglich.",
+          "story": "Der originale Schilfsandstein verwitterte stark und wurde zu Beginn des 20. Jahrhunderts durch einen Nachbau aus Muschelkalk ersetzt. 2016 wurde der Brunnen saniert. Zu einem goldenen Ring am Gitter gibt es eine Legende.",
+          "facts": [
+            {
+              "label": "Entstanden",
+              "value": "1385–1396"
+            },
+            {
+              "label": "Sanierung",
+              "value": "2016"
+            }
+          ]
+        },
+        "en": {
+          "name": "Beautiful Fountain (Schöner Brunnen)",
+          "shortDescription": "The pyramid-shaped fountain on the Hauptmarkt.",
+          "description": "The Schöner Brunnen was built between 1385 and 1396, with plans attributed to Emperor Charles IV. It tapers upward in a pyramid shape and carries figures including the Liberal Arts, the Evangelists, the seven Electors, and Moses with seven prophets.",
+          "visitNotes": "The fountain stands on the Hauptmarkt and can be visited freely.",
+          "story": "The original sandstone weathered badly and was replaced by a shell-limestone replica at the start of the 20th century. The fountain was renovated in 2016. A legend surrounds a golden ring on its railing.",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1385–1396"
+            },
+            {
+              "label": "Renovated",
+              "value": "2016"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Schöner Brunnen",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/denkmaeler-und-brunnen/location/schoener-brunnen/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "dokumentationszentrum-reichsparteitagsgelaende",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4338361,
+        "lng": 11.1124726
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "memorial",
+        "museum"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Dokumentationszentrum Reichsparteitagsgelände",
+          "shortDescription": "Ausstellung zur Geschichte der Reichsparteitage in der unvollendeten Kongresshalle.",
+          "description": "Von 1933 bis 1938 hielten die Nationalsozialisten in Nürnberg ihre Reichsparteitage ab. Das Dokumentationszentrum befindet sich in der Kongresshalle und zeigt die Dauerausstellung „Nürnberg und die Reichsparteitage“. Laut Tourismuszentrale blieb das Gelände unvollendet, weil der Krieg die Fertigstellung verhinderte.",
+          "visitNotes": "Das Gelände ist frei zugänglich, das Dokumentationszentrum kostet Eintritt. Öffnungszeiten und Preise auf der Website des Zentrums prüfen. Adresse: Bayernstraße 110.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Reichsparteitage",
+              "value": "1933–1938"
+            }
+          ]
+        },
+        "en": {
+          "name": "Documentation Centre Nazi Party Rally Grounds",
+          "shortDescription": "An exhibition on the history of the Nazi Party rallies, housed in the unfinished Congress Hall.",
+          "description": "From 1933 to 1938 the National Socialists held their Reich Party Rallies in Nuremberg. The Documentation Centre is located in the Congress Hall and presents the permanent exhibition \"Nuremberg and the Nazi Party Rallies\". According to the tourism office the site remained unfinished because the war prevented completion.",
+          "visitNotes": "The grounds can be visited freely; the Documentation Centre charges admission. Check opening hours and prices on the centre's website. Address: Bayernstraße 110.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Party rallies",
+              "value": "1933–1938"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Museen der Stadt Nürnberg",
+          "title": "Dokumentationszentrum Reichsparteitagsgelände",
+          "canonicalUrl": "https://dokuzentrum-nuernberg.de/",
+          "verifiedAt": "2026-12-25"
+        },
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Ehemaliges Reichsparteitagsgelände",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/ehemaliges-reichsparteitagsgelaende/",
+          "verifiedAt": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "slug": "hauptmarkt-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4536843,
+        "lng": 11.0772703
+      },
+      "durationMinutes": 20,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "square",
+        "market",
+        "landmark"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Hauptmarkt",
+          "shortDescription": "Der historische Marktplatz im Herzen der Altstadt.",
+          "description": "Der Hauptmarkt ist ein historischer Platz mit Marktständen und einem jahrhundertealten Flair. Er ist Bühne des Bardentreffens und ab dem Freitag vor dem ersten Advent Mittelpunkt des Christkindlesmarkts.",
+          "visitNotes": "Der Platz ist frei zugänglich. Adresse laut Tourismusseite: 90403 Nürnberg. Termine von Veranstaltungen vorab prüfen.",
+          "story": "Die Tourismusseite nennt Kaiser Karl IV. (14. Jahrhundert) als Stifter der gotischen Frauenkirche und als Initiator des Schönen Brunnens am Platz.",
+          "facts": [
+            {
+              "label": "Christkindlesmarkt",
+              "value": "ab dem Freitag vor dem ersten Advent"
+            }
+          ]
+        },
+        "en": {
+          "name": "Hauptmarkt",
+          "shortDescription": "The historic market square in the heart of the Old Town.",
+          "description": "The Hauptmarkt is a historic square with market stalls and a centuries-old atmosphere. It hosts the Bardentreffen and, from the Friday before the first Sunday of Advent, is the centre of the Christkindlesmarkt.",
+          "visitNotes": "The square is freely accessible. Address on the tourism page: 90403 Nuremberg. Check event dates in advance.",
+          "story": "The tourism page names Emperor Charles IV (14th century) as the founder of the Gothic Frauenkirche and the initiator of the Schöner Brunnen on the square.",
+          "facts": [
+            {
+              "label": "Christkindlesmarkt",
+              "value": "from the Friday before the first Advent Sunday"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Hauptmarkt",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/hauptmarkt/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "frauenkirche-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4540444,
+        "lng": 11.0781809
+      },
+      "durationMinutes": 20,
+      "environment": "indoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "church",
+        "gothic",
+        "clock"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Frauenkirche",
+          "shortDescription": "Gotische Hofkapelle Kaiser Karls IV. mit dem Männleinlaufen.",
+          "description": "Die gotische Frauenkirche am Ostrand des Hauptmarkts wurde 1355 von Karl IV. als kaiserliche Hofkapelle gestiftet. Sie war die erste gotische Hallenkirche Frankens; als wahrscheinlicher Baumeister wird Peter Parler genannt.",
+          "visitNotes": "Adresse: Hauptmarkt 14. Laut Tourismusseite ist der Eintritt frei, Spenden sind erwünscht. Öffnungszeiten laut Seite: So 12–18, Mo/Di 10–17, Mi/Do 9–18, Fr/Sa 10–18 Uhr; vor dem Besuch prüfen.",
+          "story": "Die Kunstuhr mit dem Männleinlaufen wurde 1509 fertiggestellt (Schlossermeister Jörg Heuss, Kupferschmied Sebastian Lindenast d. Ä.) und läuft laut Seite täglich um 12 Uhr. Der Tucheraltar stammt von um 1445.",
+          "facts": [
+            {
+              "label": "Gestiftet",
+              "value": "1355"
+            },
+            {
+              "label": "Männleinlaufen",
+              "value": "1509, täglich 12 Uhr"
+            },
+            {
+              "label": "Tucheraltar",
+              "value": "um 1445"
+            }
+          ]
+        },
+        "en": {
+          "name": "Frauenkirche",
+          "shortDescription": "Emperor Charles IV's Gothic court chapel with the Männleinlaufen clock.",
+          "description": "The Gothic Frauenkirche on the eastern side of the Hauptmarkt was founded in 1355 by Charles IV as an imperial court chapel. It was the first Gothic hall church in Franconia; Peter Parler is named as the probable master builder.",
+          "visitNotes": "Address: Hauptmarkt 14. According to the tourism page entry is free and donations are welcome. Opening hours on the page: Sun 12-18, Mon/Tue 10-17, Wed/Thu 9-18, Fri/Sat 10-18; check before visiting.",
+          "story": "The artistic clock with the Männleinlaufen was completed in 1509 (locksmith Jörg Heuss, coppersmith Sebastian Lindenast the Elder) and, according to the page, runs daily at 12:00. The Tucher Altar dates from around 1445.",
+          "facts": [
+            {
+              "label": "Founded",
+              "value": "1355"
+            },
+            {
+              "label": "Männleinlaufen",
+              "value": "1509, daily at 12:00"
+            },
+            {
+              "label": "Tucher Altar",
+              "value": "around 1445"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Frauenkirche",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/frauenkirche/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "sebalduskirche-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4556151,
+        "lng": 11.0759182
+      },
+      "durationMinutes": 30,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "church",
+        "gothic",
+        "romanesque"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Sebalduskirche",
+          "shortDescription": "Nürnbergs älteste Pfarrkirche mit dem Sebaldusgrab.",
+          "description": "Die Sebalduskirche ist die älteste Pfarrkirche Nürnbergs. Der Bau der romanischen Pfeilerbasilika begann um 1230/40; bis 1379 wurden die Seitenschiffe erweitert, die Türme erhöht und der Hallenchor gebaut.",
+          "visitNotes": "Adresse: Albrecht-Dürer-Platz 1. Laut Tourismusseite täglich geöffnet (Januar bis März 9:30–16:00, April bis Dezember 9:30–18:00). Eintritt für Besucher ab 18 Jahren 5 Euro, ermäßigt 2,50 Euro, Kinder und Jugendliche frei; Preise und Zeiten vor dem Besuch prüfen.",
+          "story": "Das Sebaldusgrab stammt von 1391 (Goldschmied Fritz Habelsheimer d. Ä.), das Tabernakel von Peter Vischer (ab 1488, fertig 1519). Die Kirche wurde im Zweiten Weltkrieg stark beschädigt und zwischen 1945 und 1978 wieder aufgebaut.",
+          "facts": [
+            {
+              "label": "Baubeginn",
+              "value": "um 1230/40"
+            },
+            {
+              "label": "Sebaldusgrab",
+              "value": "1391"
+            },
+            {
+              "label": "Wiederaufbau",
+              "value": "1945 bis 1978"
+            }
+          ]
+        },
+        "en": {
+          "name": "St. Sebald Church",
+          "shortDescription": "Nuremberg's oldest parish church with the Shrine of St. Sebald.",
+          "description": "St. Sebald is the oldest parish church in Nuremberg. Construction of the Romanesque pillared basilica began around 1230/40; by 1379 the aisles had been widened, the towers raised and the hall choir built.",
+          "visitNotes": "Address: Albrecht-Dürer-Platz 1. According to the tourism page it is open daily (January to March 9:30-16:00, April to December 9:30-18:00). Admission for visitors aged 18 and over is 5 euros, reduced 2.50 euros, children and young people free; check prices and hours before visiting.",
+          "story": "The Shrine of St. Sebald dates from 1391 (goldsmith Fritz Habelsheimer the Elder), the tabernacle is by Peter Vischer (begun 1488, finished 1519). The church was badly damaged in the Second World War and rebuilt between 1945 and 1978.",
+          "facts": [
+            {
+              "label": "Construction began",
+              "value": "around 1230/40"
+            },
+            {
+              "label": "Shrine of St. Sebald",
+              "value": "1391"
+            },
+            {
+              "label": "Reconstruction",
+              "value": "1945 to 1978"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Sebalduskirche",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/sebalduskirche/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "handwerkerhof-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.447401,
+        "lng": 11.0811765
+      },
+      "durationMinutes": 40,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "crafts",
+        "medieval",
+        "shopping"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Handwerkerhof",
+          "shortDescription": "Mittelalterlich wirkende Gassen mit Handwerkern am Königstor.",
+          "description": "Der Handwerkerhof ist eine kleine Gassenanlage mit Fachwerkhäusern am Königstor, in der Handwerker wie Lebküchner, Glasmaler und Goldschmiede arbeiten. Die Seite nennt den Frauentorturm (Ende 14. Jahrhundert) als Teil der Stadtmauer.",
+          "visitNotes": "Lage: am Königstor, gegenüber dem Hauptbahnhof. Öffnungszeiten stehen laut Tourismusseite auf einer externen Seite der Stadt Nürnberg und müssen vor dem Besuch geprüft werden.",
+          "story": "Die Anlage wurde 1971 zum Dürer-Jahr gebaut und sollte ursprünglich nach dem Jahr wieder abgerissen werden.",
+          "facts": [
+            {
+              "label": "Gebaut",
+              "value": "1971 (Dürer-Jahr)"
+            },
+            {
+              "label": "Frauentorturm",
+              "value": "Ende 14. Jahrhundert"
+            }
+          ]
+        },
+        "en": {
+          "name": "Handwerkerhof",
+          "shortDescription": "Medieval-style lanes with working craftspeople at the Königstor.",
+          "description": "The Handwerkerhof is a small complex of lanes with half-timbered houses at the Königstor where craftspeople such as gingerbread makers, glass painters and goldsmiths work. The page names the Frauentorturm (late 14th century) as part of the city wall.",
+          "visitNotes": "Location: at the Königstor, opposite the main railway station. According to the tourism page, opening hours are on an external City of Nuremberg page and must be checked before visiting.",
+          "story": "The complex was built in 1971 for the Dürer Year and was originally meant to be torn down again after that year.",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1971 (Dürer Year)"
+            },
+            {
+              "label": "Frauentorturm",
+              "value": "late 14th century"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Handwerkerhof",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/handwerkerhof/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "germanisches-nationalmuseum",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4480826,
+        "lng": 11.0761596
+      },
+      "durationMinutes": 120,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "culture",
+        "art"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Germanisches Nationalmuseum",
+          "shortDescription": "Das größte kulturgeschichtliche Museum im deutschsprachigen Raum.",
+          "description": "Das Museum zeigt Kunst- und Kulturgeschichte aus dem deutschsprachigen Raum, von der Vor- und Frühgeschichte bis zur Gegenwart. Die Tourismusseite nennt es das größte kulturgeschichtliche Museum im deutschsprachigen Raum; es befindet sich in einem ehemaligen spätmittelalterlichen Kartäuserkloster.",
+          "visitNotes": "Adresse: Kartäusergasse 1. Laut Tourismusseite Di bis So 10–18 Uhr, Mittwoch bis 20:30 Uhr (ab 17:30 Uhr freier Eintritt). Eintritt regulär 10 Euro, ermäßigt 6 Euro; mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Grafik",
+              "value": "rund 350.000 Blätter"
+            },
+            {
+              "label": "Gebäude",
+              "value": "ehemaliges Kartäuserkloster"
+            }
+          ]
+        },
+        "en": {
+          "name": "Germanisches Nationalmuseum",
+          "shortDescription": "The largest museum of cultural history in the German-speaking world.",
+          "description": "The museum shows art and cultural history from the German-speaking world, from prehistory to the present. The tourism page calls it the largest museum of cultural history in the German-speaking world; it is housed in a former late-medieval Carthusian monastery.",
+          "visitNotes": "Address: Kartäusergasse 1. According to the tourism page: Tue to Sun 10-18, Wednesday until 20:30 (free admission from 17:30). Admission 10 euros, reduced 6 euros; free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Prints and drawings",
+              "value": "about 350,000 sheets"
+            },
+            {
+              "label": "Building",
+              "value": "former Carthusian monastery"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Germanisches Nationalmuseum",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/germanisches-nationalmuseum/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "historische-felsengaenge-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4569902,
+        "lng": 11.0748841
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "underground",
+        "beer",
+        "guided-tour"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Historische Felsengänge",
+          "shortDescription": "Labyrinth aus Bierkellern unter der Altstadt, nur mit Führung.",
+          "description": "Die Felsengänge unter der Kaiserburg sind ein Labyrinth aus Bierkellern auf mehr als 20.000 Quadratmetern. Besichtigt wird nur mit Führung; danach kann man Nürnberger Rotbier probieren.",
+          "visitNotes": "Adresse: Bergstraße 19. Laut Tourismusseite Führungen Mo–Fr 11–17 Uhr (jede zweite Stunde), Sa/So 11–17 Uhr (jede volle Stunde), Dauer 60 Minuten. Erwachsene 13 Euro, ermäßigt 10 Euro, Kinder bis 7 Jahre frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Fläche",
+              "value": "über 20.000 m²"
+            },
+            {
+              "label": "Temperatur",
+              "value": "8–10 °C das ganze Jahr"
+            },
+            {
+              "label": "Dauer",
+              "value": "60 Minuten"
+            }
+          ]
+        },
+        "en": {
+          "name": "Historic Rock-Cut Cellars",
+          "shortDescription": "A maze of beer cellars under the Old Town, guided tours only.",
+          "description": "The rock-cut passages below the Kaiserburg are a maze of beer cellars covering more than 20,000 square metres. They can only be visited on a guided tour, after which visitors can taste Nuremberg Rotbier.",
+          "visitNotes": "Address: Bergstraße 19. According to the tourism page tours run Mon-Fri 11-17 (every second hour) and Sat/Sun 11-17 (every full hour), lasting 60 minutes. Adults 13 euros, reduced 10 euros, children up to 7 free. Check times and prices before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Area",
+              "value": "over 20,000 m²"
+            },
+            {
+              "label": "Temperature",
+              "value": "8-10 °C all year"
+            },
+            {
+              "label": "Duration",
+              "value": "60 minutes"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Historische Felsengänge",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/historische-felsengaenge/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "spielzeugmuseum-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4546058,
+        "lng": 11.074262
+      },
+      "durationMinutes": 60,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "toys",
+        "family"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Spielzeugmuseum",
+          "shortDescription": "Spielzeug aus Jahrhunderten im Hallerhaus.",
+          "description": "Das Museum zeigt Spielzeug aus Jahrhunderten, von Puppen und Puppenstuben bis zu Blechspielzeug, Playmobil und Barbie. Die Sammlung umfasst rund 85.000 Objekte, von denen etwa fünf Prozent ausgestellt sind. Es befindet sich im Hallerhaus aus dem 16. Jahrhundert.",
+          "visitNotes": "Adresse: Karlstraße 13–15. Laut Tourismusseite Di–Fr 10–17 Uhr, Sa/So 10–18 Uhr, während des Christkindlesmarkts auch montags. Erwachsene 9 Euro, ermäßigt 3 Euro (auf der Seite als Preise 2027 bezeichnet); mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Sammlung",
+              "value": "rund 85.000 Objekte"
+            },
+            {
+              "label": "Ausgestellt",
+              "value": "etwa 5 Prozent"
+            }
+          ]
+        },
+        "en": {
+          "name": "Toy Museum",
+          "shortDescription": "Toys across the centuries in the Hallerhaus.",
+          "description": "The museum shows toys across the centuries, from dolls and doll's houses to tin toys, Playmobil and Barbie. The collection holds around 85,000 objects, about five percent of which are on display. It is housed in the 16th-century Hallerhaus.",
+          "visitNotes": "Address: Karlstraße 13-15. According to the tourism page: Tue-Fri 10-17, Sat/Sun 10-18, also Mondays during the Christkindlesmarkt. Adults 9 euros, reduced 3 euros (labelled 2027 prices on the page); free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Collection",
+              "value": "about 85,000 objects"
+            },
+            {
+              "label": "On display",
+              "value": "about 5 percent"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Spielzeugmuseum",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/spielzeugmuseum/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "neues-museum-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4476764,
+        "lng": 11.0799338
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "modern-art",
+        "design"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Neues Museum",
+          "shortDescription": "Staatliches Museum für Kunst und Design seit den 1950er-Jahren.",
+          "description": "Das Museum zeigt moderne Kunst und Design von den 1950er-Jahren bis zur Gegenwart auf 3.000 Quadratmetern. Die Kunstsammlung umfasst rund 1.500 Werke; im Skulpturengarten stehen Arbeiten zeitgenössischer Bildhauer. Die Seite nennt außerdem Wechselausstellungen und eine 100 Meter lange Glasfassade.",
+          "visitNotes": "Adresse: Klarissenplatz (Postanschrift Luitpoldstraße 5). Laut Tourismusseite Di–So 10–18 Uhr, donnerstags bis 20 Uhr, montags geschlossen. Erwachsene 9 Euro, ermäßigt 6 Euro, Kinder und Jugendliche bis 18 frei; mit der Nürnberg Card frei. Zeiten, Preise und Teilschließungen vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Ausstellungsfläche",
+              "value": "3.000 m²"
+            },
+            {
+              "label": "Kunstsammlung",
+              "value": "rund 1.500 Werke"
+            },
+            {
+              "label": "Glasfassade",
+              "value": "100 m"
+            }
+          ]
+        },
+        "en": {
+          "name": "Neues Museum",
+          "shortDescription": "State museum of art and design from the 1950s onwards.",
+          "description": "The museum shows modern art and design from the 1950s to the present on 3,000 square metres. The art collection includes around 1,500 works; the sculpture garden has works by contemporary sculptors. The page also mentions temporary exhibitions and a 100-metre glass facade.",
+          "visitNotes": "Address: Klarissenplatz (postal address Luitpoldstraße 5). According to the tourism page: Tue-Sun 10-18, Thursday until 20:00, closed Monday. Adults 9 euros, reduced 6 euros, children and young people up to 18 free; free with the Nürnberg Card. Check hours, prices and partial closures before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Exhibition space",
+              "value": "3,000 m²"
+            },
+            {
+              "label": "Art collection",
+              "value": "about 1,500 works"
+            },
+            {
+              "label": "Glass facade",
+              "value": "100 m"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Neues Museum",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/neues-museum-staatliches-museum-fuer-kunst-und-design-in-nuernberg/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "deutsches-museum-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4536898,
+        "lng": 11.0747575
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "technology",
+        "future"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Deutsches Museum Nürnberg",
+          "shortDescription": "Das Zukunftsmuseum, Zweigstelle des Deutschen Museums München.",
+          "description": "Das Museum fragt, wie wir in 10, 20 oder 50 Jahren leben werden. Es behandelt fünf Themenbereiche mit über 250 Exponaten und Mitmach-Stationen. Die Seite nennt Prototypen wie den PopUp Next.",
+          "visitNotes": "Adresse: Augustinerhof 4. Laut Tourismusseite Di–Fr 9–17 Uhr, Sa/So 10–18 Uhr, montags geschlossen. Erwachsene 10,50 Euro, ermäßigt 6,50 Euro, Kinder bis 5 Jahre frei; mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Themenbereiche",
+              "value": "5"
+            },
+            {
+              "label": "Exponate",
+              "value": "über 250"
+            }
+          ]
+        },
+        "en": {
+          "name": "Deutsches Museum Nuremberg",
+          "shortDescription": "The museum of the future, a branch of the Deutsches Museum Munich.",
+          "description": "The museum asks how we will live in 10, 20 or 50 years. It covers five themes with over 250 exhibits and hands-on stations. The page mentions prototypes such as the PopUp Next.",
+          "visitNotes": "Address: Augustinerhof 4. According to the tourism page: Tue-Fri 9-17, Sat/Sun 10-18, closed Monday. Adults 10.50 euros, reduced 6.50 euros, children up to 5 free; free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Themes",
+              "value": "5"
+            },
+            {
+              "label": "Exhibits",
+              "value": "over 250"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Deutsches Museum Nürnberg - Das Zukunftsmuseum",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/deutsches-museum-nuernberg/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "weissgerbergasse-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.455188,
+        "lng": 11.0728436
+      },
+      "durationMinutes": 15,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "street",
+        "half-timbered",
+        "crafts"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Weißgerbergasse",
+          "shortDescription": "Größtes Ensemble alter Handwerkerhäuser in Nürnberg.",
+          "description": "Die Weißgerbergasse ist das größte Ensemble alter Handwerkerhäuser in Nürnberg, überwiegend aus Fachwerk. Der Name geht auf die Weißgerber zurück, die hier im Mittelalter arbeiteten. Mehr als zwanzig historische Häuser überstanden den Zweiten Weltkrieg; heute prägen Cafés, Bars, kleine Läden und Handwerksbetriebe die Gasse.",
+          "visitNotes": "Die Gasse ist frei zugänglich. Adresse laut Tourismusseite: Weißgerbergasse, 90403 Nürnberg.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Erhaltene historische Häuser",
+              "value": "mehr als 20"
+            }
+          ]
+        },
+        "en": {
+          "name": "Weißgerbergasse",
+          "shortDescription": "The largest ensemble of old craftsmen's houses in Nuremberg.",
+          "description": "The Weißgerbergasse is the largest ensemble of old craftsmen's houses in Nuremberg, mostly half-timbered. The name comes from the tanners (Weißgerber) who worked here in the Middle Ages. More than twenty historic houses survived the Second World War; today cafés, bars, small shops and craft businesses line the street.",
+          "visitNotes": "The street is freely accessible. Address on the tourism page: Weißgerbergasse, 90403 Nuremberg.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Surviving historic houses",
+              "value": "more than 20"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Weißgerbergasse",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/architektur/location/weissgerbergasse/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "henkersteg-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4531104,
+        "lng": 11.0730591
+      },
+      "durationMinutes": 10,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "bridge",
+        "pegnitz",
+        "photo-spot"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Henkersteg",
+          "shortDescription": "Überdachter Holzsteg über die Pegnitz von 1595.",
+          "description": "Der Henkersteg ist ein überdachter Holzsteg über die Pegnitz, der 1595 nach einem verheerenden Hochwasser errichtet wurde. Sein Name geht auf den nahen Henkerturm zurück, wo der Nürnberger Henker wohnte und arbeitete. Er verbindet den Trödelmarkt mit dem Unschlittplatz.",
+          "visitNotes": "Der Steg ist frei zugänglich. Die Tourismusseite nennt ihn einen beliebten Fotospot, besonders bei Sonnenuntergang.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Errichtet",
+              "value": "1595"
+            },
+            {
+              "label": "Verbindet",
+              "value": "Trödelmarkt und Unschlittplatz"
+            }
+          ]
+        },
+        "en": {
+          "name": "Henkersteg (Hangman's Bridge)",
+          "shortDescription": "Covered wooden footbridge over the Pegnitz from 1595.",
+          "description": "The Henkersteg is a covered wooden footbridge over the Pegnitz, built in 1595 after a devastating flood. Its name comes from the nearby Henkerturm, where Nuremberg's executioner lived and worked. It connects the Trödelmarkt with the Unschlittplatz.",
+          "visitNotes": "The bridge is freely accessible. The tourism page calls it a popular photo spot, especially at sunset.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1595"
+            },
+            {
+              "label": "Connects",
+              "value": "Trödelmarkt and Unschlittplatz"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Henkersteg",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/bruecken/location/henkersteg/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "st-johannis-friedhof-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4585993,
+        "lng": 11.0611788
+      },
+      "durationMinutes": 45,
+      "environment": "outdoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "cemetery",
+        "history",
+        "durer"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "St.-Johannis-Friedhof",
+          "shortDescription": "Historischer Friedhof mit den Gräbern von Albrecht Dürer und Veit Stoß.",
+          "description": "Der Friedhof entstand ab 1518 aus einem Pestfriedhof und dem Friedhof des Leprosenhauses St. Johannis. Hier liegen unter anderem Albrecht Dürer, Veit Stoß und Ludwig Feuerbach. Kunsthistorisch wichtig sind die bronzenen Grabtafeln, die gotische St. Johanniskirche und die Holzschuher-Kapelle.",
+          "visitNotes": "Adresse: Johannisstraße, 90419 Nürnberg. Laut Tourismusseite geöffnet April bis September 7–19 Uhr, Oktober bis März 8–17 Uhr, 6. Dezember bis 6. Januar 8–16 Uhr; vor dem Besuch prüfen. Für Rollstuhlfahrer eingeschränkt zugänglich.",
+          "story": "Die Seite nennt die Wahl zum schönsten Friedhof Deutschlands im Jahr 2013.",
+          "facts": [
+            {
+              "label": "Entstehung",
+              "value": "ab 1518"
+            },
+            {
+              "label": "Gräber",
+              "value": "Albrecht Dürer, Veit Stoß, Ludwig Feuerbach"
+            }
+          ]
+        },
+        "en": {
+          "name": "St. Johannis Cemetery",
+          "shortDescription": "Historic cemetery with the graves of Albrecht Dürer and Veit Stoß.",
+          "description": "The cemetery grew from 1518 out of a plague cemetery and the cemetery of the St. Johannis leprosy hospital. Albrecht Dürer, Veit Stoß and Ludwig Feuerbach, among others, are buried here. Art-historically important are the bronze grave plaques, the Gothic St. Johanniskirche and the Holzschuher Chapel.",
+          "visitNotes": "Address: Johannisstraße, 90419 Nuremberg. According to the tourism page it is open April to September 7-19, October to March 8-17, 6 December to 6 January 8-16; check before visiting. Wheelchair access is limited.",
+          "story": "The page mentions its election as the most beautiful cemetery in Germany in 2013.",
+          "facts": [
+            {
+              "label": "Origin",
+              "value": "from 1518"
+            },
+            {
+              "label": "Graves",
+              "value": "Albrecht Dürer, Veit Stoß, Ludwig Feuerbach"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "St.-Johannis-Friedhof",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/beruehmte-friedhoefe/location/st-johannis-friedhof/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "kettensteg-nuernberg",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4542688,
+        "lng": 11.0708869
+      },
+      "durationMinutes": 10,
+      "environment": "outdoor",
+      "pricing": "free",
+      "status": "unknown",
+      "tags": [
+        "bridge",
+        "pegnitz",
+        "engineering"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Kettensteg",
+          "shortDescription": "Deutschlands erste freischwebende Hängebrücke, 1824.",
+          "description": "Der Kettensteg ist eine schmale Fußgängerbrücke über die Pegnitz, die die Altstadtteile St. Lorenz und St. Sebald verbindet. Er wurde 1824 als erste freischwebende Hängebrücke Deutschlands gebaut und 2010 in seinem ursprünglichen Schwebezustand wiederhergestellt.",
+          "visitNotes": "Die Brücke ist frei zugänglich. Laut Tourismusseite ist sie 68 Meter lang; Lage: Maxplatz, zwischen Hallertor und Kreuzgasse.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Gebaut",
+              "value": "1824"
+            },
+            {
+              "label": "Länge",
+              "value": "68 m"
+            },
+            {
+              "label": "Wiederhergestellt",
+              "value": "2010"
+            }
+          ]
+        },
+        "en": {
+          "name": "Kettensteg",
+          "shortDescription": "Germany's first free-suspension bridge, 1824.",
+          "description": "The Kettensteg is a narrow pedestrian bridge over the Pegnitz connecting the Old Town districts of St. Lorenz and St. Sebald. It was built in 1824 as Germany's first freely suspended suspension bridge and restored to its original floating state in 2010.",
+          "visitNotes": "The bridge is freely accessible. According to the tourism page it is 68 metres long; location: Maxplatz, between Hallertor and Kreuzgasse.",
+          "story": "",
+          "facts": [
+            {
+              "label": "Built",
+              "value": "1824"
+            },
+            {
+              "label": "Length",
+              "value": "68 m"
+            },
+            {
+              "label": "Restored",
+              "value": "2010"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Kettensteg",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/bruecken/location/kettensteg/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "stadtmuseum-fembo-haus",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4565618,
+        "lng": 11.0770592
+      },
+      "durationMinutes": 75,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "city-history",
+        "renaissance"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Stadtmuseum im Fembo-Haus",
+          "shortDescription": "950 Jahre Nürnberger Stadtgeschichte in einem Kaufmannshaus.",
+          "description": "Das Stadtmuseum zeigt auf vier Stockwerken rund 950 Jahre Nürnberger Stadtgeschichte, von den Anfängen als Kaiserstadt bis zur Rolle der Stadt im Nationalsozialismus. Das Haus ist ein Kaufmannshaus der Spätrenaissance, errichtet 1591 bis 1596.",
+          "visitNotes": "Adresse: Burgstraße 15. Laut Tourismusseite Di–Fr 10–17 Uhr, Sa/So 10–18 Uhr, während des Christkindlesmarkts auch montags. Die Seite nennt Preise ab 2027: Erwachsene 9 Euro, ermäßigt 3 Euro; mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "Seit 1953 dient das Haus als Stadtmuseum. Zu sehen sind unter anderem eine Patrizierküche und ein Tanzsaal mit Kassettendecke von 1668.",
+          "facts": [
+            {
+              "label": "Haus errichtet",
+              "value": "1591 bis 1596"
+            },
+            {
+              "label": "Stadtmuseum seit",
+              "value": "1953"
+            },
+            {
+              "label": "Ausstellung",
+              "value": "4 Stockwerke"
+            }
+          ]
+        },
+        "en": {
+          "name": "City Museum in the Fembo House",
+          "shortDescription": "950 years of Nuremberg history in a merchant's house.",
+          "description": "The city museum shows around 950 years of Nuremberg history on four floors, from its beginnings as an imperial city to its role under National Socialism. The building is a late-Renaissance merchant's house, built from 1591 to 1596.",
+          "visitNotes": "Address: Burgstraße 15. According to the tourism page: Tue-Fri 10-17, Sat/Sun 10-18, also Mondays during the Christkindlesmarkt. The page lists prices from 2027: adults 9 euros, reduced 3 euros; free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "The house has been the city museum since 1953. Exhibits include a patrician kitchen and a ballroom with a coffered ceiling from 1668.",
+          "facts": [
+            {
+              "label": "House built",
+              "value": "1591 to 1596"
+            },
+            {
+              "label": "City museum since",
+              "value": "1953"
+            },
+            {
+              "label": "Exhibition",
+              "value": "4 floors"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Stadtmuseum im Fembo-Haus",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/stadtmuseum-im-fembo-haus/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "slug": "memorium-nuernberger-prozesse",
+      "category": "see",
+      "coordinates": {
+        "lat": 49.4544374,
+        "lng": 11.0483199
+      },
+      "durationMinutes": 90,
+      "environment": "indoor",
+      "pricing": "paid",
+      "status": "unknown",
+      "tags": [
+        "museum",
+        "history",
+        "memorial"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "Memorium Nürnberger Prozesse",
+          "shortDescription": "Ausstellung am Originalschauplatz der Nürnberger Prozesse.",
+          "description": "Das Memorium liegt am Originalschauplatz, im Schwurgerichtssaal 600 des Justizpalastes, und zeigt Teile der originalen Anklagebank sowie historische Ton- und Filmdokumente. Der Prozess gegen die Hauptverantwortlichen des NS-Regimes begann dort am 20. November 1945 mit 21 Angeklagten.",
+          "visitNotes": "Adresse: Bärenschanzstraße 72 (außerhalb der Altstadt). Laut Tourismusseite 1. November bis 31. März Mi–Mo 10–18 Uhr; 1. April bis 31. Oktober Mo und Mi–Fr 9–18 Uhr, Sa/So 10–18 Uhr; dienstags geschlossen. Die Seite nennt Preise 2027: Erwachsene 9 Euro, ermäßigt 3 Euro; mit der Nürnberg Card frei. Zeiten und Preise vor dem Besuch prüfen.",
+          "story": "Die Ausstellung behandelt auch die Entwicklung des Völkerrechts bis zum Internationalen Strafgerichtshof in Den Haag.",
+          "facts": [
+            {
+              "label": "Prozessbeginn",
+              "value": "20. November 1945"
+            },
+            {
+              "label": "Angeklagte",
+              "value": "21"
+            },
+            {
+              "label": "Schwurgerichtssaal",
+              "value": "600"
+            }
+          ]
+        },
+        "en": {
+          "name": "Memorium Nuremberg Trials",
+          "shortDescription": "Exhibition at the original site of the Nuremberg Trials.",
+          "description": "The Memorium is at the original site, in Courtroom 600 of the Palace of Justice, and shows parts of the original dock as well as historical audio and film documents. The trial of the main representatives of the Nazi regime began there on 20 November 1945 with 21 defendants.",
+          "visitNotes": "Address: Bärenschanzstraße 72 (outside the Old Town). According to the tourism page: 1 November to 31 March Wed-Mon 10-18; 1 April to 31 October Mon and Wed-Fri 9-18, Sat/Sun 10-18; closed Tuesdays. The page lists 2027 prices: adults 9 euros, reduced 3 euros; free with the Nürnberg Card. Check hours and prices before visiting.",
+          "story": "The exhibition also covers the development of international law up to the International Criminal Court in The Hague.",
+          "facts": [
+            {
+              "label": "Trial began",
+              "value": "20 November 1945"
+            },
+            {
+              "label": "Defendants",
+              "value": "21"
+            },
+            {
+              "label": "Courtroom",
+              "value": "600"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Congress- und Tourismus-Zentrale Nürnberg",
+          "title": "Memorium Nürnberger Prozesse",
+          "canonicalUrl": "https://tourismus.nuernberg.de/sehen/museen/location/memorium-nuernberger-prozesse/",
+          "verifiedAt": "2026-12-26"
+        }
+      ]
+    }
+  ],
+  "tours": [
+    {
+      "slug": "nuernberg-altstadt-walk",
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "title": "Nürnberg: Kaiserburg bis Lorenzkirche",
+          "shortDescription": "Entwurf einer Route von der Kaiserburg über das Dürer-Haus und den Schönen Brunnen zur Lorenzkirche.",
+          "description": "Entwurf. Gehzeiten und tatsächliche Wege müssen vor einer Veröffentlichung vor Ort und redaktionell geprüft werden."
+        },
+        "en": {
+          "title": "Nuremberg: Imperial Castle to St. Lorenz",
+          "shortDescription": "Draft route from the Imperial Castle via the Dürer House and the Beautiful Fountain to St. Lorenz church.",
+          "description": "Draft. Walking times and actual pedestrian paths still need on-site and editorial review before publication."
+        }
+      },
+      "stops": [
+        {
+          "placeSlug": "kaiserburg-nuernberg",
+          "visitDurationMinutes": 60
+        },
+        {
+          "placeSlug": "albrecht-duerer-haus",
+          "visitDurationMinutes": 30
+        },
+        {
+          "placeSlug": "schoener-brunnen",
+          "visitDurationMinutes": 10
+        },
+        {
+          "placeSlug": "lorenzkirche",
+          "visitDurationMinutes": 20
+        }
+      ]
+    }
+  ],
+  "knowledge": [
+    {
+      "placeSlug": "kaiserburg-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/kaiserburg/",
+      "locale": "en",
+      "text": "The Kaiserburg in Nuremberg was first mentioned in writing in 1105, and the tourism office states that Roman-German kings and emperors resided there at least for a time between 1050 and 1571.",
+      "topics": [
+        "history",
+        "castle"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "albrecht-duerer-haus",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/albrecht-duerer-haus/",
+      "locale": "en",
+      "text": "Albrecht Dürer's House in Nuremberg was built around 1420. Dürer lived and worked there for almost 20 years, and the house has been an artist's memorial since 1828.",
+      "topics": [
+        "history",
+        "art"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "lorenzkirche",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/kirchen/location/lorenzkirche/",
+      "locale": "en",
+      "text": "St. Lorenz in Nuremberg is a Gothic basilica built on the site of a Romanesque chapel. It became Protestant in 1524, was heavily damaged in the Second World War and was re-consecrated on 10 August 1952.",
+      "topics": [
+        "history",
+        "church"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "schoener-brunnen",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/denkmaeler-und-brunnen/location/schoener-brunnen/",
+      "locale": "en",
+      "text": "The Schöner Brunnen on Nuremberg's Hauptmarkt was built between 1385 and 1396. The fountain seen today is a shell-limestone replica made at the start of the 20th century, and it was renovated in 2016.",
+      "topics": [
+        "history",
+        "fountain"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "dokumentationszentrum-reichsparteitagsgelaende",
+      "sourceUrl": "https://dokuzentrum-nuernberg.de/",
+      "locale": "en",
+      "text": "The National Socialists held their Reich Party Rallies in Nuremberg from 1933 to 1938. The Documentation Centre presents the permanent exhibition Nuremberg and the Nazi Party Rallies.",
+      "topics": [
+        "history",
+        "memorial"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "frauenkirche-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/frauenkirche/",
+      "locale": "en",
+      "text": "The Frauenkirche in Nuremberg was founded in 1355 by Charles IV as an imperial court chapel. The tourism office states it was the first Gothic hall church in Franconia and that the Männleinlaufen clock was completed in 1509.",
+      "topics": [
+        "history",
+        "architecture"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "sebalduskirche-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/sebalduskirche/",
+      "locale": "en",
+      "text": "The tourism office describes St. Sebald as the oldest parish church in Nuremberg. Its Shrine of St. Sebald dates from 1391, and the church was rebuilt between 1945 and 1978 after severe damage in the Second World War.",
+      "topics": [
+        "history",
+        "architecture"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "handwerkerhof-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/location/handwerkerhof/",
+      "locale": "en",
+      "text": "The Handwerkerhof at the Königstor was built in 1971 for the Dürer Year and was originally meant to be demolished after that year, according to the tourism office.",
+      "topics": [
+        "history",
+        "crafts"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "germanisches-nationalmuseum",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/germanisches-nationalmuseum/",
+      "locale": "en",
+      "text": "The tourism office calls the Germanisches Nationalmuseum the largest museum of cultural history in the German-speaking world. It is housed in a former late-medieval Carthusian monastery at Kartäusergasse 1.",
+      "topics": [
+        "culture",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "historische-felsengaenge-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/historische-felsengaenge/",
+      "locale": "en",
+      "text": "The Historic Rock-Cut Cellars below the Kaiserburg cover more than 20,000 square metres and can only be visited on a 60-minute guided tour, according to the tourism office.",
+      "topics": [
+        "history",
+        "underground"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "spielzeugmuseum-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/spielzeugmuseum/",
+      "locale": "en",
+      "text": "The Toy Museum in Nuremberg is housed in the 16th-century Hallerhaus. Its collection has about 85,000 objects, of which around five percent are on display, according to the tourism office.",
+      "topics": [
+        "culture",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "neues-museum-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/neues-museum-staatliches-museum-fuer-kunst-und-design-in-nuernberg/",
+      "locale": "en",
+      "text": "The Neues Museum shows modern art and design from the 1950s to the present on 3,000 square metres, with an art collection of around 1,500 works, according to the tourism office.",
+      "topics": [
+        "culture",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "deutsches-museum-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/deutsches-museum-nuernberg/",
+      "locale": "en",
+      "text": "The Deutsches Museum Nuremberg is a branch of the Deutsches Museum Munich that looks at how people will live in the future, with over 250 exhibits across five themes, according to the tourism office.",
+      "topics": [
+        "culture",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "weissgerbergasse-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/architektur/location/weissgerbergasse/",
+      "locale": "en",
+      "text": "The tourism office describes the Weißgerbergasse as the largest ensemble of old craftsmen's houses in Nuremberg, mostly half-timbered, with more than twenty historic houses surviving the Second World War.",
+      "topics": [
+        "architecture",
+        "history"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "henkersteg-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/bruecken/location/henkersteg/",
+      "locale": "en",
+      "text": "The Henkersteg over the Pegnitz is a covered wooden footbridge built in 1595 after a devastating flood, named after the nearby Henkerturm, according to the tourism office.",
+      "topics": [
+        "history",
+        "bridge"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "st-johannis-friedhof-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/beruehmte-friedhoefe/location/st-johannis-friedhof/",
+      "locale": "en",
+      "text": "The St. Johannis Cemetery in Nuremberg grew from 1518 and holds the graves of Albrecht Dürer, Veit Stoß and Ludwig Feuerbach, according to the tourism office.",
+      "topics": [
+        "history",
+        "cemetery"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "kettensteg-nuernberg",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/sehenswuerdigkeiten/bruecken/location/kettensteg/",
+      "locale": "en",
+      "text": "The Kettensteg, built in 1824, is described by the tourism office as Germany's first freely suspended suspension bridge; it was restored in 2010.",
+      "topics": [
+        "history",
+        "bridge"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "stadtmuseum-fembo-haus",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/stadtmuseum-im-fembo-haus/",
+      "locale": "en",
+      "text": "The Stadtmuseum im Fembo-Haus shows about 950 years of Nuremberg history on four floors in a late-Renaissance merchant's house built from 1591 to 1596, according to the tourism office.",
+      "topics": [
+        "history",
+        "museum"
+      ],
+      "priority": 8
+    },
+    {
+      "placeSlug": "memorium-nuernberger-prozesse",
+      "sourceUrl": "https://tourismus.nuernberg.de/sehen/museen/location/memorium-nuernberger-prozesse/",
+      "locale": "en",
+      "text": "The Memorium Nürnberger Prozesse is located in Courtroom 600 of the Palace of Justice, where the main trial began on 20 November 1945 with 21 defendants, according to the tourism office.",
+      "topics": [
+        "history",
+        "memorial"
+      ],
+      "priority": 8
+    }
+  ]
+}

@@ -25,6 +25,12 @@ export function markCuratedStop(progress: CuratedProgress, index: number, status
   if (!parseCuratedProgress(progress) || (progress.executionState !== undefined && progress.executionState !== "active") || !Number.isInteger(index) || index < 0 || index !== curatedResumeIndex(progress) || !["visited", "skipped"].includes(status) || !Number.isFinite(now)) throw Error("Invalid curated progress");
   return { ...progress, stopSlugs: [...progress.stopSlugs], statuses: progress.statuses.map((s, i) => i === index ? status : s), updatedAt: Math.max(now, progress.updatedAt) };
 }
+/** Steps back: the last stop already visited or skipped becomes the current stop again. */
+export function reopenPreviousCuratedStop(progress: CuratedProgress, now = Date.now()): CuratedProgress {
+  const last = progress.statuses.findLastIndex(s => s !== "pending");
+  if (!parseCuratedProgress(progress) || (progress.executionState !== undefined && progress.executionState !== "active") || last < 0) throw Error("Invalid curated stop");
+  return { ...progress, stopSlugs: [...progress.stopSlugs], statuses: progress.statuses.map((s, i) => i === last ? "pending" : s), updatedAt: Math.max(now, progress.updatedAt) };
+}
 
 /** Legacy records without executionState remain active; statuses/order never reset. */
 export function setCuratedExecutionState(progress: CuratedProgress, state: CuratedExecutionState, now = Date.now()): CuratedProgress {

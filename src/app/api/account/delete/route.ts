@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const auth = getAuth();
     const current = await auth.api.getSession({ headers: request.headers });
     if (!current || request.headers.get("X-Citywalk-Account") !== current.user.id) throw new LifecycleError("REAUTH_REQUIRED", 401);
-    await limitLifecycle("delete", current.user.id);
+    await limitLifecycle("delete", current.user.id, request.headers);
     if (body.confirm !== true) throw new LifecycleError("INVALID_REQUEST", 400);
     if (body.password !== undefined && (typeof body.password !== "string" || body.password.length > AUTH_MAX_PASSWORD_LENGTH)) throw new LifecycleError("INVALID_REQUEST", 400);
     const context = await auth.$context;

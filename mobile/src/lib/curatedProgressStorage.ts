@@ -1,10 +1,13 @@
-import { createCuratedProgress, markCuratedStop, parseCuratedProgress, setCuratedExecutionState, type CuratedExecutionState, type CuratedProgress } from "@citywalk/traveler-core";
+import { createCuratedProgress, markCuratedStop, parseCuratedProgress, reopenPreviousCuratedStop, setCuratedExecutionState, type CuratedExecutionState, type CuratedProgress } from "@citywalk/traveler-core";
 import type { WalkStore } from "./walkStorage";
 export const CURATED_PROGRESS_STORAGE_PREFIX = "citywalk:native:v1:curated:";
 const key = (city: string, tour: string) => `${CURATED_PROGRESS_STORAGE_PREFIX}${city}:${tour}`;
 const defaultStore = async (): Promise<WalkStore> => (await import("@react-native-async-storage/async-storage")).default;
 let queue: Promise<unknown> = Promise.resolve();
-function mutate<T>(work: () => Promise<T>) { const result = queue.then(work, work); queue = result.catch(() => undefined); return result; }
+const listeners = new Set<() => void>();
+/** Lets app-level UI (the active walk bar) refresh after any progress write. */
+export function subscribeCuratedProgress(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
+function mutate<T>(work: () => Promise<T>) { const result = queue.then(work, work); queue = result.catch(() => undefined); void result.then(() => { listeners.forEach(listener => listener()); }, () => undefined); return result; }
 export async function loadCuratedProgress(city: string, tour: string, store?: WalkStore) {
   const raw = await (store ?? await defaultStore()).getItem(key(city, tour));
   if (raw === null) return undefined;
@@ -30,6 +33,16 @@ export function updateCuratedProgress(expected: CuratedProgress, index: number, 
     const current = await loadCuratedProgress(expected.citySlug, expected.tourSlug, target);
     if (!current || JSON.stringify(current) !== JSON.stringify(parseCuratedProgress(expected))) throw Error("Curated progress changed");
     const next = markCuratedStop(current, index, status);
+    await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next)); return next;
+  });
+}
+
+export function stepBackCuratedProgress(expected: CuratedProgress, store?: WalkStore) {
+  return mutate(async () => {
+    const target = store ?? await defaultStore();
+    const current = await loadCuratedProgress(expected.citySlug, expected.tourSlug, target);
+    if (!current || JSON.stringify(current) !== JSON.stringify(parseCuratedProgress(expected))) throw Error("Curated progress changed");
+    const next = reopenPreviousCuratedStop(current);
     await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next)); return next;
   });
 }

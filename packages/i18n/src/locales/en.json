@@ -184,6 +184,9 @@
     "guideMaybeLater": "Maybe later",
     "guideWelcome": "I’m your verified CITYWALK guide. Ask me anything about this place.",
     "cityGuideWelcome": "Ask CITYWALK about places to visit and things to see in {city}.",
+    "citySuggestionFirst": "What should I see in {city} first?",
+    "citySuggestionTwoHours": "What can I see in two hours?",
+    "citySuggestionRain": "What is good to do when it rains?",
     "guideSuggestionsTitle": "What are you curious about?",
     "guideSuggestionImportant": "Why is this place important?",
     "guideSuggestionNotice": "What should I notice here?",
@@ -615,6 +618,7 @@
     "expires": "Expires"
   },
   "cityPass": {
+    "freeWalkUsed": "You have used your free walk. With the City Pass you can build as many as you like.",
     "walkLocked": "This walk is part of the City Pass.",
     "audioLocked": "Audio for this place is part of the City Pass.",
     "get": "Get the City Pass",
@@ -666,7 +670,7 @@
     "continue": "Continue",
     "account": "Sign in or create an account first. Your City Pass is linked to it.",
     "benefits": {
-      "walks": "Every ready-made walk in {city}",
+      "walks": "Every ready-made walk in {city}, and as many walks of your own as you like",
       "audio": "Audio at every place that has a recording in your language",
       "guide": "Up to {paid} AI guide questions in 24 hours instead of {free}",
       "duration": "72 hours, starting when you buy",
@@ -795,5 +799,30 @@
     "moreInApp": "More in the CITYWALK app",
     "noAudio": "There is no audio for this place yet.",
     "audioLanguage": "Audio language"
+  },
+  "feedback": {
+    "rowTitle": "Send feedback",
+    "rowDetail": "Tell us what works and what doesn't, anywhere in the app.",
+    "aboutLabel": "What is it about?",
+    "areaWalkPlan": "Walk plan",
+    "areaMap": "Map",
+    "areaGuide": "Guide",
+    "areaPlaces": "Places",
+    "areaCityPass": "City Pass",
+    "areaOther": "Something else",
+    "ratingLabel": "How is your experience?",
+    "ratingStars": "{n} of 5 stars",
+    "messageLabel": "Your message",
+    "messagePlaceholder": "What happened, or what would make it better?",
+    "includeContext": "Include the screen I was on and my app version",
+    "send": "Send feedback",
+    "sending": "Sending…",
+    "sentTitle": "Thank you",
+    "sentDetail": "We read every message. Your feedback helps us improve CITYWALK.",
+    "done": "Done",
+    "close": "Close",
+    "errorGeneric": "Your feedback was not sent. Check your connection and try again.",
+    "errorTooMany": "Too many messages in a short time. Please try again in a few minutes.",
+    "errorEmpty": "Write a short message first."
   }
 }

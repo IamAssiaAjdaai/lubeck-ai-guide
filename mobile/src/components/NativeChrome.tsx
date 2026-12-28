@@ -12,6 +12,10 @@ import { BRAND_MARK_SIZE, citywalkBrand } from "../design/brand";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { LocaleSelector } from "./LocaleSelector";
 import { NativeIcon } from "./NativeIcon";
+import { ActiveWalkBar } from "./ActiveWalkBar";
+import { useRegisterTabHost } from "../lib/tabHostStore";
+import { locationFirstCopy } from "../lib/locationFirstCopy";
+import { cityAssistantRoute } from "../lib/cityAssistant";
 import { activeNativeTab, tabRootKey, useTabScrollCoordinator, useSelectedCity, logTabPress } from "../lib/tabNavigation";
 
 export function NativeBrand({ onBack, variant }: { onBack?: () => void; variant?: "city-hub" }) {
@@ -54,38 +58,19 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
   const selectedCity = useSelectedCity();
   const active = activeNativeTab(path, { section, view });
   const scrollCoordinator = useTabScrollCoordinator();
+  useRegisterTabHost();
   const items = [
-    { key: "home", label: t.home, ios: "house", android: "home", href: "/" },
-    {
-      key: "explore",
-      label: t.explore,
-      ios: "safari",
-      android: "explore",
-      href: { pathname: "/city/[citySlug]/explore", params: { citySlug: selectedCity } },
-    },
-    {
-      key: "trips",
-      label: t.trips,
-      ios: "suitcase.rolling",
-      android: "luggage",
-      href: "/saved?view=trips",
-    },
-    {
-      key: "saved",
-      label: t.saved,
-      ios: "heart",
-      android: "favorite_border",
-      href: "/saved",
-    },
-    {
-      key: "profile",
-      label: t.profile,
-      ios: "person.crop.circle",
-      android: "person_outline",
-      href: "/profile",
-    },
+    { key: "home", label: locationFirstCopy[locale].explore, ios: "safari", android: "explore", href: "/" },
+    { key: "map", label: locationFirstCopy[locale].map, ios: "map", android: "map",
+      href: { pathname: "/city/[citySlug]/explore", params: { citySlug: selectedCity, view: "map" } } },
+    { key: "guide", label: locationFirstCopy[locale].guide, ios: "sparkles", android: "auto_awesome", href: cityAssistantRoute(selectedCity) },
+    { key: "saved", label: t.saved, ios: "heart", android: "favorite_border", href: "/saved" },
+    { key: "profile", label: t.profile, ios: "person.crop.circle", android: "person_outline", href: "/profile" },
   ] as const;
   return (
+    <>
+    <ActiveWalkBar placement="tabs" />
+    <View style={styles.navigationHolder}>
     <View style={[styles.navigation, { direction }]} accessibilityRole="tablist">
       {items.map((item) => (
         <Pressable
@@ -100,8 +85,8 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
               router.navigate(item.href as Href);
               return;
             }
-            const root = item.key === "explore"
-              ? `/city/${selectedCity}/explore`
+            const root = item.key === "map" ? `/city/${selectedCity}/explore`
+              : item.key === "guide" ? `/city/${selectedCity}/assistant`
               : item.key === "profile" ? "/profile"
               : item.key === "home" ? `/:${item.key}`
               : `/saved:${item.key}`;
@@ -114,7 +99,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
               router.dismissTo(item.href as Href);
             }
           }}
-          style={styles.tab}
+          style={[styles.tab, active === item.key && styles.tabActive]}
         >
           <NativeIcon
             ios={item.ios}
@@ -140,6 +125,8 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
         </Pressable>
       ))}
     </View>
+    </View>
+    </>
   );
 }
 const styles = StyleSheet.create({
@@ -171,18 +158,32 @@ const styles = StyleSheet.create({
   },
   mark: BRAND_MARK_SIZE,
   name: { flexShrink: 1, color: citywalkBrand.colors.navy, fontSize: 18, fontWeight: "600", letterSpacing: 1.8 },
+  navigationHolder: {
+    flexShrink: 0,
+    alignItems: "center",
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+    backgroundColor: "transparent",
+  },
+  // A floating pill: same five tabs and hit areas, lifted off the screen edge.
   navigation: {
     flexShrink: 0,
     width: "100%",
     maxWidth: 576,
-    alignSelf: "center",
     backgroundColor: colors.surface,
-    minHeight: layout.navigationHeight,
-    paddingTop: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    minHeight: layout.navigationHeight + spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.xs,
+    borderRadius: 34,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     flexDirection: "row",
+    shadowColor: colors.text,
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
   },
   tab: {
     flex: 1,
@@ -191,8 +192,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.xs,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.xs,
+    borderRadius: 28,
   },
+  tabActive: { backgroundColor: colors.primarySoft },
   tabLabel: {
     width: "100%",
     ...typography.caption,

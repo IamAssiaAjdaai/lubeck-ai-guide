@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
+vi.mock("../src/components/WalkDock", () => ({ WalkDock: () => null }));
+vi.mock("../src/lib/backgroundWalk", () => ({ completeCitywalkLiveWalk: vi.fn(), enableCitywalkLiveWalk: vi.fn(), refreshCitywalkLiveActivity: vi.fn() }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 vi.mock("../src/lib/auth/client", () => ({ nativeAuthClient: { useSession: () => ({ data: null }) } }));
 vi.mock("../src/components/CityPhotoCredits", () => ({ CityPhotoCredits: () => null }));
+vi.mock("../src/components/LocaleSelector", () => ({ LocaleSelector: () => null }));
 vi.mock("../src/hooks/useAccountWalks", () => ({ useAccountWalks: () => ({ userId: state.account ? "owner" : undefined, walks: state.account ? [{ id: "cloud-walk", citySlug: "lubeck", remaining: ["holstentor"], visited: [] }] : [], loading: false, error: false, refresh: vi.fn() }) }));
 vi.mock("../src/lib/accountWalks", () => ({ removeAccountWalk: vi.fn() }));
 import React from "react";
@@ -24,6 +27,7 @@ vi.mock("react-native", () => ({
       return <div data-testid={testID} role={accessibilityRole} aria-label={accessibilityLabel} data-style={JSON.stringify(style)}>{children}</div>;
     },
   },
+  ScrollView: ({ children, testID }: React.PropsWithChildren<{ testID?: string }>) => <div data-testid={testID}>{children}</div>,
   View: ({ children, accessibilityRole, accessibilityLabel, testID, style, onLayout }: React.PropsWithChildren<{ accessibilityRole?: string; accessibilityLabel?: string; testID?: string; style?: unknown; onLayout?: (event: unknown) => void }>) =>
     <div role={accessibilityRole} aria-label={accessibilityLabel} data-testid={testID} data-style={JSON.stringify(style)}>{children}{onLayout && testID ? <button onClick={() => onLayout({ nativeEvent: { layout: { y: testID === "place-story-section" ? 120 : 800, width: 342, height: 244 } } })}>Measure {testID}</button> : null}</div>,
 }));
@@ -100,6 +104,7 @@ import { t, type TranslationKey } from "@citywalk/i18n";
 import { ImageOverlayHero, waterfrontCrop } from "../src/components/ImageOverlayHero";
 import { getNativeMessages } from "../src/lib/localization";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
+vi.mock("../src/components/HowItWorksSheet", () => ({ HowItWorksOnFirstVisit: () => null }));
 import ExploreScreen from "../src/app/city/[citySlug]/explore";
 import CityScreen from "../src/app/city/[citySlug]/index";
 import PlaceScreen from "../src/app/city/[citySlug]/place/[placeSlug]";
@@ -388,14 +393,13 @@ describe("image-overlay discovery heroes", () => {
     expect((width - crop.left) / scale).toBeLessThanOrEqual(1200 + 1e-8);
     expect((height - crop.top) / scale).toBeLessThanOrEqual(760 + 1e-8);
   });
-  it("keeps the city identity inside the hero and its planner CTA outside", () => {
+  it("keeps the city identity inside the header and its planner chip outside", () => {
     state.locale = "de";
     render(<CityScreen />);
-    const hero = screen.getByTestId("city-hub-hero");
-    expect(within(hero).getByText("Lübeck")).toBeTruthy();
-    // Lübeck now uses localized editorial copy; other cities retain hubSubtitle.
-    expect(within(hero).getByRole("heading", { name: /Entdecke\s+Lübeck/ })).toBeTruthy();
-    expect(within(hero).queryByRole("button", { name: walkCopy("de").build })).toBeNull();
+    const header = screen.getByTestId("city-hub-header");
+    expect(within(header).getByText("Lübeck")).toBeTruthy();
+    expect(within(header).getByRole("heading", { name: /Entdecke\s+Lübeck/ })).toBeTruthy();
+    expect(within(header).queryByRole("button", { name: walkCopy("de").build })).toBeNull();
     expect(screen.getByRole("button", { name: walkCopy("de").build })).toBeTruthy();
   });
 });
@@ -406,16 +410,22 @@ it.each(["en", "de", "da", "sv", "nl", "es", "ar"] as const)("adapts quick actio
   const view = render(<CityScreen />);
   for (const scale of [1, 1.1, 1.12, 1.3, 2, 3, 1]) {
     state.fontScale = scale; view.rerender(<CityScreen />);
-    const quick = screen.getByRole("button", { name: t.places });
-    const style = JSON.parse(quick.dataset.style!);
-    // Store build (#496): two shortcuts share a row (one 8-point gap); the third spans the row below.
-    expect(style.width).toBeCloseTo(scale === 3 ? 342 : (342 - 8) / 2);
-    expect(within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button")).toHaveLength(3);
-    expect(style.height).toBeUndefined();
+    if (scale <= 1.05) {
+      // Normal text: four round shortcuts. Larger text keeps the card shortcuts below.
+      expect(within(screen.getByTestId("city-hub-round-shortcuts")).getAllByRole("button")).toHaveLength(4);
+      expect(screen.queryByTestId("city-hub-quick-actions")).toBeNull();
+    } else {
+      const quick = screen.getByRole("button", { name: t.places });
+      const style = JSON.parse(quick.dataset.style!);
+      // Store build (#496): two shortcuts share a row (one 8-point gap); walks and ask span the rows below.
+      expect(style.width).toBeCloseTo(scale === 3 ? 342 : (342 - 8) / 2);
+      expect(within(screen.getByTestId("city-hub-quick-actions")).getAllByRole("button")).toHaveLength(4);
+      expect(style.height).toBeUndefined();
+    }
     const start = screen.getByText(getNativeMessages(locale).startTour);
     const linkStyle = JSON.parse(start.closest("a")!.dataset.childStyle!);
     expect(linkStyle.flexDirection).toBe(scale === 1 ? "row" : "column");
-    expect(screen.getByRole("button", { name: t.build }).textContent).toBe(t.build);
+    expect(screen.getByRole("button", { name: t.build })).toBeTruthy();
   }
 });
 it.each([1.1, 1.3, 2.5])("opens directly with larger text (%s) using stacked tour content", scale => {
@@ -424,15 +434,11 @@ it.each([1.1, 1.3, 2.5])("opens directly with larger text (%s) using stacked tou
   expect(JSON.parse(screen.getByText(getNativeMessages("en").startTour).closest("a")!.dataset.childStyle!).flexDirection).toBe("column");
 });
 
-it("keeps the chosen category when switching full-width List/Map", () => {
+it("keeps the chosen category when filtering places", () => {
   render(<CityScreen />);
   const t = discoveryCopy("en");
   expect(screen.getByText("holstentor")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: t.eat }));
-  expect(screen.queryByText("holstentor")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: t.map }));
-  expect(screen.queryByText("holstentor")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: t.list }));
   expect(screen.queryByText("holstentor")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: t.see }));
   expect(screen.getByText("holstentor")).toBeTruthy();
@@ -444,6 +450,7 @@ it("keeps explicit removal available for historical zero-stop saved records", as
   vi.mocked(removeNativeWalk).mockClear();
   state.saved = true; state.emptySaved = true;
   render(<SavedScreen />);
+  fireEvent.click(await screen.findByText(/^Walks · /));
   const remove = await screen.findByRole("button", { name: `${walkCopy("en").removeWalk}: Lübeck` });
   expect(screen.getByText(`0 ${walkCopy("en").stops} · ${walkCopy("en").preview}`)).toBeTruthy();
   expect(removeNativeWalk).not.toHaveBeenCalled();
@@ -454,6 +461,7 @@ it("keeps explicit removal available for historical zero-stop saved records", as
 it("separates account and historical local copies without duplicate rows or automatic upload", async () => {
   state.saved = true; state.account = true; render(<SavedScreen />);
   await screen.findByText(t("en", "saved.accountDescription"));
+  fireEvent.click(await screen.findByText(/^Walks · /));
   expect(screen.getAllByRole("button", { name: `${walkCopy("en").removeWalk}: Lübeck` })).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: t("en", "saved.localWalks") }));
   await screen.findByText(t("en", "saved.localDescription"));
@@ -505,13 +513,10 @@ it("offers retry when existing saved-place storage cannot be read", async () => 
   fireEvent.click(retry);
   await waitFor(() => expect(screen.queryByRole("button", { name: getNativeMessages("en").retry })).toBeNull());
 });
-it("retains Explore's category when switching List/Map", async () => {
+it("retains Explore's category while filtering the list", async () => {
   render(<ExploreScreen />);
   await act(async () => {});
   fireEvent.click(screen.getByRole("button", { name: discoveryCopy("en").eat }));
-  expect(screen.queryByText("holstentor")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: discoveryCopy("en").map }));
-  fireEvent.click(screen.getByRole("button", { name: discoveryCopy("en").list }));
   expect(screen.queryByText("holstentor")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: discoveryCopy("en").see }));
   expect(screen.getByText("holstentor")).toBeTruthy();

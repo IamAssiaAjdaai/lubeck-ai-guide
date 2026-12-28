@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { appendGuideAnswer, appendGuideError, createGuideWelcome, startGuideTurn } from "../src/lib/guideConversation";
-import { createGuideConversationStore } from "../src/lib/guideConversationStorage";
+import { createGuideConversationStore, GUEST_CONVERSATION_OWNER } from "../src/lib/guideConversationStorage";
 
 function storageFixture() {
   const records = new Map<string, string>();
@@ -32,23 +32,38 @@ describe("versioned native guide conversation storage", () => {
     const answered = appendGuideAnswer(turn.messages, {
       id: "assistant-1", text: "Between 1464 and 1478.", sources: [source],
     });
-    await first.save("lubeck", "holstentor", answered);
+    await first.save("traveler-1", "lubeck", "holstentor", answered);
 
     const restarted = createGuideConversationStore(fixture.storage);
-    const restored = await restarted.load("lubeck", "holstentor");
+    const restored = await restarted.load("traveler-1", "lubeck", "holstentor");
     expect(restored.map(({ text }) => text)).toEqual(["When was it built?", "Between 1464 and 1478."]);
     expect(restored[1]?.sources).toEqual([source]);
-    expect(fixture.records.keys().next().value).toBe("citywalk:guide:1:lubeck:holstentor");
+    expect(fixture.records.keys().next().value).toBe("citywalk:guide:2:traveler-1:lubeck:holstentor");
   });
 
   it("keeps city and place conversations independent", async () => {
     const fixture = storageFixture();
     const store = createGuideConversationStore(fixture.storage);
     const turn = startGuideTurn([], "Question", "u")!;
-    await store.save("lubeck", "holstentor", appendGuideAnswer(turn.messages, { id: "a", text: "Answer", sources: [] }));
-    expect(await store.load("hamburg", "hamburg-rathaus")).toEqual([]);
-    expect(await store.load("lubeck", "marienkirche")).toEqual([]);
-    expect(await store.load("lubeck", "holstentor")).toHaveLength(2);
+    await store.save("traveler-1", "lubeck", "holstentor", appendGuideAnswer(turn.messages, { id: "a", text: "Answer", sources: [] }));
+    expect(await store.load("traveler-1", "hamburg", "hamburg-rathaus")).toEqual([]);
+    expect(await store.load("traveler-1", "lubeck", "marienkirche")).toEqual([]);
+    expect(await store.load("traveler-1", "lubeck", "holstentor")).toHaveLength(2);
+  });
+
+  it("keeps each account's conversation separate and forgets the ones saved without an owner", async () => {
+    const fixture = storageFixture();
+    const store = createGuideConversationStore(fixture.storage);
+    const turn = startGuideTurn([], "Question", "u")!;
+    const answered = appendGuideAnswer(turn.messages, { id: "a", text: "Answer", sources: [] });
+    fixture.records.set("citywalk:guide:1:lubeck:holstentor", JSON.stringify({
+      version: 1, citySlug: "lubeck", placeSlug: "holstentor", messages: answered,
+    }));
+    await store.save("traveler-1", "lubeck", "holstentor", answered);
+    expect(await store.load("traveler-2", "lubeck", "holstentor")).toEqual([]);
+    expect(await store.load(GUEST_CONVERSATION_OWNER, "lubeck", "holstentor")).toEqual([]);
+    expect(await store.load("traveler-1", "lubeck", "holstentor")).toHaveLength(2);
+    expect([...fixture.records.keys()]).toEqual(["citywalk:guide:2:traveler-1:lubeck:holstentor"]);
   });
 
   it("drops transient, failed and malformed turns without corrupting completed history", async () => {
@@ -56,17 +71,17 @@ describe("versioned native guide conversation storage", () => {
     const store = createGuideConversationStore(fixture.storage);
     const turn = startGuideTurn([], "Successful", "u1")!;
     const answered = appendGuideAnswer(turn.messages, { id: "a1", text: "Grounded", sources: [] });
-    await store.save("lubeck", "holstentor", [...answered, {
+    await store.save("traveler-1", "lubeck", "holstentor", [...answered, {
       id: "u2", role: "user", kind: "message", text: "Failed request",
     }]);
-    expect(await store.load("lubeck", "holstentor")).toHaveLength(2);
+    expect(await store.load("traveler-1", "lubeck", "holstentor")).toHaveLength(2);
 
-    fixture.records.set("citywalk:guide:1:hamburg:speicherstadt", "{broken");
-    expect(await store.load("hamburg", "speicherstadt")).toEqual([]);
-    fixture.records.set("citywalk:guide:1:hamburg:speicherstadt", JSON.stringify({
-      version: 1, citySlug: "lubeck", placeSlug: "speicherstadt", messages: answered,
+    fixture.records.set("citywalk:guide:2:traveler-1:hamburg:speicherstadt", "{broken");
+    expect(await store.load("traveler-1", "hamburg", "speicherstadt")).toEqual([]);
+    fixture.records.set("citywalk:guide:2:traveler-1:hamburg:speicherstadt", JSON.stringify({
+      version: 2, citySlug: "lubeck", placeSlug: "speicherstadt", messages: answered,
     }));
-    expect(await store.load("hamburg", "speicherstadt")).toEqual([]);
+    expect(await store.load("traveler-1", "hamburg", "speicherstadt")).toEqual([]);
   });
 
   it("bounds persisted history to twenty completed turns", async () => {
@@ -76,8 +91,8 @@ describe("versioned native guide conversation storage", () => {
       id: String(index), role: index % 2 ? "assistant" as const : "user" as const,
       kind: "message" as const, text: `message-${index}`,
     }));
-    await store.save("lubeck", "holstentor", messages);
-    const restored = await store.load("lubeck", "holstentor");
+    await store.save("traveler-1", "lubeck", "holstentor", messages);
+    const restored = await store.load("traveler-1", "lubeck", "holstentor");
     expect(restored).toHaveLength(40);
     expect(restored[0]?.text).toBe("message-20");
   });
@@ -88,15 +103,15 @@ describe("versioned native guide conversation storage", () => {
     const first = startGuideTurn([createGuideWelcome("Welcome")], "First", "u1")!;
     const answered = appendGuideAnswer(first.messages, { id: "a1", text: "Verified answer", sources: [source] });
     const failed = startGuideTurn(answered, "Technical failure", "u2")!;
-    await store.save("lubeck", "holstentor", [...appendGuideError(failed.messages, {
+    await store.save("traveler-1", "lubeck", "holstentor", [...appendGuideError(failed.messages, {
       id: "e2", text: "Retry",
     }), { id: "a3", role: "assistant", kind: "welcome", text: "typing" }]);
-    const raw = fixture.records.get("citywalk:guide:1:lubeck:holstentor")!;
+    const raw = fixture.records.get("citywalk:guide:2:traveler-1:lubeck:holstentor")!;
     expect(raw).not.toContain("Technical failure");
     expect(raw).not.toContain("typing");
     expect(raw).not.toContain("Retry");
     expect(raw).not.toContain("busy");
-    expect(await createGuideConversationStore(fixture.storage).load("lubeck", "holstentor"))
+    expect(await createGuideConversationStore(fixture.storage).load("traveler-1", "lubeck", "holstentor"))
       .toMatchObject([{ text: "First" }, { text: "Verified answer", sources: [source] }]);
   });
 
@@ -107,26 +122,26 @@ describe("versioned native guide conversation storage", () => {
       { id: "u", role: "user", kind: "message", text: "Question", authToken: "private" },
       { id: "a", role: "assistant", kind: "message", text: "Answer", latitude: 53.86,
         sources: [{ ...source, url: "javascript:alert(1)", storageKey: "private-object" }, source] },
-    ] as unknown as Parameters<typeof store.save>[2];
-    await store.save("lubeck", "holstentor", messages);
-    const raw = fixture.records.get("citywalk:guide:1:lubeck:holstentor")!;
+    ] as unknown as Parameters<typeof store.save>[3];
+    await store.save("traveler-1", "lubeck", "holstentor", messages);
+    const raw = fixture.records.get("citywalk:guide:2:traveler-1:lubeck:holstentor")!;
     expect(raw).not.toContain("authToken");
     expect(raw).not.toContain("latitude");
     expect(raw).not.toContain("private-object");
     expect(raw).not.toContain("javascript:");
-    expect((await store.load("lubeck", "holstentor"))[1]?.sources).toEqual([source]);
+    expect((await store.load("traveler-1", "lubeck", "holstentor"))[1]?.sources).toEqual([source]);
   });
 
   it("recovers from version and role corruption without leaking another conversation", async () => {
     const fixture = storageFixture();
     const store = createGuideConversationStore(fixture.storage);
-    const key = "citywalk:guide:1:hamburg:hamburg-rathaus";
+    const key = "citywalk:guide:2:traveler-1:hamburg:hamburg-rathaus";
     fixture.records.set(key, JSON.stringify({ version: 99, citySlug: "hamburg", placeSlug: "hamburg-rathaus", messages: [] }));
-    expect(await store.load("hamburg", "hamburg-rathaus")).toEqual([]);
-    fixture.records.set(key, JSON.stringify({ version: 1, citySlug: "hamburg", placeSlug: "hamburg-rathaus", messages: [
+    expect(await store.load("traveler-1", "hamburg", "hamburg-rathaus")).toEqual([]);
+    fixture.records.set(key, JSON.stringify({ version: 2, citySlug: "hamburg", placeSlug: "hamburg-rathaus", messages: [
       { id: "a", role: "assistant", kind: "message", text: "Unpaired answer" },
       { id: "u", role: "user", kind: "message", text: "Unanswered question" },
     ] }));
-    expect(await createGuideConversationStore(fixture.storage).load("hamburg", "hamburg-rathaus")).toEqual([]);
+    expect(await createGuideConversationStore(fixture.storage).load("traveler-1", "hamburg", "hamburg-rathaus")).toEqual([]);
   });
 });

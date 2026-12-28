@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCuratedProgress, curatedResumeIndex, markCuratedStop, parseCuratedProgress, setCuratedExecutionState } from "@citywalk/traveler-core";
+import { createCuratedProgress, curatedResumeIndex, markCuratedStop, parseCuratedProgress, reopenPreviousCuratedStop, setCuratedExecutionState } from "@citywalk/traveler-core";
 import { changeCuratedExecutionState, loadCuratedProgress, openCuratedProgress, updateCuratedProgress } from "../src/lib/curatedProgressStorage";
 import { accountLocalDataContract, purgeDeletedAccountLocalData } from "../src/lib/auth/accountLocalData";
 const stops = ["holstentor", "marienkirche", "rathaus", "heiligen-geist-hospital", "buddenbrookhaus"];
@@ -178,5 +178,21 @@ describe("curated storage integrity", () => {
   });
   it("returns undefined only for an absent record", async () => {
     expect(await loadCuratedProgress("lubeck", "historic", memory())).toBeUndefined();
+  });
+});
+
+describe("stepping back", () => {
+  it("reopens the last visited or skipped stop and keeps the rest", () => {
+    let p = markCuratedStop(createCuratedProgress("lubeck", "historic", stops, 1), 0, "visited", 2);
+    p = markCuratedStop(p, 1, "skipped", 3);
+    const back = reopenPreviousCuratedStop(p, 4);
+    expect(back.statuses.slice(0, 3)).toEqual(["visited", "pending", "pending"]);
+    expect(curatedResumeIndex(back)).toBe(1);
+  });
+  it("refuses at the start or while paused", () => {
+    const fresh = createCuratedProgress("lubeck", "historic", stops, 1);
+    expect(() => reopenPreviousCuratedStop(fresh)).toThrow();
+    const paused = setCuratedExecutionState(markCuratedStop(fresh, 0, "visited", 2), "paused", 3);
+    expect(() => reopenPreviousCuratedStop(paused)).toThrow();
   });
 });

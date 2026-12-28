@@ -25,6 +25,9 @@ const EXACT_PUBLIC_PATHS: ReadonlySet<string> = new Set([
   "/hilfe",
   "/account-deletion",
   "/account/reset-password",
+  // Blog index and feed (#645): German at the root, English under /en.
+  "/blog",
+  "/en/blog",
   "/admin",
   "/partner",
   "/partner/report",
@@ -36,6 +39,8 @@ const LOCALE_SEGMENT = "[a-z]{2,3}(?:-[A-Za-z]{2,4})?";
 const SLUG_SEGMENT = "[a-z0-9]+(?:-[a-z0-9]+)*";
 
 const PUBLIC_PATH_PATTERNS: readonly RegExp[] = [
+  // Blog posts (#645); only published posts exist, anything else is a 404.
+  new RegExp(`^(?:/en)?/blog/${SLUG_SEGMENT}$`),
   // Web account management (sign-in/out, settings). Purchases stay mobile-only.
   new RegExp(`^/${LOCALE_SEGMENT}/account$`),
   // Staff CMS; authorization is enforced by the admin layout and APIs.

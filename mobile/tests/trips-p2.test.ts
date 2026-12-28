@@ -51,7 +51,7 @@ vi.mock("expo-router", async () => {
     useLocalSearchParams: () => ({ view: fixture.view }),
     useFocusEffect: (callback: React.EffectCallback) => React.useEffect(() => fixture.focused ? callback() : undefined, [callback, fixture.focused]) };
 });
-vi.mock("react-native", async () => { const React = await import("react"); return {
+vi.mock("react-native", async () => { const React = await import("react"); return { Platform: { OS: "ios" },
   View: ({ children }: React.PropsWithChildren) => React.createElement("div", null, children), ActivityIndicator: () => null,
   StyleSheet: { create: (value: unknown) => value, hairlineWidth: 1 } }; });
 vi.mock("../src/components/ui", async () => {
@@ -167,6 +167,6 @@ describe("Trips live current-walk snapshots", () => {
   it("preserves saved-walk notifications alongside current-walk changes", async () => {
     await storage.persistCurrentWalk(journey(), "active"); const view = render(React.createElement(SavedScreen)); await activeRow(); fixture.view = "saved"; view.rerender(React.createElement(SavedScreen));
     await act(async () => { await storage.saveNativeWalk(journey(), [place], true, { getItem: fixture.getItem, setItem: fixture.setItem }); });
-    await screen.findByRole("link", { name: /1 stops/ }); expect(screen.queryByRole("alert")).toBeNull(); fixture.view = "trips"; view.rerender(React.createElement(SavedScreen)); await activeRow();
+    fireEvent.click(await screen.findByText(/^Walks · /)); await screen.findByRole("link", { name: /1 stops/ }); expect(screen.queryByRole("alert")).toBeNull(); fixture.view = "trips"; view.rerender(React.createElement(SavedScreen)); await activeRow();
   });
 });

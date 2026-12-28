@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { createCuratedProgress } from "@citywalk/traveler-core";
 import { afterEach, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ locale: "en", city: "test-city", status: "available", missing: false, cityPass: false, stops: vi.fn(), estimate: 45, retry: vi.fn(), push: vi.fn() }));
-vi.mock("react-native", () => ({ Platform: { OS: "ios" }, useWindowDimensions:()=>({fontScale:1}), StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown[]) => Object.assign({}, ...s.filter(Boolean)) }, View: ({children}:React.PropsWithChildren) => <div>{children}</div> }));
+vi.mock("react-native", () => ({ Platform: { OS: "ios" }, useWindowDimensions:()=>({fontScale:1}), StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown[]) => Object.assign({}, ...s.filter(Boolean)) }, View: ({children}:React.PropsWithChildren) => <div>{children}</div>, ScrollView: ({children}:React.PropsWithChildren) => <div>{children}</div> }));
 vi.mock("expo-router", () => ({ useRouter:()=>({push:state.push}), useFocusEffect:(callback:()=>void)=>React.useEffect(callback,[callback]), Stack:{Screen:()=>null}, useLocalSearchParams:()=>({citySlug:"test-city",tourSlug:"published-tour"}), Link:({children,href,asChild}:React.PropsWithChildren<{href:unknown;asChild?:boolean}>)=>{
   if(asChild && Array.isArray((React.Children.only(children) as React.ReactElement<{style?:unknown}>).props.style)) throw new Error("Expo Slot cannot accept array styles");
   return <a data-route={JSON.stringify(href)}>{children}</a>;
@@ -65,6 +65,12 @@ it.each(["en","de"])("keeps %s guest browsing outside trip execution until Start
   const browse=screen.getByRole("button",{name:locale==="de"?"Ort entdecken: second":"Explore place: second"}).closest("a")!;
   expect(JSON.parse(browse.dataset.route!).params).toEqual({citySlug:"test-city",placeSlug:"second"});
   expect(screen.queryByRole("button",{name:/save|speichern/i})).toBeNull();
+});
+it("selects a stop from the numbered stop strip and keeps the stop list link",()=>{
+  render(<TourScreen/>);
+  expect(screen.queryByRole("button",{name:"Explore place: second"})).toBeNull();
+  fireEvent.click(screen.getByRole("button",{name:"Stop 2: second"}));
+  expect(screen.getByRole("button",{name:"Explore place: second"})).toBeTruthy();
 });
 it("rejects a different-city response",()=>{state.city="other-city";render(<TourScreen/>);expect(screen.getByRole("status").textContent).toBe("Unavailable");expect(screen.queryByText("Real published title")).toBeNull();});
 it("does not start a route with unresolved stops or display partial geometry",()=>{state.missing=true;render(<TourScreen/>);expect(screen.getByRole("button",{name:"Start Walk"}).hasAttribute("disabled")).toBe(true);expect(screen.queryByText("Map stop 2")).toBeNull();});

@@ -54,6 +54,8 @@ async function premiumLiveWalkAccessStatus(
 ): Promise<PremiumLiveWalkAccessStatus> {
   // Partner walks are free without an account (#499).
   if (walk.partnerFree) return "active";
+  // Curated tours are not a Premium feature; the tour screen decides who may walk them.
+  if (walk.curatedWalk) return "active";
   try {
     const session = await nativeAuthClient.getSession();
     if (session.error) return "unavailable";

@@ -6,6 +6,7 @@ import { practicalKindIcons } from "../../../lib/practicalPresentation";
 import { PlacePhotoCredit } from "../../../components/PlacePhotoCredit";
 import { nativeTextBlock, nativeContentTextStyle, nativeRowStyle } from "../../../design/rtlPresentation";
 import { nativeArabicDisplayText, nativeCategoryLabel } from "../../../lib/contentLabels";
+import { CityPassCard } from "../../../components/CityPassCard";
 import { ContentRecovery } from "../../../components/ContentRecovery";
 import { WalkMembershipControl } from "../../../components/WalkMembershipControl";
 import { nativeCityName, nativePlaceName } from "../../../lib/displayNames";
@@ -20,18 +21,18 @@ import { requestForegroundLocation } from "../../../lib/location";
 import { expoForegroundLocationAdapter } from "../../../lib/location.expo";
 import { NativeContentImage as Image } from "../../../components/NativeContentImage";
 import { Link, Stack, useLocalSearchParams, useNavigation, useRoute, type NativeStackNavigationProp } from "expo-router";
-import { FlatList, Platform, StyleSheet, View, useWindowDimensions } from "react-native";
+import { FlatList, Platform, ScrollView, type PressableProps, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { cityAssistantRoute } from "../../../lib/cityAssistant";
 import { discoveryCopy } from "../../../design/discoveryCopy";
 import { WalkChoices } from "../../../components/WalkControls";
 import { CitywalkLoading } from "../../../components/CitywalkLoading";
 import { MediaAttribution } from "../../../components/MediaAttribution";
-import { NativeCityMap } from "../../../components/NativeCityMap";
 import { NativeIcon } from "../../../components/NativeIcon";
 import { CityPhotoCredits } from "../../../components/CityPhotoCredits";
+import { welcomeCopy } from "../../../lib/welcomeCopy";
 import { cityHubBundledPhoto } from "../../../lib/cityHubPhotography";
-import { CityHubHero } from "../../../components/CityHubHero";
+import { CityHubHeader } from "../../../components/CityHubHeader";
 import { useResponsiveTextLayout } from "../../../design/responsiveText";
 import {
   AppText,
@@ -54,12 +55,15 @@ import {
   selectImageUrl,
   selectPrimaryImageMedia,
 } from "../../../lib/releasePhotography";
+import { formatWalkDistance } from "../../../lib/units";
+import { HowItWorksOnFirstVisit } from "../../../components/HowItWorksSheet";
 import { triggerCitywalkHaptic } from "../../../lib/haptics";
 import { getNativeDirection } from "../../../lib/localization";
 import { parseCityRouteIdentity } from "../../../lib/routing";
 import { useNativeLocale } from "../../../localization/LocaleProvider";
 
 import { parsePlannerReturnEnvelope, plannerReturnIntents, type PlannerReturnContext } from "../../../lib/plannerReturnIntent";
+type NativeIconProps = React.ComponentProps<typeof NativeIcon>;
 
 // The helper resolves identity only. This native adapter revalidates at the dispatch boundary.
 export function returnToRetainedPlanner(read: () => PlannerReturnContext, dispatch: (action: { type: "POP"; payload: { count: number }; source: string; target: string }) => void): boolean {
@@ -75,7 +79,8 @@ export default function CityScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<Record<string, object | undefined>>>();
   const route = useRoute();
   const returned = useRef(false);
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width: windowWidth } = useWindowDimensions();
+  const carouselCardWidth = Math.min(windowWidth * 0.86, 340);
   const textLayout = useResponsiveTextLayout(2);
   const { data: session } = nativeAuthClient.useSession();
   const userId = session?.user.id;
@@ -106,13 +111,28 @@ export default function CityScreen() {
   const [measuredPlacesOffset, setMeasuredPlacesOffset] = useState<number>();
   const headerOffset = useRef(0);
   const [category, setCategory] = useState("all");
-  const [mapVisible, setMapVisible] = useState(false);
   const [aboutExpanded, setAboutExpanded] = useState(false);
   const aboutLabel = { de: "Über", en: "About", da: "Om", es: "Sobre", nl: "Over", sv: "Om", ar: "عن" }[locale];
+  const searchLabel = { de: "Was möchtest du sehen?", en: "What do you want to see?", da: "Hvad vil du se?", es: "¿Qué quieres ver?", nl: "Wat wil je zien?", sv: "Vad vill du se?", ar: "ماذا تريد أن ترى؟" }[locale];
+  const walksLabel = { de: "Spaziergänge", en: "Walks", da: "Gåture", es: "Paseos", nl: "Wandelingen", sv: "Promenader", ar: "مسارات" }[locale];
+  const planChip = { de: "Planen", en: "Plan", da: "Planlæg", es: "Planear", nl: "Plannen", sv: "Planera", ar: "خطّط" }[locale];
+  const moreWalks = { de: "Weitere Spaziergänge folgen bald", en: "More walks coming soon", da: "Flere gåture kommer snart", es: "Pronto habrá más paseos", nl: "Meer wandelingen volgen binnenkort", sv: "Fler promenader kommer snart", ar: "المزيد من المسارات قريبًا" }[locale];
   const labels = discoveryCopy(locale);
   const [near, setNear] = useState<{ lat: number; lng: number }>();
   const [locationMessage, setLocationMessage] = useState("");
   const [locating, setLocating] = useState(false);
+  const openPlaces = () => list.current?.scrollToOffset({ offset: placesOffset.current, animated: true });
+  const findNear = () => {
+    setLocating(true);
+    void requestForegroundLocation(expoForegroundLocationAdapter).then((result) => {
+      setLocating(false);
+      if (result.status === "available") {
+        setNear({ lat: result.location.latitude, lng: result.location.longitude });
+        setLocationMessage(t.nearest);
+        openPlaces();
+      } else setLocationMessage(t.gpsHelp);
+    });
+  };
   const cityState = usePublicCity(identity?.citySlug ?? "invalid", locale);
   useEffect(() => {
     if (params.section !== "places" || cityState.status !== "available") return;
@@ -155,13 +175,14 @@ export default function CityScreen() {
   return (
     <>
       <Stack.Screen options={{ title: nativeCityName(city.slug, city.content.name, locale) }} />
+      <HowItWorksOnFirstVisit />
       <VirtualizedScreen
         key={`city-hub-${fontScale}`}
         navigationLabelMaxFontSizeMultiplier={1.4}
         brandVariant="city-hub"
         contentContainerStyle={styles.hubContent}
         ref={list}
-        data={visiblePlaces}
+        data={textLayout.expanded ? visiblePlaces : []}
         keyExtractor={(place) => place.slug}
         initialNumToRender={4}
         maxToRenderPerBatch={5}
@@ -174,9 +195,18 @@ export default function CityScreen() {
               headerOffset.current = event.nativeEvent.layout.y;
             }}
           >
-            <CityHubHero city={city} />
-            <View style={styles.primaryShell}>
-            <View pointerEvents="none" style={StyleSheet.absoluteFill}><Image accessible={false} source={require("../../../../assets/images/city-hub-blue-fill.svg")} contentFit="fill" style={StyleSheet.absoluteFill} /></View>
+            <CityHubHeader city={city} />
+            <View style={StyleSheet.flatten([styles.searchPill, nativeRowStyle(appDirection)])}>
+              <PressableSurface
+                accessibilityRole="search"
+                accessibilityLabel={searchLabel}
+                testID="city-hub-search-pill"
+                onPress={() => list.current?.scrollToOffset({ offset: placesOffset.current, animated: true })}
+                style={StyleSheet.flatten([styles.searchTap, nativeRowStyle(appDirection)])}
+              >
+                <NativeIcon ios="magnifyingglass" android="search" size={20} color={colors.textMuted} />
+                <AppText style={styles.searchText} numberOfLines={textLayout.expanded ? 3 : 1}>{searchLabel}</AppText>
+              </PressableSurface>
             <Link
               onPress={event => {
                 if (!navigation.isFocused() || returned.current) { event.preventDefault(); return; }
@@ -193,22 +223,24 @@ export default function CityScreen() {
               }}
               asChild
             >
-              <PrimaryButton
-                style={styles.buildMyWalk}
-                label={t.build}
-                labelStyle={fontScale > 2.5 ? { fontSize: 12, lineHeight: 18 } : undefined}
-                trailingIcon={textLayout.expanded ? undefined : <NativeIcon ios={appDirection === "rtl" ? "arrow.left" : "arrow.right"} android={appDirection === "rtl" ? "arrow_back" : "arrow_forward"} size={19} color="#FFFFFF" />}
-                leadingIcon={textLayout.expanded ? undefined :
-                  <NativeIcon
-                    ios="location.fill"
-                    android="near_me"
-                    color={colors.surface}
-                  />
-                }
-              />
+              <PressableSurface testID="city-hub-plan-chip" accessibilityRole="button" accessibilityLabel={t.build} style={styles.planChip}>
+                <AppText variant="label" style={styles.planChipText} numberOfLines={textLayout.expanded ? 2 : 1}>{planChip}</AppText>
+              </PressableSurface>
             </Link>
             </View>
-            <View testID="city-hub-quick-actions" style={[styles.quickActions, { direction: appDirection }]}>
+            {textLayout.expanded ? null : (
+              <View testID="city-hub-round-shortcuts" style={[styles.roundRow, { direction: appDirection }]}>
+                <RoundShortcut label={t.places} ios="map" android="map" tint={colors.primary} background="#E6F2FF" onPress={openPlaces} />
+                <RoundShortcut label={t.near} ios="mappin.and.ellipse" android="place" tint="#008875" background="#E5F7F3" busy={locating} onPress={findNear} />
+                <Link href={{ pathname: "/city/[citySlug]/routes", params: { citySlug: city.slug } }} asChild>
+                  <RoundShortcut label={walksLabel} ios="figure.walk" android="directions_walk" tint={colors.primary} background="#E6F2FF" />
+                </Link>
+                <Link href={guideRoute} asChild>
+                  <RoundShortcut label={t.ask} ios="bubble.left" android="chat_bubble_outline" tint={colors.primary} background="#E6F2FF" />
+                </Link>
+              </View>
+            )}
+            {textLayout.expanded ? <View testID="city-hub-quick-actions" style={[styles.quickActions, { direction: appDirection }]}>
               <PrimaryButton
                 compact
                 style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: textLayout.quickWidth }])}
@@ -216,12 +248,7 @@ export default function CityScreen() {
                 label={t.places}
                 labelStyle={[styles.quickLabel, appDirection === "rtl" && { textAlign: "right" }]} contentStyle={styles.quickContent}
                 wrapLabel
-                onPress={() =>
-                  list.current?.scrollToOffset({
-                    offset: placesOffset.current,
-                    animated: true,
-                  })
-                }
+                onPress={openPlaces}
                 leadingIcon={
                   <View style={styles.quickIconRow}><View style={styles.quickIcon}><NativeIcon ios="map" android="map" color={colors.primary} size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>
                 }
@@ -236,49 +263,45 @@ export default function CityScreen() {
                 busy={locating}
                 leadingIcon={<View style={styles.quickIconRow}><View style={[styles.quickIcon, styles.nearIcon]}><NativeIcon ios="mappin.and.ellipse" android="place" color="#008875" size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>}
 
-                onPress={() => {
-                  setLocating(true);
-                  void requestForegroundLocation(
-                    expoForegroundLocationAdapter,
-                  ).then((result) => {
-                    setLocating(false);
-                    if (result.status === "available") {
-                      setNear({
-                        lat: result.location.latitude,
-                        lng: result.location.longitude,
-                      });
-                      setLocationMessage(t.nearest);
-                      list.current?.scrollToOffset({
-                        offset: placesOffset.current,
-                        animated: true,
-                      });
-                    } else setLocationMessage(t.gpsHelp);
-                  });
-                }}
+                onPress={findNear}
               />
+              <Link href={{ pathname: "/city/[citySlug]/routes", params: { citySlug: city.slug } }} asChild>
+                <PrimaryButton compact testID="city-hub-quick-walks" style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: "100%" }])} tone="secondary"
+                  label={walksLabel} labelStyle={[styles.quickLabel, appDirection === "rtl" && { textAlign: "right" }]} contentStyle={styles.quickContent} wrapLabel
+                  leadingIcon={<View style={styles.quickIconRow}><View style={styles.quickIcon}><NativeIcon ios="figure.walk" android="directions_walk" color={colors.primary} size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>} />
+              </Link>
               <Link href={guideRoute} asChild>
                 <PrimaryButton compact style={StyleSheet.flatten([styles.quickAction, { flex: 0, width: "100%" }])} tone="secondary"
                   label={t.ask} labelStyle={[styles.quickLabel, appDirection === "rtl" && { textAlign: "right" }]} contentStyle={styles.quickContent} wrapLabel
                   leadingIcon={<View style={styles.quickIconRow}><View style={styles.quickIcon}><NativeIcon ios="bubble.left" android="chat_bubble_outline" color={colors.primary} size={20} /></View><NativeIcon ios={appDirection === "rtl" ? "chevron.left" : "chevron.right"} android={appDirection === "rtl" ? "chevron_left" : "chevron_right"} color={colors.textMuted} size={12} /></View>} />
               </Link>
-            </View>
+            </View> : null}
             {locationMessage ? (
               <StatusMessage>{locationMessage}</StatusMessage>
             ) : null}
+            <CityPassCard citySlug={city.slug} cityName={nativeCityName(city.slug, city.content.name, locale)} />
             <SeasonalCityLinks data={cityState.data} locale={locale} />
             {tours.length > 0 ? (
               <View style={styles.section}>
                 <AppText accessibilityRole="header" style={styles.sectionTitle}>{t.suggested}</AppText>
-                {suggestedTours.map((tour) => (
-                  <TourCard
-                    key={tour.slug}
-                    citySlug={city.slug}
-                    tour={tour}
-                    places={places}
-                    messages={messages}
-                    appDirection={appDirection}
-                  />
-                ))}
+                {textLayout.expanded ? suggestedTours.map((tour) => (
+                  <TourCard key={tour.slug} citySlug={city.slug} tour={tour} places={places} messages={messages} appDirection={appDirection} />
+                )) : (
+                  // Cards slide sideways; the next one peeks in so travelers see there is more.
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="city-hub-tour-carousel"
+                    snapToInterval={carouselCardWidth + spacing.sm} decelerationRate="fast"
+                    contentContainerStyle={styles.carousel} style={{ direction: appDirection }}>
+                    {suggestedTours.map((tour) => (
+                      <View key={tour.slug} style={{ width: carouselCardWidth }}>
+                        <TourCard citySlug={city.slug} tour={tour} places={places} messages={messages} appDirection={appDirection} />
+                      </View>
+                    ))}
+                    <View testID="city-hub-more-walks" style={[styles.moreWalks, { width: carouselCardWidth }]}>
+                      <NativeIcon ios="figure.walk" android="directions_walk" size={28} color={colors.primary} />
+                      <AppText style={styles.moreWalksText}>{moreWalks}</AppText>
+                    </View>
+                  </ScrollView>
+                )}
               </View>
             ) : null}
 
@@ -291,7 +314,7 @@ export default function CityScreen() {
                   onPress={() => setAboutExpanded((current) => !current)}
                   style={StyleSheet.flatten([styles.aboutTrigger, nativeRowStyle(appDirection)])}
                 >
-                  <NativeIcon ios="info.circle" android="info_outline" size={21} color={colors.primary} />
+                  <NativeIcon ios="info.circle" android="info" size={21} color={colors.primary} />
                   <View style={styles.aboutTitleArea}>
                     <AppText variant="label" style={styles.aboutTitle}>
                       {`${aboutLabel} ${nativeCityName(city.slug, city.content.name, locale)}`}
@@ -304,6 +327,13 @@ export default function CityScreen() {
                 ) : null}
               </View>
             ) : null}
+            {suggestedTours.flatMap(tour => {
+              const found = tourBundledPhoto(city.slug, tour, places);
+              return found?.bundled ? [<View key={tour.slug} testID="city-hub-photo-credits" style={styles.creditRow}>
+                <AppText variant="caption" style={styles.creditText}>{welcomeCopy[locale].photoCredits} · {nativePlaceName(city.slug, found.place.slug, found.place.content.name, locale)}</AppText>
+                <CityPhotoCredits cityName={nativePlaceName(city.slug, found.place.slug, found.place.content.name, locale)} photo={found.bundled.credit} />
+              </View>] : [];
+            })}
             <View
               style={styles.section}
               onLayout={(event) => {
@@ -313,7 +343,7 @@ export default function CityScreen() {
               }}
             >
               <AppText accessibilityRole="header" style={styles.sectionTitle}>{messages.places}</AppText>
-              <View style={[styles.placeControls, !textLayout.expanded && styles.inlineControls]}>
+              <View style={styles.placeControls}>
                 <View style={styles.categoryControls}>
                 <WalkChoices
                   label={messages.places}
@@ -328,23 +358,19 @@ export default function CityScreen() {
                   onSelect={setCategory}
                 />
                 </View>
-                <View style={styles.mapControls}>
-                <WalkChoices
-                  label={messages.map}
-                  showHeading={false}
-                  variant="segment"
-                  compact
-                  cityHub
-                  options={[
-                    { value: "list", label: labels.list },
-                    { value: "map", label: labels.map },
-                  ]}
-                  selected={[mapVisible ? "map" : "list"]}
-                  onSelect={(value) => setMapVisible(value === "map")}
-                />
-                </View>
               </View>
-              {mapVisible ? <NativeCityMap citySlug={city.slug} places={visiblePlaces} /> : null}
+              {textLayout.expanded ? null : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="city-hub-places-carousel"
+                  snapToInterval={carouselCardWidth + spacing.sm} decelerationRate="fast"
+                  contentContainerStyle={styles.carousel} style={{ direction: appDirection }}>
+                  {visiblePlaces.map(place => (
+                    <View key={place.slug} style={{ width: carouselCardWidth }}>
+                      <PlaceCard citySlug={city.slug} locale={locale} place={place} visitMinutes={messages.visitMinutes}
+                        distanceMeters={near ? calculateDistanceMeters(near, place.coordinates) : undefined} />
+                    </View>
+                  ))}
+                </ScrollView>
+              )}
             </View>
           </MotionView>
         }
@@ -354,11 +380,33 @@ export default function CityScreen() {
             locale={locale}
             place={item}
             visitMinutes={messages.visitMinutes}
+            distanceMeters={near ? calculateDistanceMeters(near, item.coordinates) : undefined}
           />
         )}
       />
     </>
   );
+}
+
+// A round icon with its label underneath: the quick shortcuts at normal text size.
+function RoundShortcut({ label, ios, android, tint, background, busy, ...rest }: Omit<PressableProps, "style"> & {
+  label: string; ios: NativeIconProps["ios"]; android: NativeIconProps["android"]; tint: string; background: string; busy?: boolean;
+}) {
+  return (
+    <PressableSurface accessibilityRole="button" accessibilityLabel={label} disabled={busy} {...rest} style={styles.roundItem}>
+      <View style={[styles.roundIcon, { backgroundColor: background }]}>
+        <NativeIcon ios={ios} android={android} color={tint} size={26} />
+      </View>
+      <AppText numberOfLines={2} style={styles.roundLabel}>{label}</AppText>
+    </PressableSurface>
+  );
+}
+
+/** Licensed bundled photo shown on a walk card (when the walk has no published image). */
+function tourBundledPhoto(citySlug: string, tour: PublicTour, places: readonly PublicPlaceCard[]) {
+  const firstPlace = places.find(place => place.slug === [...tour.stops].sort((a, b) => a.position - b.position)[0]?.placeSlug);
+  const image = selectPrimaryImageMedia(tour.media) ?? (firstPlace ? selectPrimaryImageMedia(firstPlace.media) : undefined);
+  return !image && firstPlace ? { place: firstPlace, bundled: cityHubBundledPhoto(citySlug, firstPlace.slug) } : undefined;
 }
 
 function TourCard({
@@ -477,7 +525,6 @@ function TourCard({
           </View>
         </PressableSurface>
       </Link>
-      {bundled ? <View pointerEvents="box-none" style={[styles.tourPhotoCredit, expanded && { width: "100%" }]}><CityPhotoCredits cityName={nativePlaceName(citySlug, firstPlace!.slug, firstPlace!.content.name, uiLocale)} photo={bundled.credit} /></View> : null}
       {image?.attribution ? <View style={styles.cardAttribution}>
         <MediaAttribution attribution={image.attribution} />
       </View> : null}
@@ -490,11 +537,13 @@ function PlaceCard({
   locale,
   place,
   visitMinutes,
+  distanceMeters,
 }: Readonly<{
   citySlug: string;
   locale: Parameters<typeof prefetchPublicPlace>[2];
   place: PublicPlaceCard;
   visitMinutes: string;
+  distanceMeters?: number;
 }>) {
   const imageMedia = selectPrimaryImageMedia(place.media);
   const image = selectImageUrl(
@@ -552,6 +601,7 @@ function PlaceCard({
             </AppText> : null}
             {direction === "rtl" && place.didFallback ? <AppText variant="caption">{messages.fallbackContent}</AppText> : null}
             <PlaceBadges mustSee={place.mustSee} practicalKind={place.practicalKind} />
+            {distanceMeters !== undefined ? <AppText variant="label" style={styles.distance}>{formatWalkDistance(distanceMeters, locale)}</AppText> : null}
             <AppText variant="caption" style={styles.metadata}>
               {place.practicalKind ? "" : `${discoveryCopy(locale)[place.category]} · `}{place.durationMinutes}{" "}
               {visitMinutes}
@@ -563,7 +613,7 @@ function PlaceCard({
       </View>
       {walkFeedback.message ? (
         <View style={[styles.placeFeedback, nativeRowStyle(direction)]}>
-          <NativeIcon ios="info.circle" android="info_outline" color={colors.textMuted} size={16} />
+          <NativeIcon ios="info.circle" android="info" color={colors.textMuted} size={16} />
           <AppText variant="caption" accessibilityLiveRegion="polite" numberOfLines={2} style={styles.placeFeedbackText}>
             {walkFeedback.customize
               ? locale === "de" ? "Passt nicht in deine Gehzeit." : locale === "es" ? "No cabe en el tiempo disponible." : locale === "nl" ? "Past niet binnen je wandeltijd." : locale === "da" ? "Passer ikke til din gåtid." : locale === "sv" ? "Ryms inte inom din promenadtid." : locale === "ar" ? "لا يناسب الوقت المتاح." : "Doesn't fit your walk time."
@@ -612,6 +662,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     boxShadow: "0px 5px 18px rgba(9,35,77,0.035)",
   },
+  searchPill: { minHeight: 56, alignItems: "center", gap: spacing.xs, paddingStart: spacing.md, paddingEnd: 6, borderRadius: 28, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: "#DCE6F0", boxShadow: "0px 4px 14px rgba(9,35,77,0.10)" },
+  moreWalks: { minHeight: 180, alignItems: "center", justifyContent: "center", gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: colors.primarySoft },
+  moreWalksText: { textAlign: "center", color: colors.primary, fontWeight: "600" },
+  creditRow: { minHeight: 56, justifyContent: "center", paddingStart: 4, paddingEnd: 64 },
+  creditText: { color: colors.textMuted },
+  searchTap: { flex: 1, minWidth: 0, minHeight: 44, alignItems: "center", gap: spacing.sm },
+  planChip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.primarySoft, maxWidth: "36%" },
+  planChipText: { color: colors.primary, fontWeight: "700" },
+  searchText: { flex: 1, minWidth: 0, color: colors.textMuted },
+  carousel: { gap: spacing.sm, paddingEnd: spacing.lg },
+  roundRow: { flexDirection: "row", justifyContent: "space-around", paddingVertical: spacing.xs },
+  roundItem: { flex: 1, minWidth: 0, alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 2 },
+  roundIcon: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", boxShadow: "0px 3px 10px rgba(9,35,77,0.10)" },
+  roundLabel: { alignSelf: "stretch", textAlign: "center", fontSize: 12, lineHeight: 16, fontWeight: "600", color: "#09234D" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   chip: {
     color: colors.primary,
@@ -636,9 +700,8 @@ const styles = StyleSheet.create({
   aboutTitle: { color: colors.text },
   aboutBody: { color: colors.textMuted, lineHeight: 23, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   placeControls: { gap: spacing.sm },
-  inlineControls: { flexDirection: "row", alignItems: "center" },
-  categoryControls: { flex: 1.3, minWidth: 0 },
-  mapControls: { flex: 1, minWidth: 0 },
+  categoryControls: { minWidth: 0 },
+  mapControls: { minWidth: 0 },
   placeImage: {
     width: "37%",
     minHeight: 150,
@@ -672,6 +735,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   metadata: { color: colors.textMuted, marginTop: spacing.xs },
+  distance: { color: colors.primary },
   muted: { color: colors.textMuted },
   description: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
   tourCard: {

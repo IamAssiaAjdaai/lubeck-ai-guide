@@ -21,8 +21,8 @@ describe("traveler Profile P2", () => {
   });
 
   it("links retention and account destinations without duplicating their business logic", () => {
-    expect(profileSource).toContain('pathname: "/saved", params: { view: "trips" }');
-    expect(profileSource).toContain('router.navigate("/saved")');
+    // Saved walks and places live on the Merkliste tab, not as Profile rows.
+    expect(profileSource).not.toContain('router.navigate("/saved")');
     expect(profileSource).toContain('router.navigate("/premium")');
     expect(profileSource).toContain('router.navigate("/account")');
     expect(profileSource).toContain('router.navigate("/legal")');

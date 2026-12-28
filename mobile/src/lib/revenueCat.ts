@@ -62,7 +62,11 @@ let configuredPlatform: "ios" | "android" | undefined;
 
 export function getRevenueCatPublicKey(
   platform: string = Platform.OS,
-  environment: Readonly<Record<string, string | undefined>> = process.env,
+  // Expo puts a value into a store build only where its full name is written out.
+  environment: Readonly<Record<string, string | undefined>> = {
+    EXPO_PUBLIC_REVENUECAT_IOS_API_KEY: process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY,
+    EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY,
+  },
 ): string | undefined {
   const value = platform === "ios"
     ? environment.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY

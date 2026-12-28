@@ -148,6 +148,7 @@ export function PlaceFields({
     <>
       <input name="publicationStatus" type="hidden" value={place?.publicationStatus ?? "draft"} />
       {place ? <input name="expectedUpdatedAt" type="hidden" value={place.updatedAt.toISOString()} /> : null}
+      <div className="space-y-6" data-step="visit">
       <div className="grid gap-5 sm:grid-cols-2">
         {selectedCity && !place ? (
           <PlaceLocationLookup cityName={cityDisplayName(selectedCity)} countryCode={selectedCity.countryCode ?? ""} />
@@ -161,9 +162,6 @@ export function PlaceFields({
             </select>
           </Field>
         )}
-        <Field label="Web address name">
-          <input className={inputClass} defaultValue={place?.slug} name="slug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required />
-        </Field>
         <Field label="Category">
           <select className={inputClass} defaultValue={place?.category ?? "see"} name="category">
             {PLACE_CATEGORIES.map((value) => <option key={value}>{value}</option>)}
@@ -194,6 +192,13 @@ export function PlaceFields({
             {PLACE_STATUSES.map((value) => <option key={value}>{value}</option>)}
           </select>
         </Field>
+      </div>
+      <details className="rounded-2xl border border-border p-4">
+        <summary className="cursor-pointer text-sm font-bold">Advanced: web address, dates and opening schedule</summary>
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <Field label="Web address name">
+          <input className={inputClass} defaultValue={place?.slug} name="slug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required />
+        </Field>
         <Field label="Availability checked on">
           <input className={inputClass} defaultValue={place?.statusVerifiedAt ?? ""} name="statusVerifiedAt" type="date" />
         </Field>
@@ -222,7 +227,11 @@ export function PlaceFields({
         <Field label="Visit information valid until">
           <input className={inputClass} defaultValue={place?.visitNoteValidUntil ?? ""} name="visitNoteValidUntil" type="date" />
         </Field>
-      </div>
+        <Field label="Legacy image reference (optional)">
+          <input className={inputClass} defaultValue={place?.image ?? ""} name="image" />
+        </Field>
+        </div>
+      </details>
       <fieldset className="mt-2 grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
         <legend className="px-1 text-sm font-bold">Practical information (optional)</legend>
         <Field label="Address">
@@ -258,9 +267,6 @@ export function PlaceFields({
           <span className="font-normal text-text-secondary">Hidden gems use the hidden-gem tag; free entry uses Price level “free”.</span>
         </label>
       </fieldset>
-      <Field label="Legacy image reference (optional)">
-        <input className={inputClass} defaultValue={place?.image ?? ""} name="image" />
-      </Field>
       <Field label="Tags">
         <input
           className={inputClass}
@@ -272,6 +278,8 @@ export function PlaceFields({
           {tags.map((tag) => <option key={tag.id} value={tag.slug} />)}
         </datalist>
       </Field>
+      </div>
+      <div className="space-y-6" data-step="basics">
       <LocalizationFields
         editingLocale={editingLocale}
         locale={localization?.locale}
@@ -300,6 +308,7 @@ export function PlaceFields({
         </Field>
       </LocalizationFields>
       <AuthoredLocales rows={place?.localizations} />
+      </div>
     </>
   );
 }
@@ -325,6 +334,7 @@ export function TourFields({
     <>
       <input name="publicationStatus" type="hidden" value={tour?.publicationStatus ?? "draft"} />
       {tour ? <input name="expectedUpdatedAt" type="hidden" value={tour.updatedAt.toISOString()} /> : null}
+      <div className="space-y-6" data-step="basics">
       <div className="grid gap-5 sm:grid-cols-2">
         {initialCityId ? (
           <input name="cityId" type="hidden" value={initialCityId} />
@@ -361,6 +371,8 @@ export function TourFields({
         </Field>
       </LocalizationFields>
       <AuthoredLocales rows={tour?.localizations} />
+      </div>
+      <div data-step="stops">
       <TourStopEditor
         initialStopIds={[...(tour?.stops ?? [])]
           .sort((a, b) => a.position - b.position)
@@ -375,6 +387,7 @@ export function TourFields({
           published: place.publicationStatus === "published",
         }))}
       />
+      </div>
     </>
   );
 }
@@ -592,28 +605,35 @@ export function LocaleNavigator({
   currentLocale: Locale;
 }>) {
   const authored = new Set(authoredLocales);
+  const isMain = (locale: string) => locale === "de" || locale === "en";
+  const others = locales.filter((locale) => !isMain(locale));
+  const renderLink = (locale: Locale) => (
+    <Link
+      aria-current={locale === currentLocale ? "page" : undefined}
+      className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold ${
+        locale === currentLocale
+          ? "border-primary bg-primary text-white"
+          : authored.has(locale)
+            ? "border-blue-200 bg-blue-50 text-primary"
+            : "border-border bg-white text-text-secondary"
+      }`}
+      href={`?locale=${locale}`}
+      key={locale}
+    >
+      {locale}
+    </Link>
+  );
   return (
     <div className="mt-5">
       <p className="text-xs font-semibold text-text-secondary">
         Choose the locale to edit. Outlined locales are not authored yet.
       </p>
       <nav aria-label="Authored localization editor" className="mt-2 flex flex-wrap gap-2">
-        {locales.map((locale) => (
-          <Link
-            aria-current={locale === currentLocale ? "page" : undefined}
-            className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold ${
-              locale === currentLocale
-                ? "border-primary bg-primary text-white"
-                : authored.has(locale)
-                  ? "border-blue-200 bg-blue-50 text-primary"
-                  : "border-border bg-white text-text-secondary"
-            }`}
-            href={`?locale=${locale}`}
-            key={locale}
-          >
-            {locale}
-          </Link>
-        ))}
+        {locales.filter(isMain).map(renderLink)}
+        <details className="contents" open={!isMain(currentLocale)}>
+          <summary className="cursor-pointer rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs font-bold text-text-secondary">More languages</summary>
+          {others.map(renderLink)}
+        </details>
       </nav>
     </div>
   );

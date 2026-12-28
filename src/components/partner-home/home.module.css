@@ -93,6 +93,12 @@
 .tableBox thead th { border-bottom: 2px solid var(--navy); color: var(--muted); }
 .tableBox tfoot th, .tableBox tfoot td { border-bottom: 0; font-weight: 700; }
 
+.pricingText { margin-top: 1.125rem !important; }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.25rem; }
+.plan { display: flex; flex-direction: column; gap: 1rem; padding: 1.625rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.plan ul { flex: 1; margin: 0; padding: 0; list-style: none; }
+.plan li { padding-block: .625rem; border-top: 1px solid var(--line); }
+.price strong { display: block; color: var(--navy); font-size: 2.25rem; font-weight: 800; line-height: 1.2; }
 .trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; margin-top: 2.25rem; }
 .faq { padding-top: 0; }
 .faq details { border-top: 1px solid var(--line); }
@@ -113,7 +119,7 @@
   .sectionLink { display: none !important; }
 }
 @media (max-width: 60rem) {
-  .heroGrid, .aside, .steps, .trust { grid-template-columns: minmax(0, 1fr); }
+  .heroGrid, .aside, .steps, .trust, .plans { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 45rem) {
   .page .nav { gap: 0 1rem; font-size: .9375rem; }

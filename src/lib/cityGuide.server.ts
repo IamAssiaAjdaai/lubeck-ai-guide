@@ -39,11 +39,14 @@ export async function cityGuidePrompt(input: {
   const [heading, straightLine, renovation, exterior, order] = copy[locale] ?? copy.en;
   const text = question.toLocaleLowerCase(locale);
   const nearby = /nearby|near |closest|nær|tæt på|dichtbij|nabij|nahe|nära|cerca/.test(text);
-  const itinerary = /itinerar|promenad|walk|spazier|rundgang|paseo|wandeling/.test(text);
+  const duration = /(\d+|one|two|three|ein|zwei|drei|to|tre|un|dos|tres|een|twee|drie|två)\s*(hours?|stunden?|timer|horas?|uur|timmar?)|ساعة|ساعتين|ساعات/.test(text);
+  const itinerary = duration || /itinerar|promenad|walk|spazier|rundgang|paseo|wandeling/.test(text);
   const seasonal = /christmas|weihnacht|julemark|navidad|kerstmark|julmark/.test(text);
   const free = /\bfree\b|kostenlos|gratis|gratuit/.test(text);
   const supported = nearby || itinerary || seasonal || free ||
-    /visit|recommend|bezienswaard|aanrad|besøge|sehens|empfehl|besök|recomiend|atracci|things to see/.test(text);
+    /visit|recommend|bezienswaard|aanrad|besøge|sehens|empfehl|besök|recomiend|atracci|things to see/.test(text) ||
+    // Broad "what should I see / what is best" questions in every supported language.
+    /\bsee\b|sights?|highlights?|must[- ]see|\bbest\b|\bfirst\b|sehen|zuerst|schönste|beste|empfiehl|sevær|bedste|anbefal|først|primero|mejor|\bver\b|visitar|recomend|zien|eerst|aanbev|sevärd|bästa|rekommend|först|أول|أفضل|معالم|أزور|أشاهد|أرى/.test(text);
   const places = [...new Map([...snapshot.places, ...(snapshot.seasonalExperiences ?? [])].map(place => [place.slug, place])).values()];
   const mentions = (query: string) => places.filter((place) => {
     const name = resolvePublicLocalization(place.content, locale)?.content.name;

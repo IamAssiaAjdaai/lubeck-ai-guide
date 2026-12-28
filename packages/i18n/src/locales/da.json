@@ -184,6 +184,9 @@
     "guideMaybeLater": "Måske senere",
     "guideWelcome": "Jeg er din CITYWALK-guide med verificerede kilder. Spørg mig om dette sted.",
     "cityGuideWelcome": "Spørg CITYWALK om seværdigheder og oplevelser i {city}.",
+    "citySuggestionFirst": "Hvad skal jeg se først i {city}?",
+    "citySuggestionTwoHours": "Hvad kan jeg nå på to timer?",
+    "citySuggestionRain": "Hvad kan jeg lave, når det regner?",
     "guideSuggestionsTitle": "Hvad er du nysgerrig på?",
     "guideSuggestionImportant": "Hvorfor er dette sted vigtigt?",
     "guideSuggestionNotice": "Hvad skal jeg lægge mærke til her?",
@@ -615,6 +618,7 @@
     "expires": "Udløber"
   },
   "cityPass": {
+    "freeWalkUsed": "Du har brugt din gratis gåtur. Med City Pass kan du lave så mange, du vil.",
     "walkLocked": "Denne gåtur er en del af City Pass.",
     "audioLocked": "Lyden til dette sted er en del af City Pass.",
     "get": "Få City Pass",
@@ -666,7 +670,7 @@
     "continue": "Fortsæt",
     "account": "Log ind eller opret en konto først. Dit City Pass knyttes til den.",
     "benefits": {
-      "walks": "Alle færdige gåture i {city}",
+      "walks": "Alle færdige gåture i {city} og så mange egne, du vil",
       "audio": "Lyd ved alle steder med en optagelse på dit sprog",
       "guide": "Op til {paid} spørgsmål til AI-guiden på 24 timer i stedet for {free}",
       "duration": "72 timer fra købet",
@@ -795,5 +799,30 @@
     "moreInApp": "Mere i CITYWALK-appen",
     "noAudio": "Der er endnu ingen lyd til dette sted.",
     "audioLanguage": "Lydsprog"
+  },
+  "feedback": {
+    "rowTitle": "Send feedback",
+    "rowDetail": "Fortæl os, hvad der virker, og hvad der ikke gør – overalt i appen.",
+    "aboutLabel": "Hvad handler det om?",
+    "areaWalkPlan": "Gåtur-plan",
+    "areaMap": "Kort",
+    "areaGuide": "Guide",
+    "areaPlaces": "Steder",
+    "areaCityPass": "City Pass",
+    "areaOther": "Noget andet",
+    "ratingLabel": "Hvordan er din oplevelse?",
+    "ratingStars": "{n} af 5 stjerner",
+    "messageLabel": "Din besked",
+    "messagePlaceholder": "Hvad skete der, eller hvad kunne gøre det bedre?",
+    "includeContext": "Medsend den skærm, jeg var på, og min appversion",
+    "send": "Send feedback",
+    "sending": "Sender…",
+    "sentTitle": "Tak",
+    "sentDetail": "Vi læser hver besked. Din feedback hjælper os med at gøre CITYWALK bedre.",
+    "done": "Færdig",
+    "close": "Luk",
+    "errorGeneric": "Din feedback blev ikke sendt. Tjek din forbindelse, og prøv igen.",
+    "errorTooMany": "For mange beskeder på kort tid. Prøv igen om nogle minutter.",
+    "errorEmpty": "Skriv først en kort besked."
   }
 }
