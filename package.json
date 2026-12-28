@@ -98,8 +98,8 @@
     "vinext": "1.0.1",
     "@marketing/core": "file:packages/marketing-core",
     "ipaddr.js": "^2.5.0",
-    "parse5": "^8.0.1",
-    "sharp": "0.35.4"
+    "parse5": "^8.1.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@google-cloud/text-to-speech": "^7.0.0",
@@ -141,5 +141,8 @@
   "workspaces": [
     "packages/*"
   ],
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "sharp": "$sharp"
+  }
 }
