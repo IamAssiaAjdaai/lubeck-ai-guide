@@ -319,9 +319,11 @@ export function toLocalizedPublicCitySummaryResponse(
       tags: place.tags,
       ...(place.image ? { image: place.image } : {}),
       ...(place.imageVariants ? { imageVariants: place.imageVariants } : {}),
+      // The apps' walk player reads audio from this list; only the exact locale is sent.
       media: place.media.filter(
-        ({ kind, purpose }) =>
-          kind === "image" && ["card", "hero", "thumbnail"].includes(purpose),
+        ({ kind, purpose, locale }) =>
+          (kind === "image" && ["card", "hero", "thumbnail"].includes(purpose)) ||
+          (kind === "audio" && purpose === "audio" && locale === requestedLocale),
       ),
       requestedLocale: place.requestedLocale,
       resolvedLocale: place.resolvedLocale,

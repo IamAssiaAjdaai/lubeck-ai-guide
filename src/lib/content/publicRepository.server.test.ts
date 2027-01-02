@@ -39,6 +39,20 @@ describe("public content repository", () => {
     expect(summaries[0]?.city.content.en?.shortDescription).toBeTruthy();
   });
 
+  it("sends the walk player exact-locale audio in the compact city list", async () => {
+    const city = await getPublicCitySnapshot("lubeck", "code");
+    const audio = (locale: string) => ({
+      assetKey: `stop-${locale}`, kind: "audio" as const, purpose: "audio" as const,
+      url: `/api/media/stop-${locale}`, mimeType: "audio/mpeg", locale: locale as "de",
+    });
+    const place = city.places[0]!;
+    const snapshot = { ...city, places: [place], tours: [],
+      media: { city: [], places: { [place.slug]: [audio("de"), audio("en")] }, tours: {} } };
+
+    expect(toLocalizedPublicCitySummaryResponse(snapshot, "en").places[0]?.media).toEqual([audio("en")]);
+    expect(toLocalizedPublicCitySummaryResponse(snapshot, "nl").places[0]?.media).toEqual([]);
+  });
+
   it("keeps a closed or upcoming event discoverable while excluding it from immediate walks", async () => {
     const city = await getPublicCitySnapshot("lubeck", "code");
     const market = {
