@@ -54,7 +54,7 @@
     "nativeQaStatus": "pending",
     "travelerQaStatus": "pending",
     "premiumContentStatus": "not_required",
-    "notes": "Bremen draft with 19 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu and the operators' own sites). Where pages give no hours or prices, pricing is unknown. St. Petri Dom is left out: dom-bremen.de failed with a TLS error. Wilhelm Wagenfeld Haus is left out: wwh-bremen.de has a certificate error. Schwankhalle (performing-arts venue), Überseestadt (an area) and the Deutsches Schifffahrtsmuseum (in Bremerhaven, not Bremen) were not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check (Metalhenge especially). No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
+    "notes": "Bremen draft with 20 of 20 target places. Facts were taken only from official pages read on 2026-12-25 (bremen.de) and 2026-12-27 (bremen.eu and the operators' own sites). Where pages give no hours or prices, pricing is unknown. St. Petri Dom was added on 2026-12-31 from the bremen.de tourism page (dom-bremen.de fails with a TLS error); its opening hours and tour times are left out because sources conflict. Wilhelm Wagenfeld Haus is left out: wwh-bremen.de has a certificate error. Schwankhalle (performing-arts venue), Überseestadt (an area) and the Deutsches Schifffahrtsmuseum (in Bremerhaven, not Bremen) were not added. Rathaus und Roland uses the Roland's OpenStreetMap point; the other coordinates are OpenStreetMap points too and need an on-site check (Metalhenge especially). No imagery, audio or editorial review yet. German text was written by Claude and needs native review."
   },
   "places": [
     {
@@ -1274,6 +1274,84 @@
           "verifiedAt": "2026-12-27"
         }
       ]
+    },
+    {
+      "slug": "st-petri-dom-bremen",
+      "category": "see",
+      "coordinates": {
+        "lat": 53.0754852,
+        "lng": 8.8091143
+      },
+      "durationMinutes": 45,
+      "environment": "indoor",
+      "pricing": "unknown",
+      "status": "unknown",
+      "tags": [
+        "history",
+        "church",
+        "museum"
+      ],
+      "publicationStatus": "draft",
+      "content": {
+        "de": {
+          "name": "St. Petri Dom",
+          "shortDescription": "Bremer Wahrzeichen am Marktplatz mit Dom-Museum, Bleikeller und besteigbarem Südturm.",
+          "description": "Der St. Petri Dom steht am Bremer Marktplatz. Schon seit über 1200 Jahren steht an dieser Stelle eine Kirche. Zwei Türme von über 90 Metern Höhe prägen das Stadtbild.",
+          "visitNotes": "Der Eintritt ins Dom-Museum ist laut Bremen Tourismus frei. Der südliche Turm kann bestiegen werden. Öffnungszeiten und Turmzeiten stimmen auf den Tourismusseiten nicht überein: bitte vor der Veröffentlichung bei der Domgemeinde prüfen.",
+          "story": "Der erste hölzerne Dom wurde im Jahr 789 vom sächsischen Bischof Willehad erbaut und um 805 durch einen steinernen Bau ersetzt. Nach mehrfacher Zerstörung und Wiederaufbau entstand im 11. Jahrhundert die dreischiffige Basilika, die die Grundstruktur des heutigen Doms vorgab.\n\nUrsprünglich romanisch, wurde der Dom um 1500 zu einer spätgotischen Kirche mit feinem Netzgewölbe umgebaut. Nach dem Dreißigjährigen Krieg war er fast 70 Jahre geschlossen und verfiel nach und nach. Die erste große Restaurierung dauerte von 1888 bis 1901. Im Zweiten Weltkrieg wurde der Dom bei mehreren Bombenangriffen beschädigt und von 1972 bis 1985 erneut aufwendig restauriert.\n\nHeute hat die Kirche zwei Hallenkrypten, bunte Glasfenster, fünf Orgeln und über 90 Grabdenkmäler des 12. bis 19. Jahrhunderts. Das Dom-Museum zeigt die 1200-jährige Geschichte des Doms und Funde aus sieben Bischofsgräbern. Im „Bleikeller“ liegen die Mumien von acht Menschen in offenen Särgen. Warum sie mumifiziert wurden, ist bis heute nicht endgültig geklärt.",
+          "facts": [
+            {
+              "label": "Erste Kirche",
+              "value": "789 (Holz), um 805 Stein"
+            },
+            {
+              "label": "Türme",
+              "value": "über 90 Meter"
+            },
+            {
+              "label": "Orgeln",
+              "value": "5"
+            },
+            {
+              "label": "Dom-Museum",
+              "value": "Eintritt frei"
+            }
+          ]
+        },
+        "en": {
+          "name": "St. Peter's Cathedral",
+          "shortDescription": "Bremen landmark on the market square with a cathedral museum, the Bleikeller and a climbable south tower.",
+          "description": "St. Peter's Cathedral stands on Bremen's market square. A church has stood on this spot for over 1,200 years. Two towers more than 90 metres high shape the skyline.",
+          "visitNotes": "According to Bremen Tourism, admission to the cathedral museum is free. The south tower can be climbed. Opening and tower times differ between tourism pages: please check with the cathedral parish before publishing.",
+          "story": "The first wooden cathedral was built in 789 by the Saxon bishop Willehad and replaced by a stone building around 805. After repeated destruction and rebuilding, the three-aisled basilica that set the basic structure of today's cathedral arose in the 11th century.\n\nOriginally Romanesque, the cathedral was rebuilt around 1500 as a late Gothic church with delicate net vaulting. After the Thirty Years' War it was closed for almost 70 years and gradually fell into disrepair. The first major restoration ran from 1888 to 1901. In the Second World War the cathedral was damaged in several bombing raids and was restored again, at great effort, from 1972 to 1985.\n\nToday the church has two hall crypts, coloured glass windows, five organs and more than 90 funerary monuments from the 12th to 19th centuries. The cathedral museum shows the cathedral's 1,200-year history and finds from seven bishops' graves. In the \"Bleikeller\" lie the mummies of eight people in open coffins. Why they were mummified has still not been conclusively explained.",
+          "facts": [
+            {
+              "label": "First church",
+              "value": "789 (wood), around 805 stone"
+            },
+            {
+              "label": "Towers",
+              "value": "over 90 metres"
+            },
+            {
+              "label": "Organs",
+              "value": "5"
+            },
+            {
+              "label": "Cathedral museum",
+              "value": "Free admission"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "publisher": "Bremen Tourismus (bremen.de)",
+          "title": "St. Petri-Dom Bremen",
+          "canonicalUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/st-petri-dom",
+          "verifiedAt": "2026-12-31"
+        }
+      ]
     }
   ],
   "tours": [
@@ -1360,6 +1438,27 @@
         "history"
       ],
       "priority": 10
+    },
+    {
+      "placeSlug": "st-petri-dom-bremen",
+      "sourceUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/st-petri-dom",
+      "locale": "en",
+      "text": "The first wooden cathedral in Bremen was built in 789 by the Saxon bishop Willehad and replaced by a stone building around 805, according to the Bremen tourism page.",
+      "topics": [
+        "history"
+      ],
+      "priority": 10
+    },
+    {
+      "placeSlug": "st-petri-dom-bremen",
+      "sourceUrl": "https://www.bremen.de/tourismus/sehenswuerdigkeiten/st-petri-dom",
+      "locale": "en",
+      "text": "The Bleikeller of Bremen Cathedral shows the mummies of eight people in open coffins; the reason for the mummification has not been conclusively explained, according to the Bremen tourism page.",
+      "topics": [
+        "bleikeller",
+        "history"
+      ],
+      "priority": 8
     }
   ]
 }
