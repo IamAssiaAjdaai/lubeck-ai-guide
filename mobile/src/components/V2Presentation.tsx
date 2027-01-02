@@ -9,7 +9,7 @@ import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { discoveryCopy } from "../design/discoveryCopy";
 import { walkCopy } from "@citywalk/traveler-core/walkCopy";
-import type { WalkBuildStage } from "@citywalk/traveler-core/walkPlanner";
+import { walkStopMinutes, type WalkBuildStage } from "@citywalk/traveler-core/walkPlanner";
 import type { PublicPlaceCard } from "../lib/api/contracts";
 import { cityHubBundledPhoto } from "../lib/cityHubPhotography";
 import { approvedLubeckPlaceArtwork } from "../lib/lubeckPlaceArtwork";
@@ -162,7 +162,7 @@ export function V2Itinerary({
                 numberOfLines={compact && !expanded ? 2 : undefined}
                 style={styles.muted}
               >
-                {t.minutes.replace("{minutes}", String(place.durationMinutes))}{" "}
+                {t.minutes.replace("{minutes}", String(walkStopMinutes(place)))}{" "}
                 ·{" "}
                 {place.category === "see" ||
                 place.category === "eat" ||
