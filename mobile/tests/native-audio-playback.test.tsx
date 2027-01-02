@@ -22,7 +22,10 @@ vi.mock("expo-audio", () => ({
   }, []),
   useAudioPlayerStatus: () => native.status,
 }));
-vi.mock("expo-router", () => ({ useRouter: () => ({ push: native.push }) }));
+vi.mock("expo-router", async () => {
+  const { useEffect } = await import("react");
+  return { useRouter: () => ({ push: native.push }), useFocusEffect: (callback: () => void) => useEffect(callback, [callback]) };
+});
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 20, left: 0, right: 0 }) }));
 vi.mock("react-native", () => ({
   View: ({ children, accessibilityRole, accessibilityLabel, onAccessibilityAction }: React.PropsWithChildren<{ accessibilityRole?: string; accessibilityLabel?: string; onAccessibilityAction?: (event: { nativeEvent: { actionName: string } }) => void }>) => accessibilityRole === "adjustable"

@@ -17,7 +17,7 @@ import { useTabHostActive } from "../lib/tabHostStore";
 
 /**
  * Persistent bar while a curated walk is running, on every screen except the walk's own
- * screens. Tapping it returns to the next pending stop. Audio has its own bar below it.
+ * screens. Tapping it returns to the next pending stop. Audio has its own bar (NarrationMiniPlayer).
  */
 export function ActiveWalkBar({ placement = "global" }: Readonly<{ placement?: "global" | "tabs" }>) {
   const pathname = usePathname();

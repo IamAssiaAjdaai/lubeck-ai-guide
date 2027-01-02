@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import { Pressable, StyleSheet, View, type AccessibilityActionEvent, type GestureResponderEvent } from "react-native";
 
 import { formatAudioTime } from "../lib/audio";
@@ -32,7 +33,8 @@ export function NativeAudioPlayer({ source, headers, title, durationSeconds, ass
   const { attachView } = narration;
   const [dragTime, setDragTime] = useState<number>();
   const [trackWidth, setTrackWidth] = useState(0);
-  useEffect(() => attachView(source), [attachView, source]);
+  // Only while its screen is in front: a covered screen stays mounted and must not hide the mini-player.
+  useFocusEffect(useCallback(() => attachView(source), [attachView, source]));
 
   const active = narration.track?.source === source;
   const preparing = narration.preparingSource === source;
