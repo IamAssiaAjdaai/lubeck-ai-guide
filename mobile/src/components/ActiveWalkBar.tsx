@@ -33,6 +33,8 @@ export function ActiveWalkBar({ placement = "global" }: Readonly<{ placement?: "
   if (!walk) return null;
   // Screens with their own tab bar show this bar right above it; everywhere else it sits at the bottom.
   if (placement === "global" && tabsShown) return null;
+  // The traveler's own walk screen has its own controls; a tour's bar there reads as a second walk.
+  if (/^\/city\/[^/]+\/walk$/.test(pathname)) return null;
   if (pathname.startsWith(`/city/${walk.citySlug}/place/`) || pathname.startsWith(`/city/${walk.citySlug}/tour/${walk.tourSlug}`)) return null;
   return <ActiveWalkBarContent walk={walk} docked={placement === "tabs"} />;
 }

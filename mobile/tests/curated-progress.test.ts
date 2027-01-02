@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCuratedProgress, curatedResumeIndex, markCuratedStop, parseCuratedProgress, reopenPreviousCuratedStop, setCuratedExecutionState } from "@citywalk/traveler-core";
-import { changeCuratedExecutionState, loadCuratedProgress, openCuratedProgress, updateCuratedProgress } from "../src/lib/curatedProgressStorage";
+import { changeCuratedExecutionState, loadCuratedProgress, openCuratedProgress, pauseCuratedWalks, subscribeWalkSwitched, updateCuratedProgress } from "../src/lib/curatedProgressStorage";
 import { accountLocalDataContract, purgeDeletedAccountLocalData } from "../src/lib/auth/accountLocalData";
 const stops = ["holstentor", "marienkirche", "rathaus", "heiligen-geist-hospital", "buddenbrookhaus"];
 function memory() { const values = new Map<string, string>(); return { values, getItem: async (key: string) => values.get(key) ?? null, setItem: async (key: string, value: string) => { values.set(key, value); } }; }
@@ -195,4 +195,24 @@ describe("stepping back", () => {
     const paused = setCuratedExecutionState(markCuratedStop(fresh, 0, "visited", 2), "paused", 3);
     expect(() => reopenPreviousCuratedStop(paused)).toThrow();
   });
+});
+
+it("keeps one walk running: a newly started or resumed tour pauses the other", async () => {
+  const data = new Map<string, string>();
+  const store = { getItem: async (k: string) => data.get(k) ?? null, setItem: async (k: string, v: string) => { data.set(k, v); }, getAllKeys: async () => [...data.keys()] };
+  let switched = 0;
+  const unsubscribe = subscribeWalkSwitched(() => { switched += 1; });
+  const state = async (tour: string) => (await loadCuratedProgress("lubeck", tour, store))?.executionState ?? "active";
+
+  await openCuratedProgress("lubeck", "one", ["a", "b"], store);
+  const two = await openCuratedProgress("lubeck", "two", ["c", "d"], store);
+  expect([await state("one"), await state("two"), switched]).toEqual(["paused", "active", 1]);
+
+  await changeCuratedExecutionState((await loadCuratedProgress("lubeck", "one", store))!, "active", store);
+  expect([await state("one"), await state("two")]).toEqual(["active", "paused"]);
+
+  await pauseCuratedWalks(store);
+  expect([await state("one"), await state("two"), switched]).toEqual(["paused", "paused", 3]);
+  expect((await loadCuratedProgress("lubeck", "two", store))?.statuses).toEqual(two.statuses);
+  unsubscribe();
 });

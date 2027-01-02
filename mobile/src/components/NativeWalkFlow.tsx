@@ -6,6 +6,7 @@ import { isPartnerFreeWalk } from "../lib/partnerAccess";
 import { accountWalkState, saveAccountWalk, loadAccountWalkForOpen } from "../lib/accountWalks";
 import { SaveAccountGate } from "./SaveAccountGate";
 import { freeWalkUsed, markFreeWalkUsed } from "../lib/freeWalk";
+import { pauseCuratedWalks } from "../lib/curatedProgressStorage";
 import { PublicStoreReview } from "./PublicStoreReview";
 import { t as translate, type TranslationKey } from "@citywalk/i18n";
 import { nativeCategoryLabel } from "../lib/contentLabels";
@@ -831,6 +832,8 @@ export function NativeWalkFlow({
       if (walkStartStatus(journey, places, contentStatus === "available") !== "ready") return;
       if (!partnerFree && authorizeStart && !await authorizeStart()) return;
       const next = await startCurrentWalk(citySlug, journey.id, places, contentStatus === "available");
+      // The tour that was running gives way; failing to pause it must not block this walk.
+      await pauseCuratedWalks().catch(() => undefined);
       setActiveMode(mode);
       setJourney(next.journey);
       // Only reached from the explicit Start button after storage authorization.
