@@ -1,4 +1,4 @@
-import { createCuratedProgress, markCuratedStop, parseCuratedProgress, reopenPreviousCuratedStop, setCuratedExecutionState, type CuratedExecutionState, type CuratedProgress } from "@citywalk/traveler-core";
+import { createCuratedProgress, curatedResumeIndex, markCuratedStop, parseCuratedProgress, reopenPreviousCuratedStop, setCuratedExecutionState, type CuratedExecutionState, type CuratedProgress } from "@citywalk/traveler-core";
 import type { WalkStore } from "./walkStorage";
 export const CURATED_PROGRESS_STORAGE_PREFIX = "citywalk:native:v1:curated:";
 const key = (city: string, tour: string) => `${CURATED_PROGRESS_STORAGE_PREFIX}${city}:${tour}`;
@@ -8,6 +8,33 @@ const listeners = new Set<() => void>();
 /** Lets app-level UI (the active walk bar) refresh after any progress write. */
 export function subscribeCuratedProgress(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 function mutate<T>(work: () => Promise<T>) { const result = queue.then(work, work); queue = result.catch(() => undefined); void result.then(() => { listeners.forEach(listener => listener()); }, () => undefined); return result; }
+const switchListeners = new Set<() => void>();
+/** Fires when starting one walk paused another, so its narration can stop too. */
+export function subscribeWalkSwitched(listener: () => void) { switchListeners.add(listener); return () => { switchListeners.delete(listener); }; }
+
+/** One walk runs at a time: pauses every other running tour and keeps its progress. */
+async function pauseRunning(target: WalkStore, keep?: string) {
+  const all = (target as WalkStore & { getAllKeys?(): Promise<readonly string[]> });
+  if (!all.getAllKeys) return;
+  let paused = false;
+  for (const other of await all.getAllKeys()) {
+    if (other === keep || !other.startsWith(CURATED_PROGRESS_STORAGE_PREFIX)) continue;
+    try {
+      const raw = await target.getItem(other);
+      const record = raw === null ? undefined : parseCuratedProgress(JSON.parse(raw));
+      if (!record || (record.executionState ?? "active") !== "active" || curatedResumeIndex(record) < 0) continue;
+      await target.setItem(other, JSON.stringify(setCuratedExecutionState(record, "paused")));
+      paused = true;
+    } catch { /* An unreadable record of another tour must not block this walk. */ }
+  }
+  if (paused) switchListeners.forEach(listener => listener());
+}
+
+/** Called when a walk of the traveler's own starts. */
+export function pauseCuratedWalks(store?: WalkStore) {
+  return mutate(async () => pauseRunning(store ?? await defaultStore()));
+}
+
 export async function loadCuratedProgress(city: string, tour: string, store?: WalkStore) {
   const raw = await (store ?? await defaultStore()).getItem(key(city, tour));
   if (raw === null) return undefined;
@@ -24,7 +51,9 @@ export function openCuratedProgress(city: string, tour: string, stops: readonly 
       if (JSON.stringify(previous.stopSlugs) !== JSON.stringify(stops)) throw Error("Curated tour changed");
       return previous;
     }
-    await target.setItem(key(city, tour), JSON.stringify(fresh)); return fresh;
+    await target.setItem(key(city, tour), JSON.stringify(fresh));
+    await pauseRunning(target, key(city, tour));
+    return fresh;
   });
 }
 export function updateCuratedProgress(expected: CuratedProgress, index: number, status: "visited" | "skipped", store?: WalkStore) {
@@ -54,6 +83,8 @@ export function changeCuratedExecutionState(expected: CuratedProgress, state: Cu
     const current = await loadCuratedProgress(expected.citySlug, expected.tourSlug, target);
     if (!current || JSON.stringify(current) !== JSON.stringify(parseCuratedProgress(expected))) throw Error("Curated progress changed");
     const next = setCuratedExecutionState(current, state);
-    await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next)); return next;
+    await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next));
+    if (state === "active") await pauseRunning(target, key(next.citySlug, next.tourSlug));
+    return next;
   });
 }
