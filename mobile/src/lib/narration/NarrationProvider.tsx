@@ -6,7 +6,7 @@ import { registerAudioDiagnosticPlayer } from "../audioDiagnostics";
 import { loadAudioResumePosition, saveAudioResumePosition } from "../audioResume";
 import { onHeadphonesUnplugged } from "../headphoneUnplug";
 import { countPartnerListen, type PartnerStop } from "../partnerListenCounts";
-import { subscribeWalkSwitched } from "../curatedProgressStorage";
+import { subscribeNarrationRelease } from "../curatedProgressStorage";
 import { narrationAudioSessionState, prepareNarrationAudio } from "../narrationAudioSession";
 
 export const AUDIO_SKIP_SECONDS = 15;
@@ -190,8 +190,8 @@ export function NarrationProvider({ children }: PropsWithChildren) {
     setTrack(undefined);
   }
 
-  // Starting another walk paused the one that was playing; its narration stops with it.
-  useEffect(() => subscribeWalkSwitched(stop));
+  // A walk that moves on, pauses or gives way to another takes its narration with it.
+  useEffect(() => subscribeNarrationRelease(href => { if (href === undefined || track?.href === href) stop(); }));
 
   const attachView = useCallback((source: string) => {
     setViews(current => ({ ...current, [source]: (current[source] ?? 0) + 1 }));

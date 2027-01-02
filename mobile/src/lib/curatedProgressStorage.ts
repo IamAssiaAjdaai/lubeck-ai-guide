@@ -8,9 +8,16 @@ const listeners = new Set<() => void>();
 /** Lets app-level UI (the active walk bar) refresh after any progress write. */
 export function subscribeCuratedProgress(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 function mutate<T>(work: () => Promise<T>) { const result = queue.then(work, work); queue = result.catch(() => undefined); void result.then(() => { listeners.forEach(listener => listener()); }, () => undefined); return result; }
-const switchListeners = new Set<() => void>();
-/** Fires when starting one walk paused another, so its narration can stop too. */
-export function subscribeWalkSwitched(listener: () => void) { switchListeners.add(listener); return () => { switchListeners.delete(listener); }; }
+const releaseListeners = new Set<(href?: string) => void>();
+/** Fires when narration should stop: for one stop the walk left, or (no href) when another walk took over. */
+export function subscribeNarrationRelease(listener: (href?: string) => void) { releaseListeners.add(listener); return () => { releaseListeners.delete(listener); }; }
+export function releaseNarration(href?: string) { releaseListeners.forEach(listener => listener(href)); }
+/** The place page a stop's narration belongs to. */
+export const stopNarrationHref = (city: string, place: string) => `/city/${city}/place/${place}`;
+function releaseStop(progress: CuratedProgress) {
+  const index = curatedResumeIndex(progress);
+  if (index >= 0) releaseNarration(stopNarrationHref(progress.citySlug, progress.stopSlugs[index]!));
+}
 
 /** One walk runs at a time: pauses every other running tour and keeps its progress. */
 async function pauseRunning(target: WalkStore, keep?: string) {
@@ -27,7 +34,7 @@ async function pauseRunning(target: WalkStore, keep?: string) {
       paused = true;
     } catch { /* An unreadable record of another tour must not block this walk. */ }
   }
-  if (paused) switchListeners.forEach(listener => listener());
+  if (paused) releaseNarration();
 }
 
 /** Called when a walk of the traveler's own starts. */
@@ -62,7 +69,8 @@ export function updateCuratedProgress(expected: CuratedProgress, index: number, 
     const current = await loadCuratedProgress(expected.citySlug, expected.tourSlug, target);
     if (!current || JSON.stringify(current) !== JSON.stringify(parseCuratedProgress(expected))) throw Error("Curated progress changed");
     const next = markCuratedStop(current, index, status);
-    await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next)); return next;
+    await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next));
+    releaseStop(current); return next;
   });
 }
 
@@ -72,7 +80,8 @@ export function stepBackCuratedProgress(expected: CuratedProgress, store?: WalkS
     const current = await loadCuratedProgress(expected.citySlug, expected.tourSlug, target);
     if (!current || JSON.stringify(current) !== JSON.stringify(parseCuratedProgress(expected))) throw Error("Curated progress changed");
     const next = reopenPreviousCuratedStop(current);
-    await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next)); return next;
+    await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next));
+    releaseStop(current); return next;
   });
 }
 
@@ -85,6 +94,7 @@ export function changeCuratedExecutionState(expected: CuratedProgress, state: Cu
     const next = setCuratedExecutionState(current, state);
     await target.setItem(key(next.citySlug, next.tourSlug), JSON.stringify(next));
     if (state === "active") await pauseRunning(target, key(next.citySlug, next.tourSlug));
+    else releaseStop(current);
     return next;
   });
 }
