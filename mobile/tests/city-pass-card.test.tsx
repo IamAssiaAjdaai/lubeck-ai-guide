@@ -10,7 +10,7 @@ vi.mock("../src/lib/cityUnlockAccess", () => ({ readCityUnlockAccess: mocks.acce
 vi.mock("expo-router", () => ({ useFocusEffect: (callback: () => void) => useEffect(callback, [callback]) }));
 vi.mock("../src/localization/LocaleProvider", () => ({ useNativeLocale: () => ({ locale: "en", direction: "ltr" }) }));
 vi.mock("react-native", () => ({ StyleSheet: { create: (value: unknown) => value }, Platform: { OS: "ios" }, View: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
-vi.mock("../src/components/CityPassBadge", () => ({ CityPassBadge: () => null }));
+vi.mock("../src/components/CityPassBadge", () => ({ CityPassBadge: ({ ownedLabel }: { ownedLabel?: string }) => <span>{ownedLabel ? `owned:${ownedLabel}` : "locked"}</span> }));
 vi.mock("../src/components/CityUnlockGate", () => ({ CityUnlockGate: ({ children }: { children(authorize: () => Promise<boolean>): React.ReactNode }) => children(mocks.authorize) }));
 vi.mock("../src/components/ui", () => ({
   AppText: ({ children }: React.PropsWithChildren) => <p>{children}</p>,
@@ -42,9 +42,11 @@ it("shows when the pass ends right after the purchase, and not to the next accou
   const view = render(<CityPassCard citySlug="lubeck" cityName="Lübeck" />);
   fireEvent.click(screen.getByRole("button", { name: get }));
   await screen.findByText("ends 7");
+  expect(screen.getByText(`owned:${t("en", "profile.passActive")}`)).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
   mocks.session = { user: { id: "b" } };
   mocks.access.mockResolvedValue({ active: false });
   view.rerender(<CityPassCard citySlug="lubeck" cityName="Lübeck" />);
   await waitFor(() => expect(screen.getByRole("button", { name: get })).toBeTruthy());
+  expect(screen.getByText("locked")).toBeTruthy();
 });

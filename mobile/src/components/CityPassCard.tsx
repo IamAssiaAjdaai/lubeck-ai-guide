@@ -34,12 +34,12 @@ function OnSaleCityPassCard({ citySlug, cityName }: { citySlug: string; cityName
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `checks` asks again after a purchase
   }, [checks, citySlug, userId]));
   const active = pass && pass.userId === userId ? pass : undefined;
-  return <View testID="city-pass-card" style={[styles.card, nativeTextBlock(direction)]}>
-    <CityPassBadge />
+  return <View testID="city-pass-card" style={[styles.card, active && styles.cardOwned, nativeTextBlock(direction)]}>
+    <CityPassBadge ownedLabel={active ? t(locale, "profile.passActive") : undefined} />
     <AppText variant="heading" style={styles.onDark}>{t(locale, "unlock.title", { city: cityName })}</AppText>
-    <AppText style={styles.onDarkMuted}>{active
-      ? active.expiresAt === undefined ? t(locale, "profile.passActive") : cityPassEndLabel(active.expiresAt, locale)
-      : t(locale, "unlock.subtitle", { city: cityName })}</AppText>
+    <AppText style={styles.onDarkMuted}>{active?.expiresAt === undefined
+      ? t(locale, "unlock.subtitle", { city: cityName })
+      : cityPassEndLabel(active.expiresAt, locale)}</AppText>
     {active ? null : <CityUnlockGate citySlug={citySlug} cityName={cityName}>{(authorize) =>
       <PrimaryButton tone="secondary" label={t(locale, "cityPass.get")} onPress={() => void authorize().then((allowed) => { if (allowed) setChecks((value) => value + 1); })} />
     }</CityUnlockGate>}
@@ -49,6 +49,7 @@ function OnSaleCityPassCard({ citySlug, cityName }: { citySlug: string; cityName
 const styles = StyleSheet.create({
   // Dark navy card: the pass stands out from the white cards around it.
   card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: "#0E2D5E" },
+  cardOwned: { borderWidth: 2, borderColor: colors.success },
   onDark: { color: colors.surface },
   onDarkMuted: { color: "#D6E4F7" },
 });
