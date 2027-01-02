@@ -6,7 +6,7 @@ import { isPartnerFreeWalk } from "../lib/partnerAccess";
 import { accountWalkState, saveAccountWalk, loadAccountWalkForOpen } from "../lib/accountWalks";
 import { SaveAccountGate } from "./SaveAccountGate";
 import { freeWalkUsed, markFreeWalkUsed } from "../lib/freeWalk";
-import { pauseCuratedWalks } from "../lib/curatedProgressStorage";
+import { pauseCuratedWalks, releaseNarration, stopNarrationHref } from "../lib/curatedProgressStorage";
 import { PublicStoreReview } from "./PublicStoreReview";
 import { t as translate, type TranslationKey } from "@citywalk/i18n";
 import { nativeCategoryLabel } from "../lib/contentLabels";
@@ -195,6 +195,14 @@ export function NativeWalkFlow({
   const [liveInspect, setLiveInspect] = useState("");
   const [journey, setJourney] = useState<WalkJourney>(),
     [proposed, setProposed] = useState<WalkRoute<PublicPlaceCard>>();
+  // Visiting, skipping or ending moves the walk off a stop; that stop's narration stops with it.
+  const narratedStop = stage === "active" ? journey?.remaining[0] : undefined;
+  const leftStop = useRef(narratedStop);
+  useEffect(() => {
+    const previous = leftStop.current;
+    leftStop.current = narratedStop;
+    if (previous && previous !== narratedStop) releaseNarration(stopNarrationHref(citySlug, previous));
+  }, [citySlug, narratedStop]);
   // Partner walks unlock the same controls as Premium, without an account.
   const partnerFree = isPartnerFreeWalk(journey, places);
   const premium = { active: premiumAccess.active || partnerFree };

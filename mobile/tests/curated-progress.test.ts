@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCuratedProgress, curatedResumeIndex, markCuratedStop, parseCuratedProgress, reopenPreviousCuratedStop, setCuratedExecutionState } from "@citywalk/traveler-core";
-import { changeCuratedExecutionState, loadCuratedProgress, openCuratedProgress, pauseCuratedWalks, subscribeWalkSwitched, updateCuratedProgress } from "../src/lib/curatedProgressStorage";
+import { changeCuratedExecutionState, loadCuratedProgress, openCuratedProgress, pauseCuratedWalks, stepBackCuratedProgress, subscribeNarrationRelease, updateCuratedProgress } from "../src/lib/curatedProgressStorage";
 import { accountLocalDataContract, purgeDeletedAccountLocalData } from "../src/lib/auth/accountLocalData";
 const stops = ["holstentor", "marienkirche", "rathaus", "heiligen-geist-hospital", "buddenbrookhaus"];
 function memory() { const values = new Map<string, string>(); return { values, getItem: async (key: string) => values.get(key) ?? null, setItem: async (key: string, value: string) => { values.set(key, value); } }; }
@@ -201,7 +201,7 @@ it("keeps one walk running: a newly started or resumed tour pauses the other", a
   const data = new Map<string, string>();
   const store = { getItem: async (k: string) => data.get(k) ?? null, setItem: async (k: string, v: string) => { data.set(k, v); }, getAllKeys: async () => [...data.keys()] };
   let switched = 0;
-  const unsubscribe = subscribeWalkSwitched(() => { switched += 1; });
+  const unsubscribe = subscribeNarrationRelease(() => { switched += 1; });
   const state = async (tour: string) => (await loadCuratedProgress("lubeck", tour, store))?.executionState ?? "active";
 
   await openCuratedProgress("lubeck", "one", ["a", "b"], store);
@@ -214,5 +214,17 @@ it("keeps one walk running: a newly started or resumed tour pauses the other", a
   await pauseCuratedWalks(store);
   expect([await state("one"), await state("two"), switched]).toEqual(["paused", "paused", 3]);
   expect((await loadCuratedProgress("lubeck", "two", store))?.statuses).toEqual(two.statuses);
+  unsubscribe();
+});
+
+it("releases the narration of the stop a tour leaves, and only that one", async () => {
+  const store = memory();
+  const released: (string | undefined)[] = [];
+  const unsubscribe = subscribeNarrationRelease(href => released.push(href));
+  let progress = await openCuratedProgress("lubeck", "one", stops, store);
+  progress = await updateCuratedProgress(progress, 0, "visited", store);
+  progress = await stepBackCuratedProgress(progress, store);
+  await changeCuratedExecutionState(progress, "paused", store);
+  expect(released).toEqual(["holstentor", "marienkirche", "holstentor"].map(slug => `/city/lubeck/place/${slug}`));
   unsubscribe();
 });
