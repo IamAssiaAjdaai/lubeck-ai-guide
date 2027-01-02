@@ -13,6 +13,7 @@ import { useNativeLocale } from "../localization/LocaleProvider";
 import { LocaleSelector } from "./LocaleSelector";
 import { NativeIcon } from "./NativeIcon";
 import { ActiveWalkBar } from "./ActiveWalkBar";
+import { NarrationMiniPlayer } from "./NarrationMiniPlayer";
 import { useRegisterTabHost } from "../lib/tabHostStore";
 import { locationFirstCopy } from "../lib/locationFirstCopy";
 import { cityAssistantRoute } from "../lib/cityAssistant";
@@ -69,6 +70,7 @@ export function NativeBottomNavigation({ onScrollToTop, labelMaxFontSizeMultipli
   ] as const;
   return (
     <>
+    <NarrationMiniPlayer placement="tabs" />
     <ActiveWalkBar placement="tabs" />
     <View style={styles.navigationHolder}>
     <View style={[styles.navigation, { direction }]} accessibilityRole="tablist">

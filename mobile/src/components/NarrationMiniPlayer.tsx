@@ -5,21 +5,25 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, spacing } from "../design/tokens";
 import { formatAudioTime } from "../lib/audio";
 import { AUDIO_SKIP_SECONDS, useNarration } from "../lib/narration/NarrationProvider";
+import { useTabHostActive } from "../lib/tabHostStore";
 import { useNativeLocale } from "../localization/LocaleProvider";
 import { NativeIcon } from "./NativeIcon";
 import { AppText } from "./ui";
 
 /**
- * Persistent narration bar under every screen (#498). It appears once a narration has
- * started and its place screen is no longer showing the full player.
+ * Persistent narration bar on every screen (#498). It appears once a narration has
+ * started and its place screen is no longer showing the full player. The tab bar is
+ * always the lowest thing on screen, so screens that have one show this bar above it.
  */
-export function NarrationMiniPlayer() {
+export function NarrationMiniPlayer({ placement = "global" }: Readonly<{ placement?: "global" | "tabs" }>) {
   const narration = useNarration();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { messages, direction } = useNativeLocale();
+  const tabsShown = useTabHostActive();
   const { track } = narration;
   if (!track || narration.hasView) return null;
+  if (placement === "global" && tabsShown) return null;
 
   const busy = narration.preparingSource === track.source || (narration.loading && !narration.playing);
   const actionLabel = narration.ended ? messages.replayAudio : narration.playing ? messages.pauseAudio : messages.playAudio;
@@ -27,7 +31,7 @@ export function NarrationMiniPlayer() {
   const href = track.href;
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm), direction }]}>
+    <View style={[styles.bar, { paddingBottom: placement === "tabs" ? spacing.sm : Math.max(insets.bottom, spacing.sm), direction }]}>
       <View pointerEvents="none" style={styles.track}>
         <View style={[styles.progress, { width: `${progress * 100}%` }]} />
       </View>
