@@ -3,12 +3,26 @@
  * `toFixed(1) + " km"` showed "0.1 km" in German instead of "0,1 km" and
  * Latin "min"/"h" in Arabic.
  */
-function unit(locale: string, value: number, name: "meter" | "kilometer" | "minute" | "hour", maximumFractionDigits = 0): string {
+function unit(locale: string, value: number, name: "minute" | "hour", maximumFractionDigits = 0): string {
   try {
     return new Intl.NumberFormat(locale, { style: "unit", unit: name, unitDisplay: "short", maximumFractionDigits }).format(value);
   } catch {
-    const short = { meter: "m", kilometer: "km", minute: "min", hour: "h" }[name];
+    const short = { minute: "min", hour: "h" }[name];
     return `${Number(value.toFixed(maximumFractionDigits))} ${short}`;
+  }
+}
+
+/**
+ * Distances are always metric. iOS converts Intl's "meter"/"kilometer" units to the
+ * phone's measurement system and ignores the digit limit ("1.671mi" for 2.7 km), so
+ * only the number goes through Intl.
+ */
+function metric(locale: string, value: number, name: "m" | "km", maximumFractionDigits: number): string {
+  const symbol = locale.startsWith("ar") ? { m: "م", km: "كم" }[name] : name;
+  try {
+    return `${new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value)} ${symbol}`;
+  } catch {
+    return `${Number(value.toFixed(maximumFractionDigits))} ${symbol}`;
   }
 }
 
@@ -21,13 +35,13 @@ export function formatCount(value: number, locale: string): string {
 /** Kilometres with one decimal, e.g. "2.4 km" / "2,4 km". Used for walk totals. */
 export function formatKilometers(meters: number, locale: string): string {
   const safe = Math.max(0, Number.isFinite(meters) ? meters : 0);
-  return unit(locale, safe / 1000, "kilometer", 1);
+  return metric(locale, safe / 1000, "km", 1);
 }
 
 /** Metres below 1 km, then kilometres with at most one decimal. */
 export function formatWalkDistance(meters: number, locale: string): string {
   const safe = Math.max(0, Number.isFinite(meters) ? meters : 0);
-  return safe < 1000 ? unit(locale, Math.round(safe), "meter") : unit(locale, safe / 1000, "kilometer", 1);
+  return safe < 1000 ? metric(locale, Math.round(safe), "m", 0) : metric(locale, safe / 1000, "km", 1);
 }
 
 /** Minutes below an hour, then hours and minutes. */
